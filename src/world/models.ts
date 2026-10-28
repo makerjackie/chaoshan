@@ -56,7 +56,7 @@ let material: Material | null = null;
 function loadGeometry(name: string): Promise<BufferGeometry | null> {
   let pending = cache.get(name);
   if (!pending) {
-    pending = new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}models/hy/${name}.glb`).then(gltf => {
+    pending = new GLTFLoader().loadAsync(`${(import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'}models/hy/${name}.glb`).then(gltf => {
       let geometry: BufferGeometry | null = null;
       gltf.scene.traverse(object => { const mesh = object as Mesh; if (mesh.isMesh && !geometry) geometry = mesh.geometry; });
       const g = geometry as BufferGeometry | null;
@@ -80,6 +80,7 @@ function loadGeometry(name: string): Promise<BufferGeometry | null> {
 
 /** Fetch every placed model once and swap it in (fire and forget after the world is built). */
 export function loadModels(): void {
+  if (typeof window === 'undefined') return;
   material ??= createToonMaterial({ vertexColors: true, name: 'HyModel' });
   for (const p of placements) {
     void loadGeometry(p.name).then(geometry => {

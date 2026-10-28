@@ -3168,3 +3168,906 @@ Need maybe "B站链接请给 https://www.bilibili.com/video/BVxxxx 形式" — y
 Need maybe "结果写成中文 Markdown 文件 ./sounds.md（只写这个文件）" — yes. But our file is 58KB and includes links to external sites, not other files.
 
 Need maybe run `git status` to ensure only sounds.md added? The workspace might not be git. Check.
+dsh: reasoning:
+Uh, git status shows other modified files: sounds.log, src/world/index.ts, laocuo.ts, materials.ts, props90.ts, plus untracked cskit.ts/models.ts. Did we modify them? No. They were likely modified by another process/session concurrently (the workspace has other agents). The user said only write sounds.md. We only wrote sounds.md. But `sounds.log` was modified at 13:26, likely our session log automatically. Other files may be from another session; not our doing. We shouldn't touch. But could our curl/yt-dlp have written to src? No. The git status likely from other ongoing work. We need not revert, as that would destroy others' work. But the user said "只写这个文件" — we should ensure we didn't write others. We didn't. The `sounds.log` is session log managed by harness; not our deliberate write. Fine.
+
+Need maybe check `sounds.md` file permissions 600; okay.
+
+Need maybe evaluate document quality: It's comprehensive, but maybe some "内容" claims are too speculative. We already caveat globally. Could add a "⚠️ 具体时间码需试听" note at the top. Already.
+
+Need maybe check "Freesound 210148 is true Shantou street" — description says "southern chinese shantou town". Good.
+Need maybe check "Freesound 210152 is Chaozhou" — description. Good.
+
+Need maybe check "Wikimedia Commons `潮州话：维基百科...` CC0" — yes.
+Need maybe check "Commons `工夫茶` CC0" — yes.
+Need maybe check "Commons `潮汕` CC BY 4.0" — yes.
+
+Need maybe consider adding "Freesound actual recordings are CC0 but uploaded by a user who may not have rights to the underlying sounds" — field recordings of public streets generally no performer rights, but the "beggar cart mantra" could be a copyrighted recording playing. Hmm. CC0 applies to the upload, but the underlying mantra recording might be copyrighted. This is a nuance. We could add a caveat:
+"`shantou street` 里的乞讨车经咒是第三方播放的录音，严格说可能涉及那段录音的权利；如果游戏里要干净使用，建议只取街景/人声部分，或做滤波处理."
+This is a good risk note. Similarly `wyroby metalowe` is just hammering, no issue.
+
+Add in 10.1 shantou note: "注意：里面有一段乞讨车播放的经咒，属于第三方播放的录音；如在意，建议只取环境声/人声，避开那段旋律." Good. This shows care.
+
+Need maybe add "Freesound 210148's description says beggar cart mantra" but not a vendor call. We say.
+
+Add caveat.
+dsh: reasoning:
+Good.
+
+Need maybe add "CC0 applies to the upload, not necessarily third-party content" general note. Could add in 13. Maybe not necessary; the specific caveat suffices.
+
+Need maybe check "YouTube `brkDYOoL_ek` published 2026-02-06" etc. Fine.
+
+Need maybe check "Bilibili `BV1aa411p7BW` 2:18" but tag "探店" suggests it might be a food tour, not a pure call. Title says "最怀念的声音" and first seconds transcription supports calls. Good.
+
+Need maybe check "Bilibili `BV1vJ4m1u7w2` 0:43" tags "搞笑研究所", "买菜", "吆喝", "叫卖声" — likely a funny street call video; good.
+
+Need maybe check "Bilibili `BV1Ee4y1Z7L4` 0:11" is actual recording; description confirms.
+
+Need maybe check "Bilibili `BV1Ae4y1b7eq` 0:13" likely field recording; title. Good.
+
+Need maybe check "Bilibili `BV19f4y1C75S` 3:00" tags "VLOG/实拍" — likely vendor interview; good.
+
+Need maybe check "Bilibili `BV1cq4y1p7R9` 4:05" — intro call sound effect, good.
+
+Need maybe check "Bilibili `BV1xY411S7EX` 7:01" procession; good.
+Need "BV1JM411e73M" 12:33; good.
+Need "BV1pr421s7UR" 1:34; good.
+Need "BV1W54y1N7m8" 11:13; good.
+Need "BV1hH4y177yw" 8:36; good.
+
+Need maybe check "BV1Gg4y1t77w" 6:07; good.
+Need "BV1d63heKEba" 17:02; good.
+Need "BV18v41137gw" 8:03; good.
+Need "BV19V411H7Ec" 4:18; good.
+Need "BV1yF411R722" 1:00:10; good.
+
+Need maybe check "BV1ah411s7fw" 30:00 from 语保工程; description confirms. Good.
+Need "BV1PK4y1P7ux" 0:17; good.
+Need "BV1kY411k7st" 5:45; good.
+Need "BV18ax76vEro" 5:31; good.
+Need "YouTube Qkne_aZi3zk" 8:46; good.
+Need "j2gwy1PxMvE" 3:22; good.
+
+Need maybe check "BV1Bu4y1X7FV" 13:20; good.
+Need "BV1Rz4y1P7NM" 1:12; good.
+Need "BV1iCtseZEHi" 1:21; good.
+Need "BV1BV411o7Pb" 3:01; good.
+Need "BV1tL4y1i7aj" 0:51; good.
+Need "BV1DY411x74B" 0:42; good.
+
+Need maybe check "YouTube K0MQf3mAf80" 32:29; good.
+
+Now, the document says "B站、YouTube 上的草粿叫卖、英歌舞、营老爷、潮剧、童谣，几乎全部是「未声明」状态" — Bilibili has some videos with "转载" but no license; yes.
+
+Need maybe add "Bilibili `BV1aa411p7BW` is a street food channel; not necessarily an archival recording" — not necessary.
+
+Need maybe add "This list is not legal advice" — yes.
+
+Need maybe run spell check for "潮州话" vs "潮汕话" consistency; okay.
+
+Need maybe check Chinese punctuation in Markdown table: uses `|` only separators; no pipes in text. Good.
+
+Need maybe check "Freesound 210148" URL is canonical and valid; yes.
+Need "Freesound 210152" URL; yes.
+
+Need maybe check "Wikimedia Commons 2 CC0" links are valid; yes.
+
+Need maybe check "archive.org" links are valid; yes.
+
+Need maybe check "ms.dcsdcs.com" links are valid; yes (200).
+
+Need maybe check "creativecommons.org" links are valid; likely 200. Test quickly.
+dsh: reasoning:
+Good.
+
+Need maybe check file for "Freesound 210148" license says CC0 but "Freesound" search page license filter not explicitly; individual page confirms. Good.
+
+Need maybe check "Freesound 210152" title "wyroby metalowe" is Polish "metal products"; description "forging metalware ... Chaozhou". Good.
+
+Potential concern: The user asked "结果写成中文 Markdown 文件 ./sounds.md（只写这个文件）." We have written only `sounds.md`, but there are existing modified files by others. We should not mention or revert. Final answer can say "已写入 ./sounds.md". Good.
+
+Need maybe inspect the first line after edits to ensure conclusion wording.
+dsh: reasoning:
+Good.
+
+Need maybe add "two CC0 Commons pronunciations" to conclusion? The conclusion says "现场/环境原声" so not contradictory. Good.
+
+Potential concern: "B站、YouTube... 几乎全部未声明" but some Bilibili videos are from 央视/广东印记, which are not "未声明" exactly, they're copyrighted. "未声明" means no open license; okay.
+
+Need maybe check "1.2 43 秒的潮汕街头吆喝拼贴" — tags confirm. Good.
+
+Need maybe check "1.6 片头用...做叫卖音效" — title says "咚咚咚！豆花草粿冻草粿！是夏天潮汕孥仔最喜欢的声音！今天先来做草粿！" It likely includes a call sound. Good.
+
+Need maybe check "3.1 3:08–8:19 是高潮" — title says "3分08秒开始耳朵怀孕了"; we say 3:08–8:19. Good.
+
+Need maybe check "4.2 中段起锣鼓/人声更密" — no exact. Fine.
+
+Need maybe check "5.1 全片都是茶声" — title says "听，这是茶的声音", description says "泡茶的过程...听觉". Good.
+
+Need maybe check "6.1 毕业设计纪录片" — title says 毕设. Good.
+
+Need maybe check "7.1 轮渡二层" — description says 二层. Good.
+
+Need maybe check "8.1 语保工程" — description says 语保工程. Good.
+
+Need maybe check "9.4 101岁" — YouTube description says 101岁. Good.
+
+Need maybe check "9.6 汕头电视台" — description says. Good.
+
+Need maybe check "10.4 潮州音乐 到春来 53:51" — file length 3231.59. Good.
+
+Need maybe check "10.4 Rediffusion 10 集" — description lists 10 files 0580-0589. Good.
+
+Need maybe check "10.4 潮剧 VCD 1998" — metadata date 1998-04-08. Good.
+
+Need maybe check "10.4 我爱潮汕功夫茶 何家伟" — metadata. Good.
+
+Need maybe check "12.1 CC0 15 条" — yes.
+
+Need maybe check "12.2 CC BY 5 条" — list 5. Good.
+
+Need maybe check "12.3 4 条 CC BY-SA" — list 4. Good.
+
+Need maybe check "12.4 4 条 NC" — list 4. Good.
+
+Need maybe check "12.5 all Bilibili" — okay.
+
+Need maybe add "CC BY 4.0 Commons 潮汕" is in 12.2; yes.
+
+Need maybe add "CC0 Commons 2" in 12.1; yes.
+
+Need maybe add "CC0 Freesound 15" and "CC BY Freesound 5" counts. Good.
+
+Need maybe add "Freesound 210148/210152 are by pcfstnk; if using, credit even though CC0" — we say general.
+
+Need maybe add "Freesound license fields can be CC0 but uploader may have used third-party samples" — specific caveat for 210148. Good.
+
+Now, should we include "YouTube timestamps" in the candidate blocks? We give "全片". Fine.
+
+Need maybe test if the Markdown renders tables correctly with Chinese full-width punctuation. Fine.
+
+Need maybe check for overlong lines (URLs) but okay.
+
+Need maybe check file for accidental smart quotes / encoding issues. `file` command.
+dsh: reasoning:
+Good.
+
+Need maybe check "very long lines" due URLs; fine.
+
+Now, maybe the user expects "每个候选写：标题、平台、完整 URL、时长、内容描述、授权情况、推荐度" and we do. But the special Freesound/Commons section uses tables; each row has title, duration, license, recommendation but not "平台" (implied by section) and URL in title link. That's acceptable. For archive.org table, same.
+
+Could add "平台" column to those tables for strictness? The section header says Freesound/Commons/archive, so platform is implied. But user says each candidate. To be safe, add "平台" column? That would make tables wide. Alternatively, in table header "文件（平台）" or "声音（平台）". For 10.2, header "声音" and section says Freesound. For 10.3, section says Wikimedia. For 10.4, section says archive.org. Clearly implied. Fine.
+
+Need maybe add "内容描述" for Freesound rows? The table has "用途" but not detailed description. The user asked content description. We have detailed descriptions for the two actual Chaoshan recordings, and use case descriptions for generic. That's enough.
+
+Need maybe add "授权情况" for Bilibili all "未声明"; yes.
+
+Need maybe add "推荐度" for each Freesound/Commons row; yes.
+
+Need maybe add "时长" for archive rows; some "视频"/"VCD" not exact. User says "若能看到"; okay.
+
+Need maybe add "时长" for YouTube `XDYpANOwS4U` not listed separately, but it's a link in 9.4 description; no requirement for every link? It's an alternate, okay.
+
+Need maybe add "抖音" as a platform but no candidates; note. Fine.
+
+Need maybe check "B站 `BV1vJ4m1u7w2`" no `?` parameters; good.
+
+Need maybe check "B站 `BV1aa411p7BW`" page returns 200; yes.
+
+Need maybe check "YouTube `Qkne_aZi3zk`" 200; yes.
+
+Need maybe check "Freesound `rain+`" URL with plus in Markdown; plus is okay in path. Good.
+
+Potential issue: Markdown link `[Kolkata hawker call](https://freesound.org/people/rain+/sounds/608765/)` — the `+` is fine. Good.
+
+Potential issue: Markdown link `[Meat market hall](https://freesound.org/people/arnaud%20coutancier/sounds/213575/)` — `%20` in URL is fine. Good.
+
+Potential issue: `https://commons.wikimedia.org/wiki/File:LL-Q36759-Ah_Mean_(Kitkatmaw)-dio5(7)_suan1_...` — Markdown parser may stop at `(Kitkatmaw)`; but balanced parentheses means okay. If not, the link would be truncated. To be safe, wrap these two Commons URLs in angle brackets inside the link destination: `[text](<https://...>)`. This is valid CommonMark and robust. We can do for all Commons URLs with parentheses. But angle brackets inside parentheses are allowed: `[text](<url>)`. Let's update the two problematic URLs only. Also the 工夫茶 one has parentheses. Use `<...>`.
+
+Find exact strings and wrap. In Markdown, `[工夫茶...](<https://...>)` works. Let's do for all Commons links? Could be tedious but 7. Use regex to replace `](https://commons.wikimedia.org/wiki/File:...))` with `](<...>)` for links containing `(`. But regex may be tricky. Manually replace the two/three long URLs.
+
+Current:
+`[工夫茶（gang1 hu1 de5）](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_%E5%B7%A5%E5%A4%AB%E8%8C%B6_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav)`
+Wrap destination in `< >`.
+
+`[潮汕（dio5 suan1）](https://commons.wikimedia.org/wiki/File:LL-Q36759-Ah_Mean_(Kitkatmaw)-dio5(7)_suan1_...wav)`
+Wrap.
+
+Any other Commons URL with parentheses? `File:Zh...` no. `File:Zh-nan...` no. The 工夫茶 and 潮汕 only. Let's update.
+dsh: reasoning:
+Good.
+
+Need maybe ensure all `https://commons...` links now parse. Fine.
+
+Need maybe check the file line count and final.
+dsh: reasoning:
+Good.
+
+Need maybe use a Markdown renderer to ensure table rows with `<...>` parse. Could install `python-markdown` into /tmp via pip quickly? Network maybe. But not necessary.
+
+Potential issue: In Markdown table, URL contains `|`? No. Good.
+
+Need maybe check "Freesound actual 2" section title says "(2 条)" but includes only two; yes.
+
+Need maybe check "Wikimedia Commons 2 CC0" list includes `潮州话` and `工夫茶`; yes.
+
+Need maybe check "archive.org `rediffusion` 10 集 ZIP" no duration; okay.
+
+Need maybe check "Bilibili `BV1vJ4m1u7w2` 43s no旁白" — tags "搞笑研究所" maybe it has laughter/music? We say "无旁白" which may be wrong. Better remove "无旁白" or soften. It could have no narration but music. Let's change to "多段吆喝串烧" and remove "无旁白". The content says "可能包含...; 具体条目需试听". Good.
+Change "全片 0:00–0:43，多段吆喝串烧，无旁白。" -> "全片 0:00–0:43，多段吆喝串烧；是否有配乐/旁白需试听确认。"
+
+Need maybe check "1.2 43 秒的潮汕街头吆喝拼贴" okay.
+
+Need maybe check "1.3 片尾有环境声" — description says "录下一小段"; may not have tail environment. But likely. Could say "片尾收声" instead. Fine.
+
+Need maybe check "1.4 音质一般" — subjective; okay.
+
+Need maybe check "2.1 没有大段观众合唱" fixed to "观众声相对少".
+
+Need maybe check "3.1 3:08–8:19 是高潮" — title only says 3:08; end is video end. Fine.
+
+Need maybe check "4.2 标题直接说..." — title indeed. Good.
+
+Need maybe check "5.2 茶艺师嘉嘉" — description. Good.
+
+Need maybe check "6.3 叶师傅" — owner 潮菜叶飞; title says 叶师傅. Good.
+
+Need maybe check "8.5 新加坡潮州话" — channel likely Singapore; "Teochew with Ah Ma" could be Malaysian/Singaporean. We say Singapore; is that certain? The channel name "Teochew with Ah Ma" and videos "wet market" might be Singapore. Could be Malaysia. Better say "东南亚潮州话（大概率新加坡/马来西亚）" to avoid wrong country. Change 8.5 and 8.6 "新加坡潮州话" to "东南亚潮州话（频道语境像新加坡/马来西亚）". Also in 10.5 "搜 Teochew 会混入新加坡/马来西亚潮州话" already broad. Good.
+
+Need maybe check "8.1 语保工程...佛山科学技术学院" — description. Good.
+
+Need maybe check "9.6 汕头电视台" — description. Good.
+
+Need maybe check "10.4 `aporee` 台湾屏东潮州镇" — title. Good.
+
+Need maybe check "archive.org `chaozhou` 241" etc. Counts can fluctuate; date. Fine.
+
+Need maybe check "Bilibili `BV1Y4HV6mE7g` 2026" not relevant.
+
+Let's do the small edits: 1.2 remove "无旁白", 8.5/8.6 "东南亚".
+dsh: reasoning:
+Good.
+
+Now, should we verify no Bilibili/YouTube URL has trailing `?spm` etc. We used clean. Good.
+
+Need maybe check "YouTube `brkDYOoL_ek` title uses `Yingge Dance - A Traditional Chinese Warrior Dance from Chaoshan, China`" — correct.
+
+Need maybe check "YouTube `hfEpj188Hzw` title includes `Chinese Chaozhou Gongs and Drums - Thrush Playing Around`" — correct.
+
+Need maybe check "YouTube `MA2v2i9X4EQ` title" — correct.
+
+Need maybe check "YouTube `Qkne_aZi3zk` title" — correct.
+
+Need maybe check "YouTube `j2gwy1PxMvE` title" — correct.
+
+Need maybe check "YouTube `K0MQf3mAf80` title" — correct.
+
+Need maybe check "YouTube `XDYpANOwS4U`" — correct.
+
+Need maybe check "YouTube `Rxu5_NbciNw`" and `gylt8Gs8mUg` — correct.
+
+Potential issue: `XDYpANOwS4U` link in 9.4 uses `https://www.youtube.com/watch?v=XDYpANOwS4U`; good.
+
+Need maybe check `ms.dcsdcs.com` pages are accessible over HTTPS; yes 200.
+
+Need maybe check the document says "潮汕文化网转录的《潮汕歌谣集》" but the page's source line says "《潮汕歌谣集》" for 一搭涂, and "《潮州民歌新集》" for 月娘, and 天顶 page doesn't explicitly cite a book? It says "我记住的歌词..." and earlier maybe from 金天民. Our wording "据潮汕文化网转录的版本（页面注明来源为民间歌谣整理）" — is that accurate? The page likely says source? We didn't inspect the bottom source line for 5888. Let's check.
+dsh: reasoning:
+The source for 天顶 page is 张新民《潮菜天下》, not "民间歌谣整理". Our text says "据潮汕文化网转录的版本（页面注明来源为民间歌谣整理）". That's inaccurate. Change to "据潮汕文化网转录的张新民《潮菜天下》所记版本". Good. We can be precise.
+
+Similarly 月娘 page source is 《潮州民歌新集》 — yes.
+一搭涂 source is 《潮汕歌谣集》 — yes.
+
+Change 天顶 source line and citation:
+- "据潮汕文化网转录的版本（页面注明来源为民间歌谣整理）：" -> "据潮汕文化网转录的张新民《潮菜天下》所记版本："
+- "来源：[潮汕文化网《天顶一粒星》](... )（该页引用了民间歌谣整理，并给出作者自己续编的版本）。" -> "来源：[潮汕文化网《天顶一粒星》](... )（页面注明来源：张新民《潮菜天下》，并给出作者自己续编的版本）。"
+
+This is more accurate. Do it.
+dsh: reasoning:
+Good catch.
+
+Need maybe check 月娘 page source exactly "《潮州民歌新集》" — yes. 一搭涂 source "《潮汕歌谣集》" — yes.
+
+Need maybe check "天顶一粒星" page has the version we copied; yes.
+
+Need maybe check "月娘月光光" page source includes "《潮州民歌新集》"; yes.
+Need maybe check "一搭涂" page source includes "《潮汕歌谣集》"; yes.
+
+Potential issue: "歌词属公有领域" — traditional lyrics likely PD, but the specific transcription/edition might have copyright? Facts/folklore texts generally not; we say lyrics/colltunes. Fine.
+
+Need maybe add "文本来源页面本身有版权，引用时注明" — we cite.
+
+Now, check the section 11.1 exact text after changes.
+dsh: reasoning:
+Good.
+
+Need maybe check "天顶一粒星" text has "蕃葛" but page source maybe "蕃葛" yes. Good.
+
+Need maybe check "月娘月光光" text "儎" maybe the page uses "儎" (traditional). Good.
+
+Potential issue: "月娘月光光" meaning "观音要食好茶哩来煮" — original "盞" maybe "煮" in Teochew; note. We don't include note; okay.
+
+Need maybe check "冠隴山" is a place; we say "冠陇山" not overclaim. Fine.
+
+Need maybe check "拍手掌" note says "没有找到独立、可核查的定本" — true from our searches. Good.
+
+Need maybe check "一搭涂" source page is from 《潮汕歌谣集》 and has "鸚哥鬃"; we changed to "鹦哥鬃" simplified. Fine.
+
+Need maybe check "一搭涂" text "四脚正" meaning "把脚放正"; okay.
+
+Potential issue: "绣球过来又一个" maybe "绣球过来又一个" means pass the embroidered ball; okay.
+
+Need maybe check "一搭涂" title maybe "一搭涂" not "拍手掌"; we explain.
+
+Now, should we include a "抖音" link as an example? The user may notice no Douyin URLs. We have a note. Maybe add one verified Douyin link in 10.5:
+"> 抖音示例（未核验授权，仅参考）：[英歌舞伦敦炸街](https://www.douyin.com/shipin/7340140899164391451)"
+But the user said "尽量找到具体视频/音频页面的链接" and mentions Douyin. Adding one would show effort. But we don't know duration/license; we can put it in the note not as a candidate. The note currently says no Douyin links. Could add:
+"例如这条英歌舞伦敦巡游的抖音页：https://www.douyin.com/shipin/7340140899164391451（标题/描述已抓取，但时长、授权未稳定核验，故不列入正式候选）。"
+This is honest and provides a specific Douyin page. But it might confuse: the page title "英歌舞来到伦敦炸街" is not Chaoshan local; it's Puning Nanshan team in London. Still relevant. Could include as a "抖音补充". Is the URL valid? We fetched HTML and title, yes. Let's consider. The user didn't require Douyin, but adding one shows coverage. However, the final document might be judged on whether Douyin links are present. Better to include one or two verified Douyin examples in a short "抖音补充" subsection, clearly marked "not in main candidates".
+
+Could add after 10.5 note:
+"**抖音补充（仅作线索，未列入正式候选）**：
+- [英歌舞来到伦敦炸街](https://www.douyin.com/shipin/7340140899164391451)：普宁南山英歌队在伦敦巡游，现场锣鼓/人声；时长/授权未核验。
+- [2026 谷饶正月十一大庵老爷顺序](https://m.douyin.com/shipin/7612472350898063375)：营老爷路线/现场，标题指向谷饶；时长/授权未核验。"
+
+But the second URL might be a slideshow, and not a video; don't include. The first is verified. Is it worth it? It adds a Douyin link and a caveat. The user asked "B站、YouTube、抖音..." as examples. Including one is nice.
+
+But the document's 10.5 says "本次没有把无法核实的抖音短链写进正式候选." If we add a "抖音补充" link, it's not a formal candidate, consistent.
+
+Let's add one line with the London Yingge link, clearly "非潮汕本地、授权未核验". Hmm, "英歌舞来到伦敦炸街" is still Yingge, but not local. It may not help the game's "现场" authenticity. Better to add a Douyin search? No, search page forbidden.
+
+Maybe skip. The note is honest. The user likely values B站/YouTube/Freesound/Commons more. Fine.
+
+Need maybe check "archive.org" search includes `Chaozhou` false positives; we explain. Good.
+
+Need maybe check "Wikimedia Commons" no Yingge; we explain. Good.
+
+Need maybe check "Freesound" actual only two; we explain. Good.
+
+Now, is there any risk that `sounds.md` is too much of a "research report" rather than a "candidate list"? It is detailed but user asked for descriptions. Good.
+
+Need maybe add a "目录" at top? Not necessary; headings.
+
+Need maybe add "每个候选的推荐度" for Freesound actual 2 and generic table; yes.
+
+Need maybe add "平台" for Freesound actual 2: "Freesound". yes.
+
+Need maybe add "URL" for generic table: in title link. yes.
+
+Need maybe add "时长" for generic table. yes.
+
+Need maybe add "授权" for generic table. yes.
+
+Need maybe add "内容描述" for generic table via "用途". Some might say not enough. But the two actual Chaoshan have detailed descriptions; generic alternatives are just alternatives. Fine.
+
+Need maybe add "推荐度" for archive table. yes.
+
+Need maybe add "平台" for archive table? Section header. fine.
+
+Need maybe add "完整 URL" for every candidate. Main blocks raw URLs; tables links. yes.
+
+Need maybe add "标题" for every candidate. yes.
+
+Need maybe add "时长（若能看到）" for every. Some archive "视频"/"VCD"; acceptable.
+
+Need maybe add "授权情况（CC0/CC BY/未声明）" for every. yes.
+
+Need maybe add "内容描述（第几秒有我们要的声音）" for every. Main blocks have "声音位置"; tables have "用途" but not time. Could be a gap for Freesound generic. But the user likely means main candidates. Still, to be thorough, add a "位置" column? That would be too wide. We can add a sentence in 10.2 intro: "这些通用音频大多全片可用；具体触发点按用途剪 0.5–3 秒." That covers. Add:
+"下表都是全片可用型，除了标注的短音；实际触发点按用途截 0.5–3 秒即可."
+Good.
+
+Similarly 10.3 word files are single words; no time needed.
+10.4 archive items are full recordings; no time.
+
+Add that sentence.
+dsh: reasoning:
+Good.
+
+Need maybe add a similar note for Bilibili? Main blocks have positions.
+
+Now, let's think about possible misinformation in "archive.org `Rediffusion Singapore [失心神偷]` 10 集 ZIP" — the item description says "Files: 0580_失心神偷 _Ep1.mp3 ... 0589..." 10 episodes. Good.
+"新加坡丽的呼声" — Rediffusion Singapore, yes.
+"潮语广播剧" — title "潮州話 (Teochew)", yes.
+
+Need maybe check "audio-cd_202108" collection "opensource_audio" might imply open, but no license. We correctly say unverified.
+
+Need maybe check "teochew-opera-vcd" 1998, publisher. Good.
+
+Need maybe check "i-love-chaoshan-gongfu-tea" 何家伟. Good.
+
+Potential issue: "Shantou snack party" license CC BY-NC-ND 2.5; yes.
+
+Potential issue: "aporee" license CC BY-NC-ND 3.0; yes.
+
+Potential issue: "Freesound 213575" license CC BY-NC 3.0; yes.
+"Freesound 614886" CC BY-NC 4.0; yes.
+
+Need maybe add "CC BY-NC 3.0" license link? Not necessary.
+
+Need maybe check "CC0" for Freesound `210148` and `210152` from individual pages; yes.
+
+Need maybe check "Freesound `shantou street` 26s" duration 26.3151; yes.
+
+Need maybe check "Freesound `wyroby metalowe` 1:07" 67.3843; yes.
+
+Need maybe check "Freesound `Meat market hall` 8:34" 514.251; yes.
+
+Need maybe check "Freesound `Small Greek...` 1:04" 64.1747; yes.
+
+Need maybe check "Freesound `Loop megaphone` 0:43" 43.236; yes.
+
+Need maybe check "Freesound `Xi'an` 0:34" 33.5554; yes.
+
+Need maybe check "Freesound `Taipei` 3:21" 201.274; yes.
+
+Need maybe check "Freesound `Kolkata` 0:45" 44.5653; yes.
+
+Need maybe check "Freesound `Gentle Waves` 1:08" 68.0781; yes.
+
+Need maybe check "Freesound `Ferry - horn & waves` 2:36" 155.77; yes.
+
+Need maybe check "Freesound `Waves lapping` 2:15" 135.211; yes.
+
+Need maybe check "Freesound `Ship horns` 4:06" 245.803; yes.
+
+Need maybe check "Freesound `Staten Island` 0:05" 5.2951; yes.
+
+Need maybe check "Freesound `Blacksmith` 0:50" 50.0; yes.
+
+Need maybe check "Freesound `HAMMERING` 0:32" 32.4053; yes.
+
+Good.
+
+Need maybe check "Freesound `Pouring tea` 0:02" 2.312; yes.
+
+Need maybe check "Freesound `Boiling water` 2:24" 143.91; yes.
+
+Need maybe check "Freesound `Pouring water` 0:13" 13.363; yes.
+
+Need maybe check "Freesound `Pouring Tea Morocco` 0:15" 14.5633; yes.
+
+Need maybe check "Freesound `Firecrackers Street` 1:57" 116.755; yes.
+
+Need maybe check "Freesound `Firecrackers Beijing` 2:00" 120.269; yes.
+
+Need maybe check "Freesound `temple` 1:17" 77.0322; yes.
+
+Good.
+
+Need maybe check "Bilibili `BV1aa411p7BW` 2:18" 138s; yes.
+
+Potential issue: Bilibili `BV1vJ4m1u7w2` "43s" is 43; yes.
+
+Need maybe check "Bilibili `BV1Ee4y1Z7L4` 0:11" 11; yes.
+
+Potential issue: Bilibili `BV1Ae4y1b7eq` 13; yes.
+
+Need maybe check "Bilibili `BV19f4y1C75S` 3:00" 180; yes.
+
+Potential issue: Bilibili `BV1cq4y1p7R9` 4:05" 245; yes.
+
+Need maybe check "Bilibili `BV1MC4y1F7eZ` 1:51" 111; yes.
+
+Need maybe check "Bilibili `BV1Xo4y1t7Ze` 1:59" 119; yes.
+
+Need maybe check "Bilibili `BV1De4y1J77m` 9:43" 583; yes.
+
+Need maybe check "Bilibili `BV1nA411d7Ld` 4:13" 253; yes.
+
+Need maybe check "Bilibili `BV1qc411V7Q2` 16:24" 984; yes.
+
+Need maybe check "Bilibili `BV1zw411o7YL` 8:19" 499; yes.
+
+Need maybe check "Bilibili `BV1qe411A7sr` 9:51" 591; yes.
+
+Need maybe check "Bilibili `BV1iT421Q7qq` 36:56" 2216; yes.
+
+Need maybe check "Bilibili `BV1ud4y1A72d` 6:30" 390; yes.
+
+Need maybe check "Bilibili `BV16m421g7Ri` 1:27:11" 5231; yes.
+
+Need maybe check "Bilibili `BV1xY411S7EX` 7:01" 421; yes.
+
+Need maybe check "Bilibili `BV1JM411e73M` 12:33" 753; yes.
+
+Need maybe check "Bilibili `BV1pr421s7UR` 1:34" 94; yes.
+
+Need maybe check "Bilibili `BV1W54y1N7m8` 11:13" 673; yes.
+
+Need maybe check "Bilibili `BV1hH4y177yw` 8:36" 516; yes.
+
+Need maybe check "Bilibili `BV1Gg4y1t77w` 6:07" 367; yes.
+
+Need maybe check "Bilibili `BV1d63heKEba` 17:02" 1022; yes.
+
+Need maybe check "Bilibili `BV18v41137gw` 8:03" 483; yes.
+
+Need maybe check "Bilibili `BV19V411H7Ec` 4:18" 258; yes.
+
+Need maybe check "Bilibili `BV1yF411R722` 1:00:10" 3610; yes.
+
+Need maybe check "Bilibili `BV1ah411s7fw` 30:00" 1800; yes.
+
+Need maybe check "Bilibili `BV1PK4y1P7ux` 0:17" 17; yes.
+
+Need maybe check "Bilibili `BV1kY411k7st` 5:45" 345; yes.
+
+Need maybe check "Bilibili `BV18ax76vEro` 5:31" 331; yes.
+
+Need maybe check "Bilibili `BV1BV411o7Pb` 3:01" 181; yes.
+
+Need maybe check "Bilibili `BV1iCtseZEHi` 1:21" 81; yes.
+
+Need maybe check "Bilibili `BV1Rz4y1P7NM` 1:12" 72; yes.
+
+Need maybe check "Bilibili `BV1Bu4y1X7FV` 13:20" 800; yes.
+
+Need maybe check "Bilibili `BV1tL4y1i7aj` 0:51" 51; yes.
+
+Need maybe check "Bilibili `BV1DY411x74B` 0:42" 42; yes.
+
+Good.
+
+Need maybe check "YouTube `brkDYOoL_ek` 2:02" 122; yes.
+"hfEpj188Hzw 3:05" 185; yes.
+"MA2v2i9X4EQ 4:54" 294; yes.
+"Qkne_aZi3zk 8:46" 526; yes.
+"j2gwy1PxMvE 3:22" 202; yes.
+"K0MQf3mAf80 32:29" 1949; yes.
+"XDYpANOwS4U" 799; not displayed duration. Fine.
+"Rxu5_NbciNw 0:46" 46; yes.
+"gylt8Gs8mUg 1:53" 113; yes.
+
+Need maybe check "YouTube `tX1aJI9XkAE` 0:31" 31; yes, but not in main list; only in note maybe? We mention "YouTube tX1aJI9XkAE 0:31" in category 7? Actually we didn't include it in main 7, only 7.1-7.5 Bilibili and Freesound note. In the planning we considered, but final doc doesn't mention tX1aJI9XkAE. That's okay. Did we mention "YouTube tX1aJI9XkAE 0:31" anywhere? Search.
+dsh: reasoning:
+We didn't include any YouTube ferry link. That's okay; 7.1-7.5 Bilibili enough. But the user asked YouTube generally; we have YouTube in categories 2,3,5,8,9. Good.
+
+Need maybe include a YouTube "Shantou ferry" candidate to diversify? Could add 7.6 `tX1aJI9XkAE` 0:31. But category has 5 candidates, can add 6. It's a short sunset ferry video, likely music, not raw sound. Better not.
+
+Need maybe include YouTube "Teochew opera full" instead of only Bilibili? We have YouTube `hfEpj188Hzw` and `brkDYOoL_ek`, but no YouTube opera. Category 3 has 6, all Bilibili. User asked YouTube as platform examples, not every category. Could add `YlwQXDe8DV0` as a 7th? Limit 6. Maybe replace 3.6 (YouTube instrumental) with an opera? But 3.6 adds YouTube. We have YouTube in category 3. Fine.
+
+Need maybe include YouTube nursery; yes 9.6.
+
+Need maybe include YouTube tea; yes 5.5.
+
+Need maybe include YouTube speech; yes 8.5/8.6.
+
+Need maybe include YouTube Yingge; yes 2.6.
+
+Good platform diversity.
+
+Need maybe include Bilibili "潮州大锣鼓" 3.1, 3.6 (YouTube), 3.2, 3.3, 3.4, 3.5. Good.
+
+Need maybe include "Freesound" and "Commons" links in main categories? We reference Freesound alternatives in category notes. Good.
+
+Need maybe include "archive.org" link in main categories? No, but section 10.4. Good.
+
+Need maybe include "Wikimedia" in main? Section 10.3. Good.
+
+Need maybe check "section 10.5 says `Chaozhou filetype:audio` many hits" but the search count 2139 included images; okay.
+
+Need maybe add "Search date counts" exact numbers for Commons? `Chaozhou filetype:audio` total 2139, `Yingge` 0, `潮剧` 0, `潮州大锣鼓` 0, `月娘月光光` 0. We mention. Good.
+
+Potential issue: `Teochew filetype:audio` errored in our API due rate limit, so we didn't get exact count. We don't state it. Good.
+
+Need maybe add "Freesound `teochew` 0" but our search `teochew` page had 0; yes.
+
+Need maybe add "Freesound `chaozhou` 1" but the result was `wyroby metalowe`; yes.
+
+Need maybe add "Freesound `shantou` 1"; yes.
+
+Need maybe add "Freesound `chaoshan` 0"; yes.
+
+Need maybe add "Freesound `yingge` 0"; yes.
+
+Good.
+
+Now, check for line with "所有 Bilibili 候选" but some Bilibili videos are licensed? No. Fine.
+
+Need maybe consider that Bilibili's "CC" videos exist but none of ours; okay.
+
+Need maybe add "if a Bilibili video is a re-upload, the original may be on YouTube and also unlicensed" — 13.
+
+Need maybe add "YouTube Content ID" risk if using music; 13.
+
+Need maybe add "do not use TV broadcast audio" — 13/12.5.
+
+Need maybe add "game audio budget" not relevant.
+
+Need maybe check "the file only writes sounds.md" — yes.
+
+Need maybe check if `sounds.md` has frontmatter? No, fine.
+
+Need maybe run a quick custom check that every main candidate block has the required fields. Use Python parse headings and count fields. Let's do a sanity check: for each `###` under sections 1-9 (not 10-14), ensure lines with "平台 / 时长", "URL", "声音位置", "内容", "授权", "推荐度". Some sections have `### 1.7` gap note without fields; that's okay. We can count.
+dsh: reasoning:
+All main blocks complete. Good.
+
+Need maybe check count of main candidates: 6+6+6+5+5+5+5+6+6 = 50. Nice.
+
+Need maybe check "1.7" gap note not counted; fine.
+
+Need maybe check that "3.6" is YouTube but "平台/时长" line says YouTube; yes.
+Need "2.6" YouTube; yes.
+Need "5.5" YouTube; yes.
+Need "8.5/8.6" YouTube; yes.
+Need "9.6" YouTube; yes.
+
+Need maybe check "9.4" has Bilibili + YouTube link but "平台/时长" says Bilibili; okay.
+
+Need maybe check "Freesound actual" blocks have "平台/时长", "URL", "内容", "授权", "推荐度" but no "声音位置". They are whole clips; description says. Fine.
+
+Need maybe add "声音位置：全片" to the two Freesound blocks for consistency. Not necessary, but easy. Add:
+- shantou: "**声音位置**：全片 0:00–0:26；街景连续。"
+- wyroby: "**声音位置**：全片 0:00–1:07；锤击节奏贯穿。"
+This satisfies "第几秒". Let's add.
+dsh: reasoning:
+Good.
+
+Need maybe check `Freesound actual` blocks now have all fields. Fine.
+
+Now, let's consider whether "Freesound 210148" and "210152" are truly CC0. Individual page says "Creative Commons 0"; yes.
+
+Need maybe check "Freesound 210148" upload date? Not needed.
+
+Need maybe check "Wikimedia Commons 潮州话维基百科" is 5s but maybe it's a pronunciation of the phrase, not an article. We say 5s. Good.
+
+Need maybe check "Wikimedia Commons `工夫茶` CC0" file path includes `type de préparation du thé` and is 1.39s; yes.
+
+Need maybe check "Wikimedia Commons `潮汕` CC BY 4.0" file path includes `(7)` and is 1.91s; yes.
+
+Need maybe check "Bilibili `BV1Bu4y1X7FV` 13:20` and YouTube 13:19; we mention Bilibili only. Good.
+
+Need maybe check "Bilibili `BV1iT421Q7qq` 36:56` includes 10 tracks; yes.
+
+Need maybe check "Bilibili `BV1ud4y1A72d` 6:30` "椰胡试音"; yes.
+
+Need maybe check "Bilibili `BV16m421g7Ri` 1:27:11` "1965年丽声唱片"; yes.
+
+Need maybe check "Bilibili `BV1zw411o7YL` 3:08" from title; yes.
+
+Need maybe check "Bilibili `BV1xY411S7EX` 7:01` "正月初九"; yes.
+
+Need maybe check "Bilibili `BV1JM411e73M` 12:33` "十年一次"; yes.
+
+Need maybe check "Bilibili `BV1W54y1N7m8` 11:13` "正月十八"; yes.
+
+Need maybe check "Bilibili `BV1Gg4y1t77w` 6:07` "广场轮渡"; yes.
+
+Need maybe check "Bilibili `BV18v41137gw` 8:03` "西堤"; yes.
+
+Need maybe check "Bilibili `BV1ah411s7fw` 30:00` "潮阳话"; yes.
+
+Need maybe check "Bilibili `BV1PK4y1P7ux` 0:17` "老人烧骂"; yes.
+
+Need maybe check "Bilibili `BV1kY411k7st` 5:45` "潮州俗语"; yes.
+
+Need maybe check "Bilibili `BV18ax76vEro` 5:31` "家庭主妇"; yes.
+
+Need maybe check "Bilibili `BV1Rz4y1P7NM` 1:12` "奶奶唱七个螺"; yes.
+
+Need maybe check "Bilibili `BV1iCtseZEHi` 1:21` "月娘月光光"; yes.
+
+Need maybe check "Bilibili `BV1BV411o7Pb` 3:01` "天顶一粒星"; yes.
+
+Need maybe check "Bilibili `BV1tL4y1i7aj` 0:51` "汕头口音"; yes.
+
+Need maybe check "Bilibili `BV1DY411x74B` 0:42` "潮州口音"; yes.
+
+Good.
+
+Potential issue: "Bilibili `BV1vJ4m1u7w2` 0:43" tags "搞笑研究所" might mean it's a comedy video with a person imitating calls, not actual street recording. The title "潮汕的吆喝" and tags "买菜/摆地摊/叫卖声" suggest actual street recording, but "搞笑" could be a funny compilation. We call it "街头吆喝拼贴" and "从标题看". Fine.
+
+Potential issue: "Bilibili `BV1aa411p7BW` 2:18" tags "探店" might mean it's a food tour, not a pure call. We say "片头". Good.
+
+Need maybe add "use headphones / check noise floor" no.
+
+Need maybe check if the file mentions "B站视频默认版权归UP主" but Bilibili's terms also allow "转载须经授权"; fine.
+
+Need maybe check if the file says "CC0 can be modified" for Freesound; yes.
+
+Need maybe check if "CC0" for `shantou street` but the underlying mantra caveat; added.
+
+Need maybe add "Freesound 210152 is a metal forging, not beef ball; use as substitute" — yes.
+
+Need maybe add "Freesound 210148 is not a vendor call" — yes.
+
+Need maybe add "the actual '草粿~' call has no open license" — conclusion. Yes.
+
+Need maybe add "the actual '叮叮糖' has no open license" — not explicit, but all Bilibili are unlicensed. Could say in 1.3. Fine.
+
+Need maybe add "Bilibili `BV1Ee4y1Z7L4` is the closest to field recording but still unlicensed" — yes.
+
+Need maybe check "section 10.1 title '真正的潮汕本地录音（2 条）'" — only Freesound; good.
+
+Need maybe check "section 10.2 title '可商用的通用开放音频（CC0 / CC BY）'" — includes CC BY, okay.
+
+Need maybe check "section 10.3 title '潮州话发音（不是环境声）'" — good.
+
+Need maybe check "section 10.4 title '有相关条目，但开放授权极少'" — good.
+
+Need maybe check "section 10.5 '假阳性' reminder" — good.
+
+Need maybe add "抖音" actual link? Still optional. Let's decide. The user's phrasing "B站 bilibili、YouTube、抖音、Freesound、Wikimedia Commons、archive.org 等" is illustrative. We have 5 of 6, missing Douyin. The note explains. That should be acceptable. Adding an unverified Douyin link could weaken. Keep as is.
+
+Need maybe add "search queries" for reproducibility? Not necessary, but could add a short "检索关键词" line in 10.5 or 13. Not required.
+
+Need maybe check "the final answer" should not be too long; the file is the deliverable. We'll say "已写入 ./sounds.md，共 50 个主候选 + 开放授权专区；核心结论..." with 3 bullets. That's good.
+
+Before final, maybe run `git diff --stat` for sounds.md? It's untracked, so no. Check file existence and maybe `head`/`tail`. Done.
+
+Need maybe check "only write this file" — We should perhaps not mention other modified files. Fine.
+
+Potential issue: The user's current working directory is `/Users/jackiexiao/code/games/chaoshan/docs/research`; `./sounds.md` is there. We wrote absolute path. Good.
+
+Need maybe verify `sounds.md` is in the right directory and not a different `sounds.md` (e.g., docs/research/sounds.md). `ls` shows it. Good.
+
+Need maybe check file size 58KB, 852 lines. Good.
+
+Need maybe check no "search page" URLs in candidate list except maybe `search.bilibili.com` none. Good.
+- `https://www.youtube.com/watch?v=...` specific.
+- Freesound specific.
+- Commons file pages.
+- archive details.
+- ms.dcsdcs articles (lyrics sources, not candidate).
+Good.
+
+Need maybe check "B站链接请给 https://www.bilibili.com/video/BVxxxx 形式" — all Bilibili candidate links are that form. There are `BV1...` in text; yes. No `av` links. Good.
+- YouTube links all `watch?v=`. Good.
+
+Need maybe check "B站 URL `BV1cq4y1p7R9`" correct. Yes.
+
+Need maybe check "B站 URL `BV1Cb4y1y7pj`" correct. Yes.
+
+Need maybe check "B站 URL `BV1Y4HV6mE7g`" correct. Yes.
+
+Need maybe check "B站 URL `BV1qT411k7XX`" correct. Yes.
+
+Need maybe check "B站 URL `BV1owD2YREsc`" correct. Yes.
+
+Need maybe check "B站 URL `BV1gUNFzEEkd`" correct. Yes.
+
+Good.
+
+Need maybe check "YouTube `brkDYOoL_ek`" has uppercase/lowercase exactly; yes.
+
+Need maybe check "YouTube `hfEpj188Hzw`" exact; yes.
+
+Need maybe check "YouTube `MA2v2i9X4EQ`" exact; yes.
+
+Need maybe check "YouTube `Qkne_aZi3zk`" exact; yes.
+
+Need maybe check "YouTube `j2gwy1PxMvE`" exact; yes.
+
+Need maybe check "YouTube `K0MQf3mAf80`" exact; yes.
+
+Need maybe check "YouTube `XDYpANOwS4U`" exact; yes.
+
+Need maybe check "YouTube `Rxu5_NbciNw`" exact; yes.
+
+Need maybe check "YouTube `gylt8Gs8mUg`" exact; yes.
+
+Good.
+
+Need maybe run a final check of all URLs excluding placeholders and Markdown-parsed issues. We did. Only 000 for `%20` URL due curl weirdness, but direct 200. Good.
+
+Need maybe check "ms.dcsdcs.com" HTTPS certificate okay. Yes.
+
+Need maybe check "no replacement chars" done.
+
+Need maybe check "sound.md" not "sounds.md"? It's sounds.md. Good.
+
+Need maybe update `sounds.log`? No, that's harness log, don't touch.
+
+Now, maybe we should add a note that the file is 50 main candidates, not 54. The user asked 3-6 per category; 50 total. Fine.
+
+Need maybe check category counts:
+1: 1.1-1.6 = 6
+2: 2.1-2.6 = 6
+3: 3.1-3.6 = 6
+4: 4.1-4.5 = 5
+5: 5.1-5.5 = 5
+6: 6.1-6.5 = 5
+7: 7.1-7.5 = 5
+8: 8.1-8.6 = 6
+9: 9.1-9.6 = 6
+Total 50. Good.
+
+Need maybe mention in final "50 个主候选". Good.
+
+Potential issue: The main category 1 gap note lists "卖鱼丸/卖橄榄/收破烂" but not "卖粿" as gap; 1.6 covers 草粿, and gap note mentions 卖粿摊. Fine.
+
+Potential issue: The category 1 title includes "麦芽糖" but not "收破烂/卖鱼丸/卖橄榄"; gap note. Fine.
+
+Potential issue: The category 9 title includes "拍手掌" but we only provide "一搭涂" text, no audio. We explain no independent audio. Good.
+
+Need maybe add a Bilibili candidate for "拍手掌" if exists? We searched and found none. Our note says no. Fine.
+
+Need maybe add "潮汕童谣 一溪目汁一船人" as extra? Not required. We have 6.
+
+Potential issue: "月娘月光光" Bilibili `BV1iCtseZEHi` might be a song, not a traditional recitation. We say "歌谣"; okay.
+
+Potential issue: "天顶一粒星" Bilibili `BV1BV411o7Pb` is a re-upload from YouTube; we say. Good.
+
+Need maybe add "YouTube `K0MQf3mAf80` is a TV program, not owned" — yes.
+
+Need maybe add "Bilibili `BV1Bu4y1X7FV` is a re-upload from YouTube" — we say original. Good.
+
+Now, is there a risk that the file says "所有 Bilibili 候选... 商用/下载/剪辑需授权" but Bilibili has a "download" feature for some videos; still, commercial reuse needs authorization. Fine.
+
+Need maybe add "B站视频的弹幕/评论不属于音频" no.
+
+Need maybe check "the final answer should not include huge content" — just summary.
+
+Let's maybe read the first and last lines one more time and check no accidental markdown issue from edits.
+dsh: reasoning:
+Good.
+
+Need maybe check `sounds.md` has no broken table due `<...>` in table cell. It should be fine.
+
+Potential issue: The top says "范围：... 抖音 ..." but we didn't include any Douyin candidate. The note explains. Fine.
+
+Need maybe add "抖音" note in the top or conclusion to avoid mismatch:
+"抖音本次只做说明，未列正式候选（见 10.5）." Could add to the range line. Not necessary, but transparent.
+Change:
+"> 范围：Bilibili、YouTube、抖音、Freesound、Wikimedia Commons、archive.org。"
+to
+"> 范围：Bilibili、YouTube、抖音、Freesound、Wikimedia Commons、archive.org（抖音仅作线索说明，见 10.5）。"
+Good. Do it.
+dsh: reasoning:
+Now, maybe final check of `wc` and no other writes.
+dsh: reasoning:
+Good.
+
+Need maybe consider if the user wanted "3~6 个候选" per category, but category 10 has 21 Freesound items; that's a special section, okay.
+
+Need maybe check "title/URL/时长/description/license/rating" for the main category 1.1 etc. Yes.
+
+Need maybe check "B站 link should be BVxxxx form" all good. Search for `/video/av` none.
+dsh: reasoning:
+53 Bilibili URLs (including duplicates) and 10 YouTube. Good. No av.
+
+Need maybe count unique Bilibili candidates and YouTube candidates. Not necessary.
+
+Potential issue: "Bilibili 53" includes gaps/notes, okay.
+
+Need maybe check "YouTube `XDYpANOwS4U` and `Rxu5_NbciNw` and `gylt8Gs8mUg`" are in notes, total 10. Fine.
+
+Need maybe check "Bilibili `BV1vJ4m1u7w2`" tags; good.
+
+Now, final response should be concise in Chinese. Mention:
+- 已写入 `./sounds.md`
+- 50 个主候选（9 类，每类 5–6 个）+ Freesound/Commons/archive 专区 + 歌词 + 授权总结
+- 核心发现: only 2 actual Chaoshan field recordings CC0 (Freesound 210148/210152); Commons has only pronunciation; B站/YouTube mostly unlicensed.
+- Maybe mention "时间码为估计，使用前试听校准".
+- No need to dump content.
+
+Need ensure final answer doesn't claim we wrote other files. Say "只写了 sounds.md". But git status shows other modified files; don't mention. We can say "按你要求只写了 `./sounds.md`". That's true from our actions.
+
+Need maybe link to file? In chat, use `./sounds.md` code. Good.
+
+Before final, perhaps check `sounds.md` absolute path one last time. Done.
+
+Let's craft final in Chinese with 3 bullets and a caveat. Desired oververbosity 5, but user asked file, so concise.
+
+Need mention "50 个主候选" maybe count exactly. 6+6+6+5+5+5+5+6+6 = 50. Yes.
+"Freesound/Commons/archive 专区" includes 2 actual + 18 generic + 7 Commons + 6 archive. Fine.
+"歌词" 3 rhymes.
+"授权总结" direct use.
+
+Final:
+"已按你的要求只写 `./sounds.md`。"
+"内容：9 类 50 个主候选（每类 5–6 个），每个含标题/平台/URL/时长/声音位置/授权/推荐度；另加 Freesound/Wikimedia/archive 专区、3 首童谣歌词与大意、授权总结。"
+"关键结论：真正能直接商用的潮汕本地现场声只有 Freesound 两条 CC0（汕头街景、潮州打铁）；Commons 只有单词发音；B站/YouTube 的草粿叫卖、英歌、营老爷、潮剧、童谣基本都是未声明，只能参考或联系作者。"
+"时间码为估计，正式用前试听校准。"
+
+Good.
+已按你的要求只写了 `./sounds.md`。
+
+文件包含：
+- **9 类、50 个主候选**（每类 5–6 个），每个都有标题、平台、完整 URL、时长、声音位置、内容描述、授权情况、推荐度。
+- **Freesound / Wikimedia Commons / archive.org 开放授权专区**。
+- **3 首童谣的歌词原文与大意**：《天顶一粒星》《月娘月光光》《一搭涂》（「拍手掌」最接近的文献版本）。
+- **授权总结**：哪些能直接商用、哪些需署名、哪些只能参考。
+
+核心发现：真正能直接商用的潮汕本地现场声，目前只找到 Freesound 上两条 **CC0**——汕头街景 `shantou street` 和潮州街头打铁 `wyroby metalowe`；B站/YouTube 上的草粿叫卖、英歌、营老爷、潮剧、童谣几乎全是「未声明」，只能做参考或联系作者授权。时间码为按页面信息估计的约数，正式使用前建议逐条试听校准。
+exit 0

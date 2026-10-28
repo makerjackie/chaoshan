@@ -2,7 +2,7 @@
 
 > 检索日期：2026-10-28  
 > 目标：为「潮汕小星球」找**真实、可追溯、能合法使用**的声音来源，不是直接搬用视频音轨。  
-> 范围：Bilibili、YouTube、抖音、Freesound、Wikimedia Commons、archive.org。  
+> 范围：Bilibili、YouTube、抖音、Freesound、Wikimedia Commons、archive.org（抖音仅作线索说明，见 10.5）。  
 > 说明：本清单只列**具体视频/音频页**，不列搜索结果页。B站统一为 `https://www.bilibili.com/video/BV...`，YouTube 统一为 `https://www.youtube.com/watch?v=...`。  
 > 时间码：标「全片」表示整段都有；标「片头」表示开头约 10–40 秒；其余为按标题、简介和片头结构估计的**约数**，正式使用前请以 0.5–1 秒精度试听校准。  
 > 推荐度：★★★★★ 原声真实、密度高、容易剪；★★★★☆ 有少量访谈/音乐，需要挑段；★★★☆☆ 只有片段或环境声；★★☆☆☆ 广告/非潮汕/授权风险高，仅作参考。
@@ -49,7 +49,7 @@
 
 - **平台 / 时长**：Bilibili · 0:43 · UP主：爱吃朝天椒的喵酱
 - **URL**：https://www.bilibili.com/video/BV1vJ4m1u7w2
-- **声音位置**：全片 0:00–0:43，多段吆喝串烧，无旁白。
+- **声音位置**：全片 0:00–0:43，多段吆喝串烧；是否有配乐/旁白需试听确认。
 - **内容**：43 秒的潮汕街头吆喝拼贴。从标题看是潮汕街头多种吆喝，可能包含草粿、豆花及其他摊贩；具体条目需试听确认。声景密度高，适合做「叫卖组」或街头环境层，也可以从中找单独一句做采样参考。
 - **授权**：未声明（B站投稿）。
 - **推荐度**：★★★★★
@@ -468,7 +468,7 @@
 - **平台 / 时长**：YouTube · 8:46 · 频道：Teochew with Ah Ma
 - **URL**：https://www.youtube.com/watch?v=Qkne_aZi3zk
 - **声音位置**：全片 0:00–8:46。
-- **内容**：奶奶用潮州话讲故事，老人声自然、语速慢。注意：频道是新加坡潮州话，不是潮汕本地口音；适合做「阿嬷讲话」的节奏/语气参考。
+- **内容**：奶奶用潮州话讲故事，老人声自然、语速慢。注意：频道是东南亚潮州话（语境像新加坡/马来西亚），不是潮汕本地口音；适合做「阿嬷讲话」的节奏/语气参考。
 - **授权**：未声明（YouTube 标准授权）。
 - **推荐度**：★★★★☆
 
@@ -477,7 +477,7 @@
 - **平台 / 时长**：YouTube · 3:22 · 频道：Teochew with Ah Ma
 - **URL**：https://www.youtube.com/watch?v=j2gwy1PxMvE
 - **声音位置**：全片 0:00–3:22。
-- **内容**：奶奶逛湿市场，环境+对话。适合做市场/家庭底噪，同样是新加坡潮州话。
+- **内容**：奶奶逛湿市场，环境+对话。适合做市场/家庭底噪，同样是东南亚潮州话。
 - **授权**：未声明（YouTube 标准授权）。
 - **推荐度**：★★★☆☆
 
@@ -553,7 +553,8 @@
 
 - **平台 / 时长**：Freesound · 0:26
 - **URL**：https://freesound.org/people/pcfstnk/sounds/210148/
-- **内容**：作者描述为「street noise in southern chinese shantou town. a beggar cart playing a mantra.」——汕头街头环境声，里面有乞讨车播放的经咒。不是叫卖，但这是**真实汕头街头**，适合做底噪。
+- **声音位置**：全片 0:00–0:26；街景连续，无段落切换。
+- **内容**：作者描述为「street noise in southern chinese shantou town. a beggar cart playing a mantra.」——汕头街头环境声，里面有乞讨车播放的经咒。不是叫卖，但这是**真实汕头街头**，适合做底噪。注意：那段经咒是第三方播放的录音，严格说可能涉及原录音权利；如在意，建议只取街景/人声部分，或做滤波避开旋律。
 - **授权**：**CC0**（可商用、可修改、无需署名）。
 - **推荐度**：★★★★★
 
@@ -561,6 +562,7 @@
 
 - **平台 / 时长**：Freesound · 1:07
 - **URL**：https://freesound.org/people/pcfstnk/sounds/210152/
+- **声音位置**：全片 0:00–1:07；锤击节奏贯穿。
 - **内容**：作者描述为「forging metalware with means of hammer in the sidestreet of southern chinese chaozhou」——潮州小巷里用锤子打制金属器皿。铁锤节奏干净，适合降调/加肉声做「打牛肉丸」，也可做铁匠/市集环境。
 - **授权**：**CC0**。
 - **推荐度**：★★★★★
@@ -568,6 +570,8 @@
 > 这两条是本次检索里最有价值的「真潮汕 + 开放授权」组合。它们不是叫卖，但可以做底层真实声，再叠原创人声/拟音。
 
 ### 10.2 Freesound：可商用的通用开放音频（CC0 / CC BY）
+
+下表都是「全片可用」型素材；实际触发点按用途截 0.5–3 秒即可，短音（如 0:02、0:05）适合做单击/UI。
 
 | 用途 | 声音 | 时长 | 授权 | 推荐 |
 |---|---|---|---|---|
@@ -606,8 +610,8 @@
 | [孥囝（nou1 gian2）](https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_nou1_gian2.ogg) | 潮州话「孩子」 | 0:01 | CC BY-SA 4.0 | ★★★☆☆ |
 | [潮州（dio5 ziu1）](https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_dio5_ziu1.ogg) | 潮州话「潮州」 | 0:01 | CC BY-SA 4.0 | ★★★☆☆ |
 | [食暝昏（ziah8 mên5 hng1）](https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_ziah8_m%C3%AAn5_hng1.ogg) | 潮州话「吃晚饭」 | 0:01 | CC BY-SA 4.0 | ★★★★☆ |
-| [工夫茶（gang1 hu1 de5）](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_%E5%B7%A5%E5%A4%AB%E8%8C%B6_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav) | 潮州话「工夫茶」 | 0:01 | **CC0** | ★★★★☆ |
-| [潮汕（dio5 suan1）](https://commons.wikimedia.org/wiki/File:LL-Q36759-Ah_Mean_(Kitkatmaw)-dio5(7)_suan1_%E6%BD%AE%E6%B1%95_-dans_la_r%C3%A9gion_de_Chaoshan-Teoswa-.wav) | 潮州话「潮汕」 | 0:02 | CC BY 4.0 | ★★★☆☆ |
+| [工夫茶（gang1 hu1 de5）](<https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_%E5%B7%A5%E5%A4%AB%E8%8C%B6_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav>) | 潮州话「工夫茶」 | 0:01 | **CC0** | ★★★★☆ |
+| [潮汕（dio5 suan1）](<https://commons.wikimedia.org/wiki/File:LL-Q36759-Ah_Mean_(Kitkatmaw)-dio5(7)_suan1_%E6%BD%AE%E6%B1%95_-dans_la_r%C3%A9gion_de_Chaoshan-Teoswa-.wav>) | 潮州话「潮汕」 | 0:02 | CC BY 4.0 | ★★★☆☆ |
 
 > 这些是「单词发音」，不是自然对话。适合做游戏里的语音校准/彩蛋，不适合当街头环境声。CC BY-SA 的文件要谨慎：如果剪辑/变调后分发，可能触发相同方式共享。
 
@@ -639,7 +643,7 @@
 
 ### 11.1 《天顶一粒星》
 
-据潮汕文化网转录的版本（页面注明来源为民间歌谣整理）：
+据潮汕文化网转录的张新民《潮菜天下》所记版本：
 
 > 天顶一粒星，  
 > 地下开书斋。  
@@ -663,7 +667,7 @@
 
 **异文**：各地版本差异很大，「蕃葛」也常写作「番薯」，「老爹」也作「阿爹」；孩子要的东西和结尾的器物名会变。很多老人唱到这里还会继续即兴编下去。
 
-**来源**：[潮汕文化网《天顶一粒星》](https://ms.dcsdcs.com/5888.html)（该页引用了民间歌谣整理，并给出作者自己续编的版本）。
+**来源**：[潮汕文化网《天顶一粒星》](https://ms.dcsdcs.com/5888.html)（页面注明来源：张新民《潮菜天下》，并给出作者自己续编的版本）。
 
 ### 11.2 《月娘月光光》
 
@@ -746,7 +750,7 @@
 **Wikimedia Commons（2 条）**
 
 - [潮州话「维基百科，自由的百科全书」](https://commons.wikimedia.org/wiki/File:Zh,_nan,_czhu,_Chaozhou_Dialect,_%E7%BB%B4%E5%9F%BA%E7%99%BE%E7%A7%91,_%E8%87%AA%E7%94%B1%E7%9A%84%E7%99%BE%E7%A7%91%E5%85%A8%E4%B9%A6.ogg)（CC0，0:05）
-- [工夫茶（gang1 hu1 de5）](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_%E5%B7%A5%E5%A4%AB%E8%8C%B6_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav)（CC0，0:01）
+- [工夫茶（gang1 hu1 de5）](<https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_%E5%B7%A5%E5%A4%AB%E8%8C%B6_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav>)（CC0，0:01）
 
 > CC0 不要求署名，但建议仍在游戏 credits 里写「Freesound / 作者名」，这是行业礼貌，也方便以后换素材。
 
@@ -762,7 +766,7 @@
 
 **Wikimedia Commons**
 
-- [潮汕（dio5 suan1）](https://commons.wikimedia.org/wiki/File:LL-Q36759-Ah_Mean_(Kitkatmaw)-dio5(7)_suan1_%E6%BD%AE%E6%B1%95_-dans_la_r%C3%A9gion_de_Chaoshan-Teoswa-.wav)（CC BY 4.0，0:02）
+- [潮汕（dio5 suan1）](<https://commons.wikimedia.org/wiki/File:LL-Q36759-Ah_Mean_(Kitkatmaw)-dio5(7)_suan1_%E6%BD%AE%E6%B1%95_-dans_la_r%C3%A9gion_de_Chaoshan-Teoswa-.wav>)（CC BY 4.0，0:02）
 
 > CC BY 4.0 的要求：署名作者、给出许可证链接、说明是否修改。游戏 credits 里建议写：`“Title” by Author, licensed under CC BY 4.0, source URL; edited (pitch/time-stretch) for this game.`
 
