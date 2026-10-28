@@ -159,7 +159,8 @@ function buildBridge(ctx: Ctx): void {
   }
 
   // parade station 4: the north bridgehead, the troupe lining up up the road
-  const head = at(PIER_OUT + 1.4);
+  // far enough up the road that the camera and the two files of dancers stand clear of the pavilion roof
+  const head = at(PIER_OUT + 3.4);
   b.spots.st_bridge = { position: head.clone().multiplyScalar(terrainHeight(head)), normal: head.clone(), forward: sphereTangent(head, north) };
 }
 
