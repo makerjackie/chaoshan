@@ -198,7 +198,7 @@ export function buildFanke(ctx: Ctx): void {
     placeModel(ctx, 'stonelion', lk, { height: 0.75, yaw: s * 0.15, collider: [0.45, 0.8, 0.5], fallback: kk => lionSmall(kk, s) });
   }
   b.npcs.fanke = house.anchor(0.0, 0.16, 0.38, 0, 1);
-  b.emitter('tune', house.p(0, 1.2, -0.6), { tune: 'ballad', reach: 7, cycle: [40, 50] });
+  // the old radio on the veranda plays Chaozhou zheng (a 'clip' emitter, see world/sounds.ts)
 }
 
 /** A small granite lion on a plinth (fallback until the Hunyuan model loads). */
