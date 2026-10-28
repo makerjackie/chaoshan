@@ -50,7 +50,8 @@ export function buildLaocuo(ctx: Ctx): void {
     end.c.box(0.75, 1.9, 0.7, 0, 0.95, 0);
   }
   house.c.block(-2.3, -0.6, -3.45, 2.3, 2.6, -2.8);
-  b.spawn = spotAt(0, 0.95, 0, 1);
+  // spawn facing the house: the follow camera starts in the yard with granny's house behind you, not over her roof
+  b.spawn = spotAt(0, 1.7, 0, -1);
   b.spots.home_door = spotAt(0, 0.55, 0, 1);
   b.npcs.mom = spotAt(0.55, 0.42, -0.3, 1);
   kumquatPot(at(-1.35, 0.32), r, 1.05);

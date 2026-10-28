@@ -5,6 +5,7 @@
 // Steps: wait:<ms> | key:<keys+joined>:<ms> | hold:<keys> | release:<keys> | tap:<key> | shot:<name> | eval:<js> | teleport:<lat>,<lon>[,<faceLat>,<faceLon>]
 //        recruit:<friendId> | day:<0..1> | orbit:<dx>,<dy> | zoom:<delta> | state
 //        view:<lat>,<lon>,<bearing>,<dist>,<elev> (frozen survey camera, degrees)
+// Options: --save <story-save.json> starts from that save (see scripts/saves/).
 //        drag:<dx>,<dy> | clickat:<x>,<y> | tapat:<x>,<y> | wheel:<dy> | click:<text> | touchdrag:<dx>,<dy> | pinch:<factor>
 // Debug helpers (teleport/complete) are for visual checks only, never gameplay evidence.
 import { chromium } from 'playwright';
@@ -23,7 +24,10 @@ await mkdir(out, { recursive: true });
 
 const browser = await chromium.launch({ headless: !flag('headed'), args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: flag('mobile'), isMobile: flag('mobile') });
-if (!flag('keep-save')) await context.addInitScript(language => { if (!sessionStorage.getItem('__shotInit')) { localStorage.clear(); localStorage.setItem('chaoshan:language:v1', language); sessionStorage.setItem('__shotInit', '1'); } }, lang);
+// --save <json file>: start from this story save (e.g. at the parade) instead of a fresh game
+const saveFile = option('save', '');
+const saveJson = saveFile ? (await import('node:fs')).readFileSync(saveFile, 'utf8') : '';
+if (!flag('keep-save')) await context.addInitScript(([language, save]) => { if (!sessionStorage.getItem('__shotInit')) { localStorage.clear(); localStorage.setItem('chaoshan:language:v1', language); if (save) localStorage.setItem('chaoshan:story:v1', save); sessionStorage.setItem('__shotInit', '1'); } }, [lang, saveJson]);
 const page = await context.newPage();
 const logs = [];
 page.on('console', message => { if (['error', 'warning'].includes(message.type())) logs.push(`${message.type()}: ${message.text()}`); });

@@ -12,6 +12,7 @@ import { createResidents, updateResidents } from './residents';
 import { groundRadius } from './residents/ground';
 import { createEnvironmentFx } from './fx';
 import { createFireworks } from './fx/fireworks';
+import { createProcession } from './procession';
 import { GameUI, snapshotCanvas } from './ui';
 import { Bubbles, type BubbleStyle } from './ui/bubbles';
 import { composeEssay, savePostcard, STAMP_TEXT } from './ui/postcard';
@@ -140,6 +141,8 @@ async function boot() {
   residentList.forEach(resident => scene.add(resident.group));
   const residents = new Map<NpcId, Resident>(residentList.map(resident => [resident.id, resident]));
   const gang = new Gang();
+  const procession = createProcession(gang);
+  scene.add(procession.group);
   const progress = new StoryProgress();
   const journey = new JourneyPersistence();
   setPlayerNames(progress.nickname, progress.fullname);
@@ -749,6 +752,7 @@ async function boot() {
       }
       if (player.grounded) gang.record(player.position, player.normal);
       gang.update(dt, (normal, near) => groundRadius(world, normal, near));
+      procession.update(dt, time, director.phase === 'parade', player.speed, (normal, near) => groundRadius(world, normal, near));
       if (cinematic.active) cinematic.update(dt, camera);
       else if (wardrobeView) wardrobeCamera(dt);
       else follow.update(dt, player, world);

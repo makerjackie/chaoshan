@@ -78,6 +78,18 @@ function loadGeometry(name: string): Promise<BufferGeometry | null> {
   return pending;
 }
 
+/** A standalone mesh of model `name`, `height` units tall (null if the file is missing). */
+export async function loadModelMesh(name: string, height: number): Promise<Mesh | null> {
+  if (typeof window === 'undefined') return null;
+  material ??= createToonMaterial({ vertexColors: true, name: 'HyModel' });
+  const geometry = await loadGeometry(name);
+  if (!geometry) return null;
+  const mesh = new Mesh(geometry, material);
+  mesh.scale.setScalar(height);
+  mesh.castShadow = true;
+  return mesh;
+}
+
 /** Fetch every placed model once and swap it in (fire and forget after the world is built). */
 export function loadModels(): void {
   if (typeof window === 'undefined') return;

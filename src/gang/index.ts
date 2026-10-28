@@ -78,6 +78,11 @@ export class Gang {
     this.sample(LEAD_GAP + index * GAP, out, outN);
   }
 
+  /** A point on the trail `extra` units behind the last follower's slot (the parade's sedan). */
+  behind(extra: number, out: Vector3, outN: Vector3): void {
+    this.sample(LEAD_GAP + Math.max(0, this.members.length - 1) * GAP + extra, out, outN);
+  }
+
   /** A friend comes down: they run to the end of the line. */
   join(id: FriendId, resident: Resident): void {
     if (this.has(id)) return;
