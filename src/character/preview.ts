@@ -7,6 +7,7 @@ import { createToonMaterial, PALETTE, toonShared } from '../art/toon';
 import { revival } from '../art/revival';
 import type { Character, CharacterPose } from '../contracts';
 import type { NpcId } from '../chapter/data';
+import { setCostume } from './costume';
 
 /** Dev-only character gallery (character-preview.html). Drives characters with
  * deterministic fixed-step updates so screenshots are repeatable:
@@ -100,6 +101,10 @@ async function boot() {
       }
     },
     cam: placeCamera,
+    /** Put the yingge costume on (or off) for these ids (all when omitted). */
+    costume(on: boolean, ids?: string[]) {
+      for (const [id, entry] of entries) if (!ids || ids.includes(id)) setCostume(entry.character, on);
+    },
     revive(on: boolean) {
       revival.reset();
       if (on) revival.addWave(new Vector3(0, BASE_Y, 0), 60, { instant: true });

@@ -123,6 +123,9 @@ export const TOPS = {
   greenPolo: { kind: 'polo', color: '#3f6e4a', sleeve: 'short', trim: '#2f553a' },
   redTrack: { kind: 'jacket', color: '#c8463e', sleeve: 'long', trim: '#f2efe6', collar: 'mandarin', stripes: undefined, open: '#f7f4ec' },
   floralDress: { kind: 'dress', color: '#f2a7b8', sleeve: 'short', trim: '#fff6f0', skirt: { length: 0.2, flare: 0.07 }, flowers: { petal: '#fff6f0', center: '#f6c244' } },
+  // home for the new year: a city kid's light hoodie, and Grandma's red padded jacket
+  hoodie: { kind: 'longsleeve', color: '#d6dde3', sleeve: 'long', collar: 'round', trim: '#b8c4cf', bands: [[-0.03, 0.06, '#b8c4cf']] },
+  paddedRed: { kind: 'jacket', color: '#c8402f', sleeve: 'long', collar: 'mandarin', trim: '#e0a62e', buttons: '#e0a62e', flowers: { petal: '#e8705e', center: '#f2c94c' } },
 } as const satisfies Record<string, Top>;
 export type TopStyle = keyof typeof TOPS;
 
@@ -134,6 +137,7 @@ export const BOTTOMS = {
   blueTrousers: { kind: 'trousers', color: '#3a4f7a' },
   suspenderShorts: { kind: 'shorts', color: '#7a5a3c', suspenders: '#7a5a3c' },
   pleatSkirt: { kind: 'skirt', color: '#34508c', length: 0.17, flare: 0.06, pleats: '#2a4176' },
+  jeans: { kind: 'trousers', color: '#3f5f8a', belt: '#33496a' },
 } as const satisfies Record<string, Bottom>;
 export type BottomStyle = keyof typeof BOTTOMS;
 
@@ -156,7 +160,7 @@ export const WARDROBE_OPTIONS: { [K in WardrobeCategory]: readonly WardrobeState
   shoes: Object.keys(SHOES) as ShoeStyle[],
 };
 
-export const DEFAULT_WARDROBE: Readonly<WardrobeState> = Object.freeze({ hair: 'bowl', top: 'bandTee', bottom: 'navyShorts', shoes: 'sandals' });
+export const DEFAULT_WARDROBE: Readonly<WardrobeState> = Object.freeze({ hair: 'bowl', top: 'hoodie', bottom: 'jeans', shoes: 'whiteSneakers' });
 
 export function isWardrobeState(value: unknown): value is WardrobeState {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;

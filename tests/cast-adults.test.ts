@@ -10,10 +10,10 @@ import type { SkinMesh } from '../src/character/skin.ts';
 import { mom } from '../src/character/cast/mom.ts';
 import { granny } from '../src/character/cast/granny.ts';
 import { nana } from '../src/character/cast/nana.ts';
-import { aunt } from '../src/character/cast/aunt.ts';
-import { chessA, chessB } from '../src/character/cast/chess.ts';
+import * as FOLK from '../src/character/cast/folk.ts';
 
-const ADULTS: HumanoidSpec[] = [mom, granny, nana, aunt, chessA, chessB];
+/** Every grown-up: the family and all the townsfolk of cast/folk.ts. */
+const ADULTS: HumanoidSpec[] = [mom, granny, nana, ...Object.values(FOLK).filter((spec): spec is HumanoidSpec => typeof spec === 'object' && 'skin' in spec)];
 const ADULT_GESTURES: Gesture[] = ['none', 'talk', 'work', 'sit', 'wave'];
 const DOG_GESTURES: Gesture[] = ['none', 'work', 'sit', 'cheer'];
 

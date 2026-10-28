@@ -4,8 +4,8 @@ import type { Ctx, HumanoidSpec } from '../humanoid';
 import { skullShell } from '../humanoid';
 
 /** Mom: early forties, tight dark perm, a light-blue dotted blouse, grey
- * trousers and brown plastic slippers. She leans on the balcony parapet most
- * afternoons and shouts up at the windows. */
+ * trousers, a floral apron and brown slippers. She helps Grandma at the old house
+ * all day and calls you home for supper at dusk. */
 const SKIN = '#efc1a1';
 const HAIR = '#352a28', HAIR_LIGHT = '#4a3a36';
 const BLOUSE = '#a9cde6', BLOUSE_DARK = '#8fb6d3', DOT = '#f8f5ec';
@@ -43,7 +43,7 @@ export const mom: HumanoidSpec = {
   id: 'mom', build: 'adult', scale: 1.16,
   skin: SKIN, shirt: BLOUSE, pants: PANTS, shoes: SLIPPER,
   outfit: {
-    top: { kind: 'shirt', color: BLOUSE, sleeve: 'short', collar: 'shirt', buttons: DOT, trim: BLOUSE_DARK, flowers: { petal: DOT, center: DOT } },
+    top: { kind: 'shirt', color: BLOUSE, sleeve: 'long', collar: 'shirt', buttons: DOT, trim: BLOUSE_DARK, flowers: { petal: DOT, center: DOT } },
     apron: { color: APRON, tie: TIE, length: 0.2, pocket: APRON_DARK, flowers: { petal: FLOWERS[0], center: '#fff4d8' } },
     bottom: { kind: 'trousers', color: PANTS },
     shoes: { kind: 'sandal', color: SLIPPER },

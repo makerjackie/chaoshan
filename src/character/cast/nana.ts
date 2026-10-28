@@ -4,12 +4,12 @@ import type { Ctx, HumanoidSpec } from '../humanoid';
 import { skullShell } from '../humanoid';
 import type { GestureFn } from '../animator';
 
-/** Nana: Ahao's grandma, mid sixties. Short grey waves, a soft white
- * cotton undershirt, roomy grey trousers and black cloth shoes. She leans out
- * of a window and puts a finger to her lips to shush the yard. */
+/** Nana: Ahao's grandma, mid sixties. Short grey waves, a floral
+ * long-sleeved top, roomy grey trousers and black cloth shoes. She leans out
+ * of a window and puts a finger to her lips to shush the street. */
 const SKIN = '#eec2a2', SKIN_DARK = '#dba98a';
 const HAIR = '#b9b9b7', HAIR_LIGHT = '#d4d3d0', HAIR_DARK = '#949492';
-const SHIRT = '#f7f4ec', NECK = '#e7ddcd';
+const SHIRT = '#efd9e2', NECK = '#d9b9c6';
 const PANTS = '#75767c', SHOE = '#25252a', SOLE = '#e6e1d4';
 
 /** Wavy locks around the rim of the short grey hair. */
@@ -58,7 +58,7 @@ export const nana: HumanoidSpec = {
   id: 'nana', build: 'elder', scale: 1.06,
   skin: SKIN, skinShade: SKIN_DARK, shirt: SHIRT, pants: PANTS, shoes: SHOE,
   outfit: {
-    top: { kind: 'tee', color: SHIRT, sleeve: 'short', trim: NECK, collar: 'round' },
+    top: { kind: 'shirt', color: SHIRT, sleeve: 'long', trim: NECK, collar: 'mandarin', buttons: NECK, flowers: { petal: '#c95f7a', center: '#f2c94c' } },
     bottom: { kind: 'trousers', color: PANTS },
     shoes: { kind: 'cloth', color: SHOE, sole: SOLE },
   },
