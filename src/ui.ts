@@ -1,3 +1,4 @@
+import { chipElement, splitTeochew } from './ui/teochew';
 import { FRIENDS } from './chapter/data';
 import type { StoryKey } from './chapter/script';
 import { storyText } from './chapter/text';
@@ -100,6 +101,7 @@ export class GameUI {
   private readonly dialogue: HTMLElement;
   private readonly dialogueName: HTMLElement;
   private readonly dialogueText: HTMLElement;
+  private readonly dialogueTeo: HTMLElement;
   private readonly dialogueStep: HTMLElement;
   private readonly dialogueAction: HTMLButtonElement;
   private readonly joystick: HTMLElement;
@@ -187,6 +189,7 @@ export class GameUI {
     this.dialogue = element('.dialogue-overlay');
     this.dialogueName = element('.dialogue-name');
     this.dialogueText = element('.dialogue-text');
+    this.dialogueTeo = element('.dialogue-teo');
     this.dialogueStep = element('.dialogue-step');
     this.dialogueAction = element('.dialogue-action');
     this.joystick = element('.joystick');
@@ -465,10 +468,10 @@ export class GameUI {
     dialogue.lines = lines.length ? [...lines] : ['…'];
     dialogue.index = Math.min(dialogue.index, dialogue.lines.length - 1);
     dialogue.action = actionLabel;
-    dialogue.characters = Array.from(dialogue.lines[dialogue.index]);
+    dialogue.characters = Array.from(this.setTeochew(dialogue.lines[dialogue.index]));
     dialogue.revealed = true;
     this.dialogueName.textContent = name;
-    this.dialogueText.textContent = dialogue.lines[dialogue.index];
+    this.dialogueText.textContent = dialogue.characters.join('');
     this.dialogueStep.textContent = `${dialogue.index + 1} / ${dialogue.lines.length}`;
     this.dialogueAction.textContent = dialogue.index === dialogue.lines.length - 1 ? actionLabel : uiCopy('continue');
   }
@@ -866,7 +869,7 @@ export class GameUI {
     this.postcardSave.disabled = true;
     try {
       const stamp = new Date().toISOString().slice(0, 10).replaceAll('-', '');
-      const result = await savePostcard(this.postcardCanvas, `shujia-photo-${stamp}.png`, storyText('end.title'));
+      const result = await savePostcard(this.postcardCanvas, `chaoshan-photo-${stamp}.png`, storyText('end.title'));
       if (result === 'downloaded') this.showNotice(() => uiCopy('postcardSaved'), 3);
       else if (result === 'shared') this.showNotice(() => uiCopy('postcardShared'), 3);
     } catch (error) {
@@ -976,13 +979,24 @@ export class GameUI {
   private renderDialogue(): void {
     if (!this.currentDialogue) return;
     const { lines, index, action } = this.currentDialogue;
-    this.currentDialogue.characters = Array.from(lines[index]);
+    this.currentDialogue.characters = Array.from(this.setTeochew(lines[index]));
     this.currentDialogue.lineStarted = performance.now();
     this.currentDialogue.revealed = this.reducedMotion;
-    this.dialogueText.textContent = this.reducedMotion ? lines[index] : '';
+    this.dialogueText.textContent = this.reducedMotion ? this.currentDialogue.characters.join('') : '';
     this.dialogueStep.textContent = `${index + 1} / ${lines.length}`;
     this.dialogueAction.textContent = index === lines.length - 1 ? action : uiCopy('continue');
     this.onDialogueLine(lines[index], index);
+  }
+
+  /** Show the line's Teochew chip (if any) above the text; returns the text to type out. */
+  private setTeochew(line: string): string {
+    const { word, rest } = splitTeochew(line);
+    this.dialogueTeo.hidden = !word;
+    if (word) {
+      this.dialogueTeo.replaceChildren(chipElement(word));
+      this.dialogueTeo.classList.remove('pop'); void this.dialogueTeo.offsetWidth; this.dialogueTeo.classList.add('pop');
+    } else this.dialogueTeo.replaceChildren();
+    return rest;
   }
 
   private updateDialogueText(): void {
@@ -997,7 +1011,7 @@ export class GameUI {
     if (!this.currentDialogue) return;
     if (!this.currentDialogue.revealed) {
       this.currentDialogue.revealed = true;
-      this.dialogueText.textContent = this.currentDialogue.lines[this.currentDialogue.index];
+      this.dialogueText.textContent = this.currentDialogue.characters.join('');
       return;
     }
     if (this.currentDialogue.index < this.currentDialogue.lines.length - 1) {

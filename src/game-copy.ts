@@ -3,15 +3,15 @@ import { getLanguage } from './i18n';
 /** Short system lines used by main.ts: page metadata, loading, save and error notices.
  * Story and dialogue copy lives in src/chapter/script.ts. */
 const zh = {
-  pageTitle: '暑假最后一天 · The Last Day of Summer', description: '暑假最后一天，在一颗家属院那么大的小星球上，天黑前把小伙伴都喊下楼。', canvas: '暑假最后一天的小星球场景',
-  loadingExpand: '正在晒被子…', loadingThread: '正在给自行车打气…', loadingPaint: '正在买冰棍…', ready: '大家都在楼下等你。',
+  pageTitle: '潮汕小星球 · Chaoshan Little Planet', description: '正月营老爷，在一颗潮汕小星球上把少年英歌队喊齐，尝牛肉丸、草粿、卤鹅，学几句潮汕话。', canvas: '潮汕小星球场景',
+  loadingExpand: '正在捶牛肉丸…', loadingThread: '正在给嵌瓷贴瓷片…', loadingPaint: '正在蒸红桃粿…', ready: '锣鼓已经在试音了。',
   saveUnavailable: '进度暂时无法保存，请保持本页打开。', invalidSave: '旧的进度读不出来，已经从新的旅程开始。',
   contextLost: '画面暂时中断了，重试后会回到你保存的进度。', contextLostNoSave: '画面暂时中断了，当前浏览器无法保存进度。',
   loadError: '小星球没能展开，请重试。', farewell: '好',
 } as const;
 const en: Record<keyof typeof zh, string> = {
-  pageTitle: 'The Last Day of Summer · 暑假最后一天', description: 'The last day of summer on a planet the size of a 1990s Chinese housing compound: call every friend down before dark.', canvas: 'The Last Day of Summer planet scene',
-  loadingExpand: 'Hanging out the sheets…', loadingThread: 'Pumping up the bike tires…', loadingPaint: 'Buying popsicles…', ready: 'Everyone is waiting downstairs.',
+  pageTitle: 'Chaoshan Little Planet · 潮汕小星球', description: 'Parade day on a tiny Chaoshan planet: round up the kids’ yingge troupe, taste beef balls and grass jelly, learn a few words of Teochew.', canvas: 'Chaoshan Little Planet scene',
+  loadingExpand: 'Pounding beef balls…', loadingThread: 'Setting the mosaic shards…', loadingPaint: 'Steaming peach kueh…', ready: 'The drums are warming up.',
   saveUnavailable: 'Progress cannot be saved right now. Please keep this page open.', invalidSave: 'The old save could not be read, so a new journey has begun.',
   contextLost: 'The picture was interrupted. Reload to return to your saved progress.', contextLostNoSave: 'The picture was interrupted, and this browser cannot save progress.',
   loadError: 'The little planet could not unfold. Please try again.', farewell: 'OK',

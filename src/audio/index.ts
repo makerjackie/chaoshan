@@ -24,7 +24,7 @@ export interface GameSoundOptions extends EngineOptions {
 }
 export * from './theory';
 
-/** Procedural audio for 暑假最后一天 (engine from Yarn Planet): no files, everything is synthesized with WebAudio.
+/** Procedural audio for 潮汕小星球 (engine from Yarn Planet): no files, everything is synthesized with WebAudio.
  *
  * - master bus: gain -> gentle compressor -> destination, with a generated-impulse reverb send
  * - ambience: intermittent music-box phrases (denser with `frame.life`), sea waves near water, light wind

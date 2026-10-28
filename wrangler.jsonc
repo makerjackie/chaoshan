@@ -1,8 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // 暑假最后一天: a static-assets Worker. shujia.ynot.games is the primary domain;
-  // shujia.makerjackie.com (the earlier version's address) stays bound.
-  "name": "shujia",
+  // 潮汕小星球: a static-assets Worker on chaoshan.ynot.games.
+  "name": "chaoshan",
   "compatibility_date": "2026-05-14",
   "account_id": "4103ce09aa914f8f387eb86b66d23376",
   "workers_dev": false,
@@ -13,7 +12,6 @@
     "not_found_handling": "none"
   },
   "routes": [
-    { "pattern": "shujia.ynot.games", "custom_domain": true },
-    { "pattern": "shujia.makerjackie.com", "custom_domain": true }
+    { "pattern": "chaoshan.ynot.games", "custom_domain": true }
   ]
 }

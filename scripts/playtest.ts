@@ -38,7 +38,7 @@ interface State {
 const browser = await chromium.launch({ headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const mobile = args.includes('--mobile');
 const context = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } });
-await context.addInitScript(() => { if (!sessionStorage.getItem('__play')) { localStorage.clear(); localStorage.setItem('shujia:language:v1', 'zh'); sessionStorage.setItem('__play', '1'); } });
+await context.addInitScript(() => { if (!sessionStorage.getItem('__play')) { localStorage.clear(); localStorage.setItem('chaoshan:language:v1', 'zh'); sessionStorage.setItem('__play', '1'); } });
 const page = await context.newPage();
 const logs: string[] = [];
 page.on('console', m => { if (m.type() === 'error') logs.push(m.text()); });

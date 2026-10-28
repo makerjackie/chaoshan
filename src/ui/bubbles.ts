@@ -1,4 +1,5 @@
 import { Vector3, type Camera } from 'three';
+import { chipElement, splitTeochew } from './teochew';
 
 /** Speech bubbles pinned to points in the world: shouts, a grandma's "shh",
  * mothers calling from balconies. Each bubble follows its anchor every frame and
@@ -23,7 +24,9 @@ export class Bubbles {
     const element = document.createElement('div');
     element.className = `bubble bubble-${style}`;
     const span = document.createElement('span');
-    span.textContent = text;
+    const { word, rest } = splitTeochew(text);
+    if (word) span.append(chipElement(word, 'teo-chip teo-inline'), rest ? ` ${rest}` : '');
+    else span.textContent = text;
     element.append(span);
     this.root.append(element);
     requestAnimationFrame(() => element.classList.add('shown'));

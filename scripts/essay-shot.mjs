@@ -6,7 +6,7 @@ const save = { version: 2, recruited: ['ahong', 'ahao', 'ayan', 'ahai', 'ajuan',
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 await page.goto(new URL('/favicon.svg', url).href);
-await page.evaluate(([s, l]) => { localStorage.clear(); localStorage.setItem('shujia:story:v2', JSON.stringify(s)); localStorage.setItem('shujia:language:v1', l); }, [save, lang]);
+await page.evaluate(([s, l]) => { localStorage.clear(); localStorage.setItem('chaoshan:story:v1', JSON.stringify(s)); localStorage.setItem('chaoshan:language:v1', l); }, [save, lang]);
 await page.goto(url);
 await page.waitForFunction(() => { const b = document.querySelector('.begin-button'); return b && !b.disabled; }, null, { timeout: 90000 });
 await page.click('.begin-button');

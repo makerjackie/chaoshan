@@ -11,6 +11,6 @@ for (const name of (await readdir(resolve(root, 'dist/assets'))).sort()) {
   if (!/\.(js|css)$/.test(name)) continue;
   bundles[`/assets/${name}`] = createHash('sha256').update(await readFile(resolve(root, 'dist/assets', name))).digest('hex');
 }
-const info = { app: 'shujia', commit, builtAt: new Date().toISOString(), languages: ['zh', 'en'], friends: 6, bundles };
+const info = { app: 'chaoshan', commit, builtAt: new Date().toISOString(), languages: ['zh', 'en'], friends: 6, bundles };
 await writeFile(resolve(root, 'dist/build-info.json'), JSON.stringify(info, null, 2) + '\n');
 console.log(`Build identity: ${commit ?? 'local-uncommitted'} (${Object.keys(bundles).length} bundles)`);

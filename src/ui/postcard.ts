@@ -103,7 +103,7 @@ export function composePrint(photo: PostcardPhoto, meta: PostcardMeta): HTMLCanv
   context.fillStyle = 'rgba(43, 42, 51, .6)'; context.font = `500 32px ${SANS}`;
   context.fillText(meta.caption ?? meta.date, m + 10, PRINT_HEIGHT - 56, w * .8);
   context.textAlign = 'right'; context.font = `600 28px ${SANS}`;
-  context.fillText('shujia.ynot.games', PRINT_WIDTH - m, PRINT_HEIGHT - 56);
+  context.fillText('chaoshan.ynot.games', PRINT_WIDTH - m, PRINT_HEIGHT - 56);
   return canvas;
 }
 

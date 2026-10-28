@@ -3,7 +3,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const url = process.argv[2] ?? 'https://shujia.ynot.games';
+const url = process.argv[2] ?? 'https://chaoshan.ynot.games';
 const base = new URL(url);
 if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password) throw new Error('Expected a plain HTTP(S) site URL');
 const local = JSON.parse(await readFile(resolve(root, 'dist/build-info.json'), 'utf8'));

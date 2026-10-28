@@ -1,13 +1,13 @@
 {
-  "name": "shujia",
+  "name": "chaoshan",
   "private": true,
-  "version": "2.0.0",
-  "description": "The last day of summer, 1990s China: call every friend down to play before dark.",
+  "version": "0.1.0",
+  "description": "Chaoshan Little Planet: parade day in a Teochew village, round up the yingge troupe before dark.",
   "license": "MIT",
-  "homepage": "https://shujia.ynot.games/",
+  "homepage": "https://chaoshan.ynot.games/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/makerjackie/shujia.git"
+    "url": "git+https://github.com/makerjackie/chaoshan.git"
   },
   "type": "module",
   "scripts": {

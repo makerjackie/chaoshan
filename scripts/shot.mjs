@@ -23,7 +23,7 @@ await mkdir(out, { recursive: true });
 
 const browser = await chromium.launch({ headless: !flag('headed'), args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: flag('mobile'), isMobile: flag('mobile') });
-if (!flag('keep-save')) await context.addInitScript(language => { if (!sessionStorage.getItem('__shotInit')) { localStorage.clear(); localStorage.setItem('shujia:language:v1', language); sessionStorage.setItem('__shotInit', '1'); } }, lang);
+if (!flag('keep-save')) await context.addInitScript(language => { if (!sessionStorage.getItem('__shotInit')) { localStorage.clear(); localStorage.setItem('chaoshan:language:v1', language); sessionStorage.setItem('__shotInit', '1'); } }, lang);
 const page = await context.newPage();
 const logs = [];
 page.on('console', message => { if (['error', 'warning'].includes(message.type())) logs.push(`${message.type()}: ${message.text()}`); });

@@ -528,3 +528,16 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px 2px; margin-right
   .overview-strip p { font-size: 11.5px; }
   .overview-place .overview-name, .overview-pin .overview-name { font-size: 13px; padding: 5px 10px; }
 }
+
+/* Teochew phrase chips: big characters with peng'im under them */
+.dialogue-teo { margin: 6px 0 -4px; }
+.dialogue-teo.pop .teo-chip { animation: teo-pop .32s cubic-bezier(.2, 1.6, .5, 1); }
+.teo-chip { display: inline-flex; flex-direction: column; align-items: center; padding: 4px 12px 3px; border-radius: 10px;
+  background: #c8402f; color: #fff6e0; box-shadow: 0 2px 0 #8f2e24; line-height: 1.1; }
+.teo-chip b { font-family: "Kaiti SC", "STKaiti", "KaiTi", serif; font-size: 26px; font-weight: 800; letter-spacing: .08em; }
+.teo-chip small { font-size: 12px; letter-spacing: .04em; opacity: .9; font-family: ui-sans-serif, system-ui, sans-serif; }
+.teo-chip sup { font-size: 9px; }
+.teo-inline { flex-direction: row; gap: 5px; align-items: baseline; padding: 1px 7px; border-radius: 7px; box-shadow: none; vertical-align: baseline; }
+.teo-inline b { font-size: 1.05em; }
+.teo-inline small { font-size: .62em; }
+@keyframes teo-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }

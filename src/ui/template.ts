@@ -1,13 +1,13 @@
 import { ICONS } from './icons';
 
-export const SOURCE_URL = 'https://github.com/makerjackie/shujia';
+export const SOURCE_URL = 'https://github.com/makerjackie/chaoshan';
 
 /** The title lettering: brush characters on a strip of tape over grid paper. */
 export function titleMarkup(): string {
   return `<div class="title-lettering" aria-hidden="true">
-    <span class="title-date">8月31日 · 星期二 · 晴</span>
-    <span class="title-zh">暑假最后一天</span>
-    <span class="title-en">THE LAST DAY OF SUMMER</span>
+    <span class="title-date">正月 · 营老爷 · 晴</span>
+    <span class="title-zh">潮汕小星球</span>
+    <span class="title-en">CHAOSHAN LITTLE PLANET</span>
   </div>`;
 }
 
@@ -81,6 +81,7 @@ export function interfaceMarkup(): string {
       <div class="dialogue-paper paper" role="dialog" aria-modal="true" aria-labelledby="dialogue-name">
         <p class="dialogue-name" id="dialogue-name"></p>
         ${close('dialogueClose', 'dialogue-close')}
+        <p class="dialogue-teo" hidden></p>
         <p class="dialogue-text"></p>
         <div class="dialogue-bottom"><span class="dialogue-step"></span><button class="paper-button primary dialogue-action" type="button"></button></div>
         <span class="dialogue-key" data-copy="dialogueKeys"></span>

@@ -334,7 +334,7 @@ async function boot() {
       follow.reset(player); follow.arrive(1.5);
     },
     onRestart: () => restartGame(),
-    onSaveEssay: () => { void savePostcard(essayCanvas(), 'shujia-essay.png', storyText('essay.title')); },
+    onSaveEssay: () => { void savePostcard(essayCanvas(), 'chaoshan-letter.png', storyText('essay.title')); },
     onSavePhoto: () => { if (groupPhoto) void ui.showPostcard(groupPhoto, { title: storyText('end.title'), date: STAMP_TEXT, caption: storyText('photo.caption') }); },
   };
   function showEssay() {
