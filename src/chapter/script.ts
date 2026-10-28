@@ -136,7 +136,7 @@ export const STORY_ZH = {
   'cry.junk': '麦芽糖——旧铜沤铁来换——',
   'cry.bike': '磨铰刀——补雨伞——',
   'cry.dinner': '{name}——转来食糜啰——',
-  'kid.1': '阿弟', 'kid.2': '阿妹', 'kid.3': '阿明', 'kid.4': '阿珠',
+  'kid.1': '阿杰', 'kid.2': '阿妹', 'kid.3': '阿明', 'kid.4': '阿珠',
   // face paint + photo
   'photo.gather': '人齐了！阿公，画脸！|（阿公拿起油彩，给每个人画上红黑的脸，扎上头巾）',
   'photo.cheese': '一——二——三——兴啊！',
@@ -336,7 +336,7 @@ export const STORY_EN: StoryTable = {
   'cry.junk': 'Malt candy — swap your old copper and iron—',
   'cry.bike': 'Sharpen scissors — mend umbrellas—',
   'cry.dinner': '{name}! Come home for supper—',
-  'kid.1': 'Adi', 'kid.2': 'Amei', 'kid.3': 'Aming', 'kid.4': 'Azhu',
+  'kid.1': 'Ajie', 'kid.2': 'Amei', 'kid.3': 'Aming', 'kid.4': 'Azhu',
   'photo.gather': 'Everyone’s here! Grandpa — face paint!|(Grandpa paints every face red and black and ties on the headbands)',
   'photo.cheese': 'One — two — three — rise!',
   'photo.after': 'Right! The troupe sets off!|When the gongs start we follow the gods’ sedan. Five stations — at each one, we dance a set!',

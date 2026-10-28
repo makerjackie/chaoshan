@@ -269,14 +269,16 @@ export class GameUI {
 
   /** The time of day on a little paper tag: 0 = 14:30 … 1 = 19:30. */
   setClock(day: number): void {
-    const minutes = Math.round((14.5 + Math.min(1, Math.max(0, day)) * 5) * 60 / 10) * 10;
+    // parade day: 9 in the morning (day 0) … about 9 at night (day 1)
+    const minutes = Math.round((9 + Math.min(1, Math.max(0, day)) * 12) * 60 / 10) * 10;
     if (minutes === this.clockMinutes) return;
     this.clockMinutes = minutes;
     const h = Math.floor(minutes / 60), m = minutes % 60;
     const text = this.layer.querySelector<HTMLElement>('.clock-text')!;
     const zh = document.documentElement.lang.startsWith('zh');
-    const part = h < 18 ? (zh ? '下午' : 'pm') : (zh ? '傍晚' : 'pm');
-    text.textContent = zh ? `${part} ${h - 12}:${String(m).padStart(2, '0')}` : `${h - 12}:${String(m).padStart(2, '0')} ${part}`;
+    const part = h < 12 ? (zh ? '上午' : 'am') : h < 18 ? (zh ? '下午' : 'pm') : (zh ? '晚上' : 'pm');
+    const hour = h > 12 ? h - 12 : h;
+    text.textContent = zh ? `${part} ${hour}:${String(m).padStart(2, '0')}` : `${hour}:${String(m).padStart(2, '0')} ${part}`;
     this.layer.querySelector<HTMLElement>('.clock-tag')!.style.setProperty('--sun', String(Math.min(1, Math.max(0, day))));
   }
   private clockMinutes = -1;

@@ -228,10 +228,10 @@ export interface Call {
   extra?: 'clapper' | 'knock' | 'bell';
 }
 
-/** Kids' names a mother calls at dusk (阿弟、阿妹、阿明、阿珠); each fills the first two syllables of 'dinner'.
+/** Kids' names a mother calls at dusk (阿杰、阿妹、阿明、阿珠); each fills the first two syllables of 'dinner'.
  * Pitches follow the Teochew citation tones loosely (1 mid level, 2 high fall, 5 high level, 6 rise, 7 low). */
 export const DINNER_NAMES: { key: string; syllables: [CallSyllable, CallSyllable] }[] = [
-  { key: 'kid.1', syllables: [{ v: 'a', note: 'D4', dur: 0.3 }, { on: 'd', v: 'i', note: 'C4', dur: 0.95, bend: 2, gap: 0.3 }] },
+  { key: 'kid.1', syllables: [{ v: 'a', note: 'D4', dur: 0.3 }, { on: 'g', v: 'ie', note: 'F4', dur: 0.95, bend: -2, gap: 0.3 }] },
   { key: 'kid.2', syllables: [{ v: 'a', note: 'D4', dur: 0.3 }, { on: 'm', v: 'uE', note: 'A3', dur: 0.95, bend: -1, gap: 0.3 }] },
   { key: 'kid.3', syllables: [{ v: 'a', note: 'D4', dur: 0.3 }, { on: 'm', v: 'eng', note: 'F4', dur: 0.95, bend: -1, gap: 0.3 }] },
   { key: 'kid.4', syllables: [{ v: 'a', note: 'D4', dur: 0.3 }, { on: 'z', v: 'u', note: 'D4', dur: 0.95, bend: -2, gap: 0.3 }] },
