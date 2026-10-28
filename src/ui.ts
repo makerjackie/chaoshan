@@ -1,4 +1,6 @@
-import { chipElement, splitTeochew } from './ui/teochew';
+import { chipElement, splitTeochew, type TeochewWord } from './ui/teochew';
+
+export interface Handbook { foods: { id: string; name: string; image: string; tasted: boolean }[]; words: TeochewWord[] }
 import { FRIENDS } from './chapter/data';
 import type { StoryKey } from './chapter/script';
 import { storyText } from './chapter/text';
@@ -125,6 +127,7 @@ export class GameUI {
   private preferences = loadPreferences();
   private started = false;
   private ready = false;
+  private handbook: Handbook | null = null;
   private currentDialogue: { lines: string[]; index: number; action: string; onFinish: () => void; onCancel: () => void; characters: string[]; lineStarted: number; revealed: boolean } | null = null;
   private transitioning = false;
   private hasSavedProgress = false;
@@ -717,6 +720,12 @@ export class GameUI {
     node.replaceChildren(text.slice(0, index), link, text.slice(index + name.length));
   }
 
+  /** Foods tasted and Teochew words heard, shown under the troupe in the handbook. */
+  setHandbook(handbook: Handbook): void {
+    this.handbook = handbook;
+    this.renderJournal();
+  }
+
   private renderJournal(): void {
     const done = this.journalEntries.filter(entry => entry.status === 'done').length;
     this.journalCount.textContent = uiCopy('journalCount', { count: done, total: this.journalEntries.length || FRIENDS.length });
@@ -747,6 +756,36 @@ export class GameUI {
       }
       section.append(heading, list);
       fragment.append(section);
+    }
+    const book = this.handbook;
+    if (book) {
+      const foods = document.createElement('section');
+      foods.className = 'journal-group handbook-foods';
+      const fh = document.createElement('h3');
+      fh.textContent = uiCopy('handbookFoods', { count: book.foods.filter(food => food.tasted).length, total: book.foods.length });
+      const grid = document.createElement('div');
+      grid.className = 'food-grid';
+      for (const food of book.foods) {
+        const card = document.createElement('figure');
+        card.className = `food-card${food.tasted ? ' tasted' : ''}`;
+        const img = document.createElement('img');
+        img.src = food.image; img.alt = food.tasted ? food.name : '？'; img.loading = 'lazy';
+        const caption = document.createElement('figcaption');
+        caption.textContent = food.tasted ? food.name : '？';
+        card.append(img, caption);
+        grid.append(card);
+      }
+      foods.append(fh, grid);
+      const words = document.createElement('section');
+      words.className = 'journal-group handbook-words';
+      const wh = document.createElement('h3');
+      wh.textContent = uiCopy('handbookWords', { count: book.words.length });
+      const list = document.createElement('div');
+      list.className = 'word-list';
+      for (const word of book.words) list.append(chipElement(word, 'teo-chip teo-inline'));
+      if (!book.words.length) { const empty = document.createElement('p'); empty.className = 'word-empty'; empty.textContent = uiCopy('handbookWordsEmpty'); list.append(empty); }
+      words.append(wh, list);
+      fragment.append(foods, words);
     }
     this.journalList.replaceChildren(fragment);
   }

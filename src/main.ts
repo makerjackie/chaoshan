@@ -1,3 +1,4 @@
+import { onTeochewWord } from './ui/teochew';
 import { setCostume } from './character/costume';
 import './style.css';
 import { Scene, Color, WebGLRenderer, PerspectiveCamera, HemisphereLight, DirectionalLight, Vector3, Vector2, Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, Quaternion, Raycaster } from 'three';
@@ -27,7 +28,7 @@ import { gameText } from './game-copy';
 import { StoryDirector, type Action, type Carry, type Shot, type StoryHost } from './chapter/director';
 import { StoryProgress } from './chapter/progress';
 import { playerNick, setPlayerNames, storyText } from './chapter/text';
-import { DISTRICTS, FRIENDS, FRIEND_COLORS, dir, type DistrictId, type FriendId, type NpcId } from './chapter/data';
+import { DISTRICTS, FOODS, FRIENDS, FRIEND_COLORS, dir, type DistrictId, type FriendId, type NpcId } from './chapter/data';
 import { OverviewCamera, OVERVIEW_DISTANCE, type CameraPose } from './overview/camera';
 import { labelFade, labelNormal, nearestStand, overviewRefusal, placeArrival, type Arrival, type StandProbe } from './overview/places';
 import type { OverviewTag } from './ui/overview';
@@ -364,6 +365,8 @@ async function boot() {
 
   director.restore();
   director.onChange = () => { refreshHud(); savePose(); };
+  // every Teochew word shown in a chip goes into the handbook's word list
+  onTeochewWord(word => { if (!progress.has(`word.${word.han}|${word.rom}`)) { progress.flag(`word.${word.han}|${word.rom}`); refreshHud(); } });
 
   const lighting = createPlanetLighting(scene, sunlight);
   const shadows = createPlanetShadows(renderer, scene, sunlight);
@@ -378,6 +381,10 @@ async function boot() {
     const objective = director.objective(player.position);
     ui.setObjective(objective.title, objective.detail);
     ui.setJournal(director.journal());
+    ui.setHandbook({
+      foods: FOODS.map(id => ({ id, name: storyText(`food.${id}` as StoryKey), image: `${import.meta.env.BASE_URL}cards/${id}.webp`, tasted: progress.has(`ate.${id}`) })),
+      words: progress.flagList.filter(flag => flag.startsWith('word.')).map(flag => { const [han, rom] = flag.slice(5).split('|'); return { han, rom }; }),
+    });
     ui.setGang(gang.ids.map(id => ({ id, name: storyText(`name.${id}`), color: FRIEND_COLORS[id as FriendId], initial: (getLanguage() === 'zh' ? Array.from(storyText(`name.${id}`)).slice(-1)[0] : storyText(`name.${id}`)[0]) ?? '·' })));
     const quiet = ui.blocked || cinematic.active || director.busyNow;
     for (const resident of residentList) resident.marker.visible = !quiet && resident.present && director.hasNews(resident.id);

@@ -541,3 +541,16 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px 2px; margin-right
 .teo-inline b { font-size: 1.05em; }
 .teo-inline small { font-size: .62em; }
 @keyframes teo-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Handbook: food cards and the Teochew word list */
+.food-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.food-card { margin: 0; padding: 4px 4px 6px; border: 1.5px dashed var(--ink-faint); border-radius: 8px; background: rgb(255 255 255 / 25%); text-align: center; }
+.food-card img { display: block; width: 100%; aspect-ratio: 1; border-radius: 6px; object-fit: cover; filter: grayscale(1) brightness(.35) opacity(.35); }
+.food-card figcaption { margin-top: 4px; font-size: 12px; color: var(--ink-soft); }
+.food-card.tasted { border-style: solid; border-color: var(--ink); background: rgb(255 255 255 / 55%); }
+.food-card.tasted img { filter: none; }
+.food-card.tasted figcaption { color: var(--ink); font-weight: 600; }
+.word-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.word-list .teo-chip { font-size: 15px; }
+.word-empty { margin: 0; font-size: 13px; color: var(--ink-soft); }
+@media (max-width: 560px) { .food-grid { grid-template-columns: repeat(3, 1fr); } }
