@@ -29,8 +29,8 @@ function roadTree(ctx: Ctx, at: Vector3, r: () => number): void {
 export interface RoadSpec { name: string; points: [number, number][]; width: number; poplars?: boolean; poles?: boolean }
 
 export const ROADS: RoadSpec[] = [
-  { name: 'laocuo-qilou', width: 0.9, poles: true, points: [[2, 7], [2, 20], [3, 34], [4, 45]] },
-  { name: 'laocuo-temple', width: 0.9, poles: true, points: [[2, -7], [3, -20], [5, -34], [7, -48]] },
+  { name: 'laocuo-qilou', width: 0.9, points: [[2, 7], [2, 20], [3, 34], [4, 45]] },
+  { name: 'laocuo-temple', width: 0.9, points: [[2, -7], [3, -20], [5, -34], [7, -48]] },
   { name: 'laocuo-bridge', width: 0.85, poplars: true, points: [[-4, 2], [-12, 3], [-20, 4], [-28, 6], [-34, 7]] },
   { name: 'bridge-south', width: 0.7, points: [[-46, 8], [-52, 10], [-58, 16], [-62, 22]] },
   { name: 'qilou-paifang', width: 0.85, poplars: true, points: [[8, 70], [15, 74], [21, 77], [25, 78]] },
