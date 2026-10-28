@@ -28,6 +28,7 @@ import { buildVillage } from './village';
 import { buildFields } from './fields';
 import { buildRoads, buildWild } from './wild';
 import { buildSigns, resetSigns } from './signs';
+import { buildSounds } from './sounds';
 import { loadModels, resetModels } from './models';
 
 function setupBounds(mesh: Mesh): void {
@@ -80,6 +81,7 @@ export async function createWorld(): Promise<World> {
   buildRiver(ctx);
   buildHarbor(ctx);
   buildWild(ctx);
+  buildSounds(ctx);
   buildSigns(ctx);
 
   // Night: every window and lamp warms up; friends' own windows are switched one by one.
