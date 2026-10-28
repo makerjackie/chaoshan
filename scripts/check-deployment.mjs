@@ -14,7 +14,7 @@ const deployed = await infoResponse.json();
 if (deployed.commit !== local.commit) throw new Error('Deployed commit differs from the release build');
 const page = await get('/');
 const html = await page.text();
-if (!page.ok || !page.headers.get('content-type')?.includes('text/html') || !html.includes('<div id="world">') || !html.includes('暑假最后一天')) {
+if (!page.ok || !page.headers.get('content-type')?.includes('text/html') || !html.includes('<div id="world">') || !html.includes('潮汕小星球')) {
   throw new Error(`Game homepage failed: HTTP ${page.status}`);
 }
 const checks = [];
