@@ -14,6 +14,6 @@ Sculpted props (the lion-head goose, stone lions, the red-headed junk, censer, s
    projects the concept colors, snaps them to a small palette, writes linear vertex colors, feet at y = 0, 1 unit
    tall, front toward +Z (`--face` turns it; check the 5-view preview).
 
-Facing used: goose 135, redboat 50, stonelion 0.
+Facing used: goose 135, redboat 50, stonelion 0, censer 0, sedan 35, drum 0, fishboat 230, tricycle 45. Not shipped: ridgedragon (reads as blobs), luoose (grew a backdrop sheet), lantern (unused).
 
 In the game: `placeModel(ctx, name, kit, { height, collider, fallback })` (src/world/models.ts).
