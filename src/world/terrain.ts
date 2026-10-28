@@ -17,11 +17,13 @@ export const RIVER: [number, number][] = [
   [-26, -118], [-32, -100], [-40, -84], [-44, -64], [-41, -44], [-37, -26], [-38, -8], [-41, 8],
   [-43, 24], [-40, 40], [-35, 56], [-34, 72], [-38, 88], [-43, 104], [-42, 120], [-38, 134],
 ];
-/** A pond at the river's source and the harbor bay at its mouth. */
+/** The river widens under the pontoon bridge, starts at a pond in the west and opens
+ * into the harbor bay (two lobes) at the back of the planet. */
 const PONDS: { lat: number; lon: number; r: number }[] = [
   { lat: -24, lon: -122, r: 2.1 },
-  { lat: -34, lon: 150, r: 4.6 },
-  { lat: -40, lon: 162, r: 3.4 },
+  { lat: -41, lon: 7.5, r: 2.25 },     // the reach under the pontoon bridge (韩江)
+  { lat: -40, lon: 152, r: 4.0 },      // harbor bay
+  { lat: -47, lon: 166, r: 3.2 },      // the bay's eastern lobe (tidal flats)
 ];
 export const RIVER_HALF_WIDTH = 1.05;
 
@@ -79,7 +81,7 @@ const HILLS: { lat: number; lon: number; sigma: number; amp: number }[] = [
   { lat: 82, lon: 60, sigma: 10, amp: 1.2 },     // its eastern shoulder
   { lat: 54, lon: 118, sigma: 7, amp: 1.0 },     // pagoda hill
   { lat: 40, lon: -120, sigma: 9, amp: 0.7 },
-  { lat: -12, lon: 125, sigma: 7, amp: 0.8 },    // headland behind the harbor (lighthouse side)
+  { lat: -24, lon: 171, sigma: 4.5, amp: 0.9 },  // headland east of the quay (lighthouse)
   { lat: -62, lon: -150, sigma: 10, amp: 1.1 },
   { lat: -70, lon: 40, sigma: 10, amp: 0.7 },
   { lat: 30, lon: 165, sigma: 9, amp: 1.0 },
@@ -97,7 +99,7 @@ const FLATS: { lat: number; lon: number; r0: number; r1: number }[] = [
   { lat: 50, lon: 115, r0: 3.0, r1: 5.0 },     // pagoda terrace
   { lat: 63.5, lon: -19, r0: 1.6, r1: 2.8 },   // tea shed ledge
   { lat: 70, lon: -35, r0: 1.0, r1: 2.2 },     // tea-mountain summit
-  { lat: -21, lon: 156, r0: 3.4, r1: 5.4 },    // harbor quay
+  { lat: -20, lon: 155, r0: 3.2, r1: 5.0 },    // harbor quay
   { lat: 40, lon: -112, r0: 3.8, r1: 6.0 },    // overseas mansion
   { lat: 28, lon: 80, r0: 4.2, r1: 6.8 },      // archway street
   { lat: -1, lon: -172, r0: 4.4, r1: 7.0 },    // village lanes
