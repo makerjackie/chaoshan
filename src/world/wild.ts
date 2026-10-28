@@ -35,11 +35,12 @@ export const ROADS: RoadSpec[] = [
   { name: 'bridge-south', width: 0.7, points: [[-46, 8], [-52, 10], [-58, 16], [-62, 22]] },
   { name: 'qilou-paifang', width: 0.85, poplars: true, points: [[8, 70], [15, 74], [21, 77], [25, 78]] },
   { name: 'paifang-pagoda', width: 0.8, poplars: true, points: [[32, 86], [38, 96], [44, 106], [47, 110]] },
-  { name: 'citang-back', width: 0.7, points: [[34, 4], [40, 16], [44, 34], [46, 60], [48, 88], [50, 104]] },
+  { name: 'citang-back', width: 0.7, points: [[49, 7], [50, 20], [48, 36], [46, 60], [48, 88], [50, 104]] },
   { name: 'pagoda-harbor', width: 0.75, poplars: true, points: [[44, 122], [34, 134], [22, 142], [8, 150], [-4, 154], [-15, 156]] },
   { name: 'temple-village', width: 0.75, poplars: true, points: [[8, -72], [4, -96], [0, -120], [-2, -142], [-2, -160]] },
   { name: 'village-harbor', width: 0.7, points: [[-4, -180], [-10, 172], [-16, 164], [-19, 160]] },
-  { name: 'citang-teahill', width: 0.85, poles: true, points: [[34, -3], [42, -10], [50, -18], [57, -25], [61, -29]] },
+  { name: 'citang-teahill', width: 0.85, poles: true, points: [[49, -7], [52, -15], [56, -22], [61, -29]] },
+  { name: 'laocuo-citang', width: 0.75, points: [[9, -9], [18, -13], [28, -13], [38, -11], [46, -7]] },
   { name: 'temple-fanke', width: 0.75, poplars: true, points: [[14, -64], [22, -72], [30, -84], [35, -96], [37, -104]] },
   { name: 'field-west', width: 0.6, points: [[-62, 22], [-66, 0], [-67, -22], [-66, -40]] },
   { name: 'field-east', width: 0.65, poplars: true, points: [[-62, 24], [-64, 52], [-64, 80], [-60, 104], [-52, 120]] },
@@ -176,7 +177,7 @@ export function buildWild(ctx: Ctx): void {
   // vegetable plots by the river and behind the block
   vegetablePlot(ctx, dir(-30, -12), 0.3, 5, 2.2);
   vegetablePlot(ctx, dir(-28, 30), -0.2, 4, 1.8);
-  vegetablePlot(ctx, dir(38, -14), 0.9, 6, 2.4);
+  vegetablePlot(ctx, dir(22, -30), 0.9, 6, 2.4);
   vegetablePlot(ctx, dir(-6, 128), 0.0, 5, 2.0);
   // bamboo hedges across the open land
   scatterPlanet(ctx, 6, { margin: 1.2, minHeight: SEA_RADIUS + 0.5 }, (_k, n) => {
