@@ -151,9 +151,15 @@ export async function createWorld(): Promise<World> {
   }
 
   const spots = {} as Record<SpotId, SurfaceAnchor>;
-  for (const [id, hint] of Object.entries(SPOT_HINTS) as [SpotId, typeof SPOT_HINTS[SpotId]][]) spots[id] = b.spots[id] ?? hintAnchor(hint.lat, hint.lon);
+  // anchors authored off the ground (a pompom up in a tree, a window sill) keep their facing
+  // tangent to the sphere at their own position
+  const settle = (a: SurfaceAnchor): SurfaceAnchor => {
+    const normal = a.position.clone().normalize();
+    return { position: a.position, normal, forward: sphereTangent(normal, a.forward) };
+  };
+  for (const [id, hint] of Object.entries(SPOT_HINTS) as [SpotId, typeof SPOT_HINTS[SpotId]][]) spots[id] = settle(b.spots[id] ?? hintAnchor(hint.lat, hint.lon));
   const npcs = {} as Record<NpcId, SurfaceAnchor>;
-  for (const npc of NPC_PLACEMENTS) npcs[npc.id] = b.npcs[npc.id] ?? hintAnchor(npc.lat, npc.lon, npc.faceLat, npc.faceLon);
+  for (const npc of NPC_PLACEMENTS) npcs[npc.id] = settle(b.npcs[npc.id] ?? hintAnchor(npc.lat, npc.lon, npc.faceLat, npc.faceLon));
   const anchors: WorldAnchors = {
     spawn: b.spawn ?? hintAnchor(SPAWN.lat, SPAWN.lon, SPAWN.faceLat, SPAWN.faceLon),
     spots, npcs, paths: b.paths,

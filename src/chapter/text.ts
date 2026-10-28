@@ -6,7 +6,7 @@ const TABLES: Record<Language, StoryTable> = { zh: STORY_ZH, en: STORY_EN };
 /** The names the player typed on the title screen (set by main.ts). */
 const names = { nick: '', full: '' };
 export function setPlayerNames(nick: string, full: string): void { names.nick = nick.trim(); names.full = full.trim(); }
-export function playerNick(language: Language = getLanguage()): string { return names.nick || (language === 'zh' ? '小宝' : 'Bao'); }
+export function playerNick(language: Language = getLanguage()): string { return names.nick || (language === 'zh' ? '阿弟' : 'Adi'); }
 
 /** Story copy in the current language; {nick}/{full} are always available. */
 export function storyText(key: StoryKey, values: Record<string, string | number> = {}, language: Language = getLanguage()): string {

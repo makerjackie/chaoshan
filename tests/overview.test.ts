@@ -37,15 +37,16 @@ test('every district has a safe arrival in front of its feature', async () => {
 
 test('tapping open ground finds a standing point; tapping a roof or the river is refused or moved off', async () => {
   const { world, probe } = await build();
-  // the middle of the yard is open ground
+  // the middle of granny's front yard is open ground
   const yard = nearestStand(probe, dir(3, 0), world.radius);
   assert.ok(yard && settles(probe, yard));
   // the river channel itself is water: no point in the water is ever returned
-  const river = DISTRICTS.find(d => d.id === 'river')!;
+  const river = DISTRICTS.find(d => d.id === 'hanjiang')!;
   const wet = standAt(probe, dir(river.lat, river.lon));
   if (wet) assert.equal(world.isWater(wet.clone().addScaledVector(wet.clone().normalize(), 0.05)), false);
-  // the top of Block 3 is a roof: standAt refuses it
-  const roof = world.anchors.npcs.ahao.normal.clone().lerp(dir(25, 0), 0.5).normalize();
+  // the main hall of granny's house is a roof: standAt refuses it
+  const door = world.anchors.spots.home_door.normal;
+  const roof = door.clone().addScaledVector(new Vector3(0, 1, 0).addScaledVector(door, -door.y).normalize(), 0.2).normalize();
   const onRoof = standAt(probe, roof);
   if (onRoof) assert.ok(onRoof.length() < world.sampleRadius(roof) + 0.45);
 });
