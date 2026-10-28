@@ -94,11 +94,11 @@ export async function createWorld(): Promise<World> {
   b.onTime(value => {
     day = value;
     const dusk = Math.min(1, Math.max(0, (value - 0.5) / 0.3));
-    mats.setGlow(GLOW.parade, [1.35, 0.45, 0.3], parade ? 0.5 + dusk * 0.9 : 0);
+    mats.setGlow(GLOW.parade, [1.25, 0.32, 0.16], parade ? 0.3 + dusk * 0.5 : 0);
     mats.setGlow(GLOW.stage, [1.2, 0.95, 0.7], parade ? 0.6 + dusk * 0.7 : 0.1);
     const night = Math.min(1, Math.max(0, (value - 0.55) / 0.35));
     mats.setGlow(GLOW.windows, WINDOW_WARM, night * 0.85);
-    mats.setGlow(GLOW.lamps, [1.3, 0.55, 0.32], Math.min(1, Math.max(0, (value - 0.62) / 0.2)) * 1.2);
+    mats.setGlow(GLOW.lamps, [1.25, 0.32, 0.16], Math.min(1, Math.max(0, (value - 0.62) / 0.2)) * 0.75);
     mats.setGlow(GLOW.temple, [1.3, 0.75, 0.35], 0.3 + night * 0.9);
     mats.setGlow(GLOW.pagoda, [1.25, 0.85, 0.45], night * 1.1);
     mats.setGlow(GLOW.shopLights, [1.2, 0.9, 0.55], 0.25 + night * 0.8);

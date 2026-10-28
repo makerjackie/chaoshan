@@ -101,7 +101,7 @@ export async function createInkRenderer(renderer: WebGLRenderer, scene: Scene, c
     // A generic depth material does not know authored billboard/cable positions
     // or red-channel cutouts. Keep those VFX out of the water's opaque-depth
     // input; otherwise their undisplaced source quads create false coast foam.
-    if (mesh.isMesh && (object.userData.ignoreDepthPrepass || material?.transparent ||
+    if ((mesh.isMesh || (object as unknown as { isPoints?: boolean }).isPoints) && (object.userData.ignoreDepthPrepass || material?.transparent ||
       object.name === 'UnspoolSky' ||
       (material?.isShaderMaterial && material.uniforms.uUseSceneDepth))) depthExcludedMeshes.push(mesh);
   });

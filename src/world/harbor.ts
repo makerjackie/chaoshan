@@ -168,7 +168,7 @@ function quay(ctx: Ctx): void {
   for (const [lat, lon, yaw, hull] of boats) {
     const n = dir(lat, lon);
     const f = makeFrame(n.clone().multiplyScalar(SEA_RADIUS - 0.12), sphereTangent(n, northAt(n)));
-    placeModel(ctx, 'fishboat', b.kit(f, 'harbor'), { yaw: yaw * Math.PI / 180, height: 0.85, collider: [0.48, 0.5, 1.15], fallback: k => fishingBoat(scaled(k, 0.8), hull) });
+    placeModel(ctx, 'fishboat', b.kit(f, 'harbor'), { yaw: yaw * Math.PI / 180, height: 0.5, collider: [0.48, 0.5, 1.15], fallback: k => fishingBoat(scaled(k, 0.8), hull) });
   }
 }
 
