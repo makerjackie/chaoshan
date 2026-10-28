@@ -685,6 +685,7 @@ async function boot() {
   if (import.meta.env.DEV) {
     // Debug-only helpers for screenshots. Never count them as gameplay evidence.
     (window as unknown as { __debug: unknown }).__debug = {
+      fireworks: (count = 3, lat?: number, lon?: number) => host.fireworks?.(lat === undefined ? player.position.clone().addScaledVector(follow.forward, 7) : dir(lat, lon!).multiplyScalar(world.radius), count),
       /** Drop any held cinematic shot (the intro holds the camera at the start). */
       release() { cinematic.release(); shotHeld = false; },
       teleport(lat: number, lon: number, faceLat?: number, faceLon?: number) {

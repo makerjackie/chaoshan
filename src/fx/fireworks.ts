@@ -38,7 +38,7 @@ export function createFireworks(): Fireworks {
       void main() {
         vColor = color;
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = aSize * 220.0 / max(1.0, -mv.z);
+        gl_PointSize = aSize * 1100.0 / max(1.0, -mv.z);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
@@ -60,7 +60,7 @@ export function createFireworks(): Fireworks {
 
   return {
     points,
-    launch(at, height = 5 + random() * 3) {
+    launch(at, height = 3.8 + random() * 2.2) {
       const slot = shells.findIndex(shell => !shell || clock - shell.start > RISE + LIFE);
       if (slot < 0) return;
       const up = at.clone().normalize();
@@ -89,7 +89,7 @@ export function createFireworks(): Fireworks {
             tmp.lerpVectors(shell.from, shell.to, Math.min(1, (t - i * 0.03) / RISE));
             position[k] = tmp.x; position[k + 1] = tmp.y; position[k + 2] = tmp.z;
             color[k] = 1; color[k + 1] = 0.75; color[k + 2] = 0.4;
-            size[s * SPARKS + i] = 0.05 * (1 - i / 7);
+            size[s * SPARKS + i] = 0.08 * (1 - i / 7);
             continue;
           }
           const u = (t - RISE) / LIFE;
@@ -101,7 +101,7 @@ export function createFireworks(): Fireworks {
           const c = i % 3 ? shell.colors[0] : shell.colors[1];
           const fade = Math.max(0, 1 - u) ** 1.4 * (0.75 + 0.25 * Math.sin(t * 40 + i));
           color[k] = c.r * fade * 1.6; color[k + 1] = c.g * fade * 1.6; color[k + 2] = c.b * fade * 1.6;
-          size[s * SPARKS + i] = 0.075 * (1 - 0.5 * u);
+          size[s * SPARKS + i] = 0.11 * (1 - 0.45 * u);
         }
       });
       geometry.attributes.position.needsUpdate = true;
