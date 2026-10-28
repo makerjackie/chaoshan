@@ -5,6 +5,7 @@ import { GENERIC_PACK, callLength, type CallId, type CallSyllable, type SoundPac
 import { sing } from './singer';
 import type { Synth } from './synth';
 import { clamp, mulberry32 } from './theory';
+import { ClipBank, CLIPS, type ClipId, type ClipVoice } from './clips';
 
 /** Sounds that live at a place in the world: a loudspeaker tune on a pole, a radio
  * in a window, ping-pong at the school table, frogs by the river, a mother calling
@@ -12,7 +13,7 @@ import { clamp, mulberry32 } from './theory';
  * near the listener, attenuated by distance and panned to the camera's left/right.
  * Far emitters cost nothing: no nodes exist for them. */
 
-export type EmitterKind = 'tune' | 'pingpong' | 'frogs' | 'kitchen' | 'skipping' | 'bikebell' | 'crossing' | 'cry';
+export type EmitterKind = 'tune' | 'clip' | 'pingpong' | 'frogs' | 'kitchen' | 'skipping' | 'bikebell' | 'crossing' | 'cry' | 'goose' | 'pound' | 'teapour';
 
 /** What the world declares (mirrors `WorldEmitter` in contracts.ts). */
 export interface EmitterSpec {
@@ -26,6 +27,8 @@ export interface EmitterSpec {
   to?: number;
   tune?: string;
   call?: string;
+  /** Recorded loop id for 'clip' emitters. */
+  clip?: string;
   /** Plays for `on` seconds, then rests `off` seconds (loudspeaker bursts). */
   cycle?: [number, number];
 }
@@ -65,6 +68,11 @@ export function panOf(at: Vector3, listener: EmitterListener): number {
 
 /** Most tunes that may sound at once (the nearest win). */
 export const MAX_TUNES = 2;
+/** Most recorded loops at once. */
+export const MAX_CLIPS = 3;
+
+/** Street calls that have field recordings (picked in turn); the rest are sung by the formant singer. */
+const CALL_CLIPS: Partial<Record<CallId, ClipId[]>> = { knife: ['caoguoA', 'caoguoB'], icepop: ['dingding'], junk: ['maiya'] };
 
 interface Running { chain: DeviceChain; player: TunePlayer; level: number }
 interface Ambient { clock: number; busyUntil: number }
@@ -74,6 +82,9 @@ export interface EmitterDebug { kind: string; tune?: string; gain: number; runni
 export class EmitterField {
   private specs: EmitterSpec[] = [];
   private readonly running = new Map<number, Running>();
+  private readonly loops = new Map<number, ClipVoice>();
+  readonly clips = new ClipBank();
+  private callTurn = 0;
   private readonly ambient = new Map<number, Ambient>();
   private readonly random = mulberry32(0xe4a);
   private time = 0;
@@ -96,6 +107,8 @@ export class EmitterField {
   stopAll(): void {
     for (const run of this.running.values()) run.chain.stop(0.4);
     this.running.clear();
+    for (const voice of this.loops.values()) { try { voice.source.stop(); } catch { /* already stopped */ } }
+    this.loops.clear();
   }
 
   /** Per frame. `active` false (menus, dialogue) lowers everything a little. */
@@ -111,7 +124,7 @@ export class EmitterField {
       const distance = spec.at.distanceTo(listener.position);
       const reach = spec.reach ?? 10;
       let gain = inWindow(day, spec.from, spec.to) ? emitterGain(distance, reach) * (spec.level ?? 1) : 0;
-      if (spec.kind === 'tune' && !cycleOn(this.time, spec.cycle, index * 17)) gain = 0;
+      if ((spec.kind === 'tune' || spec.kind === 'clip') && !cycleOn(this.time, spec.cycle, index * 17)) gain = 0;
       if (spec.kind === 'crossing') gain *= extra.train && extra.train.distanceTo(spec.at) < 8 ? 1 : 0;
       this.gains[index] = gain;
       if (spec.kind === 'tune' && gain > 0.004) wanted.push({ index, gain });
@@ -141,10 +154,33 @@ export class EmitterField {
       run.player.update(g, run.chain.bus, now);
       loudest = Math.max(loudest, gain);
     }
+    // ---- recorded loops: the nearest few play, fading with distance
+    const clipWanted = this.specs.map((spec, index) => ({ spec, index, gain: this.gains[index] }))
+      .filter(entry => entry.spec.kind === 'clip' && entry.gain > 0.004 && (entry.spec.clip as ClipId) in CLIPS)
+      .sort((a, b) => b.gain - a.gain).slice(0, MAX_CLIPS);
+    const clipKeep = new Set(clipWanted.map(entry => entry.index));
+    for (const [index, voice] of this.loops) {
+      if (clipKeep.has(index)) continue;
+      voice.level.gain.setTargetAtTime(0, now, 0.4);
+      try { voice.source.stop(now + 1.6); } catch { /* already stopped */ }
+      this.loops.delete(index);
+    }
+    for (const { spec, index, gain } of clipWanted) {
+      let voice = this.loops.get(index);
+      if (!voice) {
+        const made = this.clips.play(this.engine, g, spec.clip as ClipId, g.ambient.input, { gain: 0, loop: true, offset: this.random() * 30 });
+        if (!made) continue;
+        voice = made;
+        this.loops.set(index, voice);
+      }
+      voice.level.gain.setTargetAtTime(gain * duck * CLIPS[spec.clip as ClipId].gain, now, 0.25);
+      voice.panner?.pan.setTargetAtTime(panOf(spec.at, listener), now, 0.1);
+      loudest = Math.max(loudest, gain * 0.8);
+    }
     this.musicLevel = loudest;
     // ---- little ambient happenings
     this.specs.forEach((spec, index) => {
-      if (spec.kind === 'tune') return;
+      if (spec.kind === 'tune' || spec.kind === 'clip') return;
       const gain = this.gains[index];
       let state = this.ambient.get(index);
       if (!state) { state = { clock: 1 + this.random() * 6, busyUntil: 0 }; this.ambient.set(index, state); }
@@ -167,6 +203,9 @@ export class EmitterField {
       case 'skipping': return 6 + r * 10;
       case 'bikebell': return 16 + r * 28;
       case 'crossing': return 0;
+      case 'goose': return 3 + r * 4;
+      case 'pound': return 0.6 + r * 1.5;
+      case 'teapour': return 9 + r * 12;
       default: return 10;
     }
   }
@@ -236,6 +275,31 @@ export class EmitterField {
         }
         return tradeSound(s, g, bus, 'bell', at, gain * 0.7, pan);
       }
+      case 'goose': { // a lion-head goose: nasal honks, sometimes a flurry
+        const honks = 1 + Math.floor(r() * 3);
+        for (let i = 0; i < honks; i++) {
+          const t = at + i * (0.32 + r() * 0.12), f = 430 + r() * 90;
+          s.tone(g, bus, { start: t, freq: f, glide: { to: f * 0.78, time: 0.17 }, type: 'sawtooth', attack: 0.01, decay: 0.2, gain: 0.22 * gain, lowpass: 1800, vibrato: { cents: 60, rate: 26 }, pan });
+          s.tone(g, bus, { start: t, freq: f * 2, glide: { to: f * 1.56, time: 0.17 }, type: 'square', attack: 0.01, decay: 0.15, gain: 0.07 * gain, lowpass: 2600, pan });
+        }
+        return honks * 0.42;
+      }
+      case 'pound': { // two iron bars beating beef on a wooden block: a fast, even thud-thud
+        const hits = 8 + Math.floor(r() * 10);
+        for (let i = 0; i < hits; i++) {
+          const t = at + i * 0.19 + (i % 2) * 0.012;
+          s.tone(g, bus, { start: t, freq: 120 + (i % 2) * 22, glide: { to: 80, time: 0.05 }, attack: 0.001, decay: 0.07, gain: 0.32 * gain, pan });
+          s.noise(g, bus, { start: t, color: 'brown', attack: 0.001, decay: 0.05, gain: 0.25 * gain, filter: { type: 'lowpass', freq: 650 }, pan });
+          s.noise(g, bus, { start: t, color: 'white', attack: 0.001, decay: 0.012, gain: 0.05 * gain, filter: { type: 'bandpass', freq: 2600, q: 2 }, pan });
+        }
+        return hits * 0.19;
+      }
+      case 'teapour': { // kungfu tea: kettle water into the gaiwan, then the thin pour round three cups, cups on the tray
+        s.noise(g, bus, { start: at, color: 'white', attack: 0.06, hold: 1.4, decay: 0.3, gain: 0.08 * gain, filter: { type: 'bandpass', freq: 1300, freqEnd: 2200, q: 1.4 }, pan, wet: 0.2 });
+        for (let i = 0; i < 3; i++) s.noise(g, bus, { start: at + 2.3 + i * 0.75, color: 'pink', attack: 0.03, hold: 0.45, decay: 0.15, gain: 0.07 * gain, filter: { type: 'bandpass', freq: 2600 + i * 300, q: 2.2 }, pan });
+        for (let i = 0; i < 3; i++) s.tone(g, bus, { start: at + 5 + i * 0.22, freq: 2900 + r() * 400, attack: 0.001, decay: 0.09, gain: 0.05 * gain, pan });
+        return 5.8;
+      }
       case 'crossing': { // the level-crossing bell: ding-ding while the train is near
         for (let i = 0; i < 4; i++) {
           s.tone(g, bus, { start: at + i * 0.36, freq: 1180, attack: 0.001, decay: 0.3, gain: 0.175 * gain, pan });
@@ -255,6 +319,22 @@ export class EmitterField {
     const distance = at && listener ? at.distanceTo(listener.position) : 0;
     const gain = at ? emitterGain(distance, reach) : 1;
     if (gain < 0.02) return 0;
+    // a real recording of this call, when there is one and it has loaded
+    const takes = CALL_CLIPS[id];
+    if (takes) {
+      const take = takes[this.callTurn++ % takes.length];
+      for (const other of takes) this.clips.want(g.ctx, other);
+      const tone = g.ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 7000 - clamp(distance / reach) * 4500;
+      tone.connect(g.speech.input);
+      const voice = this.clips.play(this.engine, g, take, tone, { gain: 1.1 * Math.max(0.12, gain), pan: at && listener ? panOf(at, listener) : 0 });
+      if (voice) {
+        voice.source.addEventListener('ended', () => tone.disconnect());
+        this.recent.push({ kind: 'call', tune: `${id}:${take}`, gain: Math.round(gain * 100) / 100, running: true });
+        if (this.recent.length > 6) this.recent.shift();
+        return voice.duration;
+      }
+      tone.disconnect();
+    }
     const length = callLength(call.syllables);
     if (!this.engine.claim(length, 1)) return 0;
     let syllables: readonly CallSyllable[] = call.syllables;

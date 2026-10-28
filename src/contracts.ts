@@ -42,6 +42,8 @@ export interface WorldEmitter {
   to?: number;
   tune?: string;
   call?: string;
+  /** A recorded loop that lives here ('clip' kind), see src/audio/clips.ts. */
+  clip?: string;
   /** Seconds between calls [min, max] for 'cry'. */
   every?: [number, number];
   /** Seconds on / off for a tune that plays in bursts. */
