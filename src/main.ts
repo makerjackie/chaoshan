@@ -822,7 +822,7 @@ async function boot() {
     if (frameSeconds > 1) { fps = Math.round(frames / frameSeconds); frames = 0; frameSeconds = 0; }
     if (import.meta.env.DEV && now - lastEvidence > 150) {
       worldHost.dataset.gameState = JSON.stringify({
-        ready: true, phase, story: director.phase, recruited: progress.recruited, found: progress.found, gang: gang.ids, carrying,
+        ready: true, phase, story: director.phase, recruited: progress.recruited, stations: director.stationsDone, gang: gang.ids, carrying,
         action: activeAction ? `${activeAction.subject}:${activeAction.action}` : null, dialogueOpen: ui.dialogueOpen, blocked: ui.blocked,
         busy: director.busyNow, minigame: !!activeGame && !activeGame.done, objective: director.objective(player.position).title, day: +day.toFixed(3),
         position: player.position.toArray(), normal: player.normal.toArray(), forward: follow.forward.toArray(),

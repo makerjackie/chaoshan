@@ -1,5 +1,5 @@
 #!/usr/bin/env -S npx tsx
-// End-to-end playthrough of the whole afternoon with ordinary input.
+// End-to-end playthrough of the whole parade day with ordinary input.
 // An offline nav grid (same physics rules) plans waypoints; the browser is driven
 // only with W/A/S/D/E/Enter like a player would. Mini-games are played by reading
 // what is on screen (the needle, the dots). No debug teleports.
@@ -9,7 +9,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { Vector3 } from 'three';
 import { createWorld } from '../src/world/index.ts';
-import { HIDE_SPOT, type FriendId, type NpcId, type SpotId } from '../src/chapter/data.ts';
+import { PARADE, type NpcId, type SpotId } from '../src/chapter/data.ts';
 import { buildNav, nearestReachable, route } from '../tests/world-nav.ts';
 
 const args = process.argv.slice(2);
@@ -17,6 +17,7 @@ const option = (name: string, fallback: string) => { const i = args.indexOf(`--$
 const url = option('url', 'http://127.0.0.1:4173/');
 const out = resolve(option('out', 'release/playtest'));
 const shots = args.includes('--shots');
+const verbose = args.includes('--verbose');
 await mkdir(out, { recursive: true });
 
 console.log('building world + nav grid…');
@@ -32,7 +33,7 @@ const npc = (id: NpcId, within?: number) => reach(world.anchors.npcs[id].positio
 
 interface State {
   phase: string; story: string; position: number[]; normal: number[]; forward: number[]; dialogueOpen: boolean; blocked: boolean; busy: boolean;
-  minigame: boolean; action: string | null; gang: string[]; recruited: string[]; found: string[]; carrying: string | null; objective: string; fps: number; endingShown: boolean;
+  minigame: boolean; action: string | null; gang: string[]; recruited: string[]; stations: number; carrying: string | null; objective: string; fps: number; endingShown: boolean;
 }
 
 const browser = await chromium.launch({ headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
@@ -46,7 +47,7 @@ page.on('pageerror', e => logs.push(e.message));
 await page.goto(url);
 const state = async (): Promise<State> => JSON.parse(await page.locator('#world').getAttribute('data-game-state') ?? 'null');
 await page.waitForFunction(() => { const b = document.querySelector<HTMLButtonElement>('.begin-button'); return b && !b.disabled; }, null, { timeout: 120_000 });
-await page.fill('.nick-input', '小宝');
+await page.fill('.nick-input', '阿弟');
 await page.click('.begin-button');
 const started = Date.now();
 const report: Record<string, unknown>[] = [];
@@ -78,11 +79,49 @@ async function settle(ms = 15000) {
   }
 }
 
-async function walk(to: number, label: string, stopWhen?: string): Promise<{ seconds: number; stuck: number }> {
+/** Cut the nav grid around a spot where the capsule jammed (a gap the grid thought was wide enough). */
+function block(at: Vector3, keep: Vector3, goal: Vector3, radius = 0.7): () => void {
+  const cut = new Set<number>();
+  nav.points.forEach((p, i) => { if (p.distanceTo(at) < radius && p.distanceTo(keep) > 0.45 && p.distanceTo(goal) > 1.0) cut.add(i); });
+  const saved = new Map<number, number[]>();
+  const save = (i: number) => { if (!saved.has(i)) saved.set(i, nav.adjacency[i]); };
+  for (const i of cut) {
+    for (const j of nav.adjacency[i]) { save(j); nav.adjacency[j] = nav.adjacency[j].filter(k => k !== i); }
+    save(i);
+    nav.adjacency[i] = [];
+    nav.reachable[i] = 0;
+  }
+  return () => { for (const [i, list] of saved) nav.adjacency[i] = list; for (const i of cut) nav.reachable[i] = 1; };
+}
+
+// people standing in walkways (shopkeepers under the arcades) block the capsule; the grid does not know them
+for (const anchor of Object.values(world.anchors.npcs)) {
+  const p = anchor.position;
+  if (p.length() > world.sampleRadius(anchor.normal) + 0.6) continue; // up on a balcony
+  block(p, new Vector3(1e3, 0, 0), new Vector3(1e3, 0, 0), 0.45);
+}
+
+/** Wedged: try each direction and keep going the way that actually moves. */
+async function escape(): Promise<void> {
+  for (const key of ['s', 'w', 'a', 'd']) {
+    const before = new Vector3(...(await state()).position);
+    await hold([key]); await page.waitForTimeout(700); await hold([]);
+    const after = new Vector3(...(await state()).position);
+    if (after.distanceTo(before) > 0.3) { await hold([key]); await page.waitForTimeout(900); await hold([]); return; }
+  }
+}
+
+async function walk(to: number, label: string, stopWhen?: string, replans = 0): Promise<{ seconds: number; stuck: number }> {
   const t0 = Date.now();
   let s = await state();
-  const here = nearestReachable(nav, new Vector3(...s.position)).index;
-  const path = route(nav, here, to).map(i => nav.points[i]);
+  // start from the nearest grid node that still connects (after a jam the closest ones may be cut off)
+  const me = new Vector3(...s.position);
+  const starts = nav.points.map((p, i) => ({ i, d: p.distanceTo(me) })).filter(c => nav.reachable[c.i] && c.d < 2).sort((a, b) => a.d - b.d);
+  let path: Vector3[] = [];
+  for (const c of starts.length ? starts : [{ i: nearestReachable(nav, me).index, d: 0 }]) {
+    path = route(nav, c.i, to).map(i => nav.points[i]);
+    if (path.length) break;
+  }
   if (!path.length) throw new Error(`no route to ${label}`);
   let index = 0, stuck = 0, lastProgress = Date.now(), best = Infinity;
   while (index < path.length) {
@@ -95,11 +134,27 @@ async function walk(to: number, label: string, stopWhen?: string): Promise<{ sec
     const distance = position.distanceTo(goal);
     if (index === path.length - 1 && distance < 0.35) break;
     if (distance < best - 0.05) { best = distance; lastProgress = Date.now(); }
+    if (Date.now() - lastProgress > 2500 && position.distanceTo(path[path.length - 1]) < 1.2) break; // close enough: a counter or column is in the way
     if (Date.now() - lastProgress > 2500) {
       stuck++; lastProgress = Date.now(); best = Infinity;
       // back off, then sidestep diagonally like a player would
       await hold(['s']); await page.waitForTimeout(250);
       await hold([stuck % 2 ? 'a' : 'd', 'w']); await page.waitForTimeout(450 + stuck * 60); await hold([]);
+      if (stuck > 4 && replans < 4) {
+        // the way is narrower than the grid thought: route around it like a player would
+        await page.screenshot({ path: resolve(out, `jam-${label}-${replans}.png`) });
+        console.log(JSON.stringify({ jam: label, at: s.position.map(n => +n.toFixed(2)) }));
+        await escape();
+        const undo = block(path[Math.min(index + 1, path.length - 1)], position, path[path.length - 1], 0.8 + replans * 0.5);
+        await hold([]);
+        try { return await walk(to, label, stopWhen, replans + 1); } catch (error) {
+          if (!String(error).includes('no route')) throw error;
+          // the cut sealed us in: put the grid back, back out of the lane and try again
+          undo();
+          await escape();
+          return walk(to, label, stopWhen, replans + 2);
+        }
+      }
       if (stuck > 9) {
         await page.screenshot({ path: resolve(out, `stuck-${label}.png`) });
         throw new Error(`stuck walking to ${label} at ${s.position.map(n => n.toFixed(2))}`);
@@ -127,7 +182,7 @@ async function press(match: string, timeout = 6000): Promise<void> {
   while (Date.now() < until) {
     const s = await state();
     if (s.dialogueOpen) { await closeDialogues(); continue; }
-    if (s.action && s.action.includes(match)) { await page.keyboard.press('e'); await page.waitForTimeout(300); return; }
+    if (s.action && s.action.includes(match)) { if (verbose) console.log(JSON.stringify({ press: s.action, story: s.story, at: s.position.map(n => +n.toFixed(2)) })); await page.keyboard.press('e'); await page.waitForTimeout(300); return; }
     await page.waitForTimeout(120);
   }
   const s = await state();
@@ -183,58 +238,61 @@ try {
   await page.waitForFunction(() => JSON.parse(document.querySelector('#world')!.getAttribute('data-game-state') ?? '{}').phase === 'playing', null, { timeout: 40_000 });
   await step('intro', async () => { await until(s => s.gang.includes('ahong'), 'ahong joins', 30000); });
   await step('ahao', async () => {
-    await walk(spot('under_ahao', 1.8), 'under_ahao'); await press('喊'); await settle();
-    await walk(spot('pole', 1.2), 'pole'); await press('拿'); await settle();
-    await walk(spot('under_ahao', 1.8), 'under_ahao'); await press('敲'); await settle();
+    await walk(spot('under_ahao', 1.8), 'under_ahao', '阿豪:喊人'); await press('喊人'); await settle();
+    await walk(spot('pole', 1.2), 'pole', '拿起来'); await press('拿起来'); await settle();
+    await walk(spot('under_ahao', 1.8), 'under_ahao', '敲敲窗'); await press('敲敲窗'); await settle();
     await until(s => s.gang.includes('ahao'), 'ahao joins');
   });
   await step('ayan', async () => {
-    await walk(npc('ayan', 1.6), 'ayan'); await press('大强'); await settle(4000);
-    await until(s => s.minigame, 'cards start'); await playCards(); await settle();
+    await walk(npc('ayan', 1.8), 'ayan', '阿炎'); await press('阿炎'); await settle(4000);
+    await until(s => s.minigame, 'beef pounding starts'); await snap('beef'); await playCards(); await settle();
     await until(s => s.gang.includes('ayan'), 'ayan joins');
   });
   await step('ahai', async () => {
-    await walk(npc('ahai', 1.6), 'ahai'); await press('小博'); await settle();
-    await walk(spot('car', 1.2), 'car'); await press('四驱车'); await settle();
-    await walk(npc('ahai', 1.6), 'ahai'); await press('还给他'); await settle();
+    await walk(npc('ahai', 1.8), 'ahai', '阿海'); await press('阿海'); await settle();
+    await walk(spot('goose', 1.3), 'goose', '狮头鹅'); await press('狮头鹅'); await settle();
+    await until(s => s.carrying === 'goose', 'carrying the goose'); await snap('goose');
+    await walk(npc('ahai', 1.8), 'ahai', '还给他'); await press('还给他'); await settle();
     await until(s => s.gang.includes('ahai'), 'ahai joins');
   });
   await step('ajuan', async () => {
-    await walk(npc('ajuan', 1.6), 'ajuan'); await press('阿敏'); await settle();
-    await walk(spot('rope', 1.2), 'rope'); await press('撑皮筋'); await until(s => s.minigame, 'band start'); await playBand(); await settle();
+    await walk(npc('ajuan', 1.8), 'ajuan', '阿娟'); await press('阿娟'); await settle();
+    await walk(spot('drill', 1.3), 'drill', '练对槌'); await press('练对槌'); await until(s => s.minigame, 'drill start'); await snap('drill'); await playBand(); await settle();
     await until(s => s.gang.includes('ajuan'), 'ajuan joins');
   });
   await step('arui', async () => {
-    await walk(npc('arui', 1.6), 'arui'); await press('妞妞'); await settle();
-    await walk(spot('stack', 1.3), 'stack'); await press('叠罗汉'); await settle(20000);
+    await walk(npc('arui', 1.8), 'arui', '阿蕊'); await press('阿蕊'); await settle();
+    await walk(spot('stack', 1.4), 'stack', '叠罗汉'); await press('叠罗汉'); await settle(20000);
     await until(s => s.gang.includes('arui'), 'arui joins');
   });
   await step('photo', async () => {
-    await walk(spot('tree', 1.6), 'tree'); await press('拍合影'); await settle(30000);
-    await until(s => s.story === 'seek', 'seek starts', 40000);
+    await walk(spot('photo', 1.8), 'photo', '画脸'); await press('画脸'); await settle(30000);
+    await until(s => s.story === 'parade', 'parade starts', 40000);
   });
-  for (const id of ['arui', 'ahao', 'ayan', 'ahai', 'ajuan'] as Exclude<FriendId, 'ahong'>[]) {
-    await step(`seek-${id}`, async () => {
-      await walk(reach(world.anchors.spots[HIDE_SPOT[id]].position, id, 2.0), `hide-${id}`, '找到你了'); await press('找到你了'); await settle();
-      await until(s => s.found.includes(id), `found ${id}`);
+  for (const [index, id] of PARADE.entries()) {
+    await step(`station-${id}`, async () => {
+      await walk(spot(id, 2.0), id, '打英歌'); await press('打英歌');
+      await until(s => s.minigame, `${id} set starts`); await page.waitForTimeout(1500); await snap(`set-${id}`); await playBand(); await settle(20000);
+      await until(s => s.stations > index || s.story !== 'parade', `${id} played`);
     });
   }
-  await step('den', async () => {
-    await walk(spot('den', 2.0), 'den', '阿远'); await press('阿远'); await settle();
+  await step('farewell', async () => {
+    await until(s => s.story === 'farewell', 'farewell starts', 30000);
+    await walk(spot('farewell', 2.2), 'farewell', '阿鸿'); await press('阿鸿'); await page.waitForTimeout(1200); await snap('farewell'); await settle();
     await until(s => s.story === 'calls', 'calls start');
     await page.waitForTimeout(9000); await snap('calls-first');
   });
   await step('home', async () => {
-    await walk(spot('home_door', 1.4), 'home'); await snap('home-door'); await until(s => (s.action ?? '').includes('回家'), 'mom calls', 90000); await snap('mom-calls'); await press('回家');
+    await walk(spot('home_door', 1.4), 'home'); await snap('home-door'); await until(s => (s.action ?? '').includes('回厝'), 'granny calls', 120000); await snap('called-home'); await press('回厝');
     await page.waitForTimeout(4000); await snap('ending-night');
-    await until(s => s.endingShown, 'essay shown', 30000);
+    await until(s => s.endingShown, 'letter shown', 30000); await page.waitForTimeout(1500); await snap('letter');
   });
 } catch (error) {
   console.error(error);
   await page.screenshot({ path: resolve(out, 'failure.png') });
 }
 const final = await state();
-const summary = { minutes: (Date.now() - started) / 60000, story: final.story, recruited: final.recruited, found: final.found, logs, report };
+const summary = { minutes: (Date.now() - started) / 60000, story: final.story, recruited: final.recruited, stations: final.stations, logs, report };
 await writeFile(resolve(out, 'report.json'), JSON.stringify(summary, null, 2));
 console.log(JSON.stringify({ minutes: summary.minutes.toFixed(1), story: final.story, errors: logs.slice(0, 5) }));
 await browser.close();
