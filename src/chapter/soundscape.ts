@@ -19,13 +19,13 @@ export interface CallHost {
 
 /** A person in the world who calls out their trade. */
 export const TRADE_CALLS: { npc: NpcId; call: CallId; every: [number, number]; reach: number; to: number }[] = [
-  { npc: 'peddler', call: 'knife', every: [18, 30], reach: 13, to: 0.9 },
-  { npc: 'popcorn', call: 'popcorn', every: [35, 60], reach: 12, to: 0.9 },
-  { npc: 'melonSeller', call: 'melon', every: [30, 55], reach: 12, to: 0.88 },
+  { npc: 'caoguo', call: 'knife', every: [18, 30], reach: 13, to: 0.9 },
+  { npc: 'beefman', call: 'popcorn', every: [35, 60], reach: 12, to: 0.9 },
+  { npc: 'tangcong', call: 'melon', every: [30, 55], reach: 12, to: 0.88 },
 ];
 
 const CALL_TEXT: Record<CallId, StoryKey> = {
-  knife: 'peddler.call', icepop: 'cry.icepop', popcorn: 'cry.popcorn', melon: 'cry.melon', junk: 'cry.junk', bike: 'cry.bike', dinner: 'cry.dinner',
+  knife: 'caoguo.call', icepop: 'cry.icepop', popcorn: 'cry.popcorn', melon: 'cry.melon', junk: 'cry.junk', bike: 'cry.bike', dinner: 'cry.dinner',
 };
 const KID_NAMES: StoryKey[] = ['kid.1', 'kid.2', 'kid.3', 'kid.4'];
 const WALK_SPEED = 0.55;

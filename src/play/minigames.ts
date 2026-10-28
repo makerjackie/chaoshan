@@ -28,7 +28,7 @@ export interface CardsHooks {
 }
 
 /** Picture cards: a needle sweeps a power bar; press when it is in the red. Best of three.
- * Daqiang declares your first successful slap "doesn't count" (once). */
+ * Ayan declares your first successful slap "doesn't count" (once). */
 export class CardsGame implements Minigame {
   done = false;
   private me = 0;
@@ -148,9 +148,18 @@ export interface BandHooks {
 const BEATS = 8;
 const WINDOW = 0.16;
 
-/** Rubber band skipping: dots slide to the center on the beat; press on time.
- * Three heights (ankles, knees, hips); 6 of 8 to pass; two misses in a row on a
- * level and Amin waves you through anyway. */
+export interface BandOptions {
+  /** How many tempos to play (the stick drill plays all three, a parade station one). */
+  levels?: number;
+  /** Copy table prefix: 'band' (drill with Ajuan) or 'yingge' (parade station). */
+  keys?: 'band' | 'yingge';
+  /** Beat period multiplier (lower is faster). */
+  speed?: number;
+}
+
+/** Yingge sticks on the drum: dots slide to the center on the beat; press on time.
+ * Slow, medium and fast tempos; 6 of 8 to pass; two misses in a row on a tempo
+ * and the troupe waves you through anyway. */
 export class BandGame implements Minigame {
   done = false;
   private level = 1;
@@ -166,26 +175,34 @@ export class BandGame implements Minigame {
   private readonly messageEl: HTMLElement;
   private readonly syllables: string[];
 
-  constructor(private readonly root: HTMLElement, private readonly hooks: BandHooks) {
+  private readonly levels: number;
+  private readonly keys: 'band' | 'yingge';
+  private readonly speed: number;
+
+  constructor(private readonly root: HTMLElement, private readonly hooks: BandHooks, options: BandOptions = {}) {
+    this.levels = options.levels ?? 3;
+    this.keys = options.keys ?? 'band';
+    this.speed = options.speed ?? 1;
     root.replaceChildren();
     const panel = el('div', 'mg-panel mg-band paper');
-    panel.append(el('h3', 'mg-title', storyText('band.title')));
+    panel.append(el('h3', 'mg-title', storyText(`${this.keys}.title`)));
     this.levelEl = el('p', 'mg-round');
     this.track = el('div', 'mg-track');
     this.track.append(el('span', 'mg-target'));
     for (let i = 0; i < BEATS; i++) { const dot = el('span', 'mg-dot'); this.dots.push(dot); this.track.append(dot); }
     this.rhymeEl = el('p', 'mg-rhyme');
-    this.syllables = storyText('band.rhyme').split(/[，,]\s*/);
-    this.messageEl = el('p', 'mg-message', storyText('band.hint'));
+    this.syllables = storyText(`${this.keys}.rhyme`).split(/[，,]\s*/);
+    this.messageEl = el('p', 'mg-message', storyText(`${this.keys}.hint`));
     panel.append(this.levelEl, this.track, this.rhymeEl, this.messageEl);
     root.append(panel);
     this.layoutLevel();
   }
 
-  private get period(): number { return [0.62, 0.56, 0.5][this.level - 1]; }
+  private get period(): number { return [0.62, 0.56, 0.5][this.level - 1] * this.speed; }
 
   private layoutLevel(): void {
-    this.levelEl.textContent = `${storyText('band.title')} · ${storyText(`band.level.${this.level}` as 'band.level.1')}`;
+    this.levelEl.textContent = this.keys === 'yingge' ? storyText('yingge.level.1')
+      : `${storyText('band.title')} · ${storyText(`band.level.${this.level}` as 'band.level.1')}`;
     this.dots.forEach(dot => { dot.className = 'mg-dot'; });
     this.root.style.setProperty('--band-level', String(this.level));
   }
@@ -210,7 +227,7 @@ export class BandGame implements Minigame {
     if (this.done) return;
     if (this.resting > 0) {
       this.resting -= dt;
-      if (this.resting <= 0) { this.time = -1.0; this.hits = 0; this.judged.clear(); this.layoutLevel(); this.messageEl.textContent = storyText('band.hint'); }
+      if (this.resting <= 0) { this.time = -1.0; this.hits = 0; this.judged.clear(); this.layoutLevel(); this.messageEl.textContent = storyText(`${this.keys}.hint`); }
       return;
     }
     const before = this.time;
@@ -237,58 +254,11 @@ export class BandGame implements Minigame {
       this.hooks.level(this.level, passed || easy);
       if (passed || easy) {
         this.fails = 0;
-        this.messageEl.textContent = storyText(easy ? 'band.easy' : 'band.pass');
-        if (this.level >= 3) { this.done = true; this.hooks.finish(easy ? 2 : 3); return; }
+        this.messageEl.textContent = storyText(easy ? `${this.keys}.easy` : `${this.keys}.pass`);
+        if (this.level >= this.levels) { this.done = true; this.hooks.finish(easy ? 2 : 3); return; }
         this.level++;
-      } else this.messageEl.textContent = storyText('band.fail');
+      } else this.messageEl.textContent = storyText(`${this.keys}.fail`);
       this.resting = 1.6;
     }
-  }
-}
-
-/* ------------------------------------------------------------ 数到十 */
-
-export interface CountHooks { count(n: number): void; finish(): void }
-
-/** Face the tree and count. Each press counts one; it also counts by itself. */
-export class CountGame implements Minigame {
-  done = false;
-  private n = 0;
-  private timer = 0.6;
-  private readonly numberEl: HTMLElement;
-  private readonly hintEl: HTMLElement;
-  private finished = 0;
-
-  constructor(private readonly root: HTMLElement, private readonly hooks: CountHooks) {
-    root.replaceChildren();
-    const panel = el('div', 'mg-count');
-    this.numberEl = el('p', 'mg-number', '');
-    this.hintEl = el('p', 'mg-message', storyText('count.hint'));
-    panel.append(this.numberEl, this.hintEl);
-    root.append(panel);
-    root.classList.add('dim');
-  }
-
-  press(): void { if (this.n < 10) this.step(); }
-
-  private step(): void {
-    this.n++;
-    this.timer = 0.85;
-    const zh = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'][this.n - 1];
-    this.numberEl.textContent = document.documentElement.lang.startsWith('zh') ? zh : String(this.n);
-    this.numberEl.classList.remove('pop'); void this.numberEl.offsetWidth; this.numberEl.classList.add('pop');
-    this.hooks.count(this.n);
-    if (this.n === 10) { this.hintEl.textContent = storyText('count.ready'); this.finished = 1.6; }
-  }
-
-  update(dt: number): void {
-    if (this.done) return;
-    if (this.n >= 10) {
-      this.finished -= dt;
-      if (this.finished <= 0) { this.done = true; this.root.classList.remove('dim'); this.hooks.finish(); }
-      return;
-    }
-    this.timer -= dt;
-    if (this.timer <= 0) this.step();
   }
 }

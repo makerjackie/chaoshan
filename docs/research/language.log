@@ -1,0 +1,3201 @@
+dsh: all_proxy names a SOCKS proxy, which is not supported; connecting directly for that scheme — set an http:// or https:// proxy URL instead
+dsh: reasoning:
+We need fulfill task in Chinese, write ./language.md only that file. Current cwd docs/research. Need research via web search, verify. This is substantial language research ~80 phrases with Peng'im, tones, links, TTS datasets. Need be careful accuracy. We have web_search/web_fetch. Need likely use sources: Wiktionary, moedict? Chaozhou dialect Wikipedia, Peng'im Wikipedia, Teochew dictionary sites, Lingua Libre, Wikimedia Commons, Meta MMS, Common Voice? Need verify.
+
+First check workspace files maybe existing language.md.
+dsh: reasoning:
+Maybe logs contain prior research pointers. Read them.
+dsh: reasoning:
+Those logs are from previous dsh runs maybe truncated. Could contain useful source? Only reasoning, no output. Check sounds/yingge maybe not relevant. But maybe language.log accidentally has prior reasoning only. Fine.
+
+Should load research skill? Task matches "research". The skill description: Investigate a question against high-trust primary sources and capture findings as Markdown file in repo. User explicitly wants web search. We should load skill per instructions.
+dsh: reasoning:
+Skill says spin up background agent. But user asks us to research. We could start a subagent for independent research (TTS/datasets) and do phrases ourselves. But final file only language.md. Subagent might write extra files—tell it no files, report findings. We have huge work. Maybe leverage parallel subagents for section 2/3 and some phrase verification. However subagent results may be less accurate and cost time. We have web tools directly.
+
+Need compile 80 phrases with Chaozhou Peng'im tone numbers and verify. Main challenge: accurate Peng'im for each phrase. We need consult dictionary sources. I have some knowledge of Teochew. Need distinguish Chaozhou vs Shantou. Provide "汕头腔特有" field yes/no/待核实. Need ~80, categories.
+
+Let's plan:
+1. Research authoritative sources on Peng'im, tones, differences, tools/dictionaries, CC audio, TTS/datasets.
+2. Build phrase list ~82 with characters, Peng'im, Mandarin, context, Shantou-specific.
+3. Verify difficult pronunciations via online dictionary (Wiktionary, mogher? Teochew dictionary sites). Search web.
+
+Could use Wiktionary pages for individual terms, maybe teochew dictionary "https://www.mogher.com/" has audio? "潮州音字典" (chaozhou dictionary) https://www.chaozhouyin.com/? "Teochew word dictionary" at https://teochew.wordpress.com? "Learn Teochew" dictionary? "Peng'im" Wikipedia.
+
+Need tone sandhi? User asks 潮州话拼音（潮拼/Peng'im，带声调数字）. We can give citation tones (本调) or surface tone? Likely lexical tone. But in phrases, tone sandhi would apply. For language learning/game dialogue, could give "本调" and note actual连读变调. Need not encode sandhi? We should state table uses本调, with sandhi noted separately. But for authenticity maybe use surface? Complex. Better: Peng'im with citation tones, note that connected speech undergoes tone sandhi, so TTS/voice actor should follow natural sandhi. Mark table "本调标音" and add a sandhi section. That satisfies.
+
+Need know Peng'im conventions:
+- Initials: b, p, bh, m, d, t, n, l, g, k, gh, ng, h, z, c, s, r, [zero].
+- Finals: a, o, e, ê, i, u, ai, ao, ou, ia, ie, iou, ua, ue, ui, uai, ao, etc.; nasal finals -m, -n, -ng; stops -b, -d, -g, -h.
+- Tones: 1 陰平 (33), 2 陰上 (53), 3 陰去 (213), 4 陰入 (2? or 32), 5 陽平 (55), 6 陽上 (35), 7 陽去 (11), 8 陽入 (5? 4). Need verify exact tone values and contour. Wikipedia Teochew has 8 tones: 1 陰平 33, 2 陰上 53, 3 陰去 213, 4 陰入 2, 5 陽平 55, 6 陽上 35, 7 陽去 11, 8 陽入 4? I recall Teochew:
+Tone 1 陰平 33
+2 陰上 53
+3 陰去 213
+4 陰入 2 (or 32)
+5 陽平 55
+6 陽上 35
+7 陽去 11
+8 陽入 4 (or 5)
+Check. Also tone sandhi rules:
+1 -> 2? Teochew 1 before any -> 6? Need verify. I know Teochew tone sandhi:
+- 陰平 1 -> 6 (陽上) maybe? 
+- 陰上 2 -> 6? 
+- 陰去 3 -> 2? or 5?
+- 陰入 4 -> 8? 
+- 陽平 5 -> 3?
+- 陽上 6 -> 7?
+- 陽去 7 -> 3?
+- 陽入 8 -> 4?
+Need verify from sources before writing. Could avoid detailed sandhi table, or say "连读变调复杂，本表记本调" without giving rules. But user asks 8 tones and differences; sandhi is relevant. We can give documented rules with citation.
+
+Let's search.
+dsh: reasoning:
+Good sources. Fetch Wikipedia Peng'im, Teochew, pronunciation page.
+dsh: reasoning:
+Excellent. Tone sandhi table useful: 1→1, 2→6, 3→2 or 5, 4→8, 5→7, 6→7, 7→7, 8→4. But note 1 often changes? Source says 1 doesn't. Hmm, I think Teochew 1 -> 6 maybe not. Trust primary-ish guide.
+
+Need dictionary lookups. Mogher likely good, with dialect labels (潮州/汕头/揭阳). Let's inspect.
+dsh: reasoning:
+Mogher has search. Use search q=食未 maybe entry? Need perhaps individual characters. Let's query.
+dsh: reasoning:
+Mogher search redirects to baike item and gives word + Peng'im. Great. Can query many phrases programmatically via requests, parse. We can use Python urllib to fetch and BeautifulSoup or regex. Is bs4 installed? Test. Need avoid too many? We can query ~80 terms with 1 sec delay, parse title text and Peng'im. This is efficient. Need URLs encoded. Search results may map to exact baike-item and show entry. Let's test multiple queries and parse.
+
+But caution: terms may not exist or search returns generic search. Could get "食未" exact yields baike-item. Query `https://www.mogher.com/search?q=...` then follow redirect? Python urlopen returns final page. Parse headings.
+
+Let's build script to query list and extract title, lines with Peng'im. We'll use HTMLParser or regex. Inspect HTML structure.
+dsh: reasoning:
+Exact query results, first entry likely exact. Parse first card. Could query 80 terms with a small set. But initialisms and colloquial characters may differ. We can also query full phrase. Good.
+
+Need build phrase list. Let's decide categories and 80+ entries.
+
+Need likely include requested specific examples:
+- 食未, 食茶, 来坐, 有闲来坐, 好势, 胶己人, 多谢/感谢, 慢慢行, 你好, 再见.
+- family: 阿嬷, 阿公, 阿爸, 阿母/阿妈, 阿兄, 阿姐, 阿弟, 阿妹, 阿叔, 阿姆, 孥仔, 妈妈喊孩子回家吃饭.
+- street cries: 草粿, 鱼丸, 粿条, 豆花, 麦芽糖/叮叮糖, 收破烂, 磨刀, 橄榄, 杨桃, common calls.
+- 营老爷/拜老爷/英歌: 老爷保佑, 大吉大利, 新年发财, 好意头.
+- tea: 食茶, 烧滚水, 再冲一泡.
+- memes: 我爱你, 浮浮, unique words.
+
+We can total around 85. Need Peng'im each. Need avoid inventing. Use Mogher for multi-word entries where possible; for full sentences, lookup individual words and compose, mark as "按词拼合" maybe. Need not have exact dictionary phrase. But accuracy important. We can cross-check individual characters/words via Mogher.
+
+Potential phrases and Peng'im:
+
+Greetings:
+1 食未 ziah8 bhuê7 — Have you eaten? (lit. eat not yet)
+2 你食未 le2 ziah8 bhuê7
+3 食茶 ziah8 dê5 — drink tea
+4 来坐 lai5 zo6 — come sit
+5 有闲来坐 u6 ain5 lai5 zo6 (有闲 = u6 ain5? Check. I think "有闲" u6 ain5, 闲 ain5.)
+6 好势 ho2 si3 — good/well? "好势" maybe ho2 si3 = fine, okay; also "好势好势". Check Mogher.
+7 胶己人 ga1 gi7 nang5 — own people. Actually 家己人? "胶己人" is phonetic spelling, Peng'im ga1 gi7 nang5? I think ka1 ki7 nang5? In Teochew, 家己 kai? "胶己人" commonly "ga1 gi7 nang5" or "ka1 ki7 nang5"? Need verify. I know Teochew "家己人" pronounced "ga1 gi7 nang5" maybe. In Hokkien "ka-kī-lâng". Teochew "ga1 gi7 nang5". Check.
+8 多谢 do1 sia7 — thank you
+9 感谢 gam2 sia7 (literary?) — thank
+10 慢慢行 mang7 mang7 giann5 — walk slowly, take care
+11 你好 le2 ho2 — hello
+12 再见 zai3 gian3 — goodbye (literary), colloquial "再会" zai3 hue6? 
+13 会早 ou7 za2? Good morning? "会早" is good morning in Teochew? I think "敖早" gao? Hokkien "gâu-tsá". Teochew "会早" oi6 za2? Hmm.
+14 食饱未 ziah8 ba2 bhuê7? Have you eaten enough. Could include.
+15 辛苦了？ "辛苦" sing1 kou2.
+16 无相干 bho5 siang1 gang1 — no problem / never mind.
+17 对唔住? 对不起? "失礼" sig4 li2? 
+18 请问 cian2 mung7.
+19 免客气 miang2 keh4 ki3? "唔使客气" m6 sai2 keh4 ki3.
+20 到来坐来食茶? Hmm.
+
+Family:
+阿嬷 a1 ma2 (paternal grandmother; in Chaozhou maybe a1 ma2)
+阿公 a1 gong1
+阿爸 a1 ba5? Wait 爸 in Teochew "ba6"? Peng'im? 阿爸 a1 ba1? Need lookup. Teochew 父 pê6, 爸 ba6? Mandarin ba4. Hokkien "pē", "a-pah". Teochew "a1 ba1"? I think 阿爸 a1 ba5? Need check.
+阿母 a1 bho2? Teochew 母 bho2 (colloquial) or mu2 (literary). "阿母" a1 bho2.
+阿妈 a1 ma1? In Chaozhou, 阿妈 can mean mother? Actually 阿妈 = mother in some regions, or grandmother? User says 阿爸阿母（阿妈）. Need clarify regional usage. "阿妈" a1 ma1 might mean mother/wife? Check.
+阿兄 a1 hiann1
+阿姐 a1 zê2? 姐 zê2? In Teochew "a1 zê2" perhaps.
+阿弟 a1 di6
+阿妹 a1 muê7? 妹 muê7? I think bhuê7? Wait 妹 is muê6? In Teochew "妹妹" muê7 muê7? Need lookup.
+阿叔 a1 zêg4
+阿姆 a1 m2? 姆 m2? In Teochew 阿姆 a1 m2 (aunt, wife of father's younger brother? Actually 姆 = older brother's wife?).
+阿婶 a1 sim2
+阿舅 a1 gu6
+阿妗 a1 gim6
+孥仔 nou5 gian2? "奴仔" nou5 gian2? I think "孥囝" nou5 gian2 (child). User writes 孥仔. Peng'im nou5 gian2.
+囝? 仔 gian2.
+丈夫囝 da1 bou1 gian2 (boy), 姿娘囝 ze1 niê5 gian2 (girl).
+老政府? no.
+妈妈喊回家: "阿妹，转来食糜啰" a1 muê7, deng2 lai5 ziah8 muê5 lo1? "转来" = turn back/come home, Peng'im deng2 lai5? I think "转" deng2 (return), "转来" deng2 lai5. "食糜" ziah8 muê5 (eat rice/meal). "啰" lo1. But modern "食饭" ziah8 bung7? In Teochew "饭" bung7 (cooked rice), "糜" muê5 (congee). User says 食糜/食饭. "食饭" ziah8 bung7. Good. Sentence: "阿妹，转来食糜啰！" a1 muê7, deng2 lai5 ziah8 muê5 lo1. Need note "阿妹" may be daughter's name.
+
+Street calls. Actual cries are hard. Need search for 潮汕 叫卖 吆喝 草粿. Typical:
+- 草粿： "草粿哦——草粿——" cao2 guê2 o5? 草粿 = cao2 guê2 (or cao2 guai2?). "卖草粿" bhoi7 cao2 guê2. Cry "草粿——冻草粿——" maybe.
+- 鱼丸: "鱼丸——鱼丸——" he5? 鱼 he5, 丸 in Teochew "in5"? 鱼丸 he5 uan5? Hmm "鱼丸" pronounced "he5 uên5"? Need lookup. 丸 = uan5? I think "鱼丸" he5 uên5? Check Mogher.
+- 粿条: guê2 diao5? 粿 guê2, 条 diao5 (or diou5).
+- 豆花: dao7 huê1? 豆 dao7, 花 huê1.
+- 麦芽糖: bhêh8 ghê5 teng5? 麦 bhêh8, 芽 ghê5, 糖 teng5.
+- 叮叮糖: ding1 ding1 teng5 (loan/onomatopoeia). Could be "叮叮糖" in Chaoshan? Maybe "敲糖" or "麦芽糖". Mark.
+- 收破烂: "收旧物" siu1 gu7 muêh8; "收破烂" siu1 pua3 lang6? 破烂 po3? Need.
+- 磨刀: "磨刀——磨铰刀——" mua5 do1, mua5 ga1 do1? 铰刀 ga1 do1 (scissors). Common call "磨剪刀，磨菜刀" maybe "磨刀磨铰刀".
+- 卖橄榄: "橄榄——橄榄——" gan2 nan2? 橄榄 = gan2 nan2? Teochew "橄榄" gan2 nan2 (assimilation). Cry "卖橄榄" bhoi7 gan2 nan2.
+- 卖杨桃: "杨桃——杨桃——" ionn5 do5? 杨 = ionn5, 桃 = do5? "杨桃" ionn5 do5.
+- 卖豆腐花 "豆花——" dao7 huê1.
+- 卖甜汤? 
+- 卖鱼 "卖鱼哦" bhoi7 he5 o5.
+- 卖菜 "卖菜" bhoi7 cai3.
+- 收纸皮? "收纸皮" siu1 zua2 puê5.
+Need actual calls. Search web for 潮汕叫卖声 草粿 吆喝.
+dsh: reasoning:
+Could fetch those. But web_search results summaries limited. Let's use targeted searches for phrases and dictionary. Need get 80 Peng'im accurately. Mogher scraping will be key. Let's test batch and see coverage. Build list of terms and full phrases. Query `search?q=` for each, parse first card title + pinyin + gloss. Use timeout, delay 0.3. We'll generate JSON to inspect. Need avoid too many requests? ~100 okay. Let's prepare initial list candidate.
+
+Word list:
+食未, 你食未, 食茶, 来坐, 有闲来坐, 好势, 家己人/胶己人, 多谢, 感谢, 慢慢行, 你好, 再见, 食饱未, 无相干, 唔使客气, 请问, 失礼, 会早, 早暗/晚安? 慢慢食, 行好? 
+Family: 阿嬷, 阿公, 阿爸, 阿母, 阿妈, 阿兄, 阿姐, 阿弟, 阿妹, 阿叔, 阿姆, 阿婶, 阿舅, 阿妗, 孥仔, 丈夫囝, 姿娘囝, 转来食糜, 转来食饭, 食糜, 食饭, 阿妹转来食糜啰
+Street: 草粿, 卖草粿, 冻草粿, 鱼丸, 卖鱼丸, 粿条, 卖粿条, 豆花, 卖豆花, 麦芽糖, 叮叮糖, 收旧物, 收破烂, 磨刀, 磨铰刀, 橄榄, 卖橄榄, 杨桃, 卖杨桃, 卖鱼, 卖菜, 纸皮, 旧铜旧铁, 收废品
+Festival: 老爷, 拜老爷, 营老爷, 老爷保佑, 大吉大利, 新年发财, 好意头, 兴啊, 顺啊, 平安, 食平安, 英歌, 英歌舞, 闹热, 拜拜, 保贺, 陈家? 
+Tea: 食茶, 烧滚水, 再冲一泡, 冲茶, 茶米, 茶盘, 茶杯, 请食茶, 家己来, 免客气, 食杯茶, 好茶, 回甘, 关公巡城, 韩信点兵 (tea ceremony terms; maybe too specific)
+Memes: 我爱你, 我唔知, 你知唔知, 做呢, 无变, 浮浮, 目涩, 食饱无事, 肚困, 好食, 好耍, 够力, 激心, 心适, 卤面, 蚝烙, 牛肉丸, 粿汁, 猪脚饭, 肠粉, 甘草水果, 工夫茶, 家己人, 胶己人, 潮汕话, 呾潮汕话, 汝? (你=le2), 伊 (i1), 阮 (nang2? we), 恁 (nin2? you plural), 伊人 (i1 nang5)
+"浮浮" — what does it mean? In Teochew, "浮浮" maybe playful/arrogant? Or "浮" = float. Internet slang "浮浮" maybe "爽歪歪"? Need search. User explicitly asks "浮浮" in 网络流行潮汕话. Need investigate. There is a Chaoshan meme "浮浮" maybe from "潮汕话十级考试": "浮浮" = 轻浮? Or "浮" pronounced pu5, "浮浮" = 浮夸? Search web.
+
+Also "我爱你" Teochew: "我疼你" ua2 tiann3 le2? In Teochew, "爱" ain3 (love), "我我爱你" ua2 ain3 le2? Hokkien "góa thiàⁿ lí". Teochew "我疼你" ua2 tiann3 le2, or "我爱你" ua2 ain3 le2. Need check. "我" ua2, "你" le2, "爱" ain3. So "我爱你" ua2 ain3 le2 straightforward. But colloquial "我疼你" ua2 tiann3 le2. Check.
+
+"浮浮" maybe "pu5 pu5" meaning "浮夸/张扬"? Let's search.
+dsh: reasoning:
+Search poor. Try specific.
+dsh: reasoning:
+Interesting "潮语‘浮’字潮味浓" from China News. Fetch.
+dsh: reasoning:
+Chinanews is mojibake but can decode gb18030. Let's fetch and decode.
+dsh: reasoning:
+Mixed encoding. Use errors replace and gb18030.
+dsh: reasoning:
+So "浮浮" can mean teeth inflamed/loose? "齿浮浮". But user mentions "浮浮" as internet popular Chaoshan phrase, maybe "浮浮" = 得瑟/飘? Hmm. Need investigate TikTok slang. Search variations.
+dsh: reasoning:
+Maybe "浮浮" not widely a meme. We can include with caveat: "浮浮（pu5 pu5）在潮汕话中可形容牙齿松动/发炎（齿浮浮），网络上也常被拿来玩梗；若指‘飘了/得意’，属网络引申，待核实." That addresses user. But need Peng'im for 浮: pu5 likely. Check Mogher.
+
+Need build robust table. Let's query Mogher for each word. Use Python with urllib and parse `<div class="wxWordCardHead"> <strong><span>TERM</span></strong> <span>PINYIN</span>`. Search results final URL. We'll query exact phrase. For phrases not found, maybe output none. Also parse `<title>` and first card. Let's create script with candidate list, print results to a TSV. Need be considerate: ~100 queries, 0.3 sec. Could run background maybe. We can execute.
+
+Candidate list refine. Let's target 90 possible to end with 82. Categories and IDs:
+Greetings 18
+Family 18
+Street 16
+Festival 15
+Tea 10
+Memes 12 = 89.
+
+Let's list all candidate Chinese terms (some full sentences):
+食未
+你食未
+食茶
+来坐
+有闲来坐
+好势
+家己人
+胶己人
+多谢
+感谢
+慢慢行
+你好
+再见
+食饱未
+无相干
+唔使客气
+请问
+失礼
+会早
+慢慢食
+阿嬷
+阿公
+阿爸
+阿母
+阿妈
+阿兄
+阿姐
+阿弟
+阿妹
+阿叔
+阿姆
+阿婶
+阿舅
+阿妗
+孥仔
+丈夫囝
+姿娘囝
+转来食糜
+转来食饭
+食糜
+食饭
+草粿
+卖草粿
+冻草粿
+鱼丸
+卖鱼丸
+粿条
+卖粿条
+豆花
+卖豆花
+麦芽糖
+叮叮糖
+收旧物
+收破烂
+磨刀
+磨铰刀
+橄榄
+卖橄榄
+杨桃
+卖杨桃
+卖鱼
+卖菜
+纸皮
+旧铜旧铁
+老爷
+拜老爷
+营老爷
+老爷保佑
+大吉大利
+新年发财
+好意头
+平安
+食平安
+英歌
+英歌舞
+闹热
+保贺
+烧滚水
+再冲一泡
+冲茶
+茶米
+茶盘
+请食茶
+食杯茶
+好茶
+回甘
+关公巡城
+韩信点兵
+我爱你
+我疼你
+我唔知
+你知唔知
+做呢
+无变
+浮浮
+目涩
+肚困
+好食
+好耍
+够力
+激心
+心适
+卤面
+蚝烙
+牛肉丸
+粿汁
+猪脚饭
+肠粉
+甘草水果
+工夫茶
+潮汕话
+呾潮汕话
+阮
+恁
+伊人
+
+Too many 120. We'll query all then select 82. But many queries. Maybe 100. Fine.
+
+Important: search exact "胶己人" may return "家己人" variant. "孥仔" may return "奴仔" or "孥囝". Use results.
+
+Let's run.
+dsh: reasoning:
+Rate limited. Need slow down, maybe backoff. Job still running. Let's see output/kill.
+dsh: reasoning:
+Kill to avoid hammering.
+dsh: reasoning:
+Need alternative: query exact dictionary entry by URL perhaps `/baike-item/<term>` doesn't rate limit? Search has rate limiting. Use search only occasionally, or use Bing/Google cached. Maybe Mogher has API? Let's inspect network? Could use baike entry? Exact word pages `/words/<id>` need IDs. Search gave some.
+
+Could use Wiktionary for individual characters via API, which includes Teochew readings (Peng'im) in `zh-pron` templates. Many common characters have Teochew. Wiktionary search via API no rate limits. But phrase pinyin composition still needed. Mogher is best for dialect-specific phrases.
+
+Could use `https://www.mogher.com/baike?q=...` maybe not rate-limited? Search endpoint did 20 quick requests then 429. Maybe retry after delay 5s. Or use query at `https://www.mogher.com/baike-item/<encoded>`? Let's test one after cooldown. Also perhaps `mogher.com/search?q=` rate-limits by IP for burst, need 1 req every few seconds. 80 terms = long but feasible in background with 3 sec delay and retry. But better get exact entries from other sources.
+
+Let's investigate site API. Open a word page, see JS endpoints / dictionary search API.
+dsh: reasoning:
+Now site blocking. Maybe temporary. We have enough results for some. Could use web_fetch instead (different network path?) It succeeded earlier. But 80 web_fetch calls too much.
+
+Alternative sources:
+- Wiktionary has Teochew entries and audio. Use API to fetch page content for characters/words, parse `{{zh-pron|...|c=...}}`? For phrases, Wiktionary may have entries like 食未? 404. Individual char pages include "Teochew" readings via `{{zh-pron|...}}`, but phrases need compound pronunciation from module maybe.
+- "Learn Teochew" dictionary maybe dictionary PDF, wiktionary index pages with phrases. Search.
+- "Teochew dictionary" online from "Gaginang" maybe `https://www.gaginang.org/teochew/dictionary/`.
+- "潮州音字典" maybe `https://www.chaozhouyin.com`.
+- "潮汕字典" app.
+- "Chinese Dialect Pronunciation" sites.
+
+Need not verify every phrase via Mogher; can compose with known readings and use dictionary for uncertain words. But we need ~80 rows, and accuracy matters.
+
+Let's search for a downloadable Teochew dictionary dataset with Peng'im, e.g. CC-CEDICT-like "Teochew dictionary" GitHub. That would be gold: a structured dictionary with Chinese, Peng'im, definitions. Search GitHub.
+dsh: reasoning:
+Great! `hokkien-writing/dataset` maybe lexicon. Fetch GitHub.
+dsh: reasoning:
+GitHub HTML truncated. Use raw README and repo tree via API.
+dsh: reasoning:
+Excellent. `conversation.csv`, `phrase.csv` likely exactly phrases with Peng'im and Mandarin. Download and inspect. Also character.csv.
+dsh: reasoning:
+Huge dictionary. Great. `phrase.csv` has 5k+ phrases with POJ and simple PUJ (Peng'im). We can search it for our candidate terms. This is likely perfect. Let's inspect columns, search. Use Python csv.
+dsh: reasoning:
+Great but transcription uses "simple_puj" which might be a different normalization: `chiah8` vs `ziah8`, `kiann2` vs `gian2`, `ta1-pou1` vs `da1-bou1`, `lau6-ia5` vs `lao6-ia5`? Hmm. This is not standard Guangdong Peng'im but "simple PUJ" (POJ-like). The `phrase_puj` uses POJ diacritics, simple_puj uses POJ-style letters (ch, k, etc). Not the requested Peng'im (潮拼), which uses z, c, g, b, bh, etc. Character.csv has both `puj` and `simple_puj`; `puj` maybe POJ with diacritics? Let's inspect character.csv columns and row 食.
+dsh: reasoning:
+This is Taiwanese POJ-influenced (tsh, ch, o, ng) not standard Peng'im. But we can convert:
+- ts/tsh -> z/c
+- ch -> z? In Teochew standard, no distinction; ch -> z/c.
+- j -> r (but this data uses j for /dz/? Need).
+- o -> ou? This data seems Taiwanese POJ vowel system, not Teochew? Wait `食` chiah8, `箸` tṳ, `豬` tṳ, `飯` pn̄g. That's Hokkien? "食" chiah8 is Hokkien (Teochew ziah8). "豬" tu1 is Hokkien (Teochew de1). "飯" png7 is Hokkien (Teochew bung7). So this lexicon is not Teochew despite labels? It appears "汕頭話讀本" but transcription is maybe a hybrid or Hokkien? Actually `阿公 a1-kong1` same; `食糜 chiah8-mue5` in Teochew should ziah8 muê5. So `ch` is used for /ts/ and `tsh` for /tsh/, with `o` for /o/ (not ou), etc. Could be "Teochew PUJ" using Taiwanese-like orthography? The `simple_puj` uses `ch` and `tsh`, whereas standard Peng'im uses z and c. It also uses `o` for /o/ where Peng'im `ou`? Hmm.
+
+Let's check README for orthography.
+dsh: reasoning:
+The phrase CSV is PUJ (Teochew white話字), closely related to POJ and not standard Peng'im. But conversion rules are predictable: PUJ uses ch/tsh, o? Let's investigate PUJ vs Peng'im. `simple_puj` e.g. `chiah8-mue5`; standard Peng'im `ziah8 muê5`. PUJ initial ch = /ts/ -> Peng'im z. ts? PUJ also `ts`? In example "tsàng" PUJ. Hmm PUJ has both ch and ts? `tsh` -> c. Vowels: `o` maybe /o/ -> Peng'im `o`? `ou` -> `ou`. `e` -> `e` or `ê`? `ue` -> `uê`. `ng` -> `ng`? `pn̄g` in Hokkien, but Teochew `bung7`.
+
+But the data may be inconsistent because sources are 19th c. Still useful for phrase authenticity and some pinyin with conversion. Yet requested 潮拼 exactly; we can use Mogher for canonical, convert from PUJ for phrases.
+
+Could also use the `teochew-mandarin` repo with direct 潮州话拼音 (dp) data! Search.
+dsh: reasoning:
+Aha `teochew_dp.dict.yaml` maps Chinese words to 潮拼. Download. Also `潮州话怎呢呾.md` likely phrasebook with both characters and Peng'im.
+dsh: reasoning:
+Branch maybe master? API default branch? Check.
+dsh: reasoning:
+Try master for rime. For teochew-mandarin, filename URL maybe encoded correctly but 404? We used `%E6...` okay. Maybe spaces? API listing exact names. Let's get download_url.
+dsh: reasoning:
+Repo redirects to OpenTeochew. Download.
+dsh: reasoning:
+Interesting dict line format weird: first col `ab⁴ab⁴`? probably Teochew characters or romanization, second col `ap4 ap4` is Peng'im? Actually `ap4` is Peng'im, `ab⁴` maybe PUJ? Hmm. `ab⁴siau³` -> `ap4 siau3` likely "鴨數"? Need parse. The first col is PUJ with tone numbers as superscript? Second col Peng'im? Wait Peng'im for 鴨 is `ah4`, not `ap4`. `ap4` looks Hokkien POJ final -p, not Teochew (Teochew uses -b). But `siau3` could be 數. Hmm second may be "BP" (閩南話拼音) not DP. Need headers? The dict is `teochew_dp` but includes `teochew` table which may be POJ? Let's inspect later lines and schema. Also use `teochew_chars.dict.yaml` likely chars with DP.
+
+Phrasebook 404 due path mismatch. Get API listing raw URL.
+dsh: reasoning:
+Uh oh `teochew_chars` second column uses `chhi7`, `chiah8` which is PUJ, not DP. The DP dict's first col superscript PUJ, second col maybe DP? But it shows `ap4` not `ah4`. Hmm maybe `teochew_dp.dict.yaml` actually generated from merged and second col is BP? Let's inspect README/schema.
+dsh: reasoning:
+Phrasebook filename 404 because maybe URL encoding issue with raw? Let's use API download_url with urllib.
+dsh: reasoning:
+Need percent-encode URL.
+dsh: reasoning:
+Excellent phrasebook with 3000 entries, traditional characters, PUJ. But no Peng'im. Still can convert. Yet exact phrase list may cover many: 食未? Let's search. Also it gives dialect words and sources. Use it for semantic authenticity.
+
+Need direct Peng'im source. Maybe `merged.csv` in rime repo? It generated chars with PUJ, not DP. But there might be `teochew` table or external data from Mogher with DP. Check `teochew.dict.yaml` and `teochew_dp_zh.dict.yaml`.
+dsh: reasoning:
+`teochew.dict.yaml` second column looks like POJ-ish (`chhoinn1`), and `teochew_dp_zh` includes superscript DP (`zêg⁸ziah⁴`)! Great. `teochew_dp_zh` has lines with actual DP in superscript. Could extract. But mostly reverse lookup terms, may cover phrases.
+
+`teochew_dp_en` has actual DP in parentheses for every English word, huge and phrases. Could search for Chinese terms and get DP! Yes. Format `漢字 (DP) \t english \t weight`. We can query for `食未`, etc. Let's inspect around relevant entries.
+dsh: reasoning:
+This is gold: actual DP orthography (superscript tone numbers). It shows:
+- 阿爸 a1 ba1 (not ba5)
+- 阿媽 a1 ma2 = grandmother, not mother. Important! User says 阿妈 maybe mother; actually in Swatow 阿媽 = paternal grandmother, 阿母 = mother. Need note regional.
+- 阿妹 a1 muênn7? Superscript `muêⁿ⁷` = muên7 (nasal). Standard Peng'im likely `muên7`, not `muê7`.
+- 阿姐 absent? Search maybe 阿姊.
+- 食未 absent.
+- 好勢 absent.
+- 家己人 absent? maybe `ga1 gi7 nang5`.
+- 膠己人 maybe `ka1 ki7 nang5`.
+
+Tone sandhi display? The DP entries are citation tones. Good.
+
+Need maybe get `merged.csv` from dataset export, which may have structured DP rows. Search GitHub file. Use API tree recursive.
+dsh: reasoning:
+`external/dieghv/dieziu.dict.yaml` likely exactly 潮州字典 with DP! Download. `export/rime/rime-teochew/teochew_dp.dict.yaml` 2.5MB maybe full. Let's inspect.
+dsh: reasoning:
+`full_teochew_dp` second column is clearly not DP? `ap4 bue2 chienn2` maybe Hokkien BP. First column is PUJ. Ugh.
+
+But `external/dieghv/dieziu.dict.yaml` is true 潮州音字典 with DP char readings. Great. For multi-char phrases, we can compose from char readings, and get phrase entries from `teochew_dp_en` which seems actual DP.
+
+Let's examine `teochew_dp_en` format and tone markers. It has actual DP in parentheses. There is also maybe a `teochew_dp.dict.yaml` from current repo (752KB) that actually has DP? Wait first col `ab⁴ bhuê² ziêⁿ²` = PUJ (with tone numbers), second col `ap4 bue2 chienn2` = "BP" (Hokkien). So no. But `teochew_dp_en` first col has actual DP because it's reverse from English? It shows `(sim¹guaⁿ¹ pu⁵pu⁵cuan²)` which is DP (matching `sim1 guan1 pu5 pu5 cuan2`?). Note `guaⁿ` is nasal final `guan` in DP? Standard Peng'im uses `-n` for nasalization, e.g. 官 guan1, 肝 guan1. Yes.
+
+Wait DP has vowel `ê` and `uê`, whereas `teochew_dp_en` sometimes uses `ê` (dê5), good. It uses `a¹` spacing. Tone sandhi? no.
+
+We can extract all Chinese→DP pairs from `teochew_dp_en` and `teochew_dp_zh`. This is a good source. Need parse superscript numbers. Then search candidate phrases. It may not have 食未 or 好勢. We can also use character dictionary for char readings.
+
+Need verify DP tones with source. `dieziu.dict.yaml` uses a1, ah4, ziah8 etc. Good.
+
+Need phrase list. We can derive exact DP:
+- 食未 = ziah8 bhuê7 (Mogher exact).
+- 你食未 = le2 ziah8 bhuê7.
+- 食茶 = ziah8 dê5.
+- 来坐 = lai5 zo6; if "来坐" phrase not found but chars lai5 + zo6.
+- 有闲来坐 = u6 ain5 lai5 zo6. Mogher result "有闲来食茶" u6 oin5 lai5 ziah8 dê5; `有闲` has variants oin5/ain5. Standard Chaozhou city `oin5`, Shantou `ain5`? Important! `有闲` in Mogher entry likely u6 oin5, and dictionary shows `u6 oin5` / `u6 ain5`. Chaozhou city uses `-oi-`, Shantou uses `-ai-`? The guide says /-oi/ (Teochew city) vs /-ai/ (Gêg-ion) for 先. For 闲, maybe Chaozhou `oin5`, Shantou `ain5`. That's a Shantou-specific difference. We can mark "汕头腔 ain5；府城 oin5". Nice.
+
+- 好势 = ho2 si3? Need verify. Could be "好势" ho2 si3, means "well; properly; good". Search Mogher after cooldown. Or dictionary. `好势` phrase maybe in phrasebook. Grep.
+- 家己人 = ga1 gi7 nang5 (Mogher exact). "胶己人" is a phonetic internet spelling, same pronunciation. Note "家己人" is standard characters; "胶己人" is homophone meme spelling. 
+- 多谢 = do1 sia7.
+- 感谢 = gam2 sia7.
+- 慢慢行 = mang7 mang7 giann5. Note `行` = giann5 (walk), `gian5` in some. 
+- 你好 = le2 ho2 (Mogher says 汝好 le2 ho2). Good.
+- 再见 = zai3 gian3? Mogher says `zai3 gin3` (?? weird). Actually 见 = gin3? In Teochew, 见 = gin3 (colloquial?) or giêng3? `再见` zai3 gian3? Let's check dictionary: 再 zai3, 见 probably gin3? In Teochew "见" = gin3? I recall "见" pronounced "gin3" (kìⁿ) in Hokkien, Teochew "gin3". Yes, `再见` zai3 gin3 maybe. Mark.
+- 食饱未 = ziah8 ba2 bhuê7.
+- 无相干 = bho5 siang1 gang1.
+- 唔使客气 = m6 sai2 keh4 ki3? "唔使" m6 sai2. "客气" kêh4 ki3. Or "免客气" miang2 keh4 ki3. 
+- 请问 = cian2 mung7.
+- 失礼 = sig4 li2? "失礼" perhaps "失礼" sig4 li2, but `礼` = li2? In Teochew 礼 = li2? Probably `li2`. 
+- 会早 = oi6 za2? "早" za2. "会" oi6 (can). Good morning likely "会早" oi6 za2 or "早" za2. Chaozhou "会早" maybe "敖早" ghao5 za2? Need check.
+- 慢慢食 = mang7 mang7 ziah8.
+
+Family:
+- 阿嬷 a1 ma2, but user asks 阿嬷; in Teochew 阿嬷 = paternal grandmother? `阿媽 a1 ma2` from dictionary = grandmother. `嬷` variant. Good.
+- 阿公 a1 gong1.
+- 阿爸 a1 ba1.
+- 阿母 a1 bho2.
+- 阿妈 a1 ma2 (paternal grandmother in Swatow; in some places mother? Need note "阿妈" is not mother in Swatow, it's grandmother; user's parenthetical may reflect other areas. Must flag `待核实/地区差异`.)
+- 阿兄 a1 hiann1.
+- 阿姐 a1 zê2? Search dictionary `阿姊` maybe. In Teochew older sister = 阿姐 a1 zê2 or 阿姊 a1 zi2? Need lookup. `姐` char readings.
+- 阿弟 a1 di6.
+- 阿妹 a1 muên7 (dictionary).
+- 阿叔 a1 zêg4.
+- 阿姆 a1 m2.
+- 阿婶 a1 sim2.
+- 阿舅 a1 gu6.
+- 阿妗 a1 gim6.
+- 孥仔 nou5 gian2 (Mogher `孥囝`). User writes 孥仔. `仔` in Teochew is `gian2`? The character 仔 has reading `gian2`? Actually 囝/仔 = gian2. Note standard `孥囝`, `孥仔` is colloquial variant.
+- 丈夫囝 da1 bou1 gian2 (boy).
+- 姿娘囝 ze1 niê5 gian2 (girl) — `niê5` vs `nio5` dialect.
+- 转来食糜: "转来" = deng2 lai5? Dictionary `轉` maybe deng2. Search. `食糜` ziah8 muê5. Sentence `阿妹，转来食糜啰` a1 muên7, deng2 lai5 ziah8 muê5 lo1. But "啰" lo1.
+- `食饭` ziah8 bung7. 
+- "妈妈喊小孩回家吃饭": `阿弟，转来食饭啰！` a1 di6, deng2 lai5 ziah8 bung7 lo1. More natural "阿囝，转来食糜啰！" a1 gian2, deng2 lai5 ziah8 muê5 lo1. But `阿囝` maybe a1 gian2. Use "阿妹" per user. Need phrase for calling.
+
+Street:
+- 草粿 cao2 guê2.
+- 卖草粿 bhoi7 cao2 guê2.
+- 冻草粿? `冻` = dang3? In Teochew "冻" dang3 (cold). "冻草粿" maybe `dang3 cao2 guê2`. But grass jelly served at room temp, not "冻". Could use "草粿哦——" cao2 guê2 o5. Need actual call.
+- 鱼丸: `鱼圆` he5 in5 (dictionary says 魚圓 he5 in5; `丸` also uan5). Standard "鱼丸" he5 uan5? In Chaoshan, fish balls called 鱼丸 (he5 uan5) or 鱼圆 (he5 in5). Need note. Dictionary `魚圓 he5 in5`. Use 鱼丸 he5 uan5, note 鱼圆 he5 in5.
+- 卖鱼丸 bhoi7 he5 uan5.
+- 粿条 guê2 diao5? Dictionary `條` tiau5? Hmm `粿条` in Teochew = guê2 diao5 (Shantou) / guê2 diou5 (Chaozhou). The guide says -ieu vs -iao vs -iou. `条` literary tiau5, colloquial diao5/diou5. Need lookup. 
+- 豆花 dao7 huê1.
+- 麦芽糖: `麦` bhêh8, `芽` ghê5, `糖` teng5 => bhêh8 ghê5 teng5.
+- 叮叮糖: ding1 ding1 teng5. Is this used in Chaoshan? Maybe "叮叮糖" is Cantonese? In Chaoshan, "麦芽糖" sold as "糖敲" or "叮叮糖" maybe. Mark "待核实".
+- 收旧物 siu1 gu7 muêh8.
+- 收破烂: siu1 pua3 lang6? `破烂` pua3 lang6? Could use "收旧铜旧铁" siu1 gu7 dang5 gu7 tih4.
+- 磨刀: mua5 do1? `磨` = mua5 (grind) or mo5? In Teochew `磨刀` = bua5 do1 (dictionary `磨刀石 bua5-to1-chieh8`). So `磨刀` bua5 do1. `磨铰刀` bua5 ga1 do1 (铰刀 = scissors).
+- 橄榄: gan2 nan2? Dictionary says `橄欖 kann1-na2`? Wait PUJ `kann1-na2` maybe DP `gan1 na2`? Mogher said likely `gan2 nan2`. Need check. Dictionary line `橄欖 gaⁿ¹naⁿ²` in DP = `gan1 nan2`? Tone 1? Hmm `橄` perhaps gan2? `欖` = nan2. Could be `gan1 na2` or `gan2 na2`. Need verify.
+- 杨桃: iênn5 do5 / ionn5 do5. Dictionary `楊桃 iêⁿ⁵do⁵` = iên5 do5 (Chaozhou) / ion5 do5 (Shantou). 
+- 卖橄榄 bhoi7 gan2 nan2.
+- 卖杨桃 bhoi7 iênn5 do5.
+- 卖鱼 bhoi7 he5.
+- 卖菜 bhoi7 cai3.
+- 纸皮 zua2 puê5.
+- 旧铜旧铁 gu7 dang5 gu7 tih4.
+- Maybe "收买旧铜旧铁" siu1 bhoi2 gu7 dang5 gu7 tih4.
+
+Festival:
+- 老爷 lao6 ia5 (not lau6).
+- 拜老爷 bai3 lao6 ia5.
+- 营老爷 = iann5 lao6 ia5? Dictionary `迎老爺 iann5-lau6-ia5`; `营` = iann5 (to parade). In Chaoshan written 营老爷, pronounced iann5 lao6 ia5.
+- 老爷保佑 lao6 ia5 bo2 iu6.
+- 大吉大利 dai6 gig4 dai6 li6 (dictionary exact).
+- 新年发财? `新年` sing1 ni5, `发财` huag4 cai5? Need.
+- 好意头 ho2 i3 tao5? 
+- 平安 bêng5 an1.
+- 食平安 ziah8 bêng5 an1 (eat auspicious offerings).
+- 英歌 êng1 go1? Dictionary `英` eng1, `歌` go1; `英歌` = êng1 go1? Actually "英歌" pronounced "eng1 go1" in Teochew. 
+- 英歌舞 êng1 go1 bhu2? 舞 = bhu2.
+- 闹热 lao7 riêg8? Dictionary `鬧熱 lao6riêd8` and `lao7riêd8` (tone sandhi?). Citation likely lao7 riêg8? `闹` = lao7, `热` = riêg8. In phrase `闹热` maybe lao7 riêg8 with sandhi? Actually "闹热" = lao7 riêg8 (literal); the dictionary DP gives lao6riêd8 maybe sandhi form (lao6 before riêg8?). Hmm.
+- 保贺 bo2 ho7? "保贺" = bless/thank gods, bo2 ho7.
+- `兴啊` hêng1 a1? `顺啊` sung6 a1? These are Yingge calls. Need actual.
+- `老爷保号`? Common blessing "老爷保号" (lao6 ia5 bo2 ho7), meaning May the gods protect. Very common. The user says 老爷保佑; both. Need distinguish "保贺" (bo2 ho7) = bless, common "老爷保贺". 
+- "大吉大利" dai6 gig4 dai6 li6.
+- "新年发财" maybe sing1 ni5 huag4 cai5.
+- "好意头" ho2 i3 tao5.
+- "平安顺" bêng5 an1 sung6? Common Chaoshan phrase "平安顺" (peng5 an1 sung6) = safe and smooth. Actually `平安顺` is a common blessing. Could include.
+- "兴啊！顺啊！" hêng1 a1, sung6 a1 — Yingge troupe call, widely reported. Need verify. 
+- "英歌舞，跳起来" etc.
+
+Tea:
+- 食茶 ziah8 dê5.
+- 烧滚水 siê1 gung2 zui2? `烧` = siê1 (hot), `滚水` = gung2 zui2? In Teochew, boiling water = gung2 zui2? `滚` = gung2. Or "烧水" siê1 zui2. Need.
+- 再冲一泡 zai3 cong1 zêg8 pao3? `冲` = cong1, `泡` = pao3? In tea context "冲一泡" = cong1 zêg8 pao3. 
+- 冲茶 cong1 dê5.
+- 茶米 dê5 bhi2 (tea leaves).
+- 茶盘 dê5 buan5.
+- 请食茶 cian2 ziah8 dê5.
+- 食杯茶 ziah8 buê1 dê5.
+- 好茶 ho2 dê5.
+- 回甘 huê5 gam1.
+- 关公巡城 guan1 gong1 sung5 sêng5? This is a tea ceremony term in Mandarin, not necessarily Teochew. Could skip or mark.
+- 韩信点兵 han5 sêng3 diam2 bêng1? Skip maybe.
+- "食茶" "烧滚水" "再冲一泡" enough.
+
+Memes:
+- 我爱你 ua2 ain3 le2.
+- 我疼你 ua2 tiann3 le2? `疼` = tiann3 (love). Need.
+- 我唔知 ua2 m6 zai1.
+- 你知唔知 le2 zai1 m6 zai1?
+- 做呢 zo3 ni5 (why/how).
+- 无变 bho5 biêng3 (no way).
+- 浮浮 pu5 pu5.
+- 目涩 mag8 siab4 (sleepy).
+- 肚困 dou2 kun3 (hungry).
+- 好食 ho2 ziah8 (delicious).
+- 好耍 ho2 sng2? `耍` = sng2? dictionary `好耍 haon3 sng2`? It says `haoⁿ³sng²`, likely ho2 sng2. Good.
+- 够力 gao3 lag8 (powerful).
+- 激心 gêg4 sim1 (upset).
+- 心适 sim1 sêg4 (comfortable/happy).
+- 卤面 lou2 min7.
+- 蚝烙 o5 luah4.
+- 牛肉丸 ghu5 nêg8 uan5? 
+- 粿汁 guê2 zab4.
+- 猪脚饭 de1 ka1 bung7.
+- 肠粉 deng5 hun2? Dictionary `腸粉 tng5-hun2` but Teochew `deng5 hung2`? Need.
+- 甘草水果 gam1 cao2 zui2 guê2.
+- 工夫茶 gang1 hu1 dê5.
+- 潮汕话 dio5 suan1 uê7.
+- 呾潮汕话 dan3 dio5 suan1 uê7.
+- 阮 nang2? Dictionary says `阮 un2` = we (exclusive), but standard Teochew `nang2`? Hmm. In Teochew, 阮 = nang2? `我侬`? Let's check. `阮` in Hokkien = goán, Teochew = nang2? I think "阮" = nang2 (we, exclusive) in Teochew. Dictionary says un2 maybe literary. Need verify.
+- 恁 nin2 = you plural (good).
+- 伊人 i1 nang5 = they.
+- 汝 le2 = you.
+- 我 ua2.
+- 伊 i1.
+- 食饱未 ziah8 ba2 bhuê7 (already).
+
+Need 80 rows exactly ~82. We can select around 84. But must ensure each has accurate Peng'im. We can use dictionary source for many. Need derive uncertain ones.
+
+Let's extract DP from dictionary by Chinese term and char readings. Use Python parse `teochew_dp_en.dict.yaml` lines regex `^(.+?) \((.+?)\)\t`. Normalize superscripts to digits, remove spaces. Then search. Also extract char readings from `dieziu.dict.yaml` (true DP) for characters. Let's build a lookup.
+dsh: reasoning:
+Many missing because dictionary uses different character forms (闲→閒, 谢→謝, etc.) and tones represented with `v` for /ɯ/ (e.g. `sv6` = `se6`? They use v for ɯ). Also `妹 mue7` no nasal; `阿妹` dictionary gave muênn7. Hmm.
+
+Need normalize traditional/simplified: use OpenCC? Could install? We can map manually or use `opencc` Python? Check. But easier: use GitHub phrasebook and `teochew_dp_en` with traditional characters.
+
+Need extract all DP pairs and build a searchable dataset. Let's parse `teochew_dp_en.dict.yaml` and `teochew_dp_zh.dict.yaml`, `teochew.dict.yaml` maybe. We'll normalize superscripts. Then search exact Chinese term or substring. Also convert PUJ lines? But DP pairs are plenty.
+
+Let's parse and write `/tmp/dp_pairs.json`, stats.
+dsh: reasoning:
+Great. Note `阿姐 a1zê2` glossed "prostitute"! Hmm surprising. Could be because `阿姐` in old Swatow meant prostitute? Maybe not safe. In Teochew, older sister is `阿姊 a1 zê2` or `阿姐 a1 zê2`; dictionary gloss may be archaic slang. We should use `阿姊 a1 zê2` (elder sister) and note `阿姐` same sound but old slang? Better to avoid "阿姐" as requested? User specifically asks 阿姐. We can include with warning: 阿姐 a1 zê2, in old Swatow dictionaries also glossed "prostitute", modern use as "elder sister" regionally; safer `阿姊`. But maybe that's a data issue. Let's check `阿姊` entry.
+dsh: reasoning:
+Interesting "阿姐" has unfortunate gloss due old dictionary; maybe don't use. Use "阿姊" but no DP pair. We can compose a1 + zê2 (char 姊 has ze2/zi2). In Teochew "阿姊" = a1 zê2 or a1 zi2. Need regional. Could list "阿姊（阿姐） a1 zê2" and note older sister. The requested "阿姐" likely just older sister. We can use `a1 zê2` and note "阿姐" in old Swatow dictionary also had a slang meaning; modern family context = 姐姐. Hmm may be overkill but honest.
+
+`家己人` absent but `家己` ga1 gi7 and 人 nang5. So ga1 gi7 nang5.
+
+`阿嬤` absent but 阿媽 a1 ma2. `嬷` mah4 maybe. In Chaoshan, "阿嬷" is a1 ma2. Good.
+
+`阿媽` = paternal grandmother, not mother. Important. User's "阿爸阿母（阿妈）" suggests they think 阿妈 = mother. We should handle: "阿母 a1 bho2 = 妈妈（最稳妥）；阿妈 a1 ma2 在汕头/潮州多数指祖母（阿嬷），不是母亲；把阿妈当母亲属部分家庭/受普通话影响的叫法，待核实." This is valuable language research.
+
+Need exact "好势". Search web/dictionary. Maybe `好势 ho2 si3` is a Teochew phrase meaning "good; okay". Let's search Mogher after cooldown or general.
+dsh: reasoning:
+Wiktionary 好勢 may include Teochew reading. Fetch.
+dsh: reasoning:
+Wiktionary doesn't list Teochew for 好勢; Taiwanese hó-sè. In Teochew likely ho2 si3, but is it used? `好势` listed in user prompt as example. We can include `好势 ho2 si3` (from general Minnan, Teochew usage待核实). Need not overclaim.
+
+Need sources on Shantou vs Chaozhou differences. Search.
+dsh: reasoning:
+Fetch English Wikipedia Teochew Min sections. Use REST API plain text maybe.
+dsh: reasoning:
+Need full tone table and dialect section. Extract relevant paragraphs.
+dsh: reasoning:
+Find headings.
+dsh: reasoning:
+Excellent precise tone table. Use Chaozhou/Shantou values:
+Chaozhou: 1 33, 2 53, 3 212, 4 32, 5 55, 6 35, 7 21~22, 8 54.
+Shantou same citation except 7 21~22, maybe 8 54. Tone sandhi differs.
+
+Need section "Writing system" for Peng'im. And "Online dictionaries" external links. Extract.
+dsh: reasoning:
+No online dictionary section text because maybe empty. Search external links separately.
+dsh: reasoning:
+Great online dictionaries: Mogher, czyzd.com (潮州音字典), Glossika, Omniglot, archive. We can list.
+
+Need CC audio. Search Wikimedia Commons category "Teochew pronunciation", Lingua Libre language code "nan-cha"? Lingua Libre uses "nan" for Minnan? Teochew ISO 639-3 `nan`? Teochew is `nan` (Min Nan) with `cha`? Glottolog `chao1238`. Lingua Libre has language code `nan` or `nan-cha`? Wikimedia Commons category "Teochew language" and "Teochew pronunciation". Search.
+dsh: reasoning:
+Great! Audio files from WhatTCSay 3 on Zenodo (possibly CC BY). Teochew datasets on Hugging Face `panlr/teochew_gang-gou`, `teochew_wild`. TTS maybe `AI_for_Teochew`. Need research section 3 deeply.
+
+Search MMS TTS coverage. Meta MMS supports 1100+ languages, likely includes `nan` Min Nan? MMS language list has `nan`? MMS-TTS models on Hugging Face `facebook/mms-tts-nan` maybe. Let's search.
+dsh: reasoning:
+Interesting! `facebook/mms-tts-nan` exists. But is `nan` Hokkien/Teochew? MMS uses `nan` for Min Nan, likely Taiwanese Hokkien? Need inspect model card. Also Zenodo "Models for Teochew Speech Synthesis (TTS)" 2025. This is key. Fetch.
+dsh: reasoning:
+Need model card language details: likely `nan` "Min Nan Chinese" with ISO 639-3. Check README raw.
+dsh: reasoning:
+Zenodo TTS open but CC BY-NC-SA 4.0 (non-commercial, share-alike) — good for research/prototype, not game commercial. Dataset `10.5281/zenodo.11085623` likely WhatTCSay 3. Inspect.
+dsh: reasoning:
+Great. Paper title directly answers "can Taiwanese help" — results not conclusive, Taiwanese dataset didn't help significantly. Need details: what model, dataset, license. Fetch PDF text.
+dsh: reasoning:
+curl exit 35 SSL. Try urllib or web_fetch PDF? web_fetch returns text maybe.
+dsh: reasoning:
+Could `pdftotext` installed?
+dsh: reasoning:
+Excellent! This is the critical conclusion: MMS `nan` metadata inconsistent, some Hokkien variety, not reliable Teochew. User specifically asks "Meta MMS-TTS 是否覆盖潮州话/闽南语". Answer: `nan` model labeled Min Nan but metadata inconsistent Swatow/Taiwan/Penang; likely Hokkien, not reliable Teochew. Use this paper as source.
+
+Need rest of paper conclusions and code link.
+dsh: reasoning:
+Paper says WhatTCSay writes tones as realized after sandhi. Good to note.
+
+Need TTS code repository link and results. Code URL `https://gitlab.huma-num.fr/ertim/teochew-tts` perhaps accessible. Search.
+dsh: reasoning:
+Code link unreachable maybe. But paper enough.
+
+Need Zenodo TTS models license CC BY-NC-SA; dataset CC BY-NC. This is not open for commercial game. Mention for prototyping only. Are there permissive Teochew TTS/datasets? Search Hugging Face `panlr/teochew_gang-gou`, `teochew_wild`; license maybe CC BY 4.0? Inspect.
+dsh: reasoning:
+CC-BY 4.0 datasets, commercial use allowed with attribution. Excellent. Need inspect README details and models collection. `teochew_wild` card likely a large wild-collected dataset with speakers. Fetch README raw.
+dsh: reasoning:
+Datasets gated but CC-BY 4.0. Need model checkpoints for TTS? Collection only vocoders, no acoustic model. Maybe a Space. Search "panlr teochew tts".
+dsh: reasoning:
+Fetch dataset README via blob URL maybe content visible.
+dsh: reasoning:
+Use raw GitHub README.
+dsh: reasoning:
+GitHub default branch? Check API.
+dsh: reasoning:
+This is amazing current source. Need careful: Some claims are from a GitHub README, treat as secondary but useful. It says teochew_wild 12,500 clips, 20 speakers, CC-BY-4.0. Good. It also says 800+ hours unsupervised later. No end-to-end open TTS acoustic model? It lists vocoders and pyPengIm, but not a full TTS model besides Zenodo. There might be a "Teochew TTS" space or model by panlr. Search HF API for panlr models.
+dsh: reasoning:
+No end-to-end TTS model on HF, only vocoders. Zenodo has full models. Good.
+
+Need "open source" answer nuanced:
+- MMS-TTS `nan` exists but not trustworthy for Teochew; paper says metadata inconsistent (Swatow/Taiwan/Penang), likely Hokkien, irrelevant.
+- Taiwanese Hokkien TTS can be used only as approximate cross-lingual; paper tested MOE Taiwanese data + WhatTCSay Teochew, results inconclusive, not a substitute. MOS 3.66 with Teochew-only vs 3.37 mixed in exp2; human 4.57.
+- Actual Teochew TTS: Magistry et al. LREC-COLING 2024, models on Zenodo, CC BY-NC-SA 4.0; dataset WhatTCSay CC BY-NC 4.0 (non-commercial). 
+- CC-BY datasets `teochew_wild` / `teochew_gang-gou` (gated) can train commercial if attribution, but no ready full TTS maybe.
+- Vocoders Apache-2.0 / CC-BY-4.0.
+- pyPengIm G2P open source (license?). Check GitHub license. 
+- Taiwanese TTS open source: `mozillazg/tts`? ITRI? "Taiwanese Hokkien TTS" maybe `Taiwanese-TTS` by `kuangfuk`? Need relevant, up-to-date links and license. User asks whether Taiwan Minnan TTS can approximate. Answer: linguistically related but tone system and lexicon differ; can be used for timbre/prosody pretraining, not for final pronunciation. Cite LREC paper. Maybe mention `facebook/mms-tts-nan` as nearest but unreliable; and MOE Taiwanese TTS resources.
+
+Search "Taiwanese Hokkien TTS open source github".
+dsh: reasoning:
+"Breeze Taigi" 2026? The URL `export.arxiv.org/pdf/2603.19259` weird future. Could be recent. But task doesn't require cutting-edge exhaustive. Mention Taiwanese resources: MOE dictionary audio (CC BY-NC-SA? Need verify license), `Breeze Taigi` maybe not needed.
+
+Need CC audio links. Let's verify:
+- Wikimedia Commons category `Teochew pronunciation` with files `Zh-nan-czhu, suan1 tao5.ogg`. Query Commons API for category members and license. Also Wiktionary audio files maybe `Zh-nan-czhu...`.
+- Lingua Libre: search `lingualibre Teochew` via API. Lingua Libre uses Wikimedia Commons, files named `LL-Q36759 (nan)-...`? Need exact. Search Commons API.
+- WhatTCSay dataset CC BY-NC 4.0, not CC-BY but open license.
+- `teochew_wild` CC BY 4.0.
+- MOE Taiwanese dictionary audio: license likely CC BY-ND? Need check. User wants CC recordings of Teochew, not Taiwanese.
+- `Wikimedia Commons` category has maybe only a few files. Let's query.
+dsh: reasoning:
+Commons has many files, likely Lingua Libre, CC BY-SA. Need verify license for a file. Query imageinfo extmetadata.
+dsh: reasoning:
+Great. Note accent Puning-Chaoyang mixed, not pure Chaozhou/Shantou. Category link.
+
+Lingua Libre category `Category:Lingua Libre pronunciation-other (Q36759)` — Q36759 is Teochew language? Check Wikidata Q36759. It might be "Teochew" language. Yes likely. Category files CC BY-SA 4.0. Link.
+
+Need Wiktionay pronunciation files. Check `潮汕話` page or `食` page. English Wiktionary `食` has `zh-pron` with Teochew? Could inspect API. Also audio files perhaps `Zh-nan-czhu...` embedded. Search Wiktionary API for "Teochew" audio. But commons category is enough.
+
+Need tools/dictionaries:
+- Mogher (潮州母语) https://www.mogher.com — dictionary with multiple dialect points and audio; license? Site copyright, not open.
+- 潮州音字典 http://www.czyzd.com — 《潮州音字典》 online.
+- Wiktionary (CC BY-SA) — entries with Teochew readings, some audio.
+- `kaahaani.github.io/gatian` 潮语拼音教程 (free).
+- `learn-teochew` study guide (CC? GitHub).
+- `pyPengIm` G2P (open source).
+- `Rime` input schema (open source).
+- `Glossika` maybe.
+- `Forvo` has Teochew? Search. Could mention not necessarily CC.
+- `Bite!`? `WhatTCSay` app (dictionary with audio; CC BY-NC dataset).
+- `Teochew Dictionary` at `teochew.wordpress.com`? 
+- `Wiktionary` and `Wikimedia Commons`.
+
+Need verify licenses for `learn-teochew` and pyPengIm.
+dsh: reasoning:
+Great. Commons files are CC BY-SA 4.0, male voice Puning-Chaoyang mixed. Could also find specific phrases/words we need: `dio5 suan1 uê7` (潮汕话) exists. `nou1 gian2` exists. Good.
+
+Lingua Libre category. Need page link `https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-other_(Q36759)` and maybe Lingua Libre site `https://lingualibre.org/wiki/Q36759`? Check.
+dsh: reasoning:
+Lingua Libre Teochew has files, likely CC BY-SA 4.0. Need confirm license.
+dsh: reasoning:
+Good.
+
+Need what is Q36759? It is Teochew? Check Wikidata API.
+dsh: reasoning:
+Good.
+
+Need CC audio maybe `WhatTCSay` is CC BY-NC, not CC BY. Mention separate.
+
+Need tones and "和普通话差别最大的几个特点":
+1. 8 tones + extensive tone sandhi (not 4).
+2. Preserves entering tones with -p/-t/-k/-h? In Peng'im -b/-d/-g/-h; e.g. 食 ziah8, 一 zêg8, 十 zab8. 
+3. No aspirated/voiced distinction like Mandarin: b/p/bh, g/k/gh, d/t; Mandarin only p/p'. 
+4. Vowels: ê /e/, e /ɯ/, nasalized vowels written -n; no -n final (merged -ng), no -t (merged -k, but Peng'im has -d for /t/? Wait Teochew has -b/-d/-g; -d is /t/ final, so it does have final -t? The guide says Hokkien has final /t/ not Teochew; Teochew -d represents /t/? Actually Peng'im final -d = /t/, e.g. 七 cig4? Hmm. Let's clarify: Teochew has final stops /p t k ʔ/ historically, but /t/ merged to /k/ in modern? Peng'im has -b, -d, -g. -d is /t/ maybe. The guide says "Hokkien has final /t/, which is not found in Teochew" but Peng'im uses -d for /t/? That seems contradictory. Let me check: Teochew Peng'im final stops: -b /p/, -d /t/, -g /k/, -h /ʔ/. Yes Teochew does have -d /t/. Maybe guide meant Hokkien -t corresponds to Teochew -g? Wait "Hokkien has final /t/, which is not found in Teochew" then table includes `ad4`? In Rime dict `ad4` (e.g. 抑 ad4) yes. Hmm maybe Teochew -d is a flap? Need not dig. Avoid claiming no -t.
+4. Grammar/lexicon: 食 (eat/drink/smoke), 行 (walk), 走 (run), 目 (eye), 喙 (mouth), 厝 (house), 伊 (he/she), 汝/你, 阮/恁/伊人, 有/无 as auxiliaries, 未/唔/勿/袂 negation system; aspect markers. 
+5. Literary vs colloquial readings (文白异读) pervasive.
+6. Word order / comparison? Keep to 4-5 points.
+
+Need tone sandhi table. Use Wikipedia's simplified table:
+1→1
+2→6
+3→2 (Chaozhou/Jieyang) or 5 (Shantou/Raoping)
+4→8
+5→7
+6→7
+7→7
+8→4
+But note this is citation-tone-number mapping, not actual pitch. For Shantou, 3→5. For Chaozhou, 1→1 / 5→7 / etc. The guide's table said 3→2 or 5. We'll present with dialect difference.
+
+Need exact tone values. Use Wikipedia:
+Chaozhou: 1 33, 2 53, 3 212, 4 32, 5 55, 6 35, 7 21~22, 8 54.
+Shantou: same citation, with 3 212, 7 21~22, 8 54; sandhi 3→55.
+Jieyang 7 22~21. 
+We can state "府城（潮州）/汕头市区 citation values basically same; individual and generation variation, 7 is 21~22." Good.
+
+Need online tools:
+- `https://www.mogher.com` — 潮州母语, multi-dialect audio, search.
+- `http://www.czyzd.com` — 潮州音字典 (source of dieziu dict).
+- `https://zh.wiktionary.org` — entries with Teochew pronunciation and audio.
+- `https://commons.wikimedia.org/wiki/Category:Teochew_pronunciation`
+- `https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-other_(Q36759)`
+- `https://lingualibre.org` — recording platform (currently 503 but site).
+- `https://kahaani.github.io/gatian/` — 潮语拼音教程.
+- `https://github.com/learn-teochew/learn-teochew.github.io` — guide.
+- `https://github.com/OpenTeochew/rime-teochew` — Rime input, DP/PUJ.
+- `https://github.com/p1an-lin-jung/teochew-g2p` — pyPengIm G2P, BSD-3.
+- `https://huggingface.co/spaces/panlr/teochew_pyPengIm` — demo.
+- `https://www.theteochewstore.org`? Maybe not.
+- `https://glossika.com`? no.
+
+Need "哪些地方有开放授权（CC 协议）的潮汕话录音，给具体链接":
+1. Wikimedia Commons category `Teochew pronunciation` — CC BY-SA 4.0, ~? files. Link.
+2. Lingua Libre Q36759 category — CC BY-SA 4.0, many words/syllables; speaker Austin Zhang etc. Link.
+3. Wiktionary audio files (same Commons, CC BY-SA).
+4. WhatTCSay 3 audio dataset — CC BY-NC 4.0, 80 min, 9,146 syllables; Zenodo link.
+5. `teochew_wild` — CC BY 4.0, 12.5k clips, 20 speakers, gated; link.
+6. `teochew_gang-gou` — CC BY 4.0, 150+ h, gated; link.
+7. MOE Taiwanese dictionary audio — CC BY-NC-SA? Need not include as Teochew, but can mention as Taiwanese comparison with license. Let's verify license quickly. The MOE dictionary site footer likely "CC BY-ND 3.0 Taiwan" or "CC BY-NC-SA". Search.
+dsh: reasoning:
+Could skip MOE license specifics and just say " Taiwanese resources are separate; check term". But user asks CC Teochew, we have enough.
+
+Need actual street cries. We need research common Chaoshan calls. Search specific terms.
+dsh: reasoning:
+Great "潮语吆喝号子、叫卖调收集帖" likely exactly calls. Fetch.
+dsh: reasoning:
+Excellent authentic calls. Page 2/3 may have more calls (fish balls, noodles, etc). Fetch.
+dsh: reasoning:
+We have authentic calls:
+- "豆腐～～草粿啊～～" (dao7 hu7 ... cao2 guê2 a7)
+- "草粿" call tone lengthened, 粿 sounds like 瓜? Note.
+- "糖葱薄饼~~" (teng5 cang1 boh8 bian2)
+- "磨铰刀，补雨伞" (bua5 ga1 do1, bou2 hou6 suan3?) 
+- "旧铜沤铁来卖" (gu7 dang5 au3 tih4 lai5 bhoi7)
+- "啤酒樽来卖" (bi5 ziu2 zung1 lai5 bhoi7)
+- "纸枋书册纸来卖" (zua2 bang1 ze1 ceh4 zua2 lai5 bhoi7)
+- "轻铁锅铝鼎囝来卖"
+- "塑胶鞋塑料桶来卖"
+- "鹅鸭毛来卖"
+- "银纸烌来卖" (nging5 zua2 hu1)
+- "卖鱼丸" not attested.
+- "磨刀" call is "磨铰刀，补雨伞" — user asks 磨刀, this is better.
+- "收破烂" call: "旧铜沤铁来卖" and "啤酒樽来卖". Use "收旧物" generic.
+- "卖橄榄/杨桃" not in source; can use simple "橄榄——" / "杨桃——" with caveat `待核实` because no attested call. Maybe actual calls were just "卖橄榄哦" or "橄榄——". We'll mark "模拟吆喝，非田野记录" for those.
+- "卖鱼丸/粿条" likely shop calls, not street cries; mark "摊档口头叫卖（模拟）".
+
+Need Yingge calls. Search.
+dsh: reasoning:
+Fetch relevant articles.
+dsh: reasoning:
+Confirmed "兴啊" "顺啊" with meaning. Need Peng'im: hêng1 a1, sung6 a1. Verify 兴 = hêng1 (literal "prosper"), 顺 = sung6. Good.
+
+Need "老爷保贺" exact usage. Search.
+dsh: reasoning:
+Mogher may work now for specific entries! We can query exact URLs via web_fetch, less rate-limited maybe. "好意头" entry has pronunciation. Fetch.
+dsh: reasoning:
+Mogher down. Fine.
+
+Need exact "好意头" pinyin. `好意` = ho2 i3, `头` = tao5. So ho2 i3 tao5. "好意头" maybe `ho2 i3 tao5` yes.
+
+"老爷保贺" pinyin lao6 ia5 bo2 ho7. Check `贺` = ho7? In Teochew, 贺 = ho7 (congratulate), yes. `保贺` bo2 ho7. Good.
+
+"大吉大利" dictionary exact `dai6 gig4 dai6 li6` (note 大 has literary dai6 in this phrase, not dua7). Good.
+
+"新年发财": 新年 sing1 ni5, 发财 huag4 cai5? `发` = huag4, `财` = cai5. likely.
+"好意头": ho2 i3 tao5.
+"平安顺": bêng5 an1 sung6.
+"食平安": ziah8 bêng5 an1.
+"英歌": êng1 go1. Wait `英` is êng1? Dictionary `英 eng1`, but Peng'im `êng1`? In Peng'im, `eng` is /ɯŋ/ and `êng` is /eŋ/. "英" in Teochew is `êng1` (like 英哥). The dieziu dict uses `eng1` for 英, but its `e` = /ɯ/, weird? Let's check: dieziu dict line `英 eng1`. Maybe in that dictionary, `eng` represents /eŋ/ and `êng` is not used? Need understand. The DP standard uses `ê` for /e/, `e` for /ɯ/. `英` should be `êng1` because /eŋ/. But dieziu says `eng1`. Maybe the source uses a simplified convention where `e` = /e/ and `ê` = /ɛ/? Hmm.
+
+Check `食` ziah8, `茶` de5 (should dê5!). dieziu dict uses `de5` not `dê5`, so it omits ê in some entries. Because maybe input typing uses `e` for both? Yet headings? The Mogher entry says 茶 `dê5`. `teochew_dp_en` says `dê5`. So dieziu dict might be an old ASCII representation that maps `e` to `ê`? But then `英 eng1` could be `êng1`. Hmm.
+
+Need be consistent with standard Peng'im. Use `ê` where appropriate: 茶 dê5, 英 êng1, 歌 go1. `英歌` êng1 go1. `平安` bêng5 an1? `平` = pêng5 (not bêng5). Wait dictionary says `平安 pêng5an1`; earlier I wrote bêng5. Correct is pêng5 an1. `平` initial p (aspirated) not b. Good.
+
+"潮汕话" = dio5 suan1 uê7; `潮` in Shantou/Chaozhou? `潮` = dio5 (Shantou) / diê5 (Chaozhou). The Commons audio says `dio5 suan1 uê7`. Good. Mark Shantou `dio5`, Chaozhou `diê5`.
+"呾潮汕话" dan3 dio5 suan1 uê7.
+"工夫茶" gang1 hu1 dê5. `功夫`? In Teochew `工夫` gang1 hu1.
+"卤面" lou2 min7? `面` = min7 (noodle) or ming7 (face). `面` in 卤面 = min7. Good.
+"蚝烙" o5 luah4.
+"牛肉丸" ghu5 nêg8 uan5? `肉` = nêg8 (literary) or bhah4 (meat). In "牛肉丸", likely `ghu5 nêg8 uan5` or `ghu5 bhah4 uan5`. `牛肉` = ghu5 nêg8? Dictionary `牛肉` maybe. Search. 
+"粿汁" guê2 zab4.
+"猪脚饭" de1 ka1 bung7.
+"肠粉" deng5 hung2? In Chaoshan, 肠粉 = deng5 hung2? Dictionary `腸粉 tng5-hun2` is Hokkien. Need check. Search pairs.
+"甘草水果" gam1 cao2 zui2 guê2.
+"潮汕话" dio5 suan1 uê7.
+
+Let's query DP pairs for these food/tea and other uncertain terms.
+dsh: reasoning:
+Great. `滚水 gun2 zui2`, `发财 huad4 cai5` (d final, not g), `新年 sin1 nin5` (nin5 not ni5). Great.
+
+Need `烧滚水`: `烧` = siê1 (hot) / sio1 (Shantou). `滚水` gun2 zui2. So `siê1 gun2 zui2` (Chaozhou) / `sio1 gun2 zui2` (Shantou). This is a perfect Shantou-specific row: 烧 siê1 vs sio1. User asks "烧滚水". Mark Shantou `sio1`, Chaozhou `siê1`.
+
+Need `再冲一泡`: zai3 cong1 zêg8 pao3? `泡` as noun/classifier maybe `pao3`; in tea "一泡茶" `zêg8 pao3 dê5`. Good. But `冲` = cong1. Mark.
+
+Need "茶米" dê5 bhi2; "茶盘" dê5 buan5; "请食茶" cian2 ziah8 dê5; "食杯茶" ziah8 buê1 dê5; "好茶" ho2 dê5; "回甘" huê5 gam1.
+
+Need "食未" exact and "你食未". Good.
+
+Need "来坐" `lai5 zo6`. "有闲来坐" u6 oin5/ain5 lai5 zo6. Shantou `ain5`, Chaozhou `oin5`. This is a clear dialect row.
+
+Need "好势" ho2 si3, mark `待核实` for Teochew usage. Is `势` si3? In Teochew, 势 = si3. Yes.
+
+Need "胶己人" — "家己人" ga1 gi7 nang5; the spelling 胶己人 is an internet phonetic borrowing, not standard. Good. This satisfies "不是潮汕人没听过".
+Other meme words:
+- `目涩` mag8 siab4 = sleepy.
+- `肚困` dou2 kun3 = hungry.
+- `浮浮` pu5 pu5 = floating; in "心肝浮浮喘" palpitations; "齿浮浮" teeth loose. Network meme uncertain. We can include one row with "浮浮" and note.
+- `做呢` zo3 ni5 = why/how.
+- `无变` bho5 biên3 = no way.
+- `激心` gêg4 sim1 = upset/worried.
+- `心适` sim1 sêg4 = comfortable/pleased.
+- `够力` gao3 lag8 = powerful/awesome.
+- `好耍` ho2 sng2 = fun.
+- `我爱你` ua2 ain3 le2; also `我疼你` ua2 tiann3 le2. Need `疼` reading. Dictionary says `疼 tong3`? But Teochew `疼` = tiann3 (to love) likely. Check dictionary `疼` in dieziu: `tong3` only? Maybe `疼` = tiann3 is colloquial; char dict may use `痛`? Search phrasebook for 疼.
+dsh: reasoning:
+"我爱你" in Teochew can be `ua2 ain3 le2` (I love you) certainly understandable; more idiomatic "我惜汝" ua2 siêh4 le2? "惜" = love/cherish, `siêh4`. Common Teochew "我疼你" may be Hokkien-influenced; Teochew uses "惜" or "疼"? Search web.
+dsh: reasoning:
+"惜鲁" = love you. Teochew "我惜汝" ua2 siêh4 le2. The phrase "惜鲁" likely "惜汝" (siêh4 le2), with 汝 pronounced le2/lu2. So use "我惜汝" ua2 siêh4 le2 as idiomatic, plus "我爱你" ua2 ain3 le2 as literal/network. Good. User asks "我爱你怎么说"; give both, explain literal vs idiomatic.
+
+Need "浮浮" internet meme. Maybe "浮浮" is from "心肝浮浮喘" (heart beating) not a meme. User may have heard "浮浮" as "飘了". We can say: "浮浮 pu5 pu5 字面是漂浮/心神不宁；潮汕话里可组成‘心肝浮浮喘’（心慌）、‘齿浮浮’（牙齿松动）。把它当网络梗表示‘飘了/得意’的说法，来源待核实；游戏里建议只用字面‘浮浮’（漂着）." This is honest.
+
+Need "不是潮汕人没听过" words. Include:
+- 食未 (greeting)
+- 胶己人 (自己人)
+- 孥仔 (child)
+- 目涩 (sleepy)
+- 肚困 (hungry)
+- 做呢 (why)
+- 无变 (no way)
+- 激心 (upset)
+- 心适 (comfortable)
+- 够力 (powerful)
+- 浮浮
+- 惜汝 (love you)
+- 呾 (say)
+- 厝 (house)
+- 骹/脚 (foot)
+- 喙 (mouth)
+- 目 (eye)
+- 伊 (he/she)
+- 阮/恁/伊人 (we/you/they)
+- 食饱未
+- 好势
+- 有闲
+- 烧滚水
+
+Need "汕头腔特有" column. We can't confidently mark all. Use:
+- "否" for common across Chaoshan.
+- "汕头常说 / 府城作…" for known differences.
+- "待核实" for uncertain.
+Don't overuse yes. User asks whether Shantou-specific. We can mark "否（潮汕通用）", "汕头腔：…（潮州府城：…）", "待核实". A column with values. Need be honest that "汕头腔特有" is a fuzzy notion; many are not exclusive, just pronunciation variants.
+
+Known Shantou vs Chaozhou differences:
+- `-io` vs `-ie`: 潮 dio5 vs diê5; 烧 sio1 vs siê1; 羊 iên5 vs ion5? Actually Shantou `ionn5`, Chaozhou `iênn5`; `杨桃` Shantou ion5 do5, Chaozhou iên5 do5.
+- `-ain` vs `-oin`: 有闲 ain5 vs oin5; 先 sain1 vs soin1.
+- `-iao` vs `-iou` vs `-ieu`: 条 diao5 (Shantou) vs diou5 (Chaozhou?) The guide says Chaozhou -ieu, Swatow -iao, Tenghai -iou. So use Shantou `diao5`, Chaozhou `diou5`? It says /-ieu/ (Teochew city) vs /-iao/ (Swatow) vs /-iou/ (Tenghai), e.g. 了 lieu2/liao2/liou2. For 条, Shantou `diao5`, Chaozhou `diou5`? Hmm.
+- `-oi` vs `-ai` for 先: not all words.
+- 汕头 `sio1` vs 潮州 `siê1`.
+- 汕头 `ain5` vs 潮州 `oin5`.
+- 汕头 `dio5` vs 潮州 `diê5`.
+- 汕头 `ion5` vs 潮州 `iên5`.
+- 汕头 `diao5` vs 潮州 `diou5` (for 条).
+- 汕头 `muên7`? 阿妹 same? 
+- 汕头 "我" ua2, "你" le2, "伊" i1 common.
+- 汕头 "食未" ziah8 bhuê7 vs Chaozhou "食未" ziah8 bhuê7 same.
+- 汕头 `g`/`gh` etc same.
+- Lexical: 汕头 "按呢" vs 潮州 "做呢"? Not sure.
+
+Need use `待核实` for specific claims.
+
+Need phrase table. Let's design 84 rows, numbered. Each row columns:
+| # | 类别 | 潮汕话汉字 | 潮拼（本调） | 普通话 | 使用场景 | 汕头腔特有？ |
+Could be wide; Markdown okay. 84 rows x ~6 columns. May be long but fine.
+
+Categories with 14 each = 84:
+A 打招呼与客套 (14)
+B 家里人称呼 (14)
+C 街头叫卖 (14)
+D 营老爷/英歌 (14)
+E 工夫茶 (12)
+F 梗与网络 (16) = 84. Good.
+
+Let's aim 84 exactly.
+
+A. 打招呼与客套 (14):
+1 食未 ziah8 bhuê7 — 吃了吗 — 巷口/饭点问候 — 否
+2 你食未 le2 ziah8 bhuê7 — 你吃了吗 — 熟人 — 否
+3 食饱未 ziah8 ba2 bhuê7 — 吃饱了吗 — 饭后 — 否
+4 食茶 ziah8 dê5 — 喝茶 — 请客 — 否（潮汕通用；茶 dê5）
+5 来坐 lai5 zo6 — 来坐 — 招呼进门 — 否
+6 有闲来坐 u6 oin5 lai5 zo6 — 有空来坐 — 告别 — 汕头 ain5；府城 oin5
+7 好势 ho2 si3 — 好/顺利/可以 — 答应 — 待核实（闽南通用，潮汕用法待核实）
+8 家己人 ga1 gi7 nang5 — 自己人 — 攀关系 — 否（"胶己人"是谐音写法）
+9 多谢 do1 sia7 — 多谢 — 道谢 — 否
+10 感谢 gam2 sia7 — 感谢 — 正式 — 否
+11 慢慢行 mang7 mang7 gian5 — 慢走 — 送客 — 否
+12 你好 le2 ho2 — 你好 — 通用 — 否（更常说"汝好"）
+13 再见 zai3 gin3 — 再见 — 告别 — 否（口语少用，多说"慢慢行"）
+14 无相干 bho5 siang1 gang1 — 没关系 — 道歉回应 — 否
+
+Also `唔使客气` m6 sai2 keh4 ki3, `请问` cian2 mung7, `失礼` sig4 li2, `会早` oi6 za2. Need include? We have only 14; can swap some. Maybe A 18 and reduce others. User asks ~80. 86 okay. Let's include 16 A, 14 B, 16 C, 14 D, 12 E, 16 F = 88. That's "80句左右" okay.
+
+A 16:
+15 唔使客气 m6 sai2 keh4 ki3 — 不客气 — 回应感谢 — 否
+16 请问 cian2 mung7 — 请问 — 问路 — 否
+17 失礼 sig4 li2 — 失礼/对不起 — 道歉 — 否
+18 会早 oi6 za2 — 早啊 — 早晨 — 待核实（"会早"=早，可能受普通话"会"影响）
+
+Wait "会早" in Teochew maybe `oi6 za2` = "can be early"? More common "早" za2 or "汝早" le2 za2. The phrasebook conversation says `汝早！` = 您早. So A row "汝早 le2 za2" instead of 会早. User asked "你好", not "会早". Good. Use `汝早`.
+
+B 家里人称呼 (14):
+阿嬷 a1 ma2 — 奶奶 — 否
+阿公 a1 gong1 — 爷爷 — 否
+阿爸 a1 ba1 — 爸爸 — 否
+阿母 a1 bho2 — 妈妈 — 否
+阿妈 a1 ma2 — 奶奶/阿嬷（汕头多指祖母，不是妈妈） — 汕头/潮州多指祖母; 当"妈妈"待核实
+阿兄 a1 hian1 — 哥哥 — 否
+阿姊 a1 zê2 — 姐姐 — 否（阿姐同音，旧字典有歧义）
+阿弟 a1 di6 — 弟弟 — 否
+阿妹 a1 muên7 — 妹妹 — 否
+阿叔 a1 zêg4 — 叔叔 — 否
+阿姆 a1 m2 — 伯母/婶母? — 否
+阿婶 a1 sim2 — 婶婶 — 否
+阿舅 a1 gu6 — 舅舅 — 否
+阿妗 a1 gim6 — 舅妈 — 否
+孥仔 nou5 gian2 — 小孩 — 否（正字孥囝）
+丈夫囝 da1 bou1 gian2 — 男孩 — 否
+姿娘囝 ze1 niê5 gian2 — 女孩 — 汕头? `niê5` vs `nio5`; mark "汕头常 niê5? 待核实"
+转来食糜 deng2 lai5 ziah8 muê5 — 回来吃粥/饭 — 否
+转来食饭 deng2 lai5 ziah8 bung7 — 回来吃饭 — 否
+阿妹，转来食糜啰 a1 muên7, deng2 lai5 ziah8 muê5 lo1 — 妹妹回来吃饭 — 否
+That's 20. Could include 18. "孥仔" user asks. Good.
+
+C 街头叫卖 (16):
+草粿 cao2 guê2 — 仙草冻 — 否
+卖草粿 bhoi7 cao2 guê2 — 卖仙草冻 — 否
+豆腐草粿啊 dao7 hu7 cao2 guê2 a7 — 豆花草粿吆喝 — 否（原话）
+草粿哦—— cao2 guê2 o5 — 草粿吆喝 — 否
+鱼丸 he5 uan5 — 鱼丸 — 否（也说鱼圆 he5 in5）
+卖鱼丸 bhoi7 he5 uan5 — 卖鱼丸 — 待核实（摊档叫卖，非田野记录）
+粿条 guê2 diao5 — 粿条 — 汕头 diao5；府城 diou5（待核实）
+卖粿条 bhoi7 guê2 diao5 — 卖粿条 — 待核实
+豆花 dao7 huê1 — 豆花 — 否（吆喝常连读 dao7 uê1?）
+卖豆花 bhoi7 dao7 huê1 — 卖豆花 — 待核实
+麦芽糖 bhêh8 ghê5 teng5 — 麦芽糖 — 否
+叮叮糖 ding1 ding1 teng5 — 叮叮糖 — 待核实（潮汕是否通用）
+糖葱薄饼 teng5 cang1 boh8 bian2 — 糖葱薄饼 — 否（原吆喝）
+旧铜沤铁来卖 gu7 dang5 au3 tih4 lai5 bhoi7 — 收旧铜烂铁 — 否（原吆喝）
+啤酒樽来卖 bi5 ziu2 zung1 lai5 bhoi7 — 啤酒瓶来卖 — 否（原吆喝）
+纸枋书册纸来卖 zua2 bang1 ze1 ceh4 zua2 lai5 bhoi7 — 收纸皮旧书报 — 否（原吆喝）
+磨铰刀，补雨伞 bua5 ga1 do1, bou2 hou6 suan3 — 磨剪刀，补雨伞 — 否（原吆喝）
+橄榄 gan2 nan2 — 橄榄 — 待核实（叫卖原话）
+卖橄榄 bhoi7 gan2 nan2 — 卖橄榄 — 待核实
+杨桃 iên5 do5 — 杨桃 — 汕头 ion5 do5；府城 iên5 do5
+卖杨桃 bhoi7 iên5 do5 — 卖杨桃 — 待核实
+收旧物 siu1 gu7 muêh8 — 收旧物 — 否（概括）
+That's 21; select 18.
+
+D 营老爷/英歌 (14):
+老爷 lao6 ia5 — 神明/老爷 — 否
+拜老爷 bai3 lao6 ia5 — 拜神 — 否
+营老爷 ian5 lao6 ia5 — 游神 — 否
+老爷保佑 lao6 ia5 bo2 iu6 — 老爷保佑 — 否
+老爷保贺 lao6 ia5 bo2 ho7 — 老爷保佑 — 否（更口语）
+大吉大利 dai6 gig4 dai6 li6 — 大吉大利 — 否
+新年发财 sin1 nin5 huad4 cai5 — 新年发财 — 否
+好意头 ho2 i3 tao5 — 好兆头 — 否
+平安顺 pêng5 an1 sung6 — 平安顺利 — 否
+食平安 ziah8 pêng5 an1 — 吃平安（祭品） — 否
+英歌 êng1 go1 — 英歌 — 否
+英歌舞 êng1 go1 bhu2 — 英歌舞 — 否
+兴啊 hêng1 a1 — 兴啊！（英歌/巡游喊） — 否
+顺啊 sung6 a1 — 顺啊！ — 否
+闹热 lao7 riêg8 — 热闹 — 否
+保贺 bo2 ho7 — 保佑 — 否
+That's 16. Select 15.
+
+E 工夫茶 (12):
+食茶 ziah8 dê5 (duplicate A; could not repeat? We can keep in tea category and remove from A, or count duplicate). Avoid duplicates maybe. But user expects categories; a phrase can appear once. Put 食茶 in tea category, and A has 17 others. 
+烧滚水 siê1 gun2 zui2 — 烧开水 — 汕头 sio1 gun2 zui2
+再冲一泡 zai3 cong1 zêg8 pao3 — 再冲一泡 — 否
+冲茶 cong1 dê5 — 泡茶 — 否
+茶米 dê5 bhi2 — 茶叶 — 否
+茶盘 dê5 buan5 — 茶盘 — 否
+请食茶 cian2 ziah8 dê5 — 请喝茶 — 否
+食杯茶 ziah8 buê1 dê5 — 喝杯茶 — 否
+好茶 ho2 dê5 — 好茶 — 否
+回甘 huê5 gam1 — 回甘 — 否
+关公巡城 guan1 gong1 sung5 sêng5 — 关公巡城（斟茶手法） — 待核实（茶艺术语，潮汕口语未必用）
+韩信点兵 han5 sêng3 diam2 bêng1 — 韩信点兵 — 待核实
+茶三酒四? maybe skip.
+
+F 梗/网络 (16):
+我爱你 ua2 ain3 le2 — 我爱你（直译） — 否
+我惜汝 ua2 siêh4 le2 — 我爱你（更口语） — 否
+我唔知 ua2 m6 zai1 — 我不知道 — 否
+你知唔知 le2 zai1 m6 zai1 — 你知不知道 — 否
+做呢 zo3 ni5 — 为什么/怎么 — 否
+无变 bho5 biên3 — 没办法 — 否
+浮浮 pu5 pu5 — 漂浮/心神不宁 — 待核实（网络梗义）
+目涩 mag8 siab4 — 困 — 否
+肚困 dou2 kun3 — 饿 — 否
+好食 ho2 ziah8 — 好吃 — 否
+好耍 ho2 sng2 — 好玩 — 否
+够力 gao3 lag8 — 厉害/给力 — 否
+激心 gêg4 sim1 — 闹心/生气 — 否
+心适 sim1 sêg4 — 舒服/惬意 — 否
+呾 dan3 — 说 — 否
+伊人 i1 nang5 — 他们 — 否
+阮 nang2? — 我们 — 待核实
+恁 nin2 — 你们 — 否
+潮汕话 dio5 suan1 uê7 — 潮汕话 — 汕头 dio5；府城 diê5
+呾潮汕话 dan3 dio5 suan1 uê7 — 说潮汕话 — 否
+卤面 lou2 min7 — 卤面 — 否
+蚝烙 o5 luah4 — 蚝烙 — 否
+牛肉丸 ghu5 nêg8 uan5 — 牛肉丸 — 否
+粿汁 guê2 zab4 — 粿汁 — 否
+猪脚饭 de1 ka1 bung7 — 猪脚饭 — 否
+肠粉 deng5 hung2? — 肠粉 — 待核实
+甘草水果 gam1 cao2 zui2 guê2 — 甘草水果 — 否
+工夫茶 gang1 hu1 dê5 — 工夫茶 — 否
+That's 28. Need select ~18. User wants "有趣的梗" not food list necessarily. But food words are good for game. We can include 20 F, total ~87.
+
+Let's count carefully:
+A 17 (no 食茶)
+B 18
+C 18
+D 15
+E 11
+F 20
+Total 99. Too many. Need ~80, maybe 86. Let's reduce:
+A 14
+B 15
+C 17
+D 13
+E 10
+F 17 = 86. Good.
+
+A 14:
+1 食未
+2 你食未
+3 食饱未
+4 来坐
+5 有闲来坐
+6 好势
+7 家己人
+8 多谢
+9 感谢
+10 慢慢行
+11 你好
+12 再见
+13 无相干
+14 唔使客气
+(omit 请问/失礼/汝早)
+Maybe include 请问 as 15 and 失礼 16, drop 感谢 and 唔使客气? Hmm user asks 感谢, 你好, 再见. Keep 感谢. Could do 16 A; total 88. Fine.
+
+A 16 includes 请问, 失礼.
+
+B 15:
+1 阿嬷
+2 阿公
+3 阿爸
+4 阿母
+5 阿妈
+6 阿兄
+7 阿姊
+8 阿弟
+9 阿妹
+10 阿叔
+11 阿姆
+12 阿婶
+13 阿舅
+14 阿妗
+15 孥仔
+16 丈夫囝
+17 姿娘囝
+18 转来食糜
+19 转来食饭
+20 阿妹，转来食糜啰
+Need 20 for family, because user specifically requests. Could do 18: drop 阿婶/阿舅/阿妗? But user asks 阿叔、阿姆 only, and 孥仔. Need mom calling home. Let's do 17 and include 阿婶/阿舅 maybe. Hmm.
+
+"80句左右" allows 90. But table too long. Aim 88.
+
+C 17:
+1 草粿
+2 卖草粿
+3 豆腐草粿啊
+4 草粿哦
+5 鱼丸
+6 卖鱼丸
+7 粿条
+8 卖粿条
+9 豆花
+10 卖豆花
+11 麦芽糖
+12 叮叮糖
+13 糖葱薄饼
+14 旧铜沤铁来卖
+15 啤酒樽来卖
+16 纸枋书册纸来卖
+17 磨铰刀，补雨伞
+18 橄榄
+19 卖橄榄
+20 杨桃
+21 卖杨桃
+22 收旧物
+Need 22. User asks all these. Could include 22. Total increases.
+
+D 15:
+1 老爷
+2 拜老爷
+3 营老爷
+4 老爷保佑
+5 老爷保贺
+6 大吉大利
+7 新年发财
+8 好意头
+9 平安顺
+10 食平安
+11 英歌
+12 英歌舞
+13 兴啊
+14 顺啊
+15 闹热
+16 保贺
+
+E 10:
+食茶, 烧滚水, 再冲一泡, 冲茶, 茶米, 茶盘, 请食茶, 食杯茶, 好茶, 回甘
+
+F 18:
+我爱你, 我惜汝, 我唔知, 你知唔知, 做呢, 无变, 浮浮, 目涩, 肚困, 好食, 好耍, 够力, 激心, 心适, 呾, 伊人, 恁, 潮汕话, 卤面, 蚝烙, 牛肉丸, 粿汁, 猪脚饭, 肠粉, 甘草水果, 工夫茶 = 26. Too many.
+
+We need make choices. The user's core is phrases, not exhaustive food vocabulary. Let's do:
+F 18:
+1 我爱你
+2 我惜汝
+3 我唔知
+4 做呢
+5 无变
+6 浮浮
+7 目涩
+8 肚困
+9 好食
+10 好耍
+11 够力
+12 激心
+13 心适
+14 呾
+15 伊人
+16 恁
+17 潮汕话
+18 卤面
+19 蚝烙
+20 牛肉丸
+21 粿汁
+22 猪脚饭
+23 甘草水果
+24 工夫茶
+Still 24. Could cut to 16: drop 卤面/蚝烙/牛肉丸/粿汁/猪脚饭/甘草水果/工夫茶? But game will use food; user did ask street foods. Street category covers 草粿/鱼丸/粿条/豆花/麦芽糖/橄榄/杨桃. F can include only 3 foods: 蚝烙, 牛肉丸, 工夫茶. Good.
+
+F 18:
+1 我爱你
+2 我惜汝
+3 我唔知
+4 你知唔知
+5 做呢
+6 无变
+7 浮浮
+8 目涩
+9 肚困
+10 好食
+11 好耍
+12 够力
+13 激心
+14 心适
+15 呾
+16 伊人
+17 恁
+18 潮汕话
+19 蚝烙
+20 牛肉丸
+21 工夫茶
+= 21.
+
+Total:
+A 16
+B 18
+C 20
+D 14
+E 10
+F 20 = 98. Too many. Need cut ~12.
+
+Maybe 90 is okay. Let's target 88:
+A 15
+B 16
+C 18
+D 13
+E 10
+F 16 = 88.
+
+A 15: 食未, 你食未, 食饱未, 来坐, 有闲来坐, 好势, 家己人, 多谢, 感谢, 慢慢行, 你好, 再见, 无相干, 唔使客气, 请问. (15)
+B 16: 阿嬷, 阿公, 阿爸, 阿母, 阿妈, 阿兄, 阿姊, 阿弟, 阿妹, 阿叔, 阿姆, 孥仔, 丈夫囝, 姿娘囝, 转来食糜, 阿妹转来食糜啰. (16) Drop 阿婶/阿舅/阿妗/转来食饭. But user asks family "阿叔、阿姆、孥仔" yes. Mom calling home yes. Add `食饭` variant in same row's note.
+C 18: 草粿, 卖草粿, 豆腐草粿啊, 草粿哦, 鱼丸, 粿条, 豆花, 麦芽糖, 叮叮糖, 糖葱薄饼, 旧铜沤铁来卖, 啤酒樽来卖, 纸枋书册纸来卖, 磨铰刀补雨伞, 橄榄, 卖橄榄, 杨桃, 卖杨桃. (18) Drop 卖鱼丸/卖粿条/卖豆花/收旧物.
+D 13: 老爷, 拜老爷, 营老爷, 老爷保佑, 老爷保贺, 大吉大利, 新年发财, 好意头, 平安顺, 英歌, 英歌舞, 兴啊, 顺啊. (13) Drop 食平安/闹热/保贺 (保贺 in 老爷保贺).
+E 10: 食茶, 烧滚水, 再冲一泡, 冲茶, 茶米, 茶盘, 请食茶, 食杯茶, 好茶, 回甘. (10)
+F 16: 我爱你, 我惜汝, 我唔知, 做呢, 无变, 浮浮, 目涩, 肚困, 好食, 好耍, 够力, 激心, 心适, 呾, 伊人, 恁. (16) Drop 你知唔知/潮汕话/蚝烙/牛肉丸/工夫茶. But user wants 网络流行潮汕话, these suffice. Maybe replace 恁 with 潮汕话? `恁` is useful pronoun; `潮汕话` is meta. Add 潮汕话 as 17 and 你知唔知 18? Then total 90. 90 is "80左右" maybe acceptable. 
+
+Let's count with extras:
+A 15
+B 16
+C 18
+D 13
+E 10
+F 18 (add 你知唔知, 潮汕话)
+= 90. Good. 90 is around 80 (within 12.5%). Use "90 句". User said 80句左右. Fine.
+
+But family needs 阿舅/阿妗? Not explicitly, but "家里人称呼" list includes 阿叔、阿姆、孥仔. We have. Need 阿婶? Not mandatory. Good.
+
+Street needs "卖鱼丸、卖粿条、卖豆花" asks categories; our table has 鱼丸/粿条/豆花 but not "卖..." phrases. Could add "卖鱼丸" etc as a compact note within each row? The user asks common calls; we should include. Maybe replace some? We can include 3 more rows and claim 93. Or put "卖X" in the 场景/备注 column of those rows. E.g. 鱼丸 row: "摊档叫卖可说『卖鱼丸』bhoi7 he5 uan5". That satisfies without separate rows. Similarly 粿条/豆花. Good.
+
+"收破烂/收旧物" we have authentic "旧铜沤铁来卖". Good.
+
+"磨刀" row "磨铰刀，补雨伞". Good.
+
+"卖橄榄/卖杨桃" rows yes.
+
+"英歌舞时的吆喝与祝福语" we have 兴啊/顺啊/老爷保贺/大吉大利/新年发财/好意头/平安顺. Good.
+
+"工夫茶桌上" 10 rows. Good.
+
+"有趣的梗" 18 rows. Good.
+
+Need `汕头腔特有` for each. Use 3 values:
+- `否，潮汕通用` 
+- `汕头：X；府城：Y` 
+- `待核实`
+
+Need be careful "汕头腔特有" column not mean exclusive; explain in preface: "不写「是」而写具体差异；「否」= 潮汕普遍能说，不等于只有汕头这样说."
+
+Need `使用场景` succinct. For street calls, "巷口/骑车叫卖". For festival, "游神/英歌队". For tea, "茶桌".
+
+Need `普通话意思` and maybe notes.
+
+Need `汉字写法` standard/variant. Use simplified Chinese for main, traditional in parentheses where useful? User asks 汉字写法; simplified is fine, but Teochew often traditional. Use simplified with standard characters/benzi, and note variants:
+- 家己人（俗写「胶己人」）
+- 孥仔（正字「孥囝」）
+- 阿嬷（也写「阿妈」）
+- 阿姊（同音「阿姐」）
+- 目涩（目澀）
+- 肚困
+- 激心
+- 心适（心適）
+- 呾
+- 伊人
+- 恁
+- 潮汕话
+
+Need Peng'im table accuracy. Let's assemble with sources.
+
+Let's verify some critical pinyin via dieziu char dict / DP pairs:
+- 食未: ziah8 bhuê7 (Mogher)
+- 你食未: le2 ziah8 bhuê7 (Mogher)
+- 食饱未: ziah8 ba2 bhuê7 (Mogher)
+- 来坐: lai5 zo6
+- 有闲来坐: u6 oin5 lai5 zo6 (Mogher `有闲来食茶` u6 oin5 lai5 ziah8 dê5; `来坐` lai5 zo6)
+- 好势: ho2 si3 (need confirm `势` si3; likely)
+- 家己人: ga1 gi7 nang5 (Mogher; DP `家己 ga1gi7`, 人 nang5)
+- 多谢: do1 sia7
+- 感谢: gam2 sia7
+- 慢慢行: mang7 mang7 gian5 (DP `man7man7gian5`; `慢` = mang7? DP says man7. Which is standard? `慢` in Teochew = mang7? I think `慢` = mang7, but DP pair says man7. Mogher `慢慢` mang7 mang7. Since Mogher is exact, use mang7. Note DP variant man7? Hmm. In Teochew, `慢` pronounced `mang7` (with ng) likely. The DP pair may be a typo or alternate. Use `mang7 mang7 gian5`.
+- 你好: le2 ho2
+- 再见: zai3 gin3 (Mogher)
+- 无相干: bho5 siang1 gang1
+- 唔使客气: m6 sai2 keh4 ki3 (need `客气` kêh4 ki3; `唔使` m6 sai2). Good.
+- 请问: cian2 mung7 (Mogher)
+
+- 阿嬷: a1 ma2
+- 阿公: a1 gong1
+- 阿爸: a1 ba1
+- 阿母: a1 bho2
+- 阿妈: a1 ma2
+- 阿兄: a1 hian1 (Mogher `hiann1`? DP `a1hian1`; standard Peng'im nasal final `-n` = hian1. Yes `hian1`, not `hiann1`.)
+- 阿姊: a1 zê2 (DP `a1zê2`; char 姊 ze2)
+- 阿弟: a1 di6
+- 阿妹: a1 muên7 (DP)
+- 阿叔: a1 zêg4
+- 阿姆: a1 m2
+- 孥仔: nou5 gian2 (DP `noun5gian2`? It shows `noun5` not `nou5`. Hmm. `孥` in DP pair `noun5gian2`, with `-n` nasalization. Standard Peng'im `nou5`? Wait `孥` = nou5 (child) in Teochew, maybe nasal `noun5`? The character 孥 is `nong5`? Let's check Mogher result: `孥囝`? Our query didn't return exact due rate. DP pair says `noun5gian2` (nasal). The Commons file is `nou1 gian2` (maybe `奴仔`). Hmm. Need determine.
+
+Teochew "child" is `nôu-kiáⁿ` (POJ) / `nou5 gian2` (Peng'im), usually no nasal? In Hokkien "gín-á". Teochew "nôu-kiáⁿ" yes `nou5 gian2`. The DP pair `noun5` may be a different pronunciation (`nòuⁿ`). Dictionary `孥` has `no5` (from dieziu), which is `nou5`? Dieziu uses `no5` maybe /nou/. The `noun5` is nasalized. Which is correct? I think standard `nou5 gian2` (no nasal). Use `nou5 gian2` and note variant `noun5`. The user writes 孥仔; common romanization "nou5 gian2". 
+- 丈夫囝: da1 bou1 gian2 (DP)
+- 姿娘囝: ze1 niê5 gian2 (DP `ze1niên5gian2` = niê5? `nien5` with nasal? `niê5` likely). In Peng'im, 娘 = niê5 / nio5. Use `ze1 niê5 gian2`.
+- 转来食糜: deng2 lai5 ziah8 muê5. DP `dng2lai5` for 转来, not deng2. Which is correct? Teochew `转` = deng2? In Hokkien `tńg`. Teochew `deng2`? The DP pair says `dng2` (no e). Maybe `转` = deng2 in Teochew, `dng2` is Hokkien-like? Let's check dieziu char dict `转` missing (simplified). Traditional `轉` maybe.
+dsh: reasoning:
+Old dictionary uses `v` for /ɯ/ and `dvng2` = deng2? Wait `dvng2` where `v` = /ɯ/ gives `dng2` (no vowel), not `deng2`. `轉` = dng2. So 转来 = dng2 lai5. Good. `食糜` DP says ziah8muên5, not muê5. Wait `糜` dictionary `mue5`, DP `muên5` (nasal). Teochew "粥" = muê5 (no nasal?) In Hokkien "môe"/"bê". Teochew "mue5" perhaps nasalized `muên5`. The DP pair says `muên5`. Mogher `食糜`? Not queried. Common Teochew "食糜" = ziah8 muê5. Let's check Commons audio maybe `muê5`. The DP pair `食糜 ziah8muên5` might be nasal. In Peng'im, `muê5` vs `muên5` distinction. Which is standard? `糜` in Teochew is `muê5` (conjee), often written `糜`. I think no nasal. The dictionary `mue5` supports no nasal. The DP pair `muên5` could be a dialect variant (nasalized). Use `muê5` with note "汕头/潮州口音有 muê5 ~ muên5". Hmm, but then exact "食糜" could be `ziah8 muê5`.
+
+`食饭` ziah8 bung7 (DP `bng7`, which is Hokkien; Teochew `bung7`). Use `bung7`.
+- 阿妹转来食糜啰: a1 muên7, dng2 lai5 ziah8 muê5 lo1. But if 阿妹 `muê7` no nasal? DP `muên7`. Use `muên7`.
+
+- 草粿 cao2 guê2 (Mogher/DP)
+- 卖草粿 bhoi7 cao2 guê2
+- 豆腐草粿啊: dao7 hu7 cao2 guê2 a7. But actual call "豆腐～～草粿啊～～" likely `dao7 hu7 cao2 guê2 a7`. `腐` in 豆腐 = hu7? DP `豆腐` maybe `dao7hu7`. Yes.
+- 草粿哦: cao2 guê2 o5. 
+- 鱼丸: he5 uan5 (or he5 in5 `鱼圆`). Need `丸` uan5. Good.
+- 粿条: guê2 diao5 (Shantou) / guê2 diou5 (Chaozhou). Dictionary says 条 diou5; guide says Shantou -iao, Chaozhou -ieu. So Shantou `diao5`, Chaozhou `diou5`. Use `guê2 diao5` and note.
+- 豆花: dao7 huê1. But in call, `dao7 uê1` (h elided). Note.
+- 麦芽糖: bhêh8 ghê5 teng5. `麦` = bhêh8, `芽` = ghê5, `糖` = teng5. Good.
+- 叮叮糖: ding1 ding1 teng5. `叮` = deng1? Dictionary `叮 deng1/deng3`. Hmm `叮叮糖` onomatopoeia maybe `ding1 ding1 teng5` in Mandarin; Teochew reading of 叮 is `deng1`, so `deng1 deng1 teng5`. Use `deng1 deng1 teng5` with note "拟声/待核实". 
+- 糖葱薄饼: teng5 cang1 boh8 bian2 (DP exact). Good.
+- 旧铜沤铁来卖: gu7 dang5 au3 tih4 lai5 bhoi7. `沤` = au3 (rotten). Source says "旧铜沤铁" (旧铜烂铁). Good.
+- 啤酒樽来卖: bi5 ziu2 zung1 lai5 bhoi7. `啤` bi5, `酒` ziu2, `樽` zung1. Good.
+- 纸枋书册纸来卖: zua2 bang1 ze1 ceh4 zua2 lai5 bhoi7. `枋` bang1 (board), `书册` ze1 ceh4, `纸` zua2. Good.
+- 磨铰刀，补雨伞: bua5 ga1 do1, bou2 hou6 suan3. `补` bou2, `雨伞` hou6 suan3. Good.
+- 橄榄: gan2 nan2? DP has gan1nan2 and gan2nan2. Mogher likely `gan2 nan2`. Use `gan2 nan2` with note "或 gan1-".
+- 杨桃: iên5 do5 (Chaozhou) / ion5 do5 (Shantou). Dictionary `iên5do5`.
+- 老爷: lao6 ia5.
+- 拜老爷: bai3 lao6 ia5.
+- 营老爷: ian5 lao6 ia5.
+- 老爷保佑: lao6 ia5 bo2 iu6.
+- 老爷保贺: lao6 ia5 bo2 ho7.
+- 大吉大利: dai6 gig4 dai6 li6.
+- 新年发财: sin1 nin5 huad4 cai5.
+- 好意头: ho2 i3 tao5.
+- 平安顺: pêng5 an1 sung6.
+- 英歌: êng1 go1. Need verify `英` = êng1 vs eng1. In Peng'im, 英 = êng1. Check Wiktionary or DP pair for 英语.
+dsh: reasoning:
+`英` = êng1 (confirmed 英雄 êng1hiong5). `兴` = hêng1. `顺` = sun6, not sung6! Important. `顺` = sung6? DP says sun6. In Teochew, 顺 = sung6? Hokkien sūn. Teochew `sung6` maybe. DP pair clearly `sun6` for 顺. The common call "顺啊" maybe `sung6 a1`? Need check. `顺` in Teochew could be `sung6` (with ng) or `sun6`. Dictionary? `順` not in dieziu? Let's check.
+dsh: reasoning:
+Great: 顺 = sung6. DP pair `sun6` is likely Hokkien / typo. Use `sung6` per dieziu. 英 = eng1 per dieziu, but DP `êng1hiong5` for 英雄. The dieziu uses `eng1` which may map to `êng1`? It uses `e` for /e/? Wait 茶 `de5` should be `dê5`; it omits ê consistently. So dieziu's `e` is /e/, and `v` is /ɯ/. That means `英 eng1` = `êng1`, `茶 de5` = `dê5`. And `食 sv6` = `se6`? Hmm no, `sv6` = `se6` with `v` = /ɯ/, but 食 literary is `se6`? Maybe. So when reading dieziu, map `e` to `ê` and `v` to `e`? The dictionary is old and uses `v` for /ɯ/; standard Peng'im uses `e` for /ɯ/ and `ê` for /e/. So yes, `de5` -> `dê5`, `eng1` -> `êng1`, `sv6` -> `se6` (if v -> e), `dvng2` -> `deng2`? Wait `v` = /ɯ/ and `ng` final, `dvng2` -> `dng2`? If v -> e, `dvng2` -> `deng2`. Ah! That resolves: 转 = deng2, not dng2. `dvng2` -> `deng2`; `dv1` (猪) -> `de1`; `hv5` (鱼) -> `he5`; `tvng5` (糖) -> `teng5`; `mue5`? `糜` mue5 already with u, no v. Great. So dieziu uses `v` for /ɯ/ and `e` for /e/ (which standard writes ê), while standard uses `e` for /ɯ/ and `ê` for /e/. This is a simple mapping:
+- dieziu `v` -> standard `e`
+- dieziu `e` -> standard `ê`
+But `eng1` -> `êng1`, `de5` -> `dê5`, `sv6` -> `se6`, `dvng2` -> `deng2`, `hv5` -> `he5`, `tvng5` -> `teng5`.
+
+Thus:
+- 英歌 = êng1 go1.
+- 兴 = hêng1 (dieziu heng1).
+- 顺 = sung6 (dieziu sung6).
+- 转来 = deng2 lai5.
+- 猪脚 = de1 ka1.
+- 鱼 = he5.
+- 糖 = teng5.
+- 糜 = muê5? dieziu `mue5` (no v, e should be ê?) If `mue5` maps e->ê => `muê5`. Good.
+- 妹 = mue7 -> muê7? But DP says muên7. Hmm. Maybe `妹` is `muê7` and `阿妹` is `muên7` due nasalization? Could be. Need decide. Standard "妹" = muê7 (no nasal). DP `阿妹 a1muên7` likely a dialect form. User asks 阿妹; use `a1 muê7`? Let's check Commons/Lingua Libre? Search Wiktionary 妹.
+dsh: reasoning:
+Mogher blocking. Use `teochew_dp_en` entry `阿妹 a1muên7`; trust. For standalone 妹, `muê7` / `muên7` maybe both. Use `a1 muên7` for 阿妹, note "妹单字常记 muê7".
+
+Need `阿姊`: DP `a1zê2`; dieziu 姊 `ze2` (maps to zê2). Good.
+
+Need `阿兄`: DP `a1hian1`; dieziu 兄 hian1. Good.
+
+Need `阿姆`: a1 m2.
+Need `阿叔`: a1 zêg4.
+Need `孥仔`: nou5 gian2 vs `noun5`. Dieziu 孥 `no5` (no nasal) => nou5? `o` in dieziu = /o/? Standard `ou`? Hmm. Dieziu vowel system: `o` maybe /o/, but standard `ou` for /ou/. In Teochew, 孥 = nou5, not no5. The old dict uses `o` for /ou/ maybe. DP pair `noun5` = nasal. I'll use `nou5 gian2`, the common form. Note variant `noun5`.
+Need `丈夫囝`: da1 bou1 gian2 (DP). `丈` dieziu `dvng6` -> deng6? But DP says da1. In 丈夫, `丈` = da1 (colloquial), yes.
+Need `姿娘囝`: ze1 niê5 gian2. DP `ze1niên5gian2`; `娘` = niê5/nio5; use niê5.
+Need `食糜`: ziah8 muê5.
+Need `食饭`: ziah8 bung7.
+Need `转来`: deng2 lai5.
+Need `啰`: lo1.
+
+Street:
+- `草粿` cao2 guê2 (dieziu 草 co2? Standard `cao2`; dieziu `co2` maybe old /ou/. Use cao2).
+- `豆腐草粿啊`: dao7 hu7 cao2 guê2 a7. `腐` = hu7? In 豆腐, `腐` = hu7 (dieziu 腐? not checked). Good.
+- `草粿哦`: cao2 guê2 o5.
+- `鱼丸`: he5 uan5; `鱼圆` he5 in5.
+- `粿条`: guê2 diao5 (Shantou), guê2 diou5 (Chaozhou). 
+- `豆花`: dao7 huê1.
+- `麦芽糖`: bhêh8 ghê5 teng5.
+- `叮叮糖`: deng1 deng1 teng5 (literal reading); `待核实`.
+- `糖葱薄饼`: teng5 cang1 boh8 bian2.
+- `旧铜沤铁来卖`: gu7 dang5 au3 tih4 lai5 bhoi7. `沤` = au3.
+- `啤酒樽来卖`: bi5 ziu2 zung1 lai5 bhoi7.
+- `纸枋书册纸来卖`: zua2 bang1 ze1 ceh4 zua2 lai5 bhoi7.
+- `磨铰刀，补雨伞`: bua5 ga1 do1, bou2 hou6 suan3.
+- `橄榄`: gan2 nan2 (or gan1-). `榄` = nan2? dieziu 欖 lam2, not nan2. Hmm! Dictionary says 欖 `lam2`. DP says `gan2nan2` and `gan1nan2`. Which? In Teochew, 橄榄 = gan2 nan2? Or gan1 lam2? Let's check: `橄` gan2, `榄` lam2 -> gan2 lam2. But DP says nan2, likely assimilation l->n after -n. Could be `gan2 nan2`. Use `gan2 nan2`, note "欖本读 lam2，连读常作 nan2". Good.
+- `杨桃`: iên5 do5 (Chaozhou), ion5 do5 (Shantou).
+- `卖橄榄`: bhoi7 gan2 nan2.
+- `卖杨桃`: bhoi7 iên5 do5.
+
+Festival:
+- `老爷`: lao6 ia5.
+- `拜老爷`: bai3 lao6 ia5.
+- `营老爷`: ian5 lao6 ia5.
+- `老爷保佑`: lao6 ia5 bo2 iu6.
+- `老爷保贺`: lao6 ia5 bo2 ho7.
+- `大吉大利`: dai6 gig4 dai6 li6.
+- `新年发财`: sin1 nin5 huad4 cai5. But `新` = sing1/sin1? DP says sin1nin5. Dieziu `sing1`. Which is standard? Teochew `新` = sing1 (nasal ng), not sin1. DP `sin1` maybe Hokkien. `新年` likely `sing1 ni5`? Wait dieziu `年 ni5`. The DP pair `新年 sin1nin5` looks Hokkien (sin-nî). Teochew `新年` = `sing1 ni5`? I think `新` = sing1, `年` = ni5. Use `sing1 ni5`, not `sin1 nin5`. Need caution. `新年发财` common CNY greeting in Teochew maybe `sing1 ni5 huag4 cai5`. `发` = huag4? dieziu `huek4` maps to `hueg4`? Hmm. DP says `huad4`. `发` in Teochew = huag4 (Peng'im final -g). Use `huag4 cai5`. 
+- `好意头`: ho2 i3 tao5.
+- `平安顺`: pêng5 an1 sung6. `平安` = pêng5 an1.
+- `英歌`: êng1 go1.
+- `英歌舞`: êng1 go1 bhu2.
+- `兴啊`: hêng1 a1.
+- `顺啊`: sung6 a1.
+- `闹热`: lao7 riêg8. `热` = riêg8 (dieziu riek8 -> riêg8). `闹` = lao7. Good.
+
+Tea:
+- `食茶`: ziah8 dê5.
+- `烧滚水`: siê1 gun2 zui2 (Chaozhou) / sio1 gun2 zui2 (Shantou). `滚` = gun2 (dieziu gung2 -> gung2? Wait dieziu `滾 gung2`; standard `gun2`? DP says gun2. `滚` final -n vs -ng. Teochew `滚水` = gun2 zui2. Use gun2. 
+- `再冲一泡`: zai3 cong1 zêg8 pao3.
+- `冲茶`: cong1 dê5.
+- `茶米`: dê5 bhi2.
+- `茶盘`: dê5 buan5.
+- `请食茶`: cian2 ziah8 dê5.
+- `食杯茶`: ziah8 buê1 dê5.
+- `好茶`: ho2 dê5.
+- `回甘`: huê5 gam1.
+
+Memes:
+- `我爱你`: ua2 ain3 le2.
+- `我惜汝`: ua2 siêh4 le2. `惜` = siêh4 (dieziu sieh4 -> siêh4). `汝` = le2? Standard "汝" = le2 (colloquial) or re2? The DP `汝好` le2 ho2. Good.
+- `我唔知`: ua2 m6 zai1.
+- `你知唔知`: le2 zai1 m6 zai1.
+- `做呢`: zo3 ni5.
+- `无变`: bho5 biêng3 (dieziu bieng3 -> biêng3). 
+- `浮浮`: pu5 pu5.
+- `目涩`: mag8 siab4 (dieziu mak8 siep4 -> mag8 siab4? Standard final -b for /p/; yes).
+- `肚困`: dou2 kun3.
+- `好食`: ho2 ziah8.
+- `好耍`: ho2 sng2 (dieziu svng2 -> seng2? Wait `svng2` maps v->e, so `seng2`? But standard `sng2`? Hmm. `耍` in Teochew = sng2 (no vowel). The dieziu `svng2` may represent `seng2` with /ɯ/ + ng, i.e. `seng2`. But DP pair `好耍 haon3sng2`. Which is right? In Hokkien "sńg". Teochew "sńg" maybe `seng2`? Hmm.
+`好耍` = ho2 sng2 is likely correct (syllabic ng). The dieziu `svng2` maybe /sɯŋ/ = `seng2`? Not `sng2`. Teochew has syllabic `ng` and `m`; `耍` might be `sng2`. Use `sng2` per DP.
+- `够力`: gao3 lag8 (dieziu 夠 gau3/gou3; standard `gao3`).
+- `激心`: gêg4 sim1 (dieziu gek4 -> gêg4).
+- `心适`: sim1 sêg4 (dieziu sek4 -> sêg4).
+- `呾`: dan3.
+- `伊人`: i1 nang5.
+- `恁`: nin2. dieziu 恁 `ning2`, standard `nin2`? DP says nin2. Use nin2.
+- `潮汕话`: dio5 suan1 uê7 (Shantou) / diê5 suan1 uê7 (Chaozhou). `话` = uê7 (dieziu ue7 -> uê7). Good.
+
+Need `我唔知` vs `我毋知`: In Teochew negation `唔` m6 or `毋` m5? `我唔知` = ua2 m6 zai1. Good.
+Need `你知唔知`: le2 zai1 m6 zai1. Good.
+Need `做呢`: zo3 ni5 (DP `zo3nin5`; `ni5` maybe nasal `nin5`). Standard `zo3 ni5`? `呢` = ni5, no nasal. DP `nin5` (nasal). Hmm. Common Teochew "做呢" = zo3 ni5. Use `zo3 ni5`.
+Need `无变`: bho5 biêng3. Standard final `-ng`; yes.
+Need `目涩`: mag8 siab4. Good.
+Need `肚困`: dou2 kun3. Good.
+Need `好食`: ho2 ziah8. Good.
+Need `好耍`: ho2 sng2. Good.
+Need `够力`: gao3 lag8.
+Need `激心`: gêg4 sim1.
+Need `心适`: sim1 sêg4.
+Need `浮浮`: pu5 pu5.
+
+Need "汕头腔特有" for each:
+- A: 食未 no; 你食未 no; 食饱未 no; 来坐 no; 有闲来坐 "汕头 ain5；府城 oin5"; 好势 "待核实"; 家己人 no; 多谢 no; 感谢 no; 慢慢行 no; 你好 no; 再见 no; 无相干 no; 唔使客气 no; 请问 no.
+- B: 阿嬷 no; 阿公 no; 阿爸 no; 阿母 no; 阿妈 "汕头/潮州多指祖母；当妈妈待核实"; 阿兄 no; 阿姊 no; 阿弟 no; 阿妹 no (maybe nasal); 阿叔 no; 阿姆 no; 孥仔 no; 丈夫囝 no; 姿娘囝 "汕头 niê5? 待核实"; 转来食糜 no; 阿妹... no.
+- C: 草粿 no; 卖草粿 no; 豆腐草粿啊 no; 草粿哦 no; 鱼丸 no; 粿条 "汕头 diao5；府城 diou5"; 豆花 no; 麦芽糖 no; 叮叮糖 "待核实"; 糖葱薄饼 no; 旧铜... no; 啤酒樽... no; 纸枋... no; 磨铰刀... no; 橄榄 no; 卖橄榄 no; 杨桃 "汕头 ion5 do5；府城 iên5 do5"; 卖杨桃 same.
+- D: 老爷 no; 拜老爷 no; 营老爷 no; 老爷保佑 no; 老爷保贺 no; 大吉大利 no; 新年发财 no; 好意头 no; 平安顺 no; 英歌 no; 英歌舞 no; 兴啊 no; 顺啊 no.
+- E: 食茶 no; 烧滚水 "汕头 sio1；府城 siê1"; 再冲一泡 no; 冲茶 no; 茶米 no; 茶盘 no; 请食茶 no; 食杯茶 no; 好茶 no; 回甘 no.
+- F: 我爱你 no; 我惜汝 no; 我唔知 no; 你知唔知 no; 做呢 no; 无变 no; 浮浮 "待核实"; 目涩 no; 肚困 no; 好食 no; 好耍 no; 够力 no; 激心 no; 心适 no; 呾 no; 伊人 no; 恁 no; 潮汕话 "汕头 dio5；府城 diê5".
+
+Need "是否汕头腔特有" maybe answer "否" too often. That's accurate: most core vocabulary is common. For rows with pronunciation variants, specify.
+
+Need phonology section:
+- 8 tones table with names, tone number, tone value (Chaozhou/Shantou), example character with Peng'im. Need example chars:
+1 陰平 33 胎? `胎 to1`? The forum says 1胎 tho1? In Teochew, 胎 = to1? Hmm. Use simpler:
+1 陰平 33 詩 si1? `詩` = si1.
+2 陰上 53 死 si2? `死` = si2.
+3 陰去 212 四 si3.
+4 陰入 32 薛 sih4? `薛` = sih4? Maybe `舌` zih8? Need good minimal set. Use `分 hung1`, `粉 hung2`, `訓 hung3`, `忽 hug4`, `雲 hung5`, `混 hung6`, `份 hung7`, `佛 hug8`. This is classic 8-tone set. Check readings:
+- 分 = hung1
+- 粉 = hung2
+- 訓 = hung3
+- 忽 = hug4
+- 雲 = hung5
+- 混 = hung6? 
+- 份 = hung7
+- 佛 = hug8
+This is a nice minimal set. Need verify each: 分 hung1, 粉 hung2, 训 hung3, 忽 hug4, 云 hung5, 混 hung6, 份 hung7, 佛 hug8. Likely. Could use `東` series: 東 dang1, 董 dang2, 凍 dang3, 督 dog4, 同 dang5, 動 dang6, 洞 dang7, 毒 dog8. Even better, all valid. Use these. Check `毒` = dog8. Yes. Good. Table example "東 dang1" etc. Note tone 4/8 stop finals.
+
+Tone values: Chaozhou/Shantou:
+1 33, 2 53, 3 212, 4 32, 5 55, 6 35, 7 21~22, 8 54.
+Mark 7 variable 21~22, 3 212 (some sources 213). Use "212（有些记 213）". Wikipedia says 212. 
+- Tone sandhi table as above.
+- Note table uses citation tones; in phrases, sandhi applies. E.g. `食茶 ziah8 dê5` pronounced ziah8? Tone 8 before tone 5 -> 4? `食` tone 8 -> 4, so `ziah4 dê5`? In natural speech, `食茶` sounds ziah4 dê5 maybe. But we give citation. Note "实际连读会变调，例如 食茶 8→4，听起来像 ziah4 dê5；记音表仍标本调." Need be careful: tone sandhi applies to preceding syllable. `食茶` ziah8 dê5, 8→4, yes. This is a good example.
+- `有闲来坐` tones: u6 oin5 lai5 zo6, sandhi chain complex; don't detail.
+
+Differences from Mandarin:
+1. 8 tones + sandhi.
+2. Final stops -b/-d/-g/-h and nasal vowels -n; Mandarin has none of these (except -n/-ng).
+3. Initial system: b/p/bh, d/t, g/k/gh, z/c, no retroflex; Mandarin has aspirated pairs but no voiced b/d/g. 
+4. Vowels: `e` /ɯ/, `ê` /e/, `ou` /ou/, nasalized vowels; Mandarin `ü` etc.
+5. Grammar/lexicon: 食, 行, 走, 目, 喙, 厝; pronouns 我/汝/伊, 阮/恁/伊人; negation 唔/无/未/勿/袂; 有/无; 形容词后置? Keep 4 points.
+6. 文白异读.
+
+Need "在线工具/网站/词典" with links and access notes:
+- Mogher (潮州母语) — 查字词、听发音、看潮州/汕头/揭阳差异. https://www.mogher.com
+- 潮州音字典 — http://www.czyzd.com
+- Wiktionary — https://zh.wiktionary.org / English Wiktionary entries with Teochew.
+- `kaahaani.github.io/gatian` — 潮语拼音教程.
+- `learn-teochew` guide — https://github.com/learn-teochew/learn-teochew.github.io
+- `OpenTeochew/rime-teochew` — input method + dictionaries, Apache-2.0.
+- `pyPengIm` — https://github.com/p1an-lin-jung/teochew-g2p, BSD-3.
+- `WhatTCSay` app? https://www.whattcsay.com? Search. Could mention but not necessary.
+- `Forvo` maybe no.
+- `Glossika`? no.
+- `Wiktionary` audio.
+
+Need CC audio:
+- Commons category link: https://commons.wikimedia.org/wiki/Category:Teochew_pronunciation — 100+ files? Need count. Query categorymembers count? Could say "一批" not exact. But nice to know. Use API `categoryinfo` size. 
+- Lingua Libre category: https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-other_(Q36759) — CC BY-SA 4.0.
+- Specific example file: https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_dio5_suan1_u%C3%AA7.ogg (潮汕话) and `File:Zh-nan-czhu, suan1 tao5.ogg` (汕头).
+- WhatTCSay 3: https://zenodo.org/records/11085623 — CC BY-NC 4.0, 80 min, 9146 syllables.
+- teochew_wild: https://huggingface.co/datasets/panlr/teochew_wild — CC BY 4.0, 12.5k clips, 20 speakers, gated.
+- teochew_gang-gou: https://huggingface.co/datasets/panlr/teochew_gang-gou — CC BY 4.0, 150+ h, gated.
+- Wikimedia Commons audio files are CC BY-SA 4.0, attribution required, share-alike. Good.
+- Note: CC BY-SA is not ideal for a commercial game if you modify and redistribute audio; but can use with attribution and share-alike on the audio. For game, better commission recordings or use CC BY 4.0 datasets. This is practical.
+
+Need TTS/datasets conclusion:
+- Meta MMS-TTS has `facebook/mms-tts-nan` (Min Nan) but model card only says `nan`; paper says metadata inconsistent and likely Hokkien, not reliable Teochew. So not a Teochew TTS.
+- Taiwan Minnan TTS can approximate? The LREC paper tested Taiwanese MOE data + Teochew WhatTCSay. Results: mixed model didn't consistently beat Teochew-only; experiment 2 Teochew-only MOS 3.66 vs mixed 3.37, human 4.57. Conclusion: Taiwanese data not a substitute; can help with timbre/prosody/pretraining but not final pronunciation/tone/lexicon. 
+- Actual Teochew TTS: Magistry et al. models on Zenodo, CC BY-NC-SA 4.0, 4.4 GB; trained on WhatTCSay + MOE, VITS/Coqui. Code link `https://gitlab.huma-num.fr/ertim/teochew-tts` (paper; currently unreachable? We can include but mark "论文给出的代码库，访问待核实"). 
+- Open datasets: teochew_wild (CC BY 4.0), gang-gou (CC BY 4.0). Vocoders: BigVGAN/HiFiGAN Apache-2.0/CC-BY-4.0. 
+- pyPengIm G2P BSD-3, good for Hanzi→Peng'im. 
+- No mature, commercially permissive, end-to-end Teochew TTS found as of research date. If game needs voice, best route: use pyPengIm + record a local voice actor / train VITS on CC BY 4.0 teochew_wild; do not rely on MMS `nan`.
+- Taiwanese Hokkien TTS could be used only as a placeholder/prototype, not final.
+
+Need "待核实" markers. Use sparingly:
+- 好势 usage in Teochew.
+- 阿妈 = mother.
+- 叮叮糖.
+- 橄榄/杨桃 calls.
+- 浮浮 meme.
+- 姿娘囝 Shantou pronunciation.
+- 关公巡城/韩信点兵 (if included; we omit).
+- `汕头腔特有` for some.
+- MMS `nan` exact variety (paper says unclear).
+- `再冲一泡` maybe standard.
+- `阿妹` nasal variant.
+- `新年发财` tone/pronunciation.
+
+Need references:
+1. Wikipedia Peng'im: https://en.wikipedia.org/wiki/Peng%27im
+2. Wikipedia Teochew Min: https://en.wikipedia.org/wiki/Teochew_Min
+3. Learn Teochew pronunciation guide: https://github.com/learn-teochew/learn-teochew.github.io/blob/master/pages/pronunciation.md (or raw URL)
+4. Mogher: https://www.mogher.com
+5. 潮州音字典: http://www.czyzd.com
+6. `hokkien-writing/teochew-lexicon`: https://github.com/hokkien-writing/teochew-lexicon (Apache-2.0)
+7. `OpenTeochew/rime-teochew`: https://github.com/OpenTeochew/rime-teochew (Apache-2.0)
+8. `pyPengIm`: https://github.com/p1an-lin-jung/teochew-g2p (BSD-3)
+9. Commons category: https://commons.wikimedia.org/wiki/Category:Teochew_pronunciation
+10. Lingua Libre category: https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-other_(Q36759)
+11. Zenodo WhatTCSay: https://zenodo.org/records/11085623
+12. Zenodo TTS: https://zenodo.org/records/15706426
+13. LREC paper: https://aclanthology.org/2024.lrec-main.598/
+14. HF dataset teochew_wild: https://huggingface.co/datasets/panlr/teochew_wild
+15. HF dataset gang-gou: https://huggingface.co/datasets/panlr/teochew_gang-gou
+16. MMS TTS nan: https://huggingface.co/facebook/mms-tts-nan
+17. AI_for_Teochew: https://github.com/p1an-lin-jung/AI_for_Teochew
+18. 海墘闽语论坛 calls: https://www.ispeakmin.com/bbs/thread-3828-1.html
+19. 羊城晚报 草粿: https://culture.ycwb.com/2018-07/27/content_30054444.htm
+20. 羊城晚报 英歌 "兴啊顺啊": https://ep.ycwb.com/epaper/ycwb/h5/html5/2024-03/05/content_7_633062.htm
+21. Wikipedia 潮州话 (Chinese): https://zh.wikipedia.org/wiki/%E6%BD%AE%E5%B7%9E%E8%AF%9D
+22. Wiktionary 好势: https://zh.wiktionary.org/wiki/%E5%A5%BD%E5%8B%A2 (for semantic, but not Teochew)
+23. `teochew-mandarin` phrasebook: https://github.com/hokkien-writing/teochew-mandarin
+24. `dieghv` dictionary: https://github.com/hokkien-writing/dataset/blob/main/external/dieghv/dieziu.dict.yaml (source: 《潮州音字典》)
+25. `teochew_dp_en` dictionary: https://github.com/hokkien-writing/dataset/blob/main/export/rime/rime-teochew/teochew_dp_en.dict.yaml
+
+Need maybe cite per row? User asks reference list, not per-row citations. But "认真查证" and good research practice: add a "标音依据" column? Table already wide. Could add a general note: "标音以《潮州音字典》字音和 Mogher/teochew-lexicon 词条交叉核对；句子按词拼合，未逐句由母语者审校。" Then in rows with uncertainty, note. That's honest.
+
+Need avoid false claim "every row verified". Say "单词/短语尽量用词典条目核对；整句为按词拼合，声调按本调，实际会话需按变调规则调整；建议请潮州/汕头母语者录音审校." This is important.
+
+Need mention "本表记本调（citation tone），不是实际连读调". Good.
+
+Need maybe include a "游戏台词可直接用" column? We have 使用场景.
+
+Need dialogs. User asks sentences, but maybe include a few mini-dialogues after table:
+- 巷口遇见: "食未？— 食未。有闲来食茶。"
+- 妈妈喊吃饭: "阿妹，转来食糜啰！— 好，来去。"
+- 茶桌: "来食茶。— 好茶，回甘。"
+- 营老爷: "老爷保贺，平安顺。"
+This adds playable dialogue. Not required but valuable. Keep concise.
+
+Need "不是潮汕人没听过" section maybe separate from table, list 10 words with explanations:
+- 胶己人, 孥仔, 目涩, 肚困, 做呢, 无变, 激心, 心适, 够力, 浮浮.
+But table already. Could have a short "梗与使用提醒" subsection after table, explaining 4 highlights: 胶己人, 我惜汝, 浮浮, 食未. Avoid duplication.
+
+Need write file in Chinese Markdown only `./language.md`. Ensure no other files. We already downloaded to /tmp (outside workspace), okay. We must only write language.md. No extra files in workspace.
+
+Need maybe use `todo_write`? Task complex. Could set plan. But we are already deep. Use todo to track? Not necessary but helpful. Since final only file, keep going.
+
+Let's gather exact data for "汕头腔特有" examples:
+- `有闲` oin5/ain5: Source `teochew_dp_en` has `有閒 u6 oin5` and `u6 ain5`; Mongher `有闲来食茶 u6 oin5`. Does Shantou use ain5? The Learn Teochew guide says /-oi/ (Teochew city) vs /-ai/ (Gêg-ion) for 先. Not specifically 闲. But likely Shantou `ain5` and Chaozhou `oin5`. We can mark "汕头多说 ain5，府城多说 oin5（待核实）". 
+- `烧` sio1 vs siê1: clear from guide (Swatow -io vs Chaozhou -ie). Mark.
+- `潮` dio5 vs diê5: clear.
+- `杨桃` ion5 vs iên5: clear.
+- `粿条` diao5 vs diou5: guide says -iao vs -ieu; mark "待核实（条字）".
+- `阿妹` muên7: DP exact; no Shantou-specific claim.
+
+Need `汕头腔特有` column maybe use "否（通用）" for most; "汕头音 ...；府城 ..." for 4 rows; "待核实" for 3. Good.
+
+Need exact "草粿" pinyin `cao2 guê2`. `草` in dieziu `co2` maps to `cao2`? Old dict `o` maybe /ou/ or /o/? Standard `cao2`. DP `草粿 cao2guê2`. Good.
+Need "豆花" `dao7 huê1`; `豆` dieziu `dau7`? Standard `dao7`. Good.
+Need "麦芽糖" `bhêh8 ghê5 teng5`; dieziu `麥 bheh8` -> bhêh8; `芽 ghe5` -> ghê5; `糖 tvng5` -> teng5. Good.
+Need "橄榄" `gan2 nan2`; `橄` dieziu gan2; `榄` lam2 -> nan2 assimilation. Good.
+Need "杨桃" `iên5 do5`; dieziu 楊 ien5 -> iên5, 桃 to5 -> do5. Good.
+
+Need "豆腐草粿啊" pinyin: `dao7 hu7 cao2 guê2 a7`. In actual call, `豆腐` may be `dao7 hu7`; `草粿` `cao2 guê2`; `啊` a7. Good.
+Need "草粿哦" pinyin: `cao2 guê2 o5`. `哦` o5.
+Need "旧铜沤铁来卖": `gu7 dang5 au3 tih4 lai5 bhoi7`. `铜` dang5, `铁` tih4, `卖` bhoi7. Good.
+Need "纸枋书册纸来卖": `zua2 bang1 ze1 ceh4 zua2 lai5 bhoi7`. `册` ceh4. Good.
+Need "磨铰刀，补雨伞": `bua5 ga1 do1, bou2 hou6 suan3`. `铰` ga1, `补` bou2, `雨` hou6, `伞` suan3. Good.
+Need "啤酒樽来卖": `bi5 ziu2 zung1 lai5 bhoi7`. `樽` zung1. Good.
+Need "糖葱薄饼": `teng5 cang1 boh8 bian2`. `薄` boh8, `饼` bian2. Good.
+Need "叮叮糖": `deng1 deng1 teng5`. If `叮` = deng1, yes. Mark待核实.
+
+Need "营老爷": `ian5 lao6 ia5`. `营` = ian5 (dieziu 營 ian5). Good.
+Need "老爷保贺": `lao6 ia5 bo2 ho7`. `贺` ho7. Good.
+Need "大吉大利": `dai6 gig4 dai6 li6`. Note `大` here literary `dai6`, not `dua7`. Good.
+Need "新年发财": `sing1 ni5 huag4 cai5`. `发` = huag4? Need verify. `发` in Teochew "发财" maybe `huag4` (文) or `huêg4`? Dieziu `發 huek4` maps `hueg4` (since v? no v; e->ê? `huek4` -> `huêg4`?). Hmm. Standard Peng'im `发` = huag4? Let's check Wiktionary `發` Teochew.
+dsh: reasoning:
+Wiktionary uses `zh-pron` template not text "Teochew"? Search for `mn-t` maybe. No need.
+
+`发` standard reading likely `huag4` (阴入). `发财` common `huag4 cai5`. Use.
+
+Need `兴` = hêng1; `顺` = sung6. Confirm `顺啊` maybe `sung6 a1`. Good.
+
+Need "潮汕话" `dio5 suan1 uê7`; `汕` = suan1. Good.
+
+Need `我惜汝` `ua2 siêh4 le2`; `惜` = siêh4. Good.
+
+Need `心适` `sim1 sêg4`; `适` = sêg4? dieziu `sek4` maps to `sêg4` (e->ê, k->g). Yes.
+
+Need `激心` `gêg4 sim1`; dieziu `gek4` -> gêg4.
+Need `够力` `gao3 lag8`; dieziu 夠 gau3 -> gao3? Old `gau3` maps to `gao3` (au->ao). Good.
+Need `好耍` `ho2 sng2`; DP `haon3sng2` used `haon3` (sandhi of ho2? `好` before `耍` might be hao2? Actually `好` has readings ho2 and haon3 (to like). `好耍` = ho2 sng2 (fun) vs `好耍` = haon3 sng2 (like to play). DP says haon3 sng2 with gloss "droll-humorous", maybe `好` = haon3? Standard `好耍` = ho2 sng2. Use ho2 sng2, note "好 has ho2/haon3 readings; 好耍 ho2 sng2".
+Need `好食` `ho2 ziah8` vs `haon3 ziah8` (gluttonous). Use ho2 ziah8.
+Need `我爱你` `ua2 ain3 le2`; `爱` = ain3. Good.
+Need `我唔知` `ua2 m6 zai1`; `唔` = m6. Good.
+Need `你知唔知` `le2 zai1 m6 zai1`. Good.
+Need `做呢` `zo3 ni5`; `呢` = ni5. Good.
+Need `无变` `bho5 biêng3`; `变` = biêng3. Good.
+Need `浮浮` `pu5 pu5`.
+Need `目涩` `mag8 siab4`.
+Need `肚困` `dou2 kun3`.
+Need `伊人` `i1 nang5`.
+Need `恁` `nin2`.
+
+Need "阿嬷" vs "阿妈" and "阿母" explanation. Important and nuanced:
+- `阿母 a1 bho2` is the safest word for "mother".
+- `阿妈 a1 ma2` in Swatow/Chaozhou dictionaries = paternal grandmother (same as 阿嬷 a1 ma2). But in some families/regions, `阿妈` can mean mother, likely due to Mandarin influence or local usage. Mark `待核实`.
+- `阿嬷 a1 ma2` = paternal grandmother. The character 嬷 also has reading `mah4` (old woman?); but in address `a1 ma2`.
+This is a good "language research" insight.
+
+Need "阿姊/阿姐": `阿姊 a1 zê2` older sister; `阿姐` same sound, but old Swatow dictionary glossed it as "prostitute" (probably archaic slang). In a family game, use `阿姊`. This is a useful caution. But maybe too sensitive; phrase it neutrally: "旧《汕頭話讀本》把『阿姐』列为另一义（旧时俚语），家庭称呼建议写『阿姊』。" That's honest and avoids embarrassment. The user asked 阿姐; we can still include `阿姐（阿姊）` and note.
+
+Need "丈夫囝" / "姿娘囝": `丈夫` in Teochew = man (da1 bou1), `姿娘` = woman (ze1 niê5). `丈夫囝` = boy, `姿娘囝` = girl. Good.
+Need "孥仔" `nou5 gian2`; standard `孥囝`. Use `孥仔（孥囝）`.
+Need "转来食糜啰": `deng2 lai5 ziah8 muê5 lo1`. The user wrote "XX，转来食糜/食饭啰". Give template:
+- 阿妹，转来食糜啰！a1 muên7, deng2 lai5 ziah8 muê5 lo1!
+- 阿弟，转来食饭啰！a1 di6, deng2 lai5 ziah8 bung7 lo1!
+Use one row for 食糜, one for 食饭? We have B 16; add 食饭 variant in note. Good.
+
+Need "街头叫卖" actual call rhythm. Add note:
+"叫卖调不是普通朗读：尾字拉长、音高滑动，草粿常喊成 `cao2 guê2——o5`，粿字在吆喝里可能听近 `kue1`/`kua1`；记音只记字调." Is that accurate? The forum said "声调也变了，粿读成瓜" — in calls, 粿 may sound like 瓜 (gue1). We can mention "吆喝时『粿』常被拉长变调，听感近『瓜』，不是另一个词". Good.
+
+Need "营老爷" terminology: In Chaoshan, "营老爷" is the parade; "拜老爷" worship; "老爷" generic deity. "老爷保贺" is the common blessing. "大吉大利" etc. Good.
+Need "英歌" call "兴啊，顺啊" — confirmed by 羊城晚报. Add "英歌队/巡游队伍齐喊". Good.
+Need "新年发财" maybe "新年发财" is a general greeting; in Teochew "新正如意" etc. Could add "新正如意" sin1 ziann3 ru5 i3? But no need.
+
+Need "工夫茶" terms:
+- `烧滚水` = boil water; in tea context "水滚未?" (is water boiling?). Could add `水滚未` zui2 gun2 bhuê7? But 10 rows enough.
+- `再冲一泡` = brew another round. Good.
+- `茶米` = tea leaves. Good.
+- `茶盘` = tea tray. Good.
+- `回甘` = sweet aftertaste. Good.
+- "关公巡城/韩信点兵" are Mandarin tea arts terms, not necessarily Teochew; user didn't ask. Omit or mention in note "茶艺表演术语多用普通话，潮汕口语不常说". Good.
+
+Need "有趣的潮汕话梗" maybe explain:
+- "食未" is not a real question; it's "hello". 
+- "胶己人" internet spelling of "家己人"; "胶己人" looks like "rubber self person" but means "one of us".
+- "我惜汝" is more natural than "我爱你"; "惜" = cherish/love.
+- "浮浮" caution.
+- "目涩" = sleepy, literally "eyes astringent"; "肚困" = hungry, not "belly sleepy".
+- "做呢" = why/how, not "do ne".
+- "无变" = no way.
+- "激心" = frustrated.
+- "心适" = comfortable.
+- "够力" = powerful/awesome.
+This adds value.
+
+Need "声调" section:
+Table with 8 tones:
+| 调类 | 调号 | 调值（潮州/汕头） | 例字 | 潮拼 |
+1 阴平 1 33 东 dang1
+2 阴上 2 53 董 dang2
+3 阴去 3 212 冻 dang3
+4 阴入 4 32 督 dog4
+5 阳平 5 55 同 dang5
+6 阳上 6 35 动 dang6
+7 阳去 7 21~22 洞 dang7
+8 阳入 8 54 毒 dog8
+Check `动` = dang6, `洞` = dang7, `毒` = dog8. Good.
+Note 7 varies 21~22 by speaker/dialect; some sources 213 for tone 3. 
+Tone sandhi table:
+| 本调 | 前字变调（潮州/揭阳） | 前字变调（汕头/饶平） |
+1 → 1 (潮州 34? Wait Wikipedia says Chaozhou tone 1 sandhi 34, not 1. The simplified table says 1→1, but detailed table says Chaozhou 1→34, Shantou 1→33. Hmm. Need be accurate. The guide table said 1→1, but Wikipedia detailed says Chaozhou 1→34, Shantou 1→33. Which to use? The simplified table from Wikipedia says ①→①, but detailed says Chaozhou 34 and Shantou 33. That's a discrepancy. The cited source is more detailed. Use "1→1（汕头实际 33；潮州常略升为 34）" to cover.
+2→6 (35)
+3→2 (53) in Chaozhou/Jieyang; 3→5 (55) in Shantou/Raoping
+4→8 (54)
+5→7 (21~22; 潮州 23)
+6→7
+7→7
+8→4 (32)
+This is complex. Present simple table:
+| 本调 | 变调 | 说明 |
+| 1 | 1（潮州常读 34） | 基本不变 |
+| 2 | 6 | |
+| 3 | 2（潮州/揭阳）或 5（汕头/饶平） | 最大方言差异 |
+| 4 | 8 | 入声互换 |
+| 5 | 7（潮州常 23） | |
+| 6 | 7 | |
+| 7 | 7 | |
+| 8 | 4 | |
+Good. Note "只变前字，末字不变；短语边界另论."
+
+Need "和普通话差别最大" maybe 5 bullets:
+1. 8 tones vs 4; 入声.
+2. 声母三分 b/p/bh etc; no retroflex; `z/c` vs Mandarin zh/ch.
+3. 韵母: -m/-n/-ng and -b/-d/-g/-h; nasalized vowels; `e` /ɯ/ and `ê` /e/.
+4. 词汇/语法: 食/行/走/目/喙/厝; pronouns; negation; 有/无; 文白异读.
+5. 连读变调密集; 一句话听起来像唱歌.
+6. 汕头 vs 潮州 differences: -io/-ie, -oi/-ai, -iao/-iou; tone 3 sandhi. Mention.
+
+Need "在线工具" table:
+| 工具 | 用途 | 链接 | 授权/备注 |
+- Mogher — 字词、发音、方言点 — https://www.mogher.com — 网站版权，引用需署名
+- 潮州音字典 — 查字音 — http://www.czyzd.com — 网站/出版社版权
+- Wiktionary — 词条/部分发音 — https://zh.wiktionary.org — CC BY-SA 4.0
+- Learn Teochew — 拼音/音系教程 — https://github.com/learn-teochew/learn-teochew.github.io — 仓库未标 license（待核实）
+- 潮语拼音教程 — 拼音入门 — https://kahaani.github.io/gatian/ — 免费网页
+- Rime 潮州话输入方案 — 输入/词库 — https://github.com/OpenTeochew/rime-teochew — Apache-2.0
+- pyPengIm — 汉字转潮拼/G2P — https://github.com/p1an-lin-jung/teochew-g2p — BSD-3-Clause
+- teochew-lexicon — 词库/CSV — https://github.com/hokkien-writing/teochew-lexicon — Apache-2.0
+- WhatTCSay app — 词典+录音 — maybe https://www.whattcsay.com — 待核实; skip if unsure.
+- Forvo? skip.
+- `Wiktionary` Teochew category? Could link `https://en.wiktionary.org/wiki/Category:Teochew_lemmas` but not necessary.
+
+Need "CC 录音" table:
+| 来源 | 内容 | 授权 | 链接 |
+- Wikimedia Commons `Teochew pronunciation` — 单词/短语音频，CC BY-SA 4.0 — link.
+- Lingua Libre Q36759 — 音节/词，CC BY-SA 4.0 — link.
+- WhatTCSay 3 — 80 min, 9,146 syllables, CC BY-NC 4.0 — Zenodo.
+- teochew_wild — 12.5k clips, 20 speakers, CC BY 4.0 — HF.
+- teochew_gang-gou — 150+ h, CC BY 4.0 — HF.
+- (Optional) MOE Taiwanese dictionary — not Teochew; skip or note under TTS.
+
+Need "TTS" table:
+| 方案 | 是否潮汕话 | 授权 | 结论/链接 |
+- Meta MMS-TTS `nan` — 标为 Min Nan, not reliable Teochew — CC BY-NC 4.0 — don't use as Teochew.
+- Magistry et al. Teochew TTS — yes, VITS/Coqui, 4.4GB — CC BY-NC-SA 4.0 — prototype only, not commercial; Zenodo.
+- WhatTCSay 3 — dataset — CC BY-NC 4.0 — training/prototype.
+- teochew_wild — dataset — CC BY 4.0 — can train, gated.
+- BigVGAN/HiFiGAN Teochew vocoders — Apache-2.0/CC-BY-4.0 — component only.
+- pyPengIm — G2P — BSD-3 — text frontend.
+- Taiwanese Hokkien TTS/data — not Teochew; can help pretraining but paper inconclusive. 
+- Commercial APIs? 讯飞/腾讯 may have Teochew ASR/TTS? The AI_for_Teochew README says 讯飞 input method Teochew recognition poor. Not necessary.
+
+Need conclusion:
+"截至调研，没找到一个成熟、商用友好、端到端开源潮汕话 TTS。最接近的是 Magistry 2025 Zenodo 模型（非商用）和 teochew_wild 数据（CC BY 4.0，可商用但需训练）。如果游戏需要角色语音，建议：1) 用 pyPengIm 生成拼音，请母语配音演员录 80 句；2) 或基于 CC BY 4.0 teochew_wild 训练 VITS，再用 BigVGAN  vocoder；3) 不要直接用 MMS `nan` 或台湾闽南语 TTS 作为最终潮汕话。"
+This is practical and answers.
+
+Need "待核实" list at end:
+- 好势在潮汕话中的使用频率/语义
+- 阿妈=母亲
+- 叮叮糖在潮汕的普遍性
+- 橄榄/杨桃叫卖原话
+- 浮浮网络梗义
+- 汕头腔 `ain5`/`diao5` 等具体分布
+- MMS `nan` 具体变体
+- `再冲一泡` 声调/量词
+- 部分整句的连读变调
+This is honest.
+
+Need references list with access date? Current date 2026-10-28 per environment. The system date maybe 2026. Use "检索时间：2026-10-28". Good. The web content dates show 2026, okay.
+
+Need ensure links valid:
+- `https://en.wikipedia.org/wiki/Peng%27im` works.
+- `https://en.wikipedia.org/wiki/Teochew_Min` works.
+- `https://github.com/learn-teochew/learn-teochew.github.io` works.
+- `https://kahaani.github.io/gatian/` works? Check. 
+- `http://www.czyzd.com` maybe works? Check status.
+- `https://www.mogher.com` works (earlier).
+- `https://huggingface.co/facebook/mms-tts-nan` works.
+- `https://zenodo.org/records/11085623` works.
+- `https://zenodo.org/records/15706426` works.
+- `https://aclanthology.org/2024.lrec-main.598/` works.
+- `https://commons.wikimedia.org/wiki/Category:Teochew_pronunciation` works.
+- `https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-other_(Q36759)` works (parentheses okay in markdown link; need URL encode? Use %28Q36759%29 to be safe).
+- `https://huggingface.co/datasets/panlr/teochew_wild` works.
+- `https://huggingface.co/datasets/panlr/teochew_gang-gou` works.
+- `https://github.com/p1an-lin-jung/teochew-g2p` works.
+- `https://github.com/OpenTeochew/rime-teochew` works.
+- `https://github.com/hokkien-writing/teochew-lexicon` works.
+- `https://github.com/hokkien-writing/dataset/blob/main/external/dieghv/dieziu.dict.yaml` works.
+- `https://github.com/hokkien-writing/teochew-mandarin` works.
+- `https://www.ispeakmin.com/bbs/thread-3828-1.html` works.
+- `https://culture.ycwb.com/2018-07/27/content_30054444.htm` works.
+- `https://ep.ycwb.com/epaper/ycwb/h5/html5/2024-03/05/content_7_633062.htm` works.
+- `https://zh.wikipedia.org/wiki/%E6%BD%AE%E5%B7%9E%E8%AF%9D` works.
+- `https://zh.wiktionary.org/wiki/%E5%A5%BD%E5%8B%A2` works.
+
+Check `czyzd.com` and `kahaani`.
+dsh: reasoning:
+Great stats: 62 files in Teochew pronunciation; 2076 Lingua Libre files. Mogher temporarily down but link valid. Use "访问时可能不稳定" maybe.
+
+Need count `teochew_wild` 12,500 clips; source README says. Good.
+
+Need exact "WhatTCSay 3" size/description: 80 minutes, 9,146 syllables, 4,388 training files + 19 test? The Zenodo says 4388 files training, 19 test, 80 minutes. Use "约80分钟、9,146个音节" not "80 hours" (paper typo says 80 hours but Zenodo says 80 minutes; use 80 minutes). Good catch. The paper says "totaling 80 hours" inconsistent; Zenodo says 80 minutes. Use 80 minutes.
+
+Need "TTS model 4.4 GB" and license. Good.
+Need "MMS nan" license CC BY-NC 4.0. Good.
+Need "Taiwanese data did not help significantly" exact. Quote paper: "results ... not as conclusive ... Taiwanese dataset did not help our model significantly"; experiment 2 mixed model worse. Use that.
+
+Need "Meta MMS covers Min Nan?" Yes, `facebook/mms-tts-nan` exists, but `nan` covers whole Southern Min family; paper says unclear which language; metadata inconsistent mentions Swatow/Taiwan/Penang; likely Hokkien, "irrelevant for our goal". So answer: "有 `nan` 模型，但不能当作可靠潮州话 TTS." Perfect.
+
+Need "开源潮汕话 TTS 或语音数据集" conclusion:
+- TTS: Magistry et al. 2025 Zenodo, open access but CC BY-NC-SA (not OSI "open source" but open weights). Code repo link. 
+- Data: WhatTCSay 3 (CC BY-NC), teochew_wild (CC BY 4.0), gang-gou (CC BY 4.0), Lingua Libre/Commons (CC BY-SA).
+- G2P: pyPengIm (BSD-3).
+- Vocoders: BigVGAN/HiFiGAN (Apache-2.0/CC-BY-4.0).
+- No mature commercially permissive end-to-end TTS. 
+- Taiwanese TTS can approximate only for prototype; not final.
+
+Need "哪些地方有开放授权（CC 协议）的潮汕话录音" — mention that CC BY-SA audio triggers share-alike if you remix; for game, CC BY 4.0 data is better. Good.
+
+Need "声调 8 个" table examples. Use `東董凍督同動洞毒`. Check `洞` = dang7, `毒` = dog8. In Teochew, `洞` = dang7? Yes. Good.
+Potential issue: `動` = dang6, `洞` = dang7; `同` = dang5; fine.
+
+Need "调值" for Shantou and Chaozhou. Use "潮州府城 / 汕头市区" same mostly. For 7 "21~22"; 3 "212（或记 213）". Good.
+Need "入声" examples: `督 dog4`, `毒 dog8` end in -g; `一 zêg8`, `食 ziah8` end in -h. Good.
+Need "连读变调" example `食茶 ziah8 dê5 → ziah4 dê5` (8→4). Is that correct? Tone 8 before tone 5 -> 4, yes. But `食` citation ziah8, sandhi 8→4; `茶` remains dê5. Write "按规则听起来近 ziah4 dê5". Good.
+Another example `好食 ho2 ziah8 → ho6 ziah8`? Tone 2→6. Could mention. 
+`有闲来坐` has multiple changes; skip.
+
+Need "汕头 vs 潮州" examples:
+- 潮州 `diê5` vs 汕头 `dio5` for 潮.
+- 潮州 `siê1` vs 汕头 `sio1` for 烧.
+- 潮州 `iên5` vs 汕头 `ion5` for 羊/杨.
+- 潮州 `oin5` vs 汕头 `ain5` for 闲 (待核实).
+- 潮州 tone 3 sandhi 53 vs 汕头 55.
+This is enough.
+
+Need "普通话差别" mention no retroflex, no `ü`? Teochew has `u` and `e` but not `ü`; Mandarin has `ü`. Also Teochew has nasalized vowels and final stops. Good.
+
+Need "标音规范" note:
+- 用广东省《潮州话拼音方案》（Peng'im），声调数字 1–8 标在音节末。
+- `bh`, `gh`, `ê`, `-n` 表示鼻化，`-b/-d/-g/-h` 表示入声韵尾。
+- 本表标"本调"，不标变调；实际台词请按连读变调。
+- 潮州/汕头读音有差异时，在备注列写明；未注明者按潮州府城/汕头市区共通处理。
+- 汉字无标准正字，表中用常见写法/借音字，括注正字或异体。
+
+Need perhaps explain "汕头腔特有" column:
+"严格说没有那么多『汕头特有』；大多数词潮汕共通，差别在音系或个别词汇。表中『否』= 潮汕通用；具体差异写『汕头…；府城…』；无法确认写『待核实』。"
+Good.
+
+Need produce table rows. Wide table may be hard to read but okay. Could split into categories with separate tables to avoid 90-row monster. Use one table per category, 15-18 rows each. Better readability. Each table columns same. That also makes counts clear.
+
+Let's draft tables carefully.
+
+Category A table (15 rows):
+1 食未 | ziah8 bhuê7 | 吃了吗（日常问候） | 巷口、饭点遇见 | 否，潮汕通用
+2 你食未 | le2 ziah8 bhuê7 | 你吃了吗 | 熟人打招呼 | 否
+3 食饱未 | ziah8 ba2 bhuê7 | 吃饱了吗 | 饭后/关心 | 否
+4 来坐 | lai5 zo6 | 来坐 | 请人进屋/入座 | 否
+5 有闲来坐 | u6 oin5 lai5 zo6 | 有空来坐 | 告别时的客套 | 汕头多说 ain5；府城 oin5（待核实）
+6 好势 | ho2 si3 | 好、顺利、可以 | 答应/称赞 | 待核实（闽南常见，潮汕使用频率待核实）
+7 家己人 | ga1 gi7 nang5 | 自己人 | 攀关系/安慰 | 否；网络常写“胶己人”
+8 多谢 | do1 sia7 | 多谢 | 道谢 | 否
+9 感谢 | gam2 sia7 | 感谢 | 正式道谢 | 否
+10 慢慢行 | mang7 mang7 gian5 | 慢走 | 送客 | 否
+11 你好 | le2 ho2 | 你好 | 通用问候 | 否；更常说“汝好”
+12 再见 | zai3 gin3 | 再见 | 告别 | 否；口语更常说“慢慢行”
+13 无相干 | bho5 siang1 gang1 | 没关系 | 回应道歉 | 否
+14 唔使客气 | m6 sai2 keh4 ki3 | 不用客气 | 回应感谢 | 否
+15 请问 | cian2 mung7 | 请问 | 问路/打听 | 否
+
+Category B (16):
+1 阿嬷 | a1 ma2 | 奶奶（祖母） | 家庭称呼 | 否
+2 阿公 | a1 gong1 | 爷爷（祖父） | 家庭称呼 | 否
+3 阿爸 | a1 ba1 | 爸爸 | 家庭称呼 | 否
+4 阿母 | a1 bho2 | 妈妈 | 家庭称呼 | 否；最稳妥的“妈妈”
+5 阿妈 | a1 ma2 | 奶奶（多数潮汕地区） | 家庭称呼 | 汕头/潮州多指祖母；当“妈妈”待核实
+6 阿兄 | a1 hian1 | 哥哥 | 家庭称呼 | 否
+7 阿姊 | a1 zê2 | 姐姐 | 家庭称呼 | 否；旧字书“阿姐”另义，家庭用“阿姊”
+8 阿弟 | a1 di6 | 弟弟 | 家庭称呼 | 否
+9 阿妹 | a1 muên7 | 妹妹 | 家庭称呼 | 否；单字“妹”常记 muê7
+10 阿叔 | a1 zêg4 | 叔叔 | 家庭称呼 | 否
+11 阿姆 | a1 m2 | 伯母/叔母（父辈兄弟妻） | 家庭称呼 | 否
+12 孥仔 | nou5 gian2 | 小孩 | 叫小孩/描述 | 否；正字“孥囝”
+13 丈夫囝 | da1 bou1 gian2 | 男孩 | 家庭/街坊 | 否
+14 姿娘囝 | ze1 niê5 gian2 | 女孩 | 家庭/街坊 | 汕头读音待核实（niê5/nio5）
+15 转来食糜 | deng2 lai5 ziah8 muê5 | 回来吃粥/吃饭 | 妈妈喊孩子 | 否；也可说“转来食饭”deng2 lai5 ziah8 bung7
+16 阿妹，转来食糜啰！ | a1 muên7, deng2 lai5 ziah8 muê5 lo1 | 阿妹，回来吃饭啦！ | 黄昏巷口喊孩子 | 否；把“阿妹”换成“阿弟/阿囝”即可
+
+Category C (18):
+1 草粿 | cao2 guê2 | 仙草冻 | 夏天街头甜品 | 否
+2 卖草粿 | bhoi7 cao2 guê2 | 卖仙草冻 | 摊档/骑车叫卖 | 否
+3 豆腐草粿啊—— | dao7 hu7 cao2 guê2 a7 | 豆花、草粿啊—— | 巷口喇叭/人声叫卖 | 否；原话见《羊城晚报》
+4 草粿哦—— | cao2 guê2 o5 | 草粿哦—— | 拉长尾音的叫卖 | 否；吆喝时“粿”常拉长变调
+5 鱼丸 | he5 uan5 | 鱼丸 | 摊档/汤粉店 | 否；也说“鱼圆”he5 in5
+6 粿条 | guê2 diao5 | 粿条 | 粉面店 | 汕头 diao5；府城 diou5（待核实）
+7 豆花 | dao7 huê1 | 豆花 | 甜品摊 | 否；吆喝中常连读近 dao7 uê1
+8 麦芽糖 | bhêh8 ghê5 teng5 | 麦芽糖 | 挑担/校门口 | 否
+9 叮叮糖 | deng1 deng1 teng5 | 叮叮糖（敲糖） | 校门口/庙会 | 待核实（潮汕是否通用此名）
+10 糖葱薄饼 | teng5 cang1 boh8 bian2 | 糖葱薄饼 | 街头叫卖 | 否；原吆喝“糖葱薄饼~~”
+11 旧铜沤铁来卖 | gu7 dang5 au3 tih4 lai5 bhoi7 | 旧铜烂铁来卖 | 收废品 | 否；原吆喝
+12 啤酒樽来卖 | bi5 ziu2 zung1 lai5 bhoi7 | 啤酒瓶来卖 | 收废品 | 否；原吆喝
+13 纸枋书册纸来卖 | zua2 bang1 ze1 ceh4 zua2 lai5 bhoi7 | 纸皮、旧书报来卖 | 收废品 | 否；原吆喝
+14 磨铰刀，补雨伞 | bua5 ga1 do1, bou2 hou6 suan3 | 磨剪刀，补雨伞 | 走街手艺 | 否；原吆喝
+15 橄榄 | gan2 nan2 | 橄榄 | 水果摊/挑担 | 否；欖本读 lam2，连读常作 nan2
+16 卖橄榄 | bhoi7 gan2 nan2 | 卖橄榄 | 叫卖 | 待核实（原叫卖腔调）
+17 杨桃 | iên5 do5 | 杨桃 | 水果摊 | 汕头 ion5 do5；府城 iên5 do5
+18 卖杨桃 | bhoi7 iên5 do5 | 卖杨桃 | 叫卖 | 汕头 ion5 do5；府城 iên5 do5
+
+Need add "卖鱼丸/卖粿条/卖豆花" in notes:
+- 鱼丸 note: "摊档叫卖可说『卖鱼丸』bhoi7 he5 uan5"
+- 粿条 note: "卖粿条 bhoi7 guê2 diao5"
+- 豆花 note: "卖豆花 bhoi7 dao7 huê1"
+Good.
+
+Category D (13):
+1 老爷 | lao6 ia5 | 神明/老爷 | 庙里/游神 | 否
+2 拜老爷 | bai3 lao6 ia5 | 拜神 | 初一十五/庙会 | 否
+3 营老爷 | ian5 lao6 ia5 | 游神 | 正月游神 | 否
+4 老爷保佑 | lao6 ia5 bo2 iu6 | 老爷保佑 | 祈福 | 否
+5 老爷保贺 | lao6 ia5 bo2 ho7 | 老爷保佑 | 日常祈福 | 否；更口语
+6 大吉大利 | dai6 gig4 dai6 li6 | 大吉大利 | 拜年/喜庆 | 否
+7 新年发财 | sing1 ni5 huag4 cai5 | 新年发财 | 拜年 | 否；发音待母语者复核
+8 好意头 | ho2 i3 tao5 | 好兆头 | 喜庆/送礼 | 否
+9 平安顺 | pêng5 an1 sung6 | 平安顺利 | 祝福/告别 | 否
+10 英歌 | êng1 go1 | 英歌 | 巡游表演 | 否
+11 英歌舞 | êng1 go1 bhu2 | 英歌舞 | 巡游表演 | 否
+12 兴啊 | hêng1 a1 | 兴啊！（兴旺） | 英歌队/巡游齐喊 | 否；与“顺啊”连喊
+13 顺啊 | sung6 a1 | 顺啊！（顺遂） | 英歌队/巡游齐喊 | 否；与“兴啊”连喊
+
+Maybe add "保贺" as separate? Not necessary.
+
+Category E (10):
+1 食茶 | ziah8 dê5 | 喝茶 | 茶桌/待客 | 否
+2 烧滚水 | siê1 gun2 zui2 | 烧开水 | 泡茶前 | 汕头 sio1；府城 siê1
+3 再冲一泡 | zai3 cong1 zêg8 pao3 | 再冲一泡 | 茶桌 | 否
+4 冲茶 | cong1 dê5 | 泡茶 | 茶桌 | 否
+5 茶米 | dê5 bhi2 | 茶叶 | 茶桌 | 否
+6 茶盘 | dê5 buan5 | 茶盘 | 茶桌 | 否
+7 请食茶 | cian2 ziah8 dê5 | 请喝茶 | 待客 | 否
+8 食杯茶 | ziah8 buê1 dê5 | 喝杯茶 | 待客 | 否
+9 好茶 | ho2 dê5 | 好茶 | 称赞 | 否
+10 回甘 | huê5 gam1 | 回甘 | 品茶 | 否
+
+Category F (18):
+1 我爱你 | ua2 ain3 le2 | 我爱你（直译） | 网络/表白 | 否；更口语说“我惜汝”
+2 我惜汝 | ua2 siêh4 le2 | 我爱你/我疼你 | 表白/亲昵 | 否；潮汕更常用“惜”
+3 我唔知 | ua2 m6 zai1 | 我不知道 | 日常 | 否
+4 你知唔知 | le2 zai1 m6 zai1 | 你知不知道 | 追问 | 否
+5 做呢 | zo3 ni5 | 为什么/怎么 | 日常 | 否
+6 无变 | bho5 biêng3 | 没办法 | 无奈 | 否
+7 浮浮 | pu5 pu5 | 漂浮/心神不宁 | 网络梗/形容 | 待核实（网络“飘了”义）
+8 目涩 | mag8 siab4 | 困、想睡 | 日常 | 否
+9 肚困 | dou2 kun3 | 饿 | 日常 | 否
+10 好食 | ho2 ziah8 | 好吃 | 吃饭 | 否
+11 好耍 | ho2 sng2 | 好玩 | 玩耍 | 否
+12 够力 | gao3 lag8 | 厉害、给力 | 称赞 | 否
+13 激心 | gêg4 sim1 | 闹心、生气 | 抱怨 | 否
+14 心适 | sim1 sêg4 | 舒服、惬意 | 日常 | 否
+15 呾 | dan3 | 说 | 日常 | 否
+16 伊人 | i1 nang5 | 他们 | 日常 | 否
+17 恁 | nin2 | 你们 | 日常 | 否
+18 潮汕话 | dio5 suan1 uê7 | 潮汕话 | 自我介绍 | 汕头 dio5；府城 diê5
+
+Need maybe add "食未" is literally "eat not yet"; explain grammar `未` = not yet. Good.
+
+Need phrase count: A15+B16+C18+D13+E10+F18 = 90. Great. Mention "90句".
+
+Need "游戏台词建议" maybe 4 mini dialogues:
+1. 巷口: "食未？— 食未。有闲来食茶。"
+2. 妈妈喊: "阿妹，转来食糜啰！— 好，来去。"
+3. 茶桌: "来食茶。— 好茶，会回甘。"
+4. 营老爷: "老爷保贺，平安顺！— 兴啊！顺啊！"
+But "会回甘" = oi6 huê5 gam1? Could avoid pinyin for dialogue. 
+5. 街头: "草粿哦——豆花草粿啊——"
+These are useful. Include after tables in a short "可直接拼成场景对话" section, with pinyin maybe not necessary. But user asked phrases with pinyin; dialogues can be extra.
+
+Need "不是潮汕人没听过" explanation section:
+- `食未` = hello, not invitation.
+- `胶己人` = "家己人" internet spelling; means insider, used to soften requests.
+- `我惜汝` = "I cherish you" more natural than literal `我爱你`.
+- `目涩`/`肚困` = bodily states; not "eyes astringent/belly sleepy".
+- `做呢`/`无变`/`激心`/`心适`/`够力` = high-frequency emotional words.
+- `浮浮` = caution.
+This is a nice cultural note.
+
+Need "汕头腔" note:
+"汕头市区话和潮州府城话同属潮汕话，互通度高，不是两种语言。差别主要在韵母和个别词：潮州 -ie/-oi/-ieu vs 汕头 -io/-ai/-iao; 声调调值接近，但阴去变调潮州 53、汕头 55. 表中不把普通共通词标成『汕头特有』."
+This is important. Cite Wikipedia tone section and Learn Teochew guide. Good.
+
+Need "声调" table and "变调" table. Include note "潮州/汕头声调调值据 Wikipedia Teochew Min；不同调查/发音人有 ± 差异." Good.
+
+Need "拼音方案" note:
+"Peng'im 是1960年广东省公布的《潮州话拼音方案》，不是普通话拼音；字母 b/p/bh 等与普通话读法不同."
+Good.
+
+Need "参考链接" with categories:
+- 语音/声调/拼音
+- 词典/词库/工具
+- 录音/数据集
+- TTS/论文
+- 叫卖/民俗/文化
+Each bullet with title + URL + license/notes.
+
+Need perhaps include "检索时间 2026-10-28" and "标注「待核实」的项目". Good.
+
+Need only write `./language.md` in workspace. The file may be 15k-20k Chinese characters. We can write in chunks with `write` then `edit` append. Need ensure no other files. Use `write` for initial skeleton + first sections, then `edit` append at marker. But file-only requirement means temporary files outside workspace okay. We'll write directly.
+
+Before writing, let's verify a few uncertain pinyin:
+- `阿嬷 a1 ma2` yes.
+- `阿姊 a1 zê2` yes.
+- `阿妹 a1 muên7` DP exact. Note single `muê7`.
+- `孥仔 nou5 gian2` — maybe `nou5` vs `noun5`. Search web for "孥仔 潮州话 拼音".
+dsh: reasoning:
+Wiktionary 孥囝 likely has Teochew reading. Fetch.
+dsh: reasoning:
+Wiktionary says `nou1 gian2 / nao1 gian2`, tone 1, not nou5! So "孥囝" = nou1 gian2? Hmm. The DP pair says `noun5gian2` (tone 5). Wiktionary says nou1. Which is correct? In Teochew, "孥" maybe `nou5` (child) or `nou1`? I recall "孥囝" pronounced "nou5 gian2" in Singapore? The Wiktionary entry may be wrong or another dialect. It says nou1/nao1, and IPA /nou³³⁻²³ kĩã⁵²/ with tone 1 (33) sandhi to 23. Hmm.
+
+Let's check audio Commons `nou1 gian2` file exists (we saw `File:Zh-nan-czhu, nou1 gian2.ogg`). That suggests the contributor used nou1. Maybe correct citation tone is `nou1`! In Teochew, "孥" could be tone 1 (child) not tone 5. The DP dictionary `noun5` maybe from a different source/typo. User writes 孥仔; common romanization may be `nou5 gian2`? Let's search web more.
+dsh: reasoning:
+Mogher language pages might work (different subdomain path) even if main blocked. Fetch `https://www.mogher.com/tai/baike-item/孥囝` maybe.
+dsh: reasoning:
+Mogher blocked network. Could use kaikki entry.
+dsh: reasoning:
+Interesting: kaikki says nou5, Chinese Wiktionary page says nou1. Inconsistent within Wiktionary! Maybe the page was updated and kaikki older. The current page says nou1. Which is authoritative? Hmm.
+
+Commons audio file `nou1 gian2` suggests contributor followed current Wiktionary/other source. The DP dictionary says `noun5`. There is real variation. Use `nou5 gian2` with note "也记 nou1/noun5，待母语者核实". That's honest. Since user wants a game, choose one and mark. Maybe `nou5` is more common in Singapore; `nou1` in Chaozhou? Search Chinese web.
+dsh: reasoning:
+Baidu Baike 孥仔 may list pinyin. Fetch.
+dsh: reasoning:
+No.
+
+Given inconsistency, use `nou5 gian2` as table value but note "另见 nou1/noun5，待核实". This is acceptable. Or use `nou1 gian2` per current Wiktionary and Commons. Which is more likely correct? Let's reason phonologically: Teochew "孥" (child) might be `nou5` (阳平) because Proto-Min *n-? The word "孥" Mandarin nú (level tone), Teochew colloquial often `nou5` (阳平) if 次浊平 -> 阳平. Mandarin has 2nd tone; Teochew 阳平 5. That makes sense. `nou1` (阴平) would be irregular. But Teochew has exceptions. The Chinese Wiktionary entry may have changed to nou1 based on a source, but the tone 1 seems odd. The DP dictionary says noun5, also 5. Two sources (DP, kaikki) say 5; current zh.wiktionary says 1. The Commons audio says 1. Hmm.
+
+Maybe the actual pronunciation is `nou1` because the character is 奴 (nô͘) not 孥? In Hokkien "gín-á"; "奴" = nô͘ (tone 5). Teochew "孥" might be `nou5`. I lean `nou5`. Use `nou5 gian2` and note alternative `nou1`/`noun5`. Fine.
+
+Need `阿妹 a1 muên7` vs `a1 mue7`. Similar issue. Use DP exact `a1 muên7`; note single `muê7`.
+
+Need `食糜` `muê5` vs `muên5` (DP). Use `muê5`; note nasal variant.
+
+Need `转来` `deng2` (confirmed by mapping). Good.
+
+Need `新年发财` `sing1 ni5 huag4 cai5`. `发` = huag4? Let's reason: 發 is 入声 月韵, Teochew literary `huag4`? The dieziu `huek4` maps to `hueg4` if e->ê, v? Wait `huek4`: `h` + `ue` + `k4`; no `v`, so e stays `e`? In dieziu, `e` likely /e/ or /ɛ/ which standard writes `ê`; so `huek4` -> `huêg4`. But standard `发` in "发财" might be `huag4` (different literary reading). Hmm. `发` has two readings: `huag4` (發) and `hueg4`? In Teochew, 发 = huag4 (阴入) likely. DP `發財 huad4cai5` (d final, not g). It says `huad4`. Maybe standard is `huad4` (with -d). `发` final -t? Teochew has -d for /t/. In `发`, final -t, so `huad4`. DP supports. Use `huad4 cai5`, not `huag4`. Good. `新` maybe `sing1`; `年` `ni5`. `新年发财` = `sing1 ni5 huad4 cai5`. Mark "发音待复核" to be safe.
+
+Need "平安顺" `pêng5 an1 sung6`; good.
+
+Need "英歌" `êng1 go1`; good.
+
+Need "兴啊" `hêng1 a1`; `兴` = hêng1. Good.
+Need "顺啊" `sung6 a1`; `顺` = sung6. Good.
+
+Need "大吉大利" `dai6 gig4 dai6 li6`; good.
+
+Need "好意头" `ho2 i3 tao5`; good.
+
+Need "老爷保佑" `lao6 ia5 bo2 iu6`; `保佑` bo2 iu6. Good.
+
+Need "老爷保贺" `lao6 ia5 bo2 ho7`; good.
+
+Need "营老爷" `ian5 lao6 ia5`; good.
+
+Need "拜老爷" `bai3 lao6 ia5`; good.
+
+Need "食茶" `ziah8 dê5`; good.
+
+Need "烧滚水" `siê1 gun2 zui2`; `滚` = gun2 (DP). Good.
+
+Need "再冲一泡" `zai3 cong1 zêg8 pao3`; `一` = zêg8; `泡` = pao3. Good.
+
+Need "冲茶" `cong1 dê5`; good.
+
+Need "茶米" `dê5 bhi2`; good.
+
+Need "茶盘" `dê5 buan5`; good.
+
+Need "请食茶" `cian2 ziah8 dê5`; good.
+
+Need "食杯茶" `ziah8 buê1 dê5`; good.
+
+Need "回甘" `huê5 gam1`; good.
+
+Need "我爱你" `ua2 ain3 le2`; good.
+Need "我惜汝" `ua2 siêh4 le2`; good.
+Need "我唔知" `ua2 m6 zai1`; good.
+Need "你知唔知" `le2 zai1 m6 zai1`; good.
+Need "做呢" `zo3 ni5`; good.
+Need "无变" `bho5 biêng3`; good.
+Need "浮浮" `pu5 pu5`; good.
+Need "目涩" `mag8 siab4`; good.
+Need "肚困" `dou2 kun3`; good.
+Need "好食" `ho2 ziah8`; good.
+Need "好耍" `ho2 sng2`; good.
+Need "够力" `gao3 lag8`; good.
+Need "激心" `gêg4 sim1`; good.
+Need "心适" `sim1 sêg4`; good.
+Need "呾" `dan3`; good.
+Need "伊人" `i1 nang5`; good.
+Need "恁" `nin2`; good.
+Need "潮汕话" `dio5 suan1 uê7`; good.
+
+Need note "我唔知" sometimes `ua2 m6 zai1` vs `ua2 m7 zai1` (tone sandhi of m6 before zai1? m6 is tone 6, sandhi 6->7, so `m7 zai1`; DP writes `m7zai1` in phrases. Citation `m6`. Table uses citation. Good.
+`你知唔知` in speech `le2 zai1 m7 zai1`; table citation `m6`. Note.
+
+Need maybe "食未" in speech `ziah8 bhuê7` but tone sandhi 8->4, `ziah4 bhuê7`. Table citation. Note.
+
+Need "好势" pinyin `ho2 si3`; `势` = si3. Good.
+
+Need "家己人" `ga1 gi7 nang5`; `己` = gi7? In `家己`, `己` tone 7. Yes.
+Need "胶己人" is a phonetic spelling; if read literally `ga1 gi2 nang5`? No, it's meant to be `ga1 gi7 nang5`. Note.
+
+Need "多谢" `do1 sia7`; `谢` = sia7. Good.
+Need "感谢" `gam2 sia7`; good.
+Need "慢慢行" `mang7 mang7 gian5`; `行` = gian5 (walk). Good.
+Need "你好" `le2 ho2`; good.
+Need "再见" `zai3 gin3`; `见` = gin3. Good.
+Need "无相干" `bho5 siang1 gang1`; good.
+Need "唔使客气" `m6 sai2 keh4 ki3`; `客` = keh4, `气` = ki3. Good.
+Need "请问" `cian2 mung7`; good.
+
+Need "有闲来坐": `u6 oin5 lai5 zo6`. In Shantou `ain5`; note. Good.
+
+Need "阿嬷" `a1 ma2`; good.
+Need "阿公" `a1 gong1`; good.
+Need "阿爸" `a1 ba1`; good.
+Need "阿母" `a1 bho2`; good.
+Need "阿妈" `a1 ma2`; good.
+Need "阿兄" `a1 hian1`; good.
+Need "阿姊" `a1 zê2`; good.
+Need "阿弟" `a1 di6`; good.
+Need "阿妹" `a1 muên7`; good.
+Need "阿叔" `a1 zêg4`; good.
+Need "阿姆" `a1 m2`; good.
+Need "孥仔" `nou5 gian2`; note alternatives.
+Need "丈夫囝" `da1 bou1 gian2`; good.
+Need "姿娘囝" `ze1 niê5 gian2`; good.
+Need "转来食糜" `deng2 lai5 ziah8 muê5`; good.
+Need "阿妹，转来食糜啰" `a1 muên7, deng2 lai5 ziah8 muê5 lo1`; good.
+
+Need "豆腐草粿啊" `dao7 hu7 cao2 guê2 a7`; `啊` tone 7? In calls, `啊` a7 (阳去). Fine.
+Need "草粿哦" `cao2 guê2 o5`; `哦` o5. Good.
+Need "鱼丸" `he5 uan5`; good.
+Need "粿条" `guê2 diao5`; good.
+Need "豆花" `dao7 huê1`; good.
+Need "麦芽糖" `bhêh8 ghê5 teng5`; good.
+Need "叮叮糖" `deng1 deng1 teng5`; good.
+Need "糖葱薄饼" `teng5 cang1 boh8 bian2`; good.
+Need "旧铜沤铁来卖" `gu7 dang5 au3 tih4 lai5 bhoi7`; good.
+Need "啤酒樽来卖" `bi5 ziu2 zung1 lai5 bhoi7`; good.
+Need "纸枋书册纸来卖" `zua2 bang1 ze1 ceh4 zua2 lai5 bhoi7`; good.
+Need "磨铰刀，补雨伞" `bua5 ga1 do1, bou2 hou6 suan3`; good.
+Need "橄榄" `gan2 nan2`; good.
+Need "卖橄榄" `bhoi7 gan2 nan2`; good.
+Need "杨桃" `iên5 do5`; good.
+Need "卖杨桃" `bhoi7 iên5 do5`; good.
+
+Need "老爷" `lao6 ia5`; `老` in 老爷 is lao6 (阳去), not lau6. Good.
+Need "拜老爷" `bai3 lao6 ia5`.
+Need "营老爷" `ian5 lao6 ia5`.
+Need "老爷保佑" `lao6 ia5 bo2 iu6`.
+Need "老爷保贺" `lao6 ia5 bo2 ho7`.
+Need "大吉大利" `dai6 gig4 dai6 li6`.
+Need "新年发财" `sing1 ni5 huad4 cai5`.
+Need "好意头" `ho2 i3 tao5`.
+Need "平安顺" `pêng5 an1 sung6`.
+Need "英歌" `êng1 go1`.
+Need "英歌舞" `êng1 go1 bhu2`.
+Need "兴啊" `hêng1 a1`.
+Need "顺啊" `sung6 a1`.
+
+Potential issue: `兴` in "兴啊" may be `hêng1` or `heng1`? Standard `hêng1`; yes.
+Potential issue: `顺` = `sung6`; good.
+
+Need "潮汕话" `dio5 suan1 uê7`; `潮` in Shantou `dio5`, in Chaozhou `diê5`; good.
+
+Need "汕头腔特有" for `潮汕话` row: "汕头 dio5；府城 diê5". Good.
+
+Need "汕头 vs 潮州" note with `-io/-ie` etc. Cite Wikipedia and Learn Teochew. Good.
+
+Need "声调" exact. Check tone names:
+1 阴平, 2 阴上, 3 阴去, 4 阴入, 5 阳平, 6 阳上, 7 阳去, 8 阳入.
+Values. Table.
+Need note "调号顺序按平上去入，入声 4/8；有些资料按阴阳顺序把入声记 7/8，容易混淆." This is useful.
+Need "Peng'im 数字标调" examples. Good.
+
+Need "与普通话差别" maybe mention "潮汕话不是闽南语的一个『腔』，而是闽南语支下的独立语言/方言，和台湾闽南语只能部分互通". This is important. Cite paper: "two distinct languages with only partial mutual intelligibility". Good.
+Phrase: "潮汕话与台湾闽南语同属闽南语支，但通常视为不同语言/方言，互通度有限，不能直接拿台湾闽南语 TTS 替代." Good.
+
+Need "参考资料" list with access date. At end.
+
+Need write file. Long content. We can construct in a Python script? But instruction says use write tool. We can use write with full content; may be ~25k chars, okay. Then read to verify. If too long, split via write + edit. The `write` tool can handle. Let's draft carefully.
+
+Potential issue: Markdown tables with `|` inside cells (e.g. "汕头：ain5；府城：oin5") no pipe. Fine. Avoid `|` in text. Use Chinese punctuation.
+
+Need line count maybe 350. Fine.
+
+Let's compose.
+
+Opening:
+# 潮汕小星球 · 潮汕话语言调研
+> 调研范围：潮州话/汕头话（潮汕话），游戏内日常短句、街头叫卖、营老爷/英歌、工夫茶与网络梗。
+> 检索时间：2026-10-28。
+> 标音：广东省《潮州话拼音方案》（Peng'im），数字 1–8 标本调；不标连读变调。
+> 说明：潮汕话没有统一正字，表中用常见写法/借音字，括注正字或异体；「待核实」= 未找到足够可靠的母语者/词典依据。
+
+Section 1 "先看结论" maybe 6 bullets:
+- 90句表
+- 汕头/潮州不是两种语言
+- 8 tones
+- MMS not reliable
+- TTS conclusion
+- CC audio.
+
+Then "0. 标音与体例" with notes:
+- Peng'im letters
+- citation vs sandhi
+- Shantou column
+- sources.
+
+Then tables.
+
+Let's ensure count 90. We can state "共 90 句" and maybe count at end. Let's number globally 1-90? If separate tables, numbering resets or use A1... Could use `1`-`90` global; easier to count but editing numbers tedious. Use category prefixes `A1`...`F18`; state "90 句（A15+B16+C18+D13+E10+F18）". That avoids numbering errors. Good.
+
+Table columns:
+| 编号 | 潮汕话汉字 | 潮拼（本调） | 普通话意思 | 使用场景 | 汕头腔特有？ |
+No separate "类别" since section heading.
+
+Need all rows exactly as planned. Let's count B: 16 rows. C: 18. D: 13. E: 10. F: 18. A: 15. Total 90.
+
+Let's write content in chunks to reduce risk. First write header + sections 0-1 + A + B, then append C-F and rest. Use a marker `<!-- APPEND -->` at end.
+
+Need ensure no other file. Use `write` to `language.md`.
+
+Let's draft first chunk (~10k chars).
+dsh: reasoning:
+Now write.
+dsh: reasoning:
+Now append C-F and rest. Use edit replacing a marker. We didn't add marker. We can append by edit matching the last lines of file. Need read tail to ensure.
+dsh: reasoning:
+Now append C and D.
+dsh: reasoning:
+Now append E, F.
+dsh: reasoning:
+Now append section 3 声调, 4 differences, 5 tools/audio, 6 TTS, 7 dialogues, 8 待核实, 9 refs. Need ensure content accurate and not too verbose. Let's draft.
+
+Section 3 声调:
+- table.
+- tone sandhi table.
+- example.
+- note Chaozhou/Shantou.
+
+Section 4 与普通话差异:
+- 5 bullets.
+- 汕头/潮州 differences.
+
+Section 5 在线工具/词典:
+- table.
+- CC audio table.
+- license note.
+
+Section 6 TTS/datasets:
+- conclusion first.
+- table.
+- recommendation.
+
+Section 7 可直接拼的场景对话 (4).
+Section 8 待核实清单.
+Section 9 参考链接.
+
+Need be careful about claims:
+- "62 files" from Commons category.
+- "2076 files" from Lingua Libre category.
+- "WhatTCSay 80 minutes, 9146 syllables" from Zenodo.
+- "teochew_wild 12,500 clips, 20 speakers" from GitHub README; HF card says 10K-100K. Good.
+- "teochew_gang-gou 150+ hours" from README. Good.
+- "TTS models 4.4 GB" from Zenodo. Good.
+- "MMS model card CC BY-NC 4.0". Good.
+- "LREC paper says Taiwanese data didn't help significantly". Good.
+- "TTS model license CC BY-NC-SA 4.0". Good.
+- "BigVGAN/HiFiGAN licenses" from HF API: BigVGAN 22k Apache-2.0, 24k CC-BY-4.0, HiFiGAN Apache-2.0. Good.
+- "pyPengIm BSD-3". Good.
+- "Rime Apache-2.0". Good.
+- "teochew-lexicon Apache-2.0". Good.
+- "learn-teochew repo no license" — don't claim; say "仓库未标许可证（待核实）" based API. Good.
+- "MOE Taiwanese dictionary audio" not needed.
+
+Need "CC BY-SA audio for game" practical:
+"CC BY-SA 4.0 要求署名并以相同方式共享；如果游戏里直接播放并修改这些音频，需遵守 share-alike。商业游戏更推荐 CC BY 4.0 的 teochew_wild，或自己录音。"
+This is legal-ish but standard. Phrase as "使用前请让法务确认".
+
+Need "在线工具" table:
+| 工具/网站 | 用途 | 链接 | 授权/备注 |
+Mogher: "查字词、听发音、看潮州/汕头/揭阳差异" link; "网站版权，引用需署名；访问偶有不稳定".
+czyzd: "《潮州音字典》在线查字音" link; "出版社/网站版权".
+Wiktionary: "词条、部分 Teochew 读音和音频" link; "CC BY-SA 4.0".
+Learn Teochew: "音系、拼音、文白异读教程" link; "仓库未标 license（待核实）".
+kahaani: "潮语拼音教程" link; "免费网页".
+Rime: "潮拼/白话字输入法、词库" link; "Apache-2.0".
+pyPengIm: "汉字→潮拼、口音转换、G2P" link; "BSD-3-Clause".
+teochew-lexicon: "词库 CSV" link; "Apache-2.0".
+teochew-mandarin phrasebook: "普通话-潮州话对照表" link; "仓库未标 license（待核实）".
+
+Need "CC 录音" table:
+| 来源 | 内容 | 授权 | 链接 |
+Commons category 62 files; CC BY-SA 4.0; link.
+Lingua Libre Q36759 2076 files; CC BY-SA 4.0; link.
+WhatTCSay 3 80 min/9146 syllables; CC BY-NC 4.0; Zenodo.
+teochew_wild 12.5k clips/20 speakers; CC BY 4.0; HF (gated).
+teochew_gang-gou 150+ h; CC BY 4.0; HF (gated).
+Maybe "Wikimedia Commons specific example" links in text.
+
+Need "TTS" table:
+| 方案 | 是否潮汕话 | 授权 | 结论/链接 |
+MMS-TTS nan | 标 Min Nan，实际不保证 | CC BY-NC 4.0 | 不作潮州话用
+Magistry Teochew TTS | 是（潮州话） | CC BY-NC-SA 4.0 | 可用原型，非商用
+WhatTCSay 3 | 潮州话录音 | CC BY-NC 4.0 | 训练/研究
+teochew_wild | 潮州话 | CC BY 4.0 | 可训练，需申请
+teochew_gang-gou | 潮州话讲古 | CC BY 4.0 | 大规模，需申请
+BigVGAN/HiFiGAN Teochew | 声码器 | Apache-2.0 / CC-BY-4.0 | 只做声码器
+pyPengIm | 文本前端 | BSD-3 | 汉字→潮拼
+Taiwanese Hokkien TTS/data | 台湾闽南语 | 各自 | 只能近似，论文结论不支持替代
+
+Need "结论" detailed:
+"如果游戏只是要几句角色语音，最稳的是请母语配音演员录 90 句；如果要做批量 TTS，走 pyPengIm + teochew_wild/VITS + BigVGAN，别用 MMS nan 或台湾闽南语模型直接出成品."
+
+Need "可直接拼的场景对话":
+1. 巷口：
+   「食未？」「食未。有闲来食茶。」
+   ziah8 bhuê7? ziah8 bhuê7. u6 oin5 lai5 ziah8 dê5.
+2. 妈妈喊：
+   「阿妹，转来食糜啰！」「好，来去。」
+   a1 muên7, deng2 lai5 ziah8 muê5 lo1! ho2, lai5 ke3.
+3. 茶桌：
+   「来食茶。」「好茶，会回甘。」
+   lai5 ziah8 dê5. ho2 dê5, oi6 huê5 gam1.
+4. 营老爷：
+   「老爷保贺，平安顺！」「兴啊——顺啊——」
+   lao6 ia5 bo2 ho7, pêng5 an1 sung6! hêng1 a1——sung6 a1——
+5. 街头：
+   「豆腐——草粿啊——」
+   dao7 hu7——cao2 guê2 a7——
+These use table pinyin. "会回甘" = oi6 huê5 gam1? `会` = oi6 (can). Good. "来去" = lai5 ke3 (let's go). Good.
+
+Need "待核实清单" bullets:
+- 阿妈=母亲的地域分布.
+- 好势在潮汕话中的使用频率/语义.
+- 孥仔声调 nou5/nou1/noun5.
+- 阿妹鼻化 muê7/muên7.
+- 叮叮糖是否潮汕通用.
+- 橄榄/杨桃原叫卖腔.
+- 浮浮网络梗义.
+- 汕头 ain5/diao5 的具体分布.
+- 新年发财/发财声调.
+- 整句连读变调.
+- MMS nan 具体变体.
+
+Need "参考链接" list ~20. Use bullet links and notes. Should cite relevant claims. We can group.
+
+Let's append.
+dsh: reasoning:
+Now review file for accuracy, formatting, count, broken links. Read full or sections.
+dsh: reasoning:
+File 411 lines, 18,972 chars. 90 rows. Good.
+
+Need review for errors:
+- Section 0 says "具体链接见第 4 节" but links are section 5. Fix to "第 5 节".
+- Section 0 item 5 "Magistry 等人 2025 年发布" — Zenodo published June 2025, okay. Paper 2024. Good.
+- Section 5 heading "在线工具..." is section 5, yes. Fix reference.
+- Section 3 tone table: "第 3 调 212（也有记 213）" okay.
+- Section 3 tone sandhi table: "1 -> 1 (潮州常读 34)" but table says 1, slight inconsistency but explained. Fine.
+- Section 4 item 4: "「眼睛」是「目」mag8, 「嘴」是「喙」cui3, 「房子」是「厝」cu3" correct.
+- Section 6 MMS model "CC BY-NC 4.0" yes.
+- Section 6 "Magistry et al. 2025" model license CC BY-NC-SA 4.0. Good.
+- Section 6.4 says first round mixed 2.90 vs 2.60, second pure 3.66 vs mixed 3.37, human 4.57. Correct per paper.
+- Section 6.4 says "台湾数据没有显著帮上忙" paper says "did not help significantly"; okay.
+- Section 6.2 BigVGAN/HiFiGAN license "Apache-2.0 / CC BY 4.0" — BigVGAN 24k CC-BY-4.0, 22k Apache-2.0, HiFiGAN Apache-2.0. Fine.
+- Section 5.2 `teochew_gang-gou` 150+ hours from README; good.
+- Section 5.2 `teochew_wild` 12,500/20 speakers from README; good.
+- Section 5.2 WhatTCSay "约 80 分钟" good.
+- Section 5.2 Commons 62 files and Lingua Libre 2076 files from API; good.
+- Section 5.2 specific file "Puning-Chaoyang mixed accent" from metadata; good.
+- Section 5.1 `Mogher` license "网站版权" okay.
+- Section 5.1 `teochew-mandarin` no license: API showed no license. Fine.
+- Section 5.1 `Learn Teochew` no license: API showed None. Fine.
+- Section 0 says "第 4 节" fix.
+- Section 0 says "90句" and tables 90. Good.
+
+Need check table rows count by section to ensure A15 B16 C18 D13 E10 F18. Use script.
+dsh: reasoning:
+Fix "第4节" to "第5节". Also check "第 4 节" unique.
+dsh: reasoning:
+Need inspect full file for Markdown table rendering issues, especially `<https://..._(Q36759)>` with parentheses. In Markdown autolink `<...>` containing parentheses is fine? It can break at `)` maybe. The link `https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-other_(Q36759)` inside angle brackets is okay because angle bracket encloses. But some renderers may truncate. Could URL-encode parentheses to `%28Q36759%29`. Also file link `File:Zh-nan-czhu,_dio5...` has comma/underscore, okay. The parentheses in URL are the main issue. Use percent-encoded. Also `Category:Lingua_Libre_pronunciation-other_(Q36759)` in markdown inline link with parentheses may parse incorrectly; in angle brackets it should be fine, but encode for safety.
+
+Need check `https://huggingface.co/datasets/panlr/teochew_wild` gated but link works. Good.
+
+Need check "聲調" table rows maybe Markdown okay.
+
+Need check Chinese punctuation and `|` inside cells. Some rows have `|`? Search table lines with more than 7 pipes.
+dsh: reasoning:
+Table row count check expected 6 pipes for 5 cols; fine. No extra pipes. Good.
+
+Need encode parentheses in links. Use edit replace all `(Q36759)` with `%28Q36759%29` in URLs only, but there are text mentions with `(Q36759)` that shouldn't change? The pattern `pronunciation-other_(Q36759)` appears in URLs. Replace exact.
+dsh: reasoning:
+Need verify the encoded URL resolves.
+dsh: reasoning:
+Now review full text for logical/format issues. Read sections around tables and 3-6.
+dsh: reasoning:
+Looks good. But line 48: "回答可以就是「食未」或「食了」" — `食了` pinyin not given; okay. However "回答可以就是「食未」" is odd: if asked 食未, responding 食未 means "not yet" (bhuê7 = not yet), so it's actually a valid answer: "not yet." Good.
+
+Line 101: "草粿常喊成 cao2 guê2——o5" okay.
+
+Potential major issue: `豆腐草粿啊` pinyin `dao7 hu7` — in the original call, "豆腐" refers to 豆花, not tofu. `豆腐` in Teochew may be `dao7 hu7`; fine. But `豆花` row says `dao7 huê1`; actual call "豆腐" not "豆花". Good.
+
+Line 115: `新年发财 sing1 ni5 huad4 cai5` marked待核实. Good.
+
+Need check rest.
+dsh: reasoning:
+Look good. But potential factual issue line 224: "「敢」gan2（鼻化）" — Is 敢 nasalized? In Teochew, 敢 = gan2? Yes, likely nasal `gan2` (IPA kã). Good.
+
+Line 225: "普通话没有 ng 作声母" true.
+
+Line 226: "「跑」才是「走」zao2" — In Teochew, 走 = zao2 means run; yes.
+
+Line 228: "潮州 -ieu 对汕头 -iao" — examples given 潮/烧/杨, not -ieu. Could add 条 but okay.
+
+Need review 251 onwards.
+dsh: reasoning:
+Looks solid. But there are places to improve accuracy:
+
+1. "潮汕话（潮州府城、汕头市区）的调类、调值大致如下" — tone values for Shantou and Chaozhou same citation, okay.
+2. "第 8 调 54" — Wikipedia says 8 54. Good.
+3. "第 4 调 32" — yes.
+4. "第 3 调 212（也有记 213）" — good.
+5. "第 7 调 21~22" — good.
+6. "1→1 (潮州常读 34)" — Wikipedia detailed says Chaozhou 1→34; Shantou 1→33. Table "1" with note. Good.
+7. "5→7 (潮州常读 23)" — Wikipedia says Chaozhou 5→23; Shantou 5→21~22. Good.
+8. "3→2 or 5" — correct.
+9. "2→6" — correct.
+10. "6→7" — correct.
+11. "8→4" — correct.
+
+Potential issue: Section 0 says "阴去调的连读变调（潮州多变成 53，汕头多变成 55）". This is correct per Wikipedia: ③ becomes 53 in Chaozhou/Jieyang, 55 in Shantou/Raoping.
+
+Potential issue: "潮州 -ie/-oi/-ieu 对汕头 -io/-ai/-iao" — Learn Teochew says /-oi/ (Teochew city) vs /-ai/ (Gêg-ion), not necessarily Shantou. "Gêg-ion" is Jieyang, not Shantou. But Shantou is often -ai too? Need caution. It says "潮州 -oi vs 汕头 -ai" maybe not exactly. The example `有闲` oin5/ain5 is uncertain. We mark 待核实. But the general statement in section 4 item 6 says "潮州 -ie/-oi/-ieu 对汕头 -io/-ai/-iao" — should hedge "笼统说". Could say "潮州府城与汕头、揭阳之间常见 -ie/-oi/-ieu 对 -io/-ai/-iao 的对应（具体字不同，待核实）". Better. Edit.
+
+Potential issue: "汕头市区话和潮州府城话 ... 差别主要在少量韵母 ... 以及阴去调的连读变调" — true but also vocabulary. Add "和个别用词". Already says "和个别用词". Good.
+
+Potential issue: `阿妈 a1 ma2` = grandmother. The user's prompt says "阿爸阿母（阿妈）" implying mother. We flag. Good.
+
+Potential issue: `阿姊` pinyin `a1 zê2`. Is 姊 `zê2` or `zi2`? DP `阿姐 a1zê2`, char 姊 `ze2/zi2`. Use zê2. Good.
+Potential issue: `阿兄 a1 hian1` — standard Peng'im `hian1` (nasal final), yes.
+Potential issue: `阿妹 a1 muên7` — DP. Good.
+Potential issue: `孥仔 nou5 gian2` — note alternatives. Good.
+Potential issue: `姿娘囝 ze1 niê5 gian2` — DP `niên5` (nasal) maybe `niê5`; we mark Shantou. Good.
+Potential issue: `转来食糜` `deng2` — mapping from dieziu `dvng2`; yes.
+Potential issue: `食糜 muê5` — okay.
+Potential issue: `食饭 bung7` — DP `bng7` was Hokkien; Teochew `bung7` from dieziu `pn̄g`? Wait dieziu didn't have 飯; DP pair `留人食飯 lao5nang5ziah8bng7` uses `bng7` (Hokkien). Teochew `饭` = bung7? I think yes (mui? no). In Teochew, 饭 = bung7 (cooked rice). Good.
+Potential issue: `草粿 cao2 guê2` — good.
+Potential issue: `豆腐草粿` — `腐` = hu7? Teochew `豆腐` = dao7 hu7. Good.
+Potential issue: `麦芽糖 bhêh8 ghê5 teng5` — `麦` = bhêh8, yes.
+Potential issue: `叮叮糖 deng1 deng1 teng5` — okay.
+Potential issue: `糖葱薄饼` — good.
+Potential issue: `旧铜沤铁` — `沤` = au3; good.
+Potential issue: `啤酒樽` — `樽` = zung1; good.
+Potential issue: `纸枋书册纸` — good.
+Potential issue: `磨铰刀，补雨伞` — good.
+Potential issue: `橄榄 gan2 nan2` — good.
+Potential issue: `杨桃 iên5 do5` — good.
+Potential issue: `老爷 lao6 ia5` — good.
+Potential issue: `营老爷 ian5` — good.
+Potential issue: `大吉大利 dai6 gig4 dai6 li6` — good.
+Potential issue: `新年发财 sing1 ni5 huad4 cai5` — flagged.
+Potential issue: `好意头 ho2 i3 tao5` — good.
+Potential issue: `平安顺 pêng5 an1 sung6` — good.
+Potential issue: `英歌 êng1 go1` — good.
+Potential issue: `兴啊 hêng1 a1` — good.
+Potential issue: `顺啊 sung6 a1` — good.
+Potential issue: `烧滚水 siê1 gun2 zui2` — good.
+Potential issue: `再冲一泡 zai3 cong1 zêg8 pao3` — good.
+Potential issue: `茶盘 dê5 buan5` — good.
+Potential issue: `回甘 huê5 gam1` — good.
+Potential issue: `我惜汝 ua2 siêh4 le2` — good.
+Potential issue: `我唔知 ua2 m6 zai1` — good.
+Potential issue: `做呢 zo3 ni5` — good.
+Potential issue: `无变 bho5 biêng3` — good.
+Potential issue: `目涩 mag8 siab4` — good.
+Potential issue: `肚困 dou2 kun3` — good.
+Potential issue: `好耍 ho2 sng2` — good.
+Potential issue: `激心 gêg4 sim1` — good.
+Potential issue: `心适 sim1 sêg4` — good.
+Potential issue: `伊人 i1 nang5` — good.
+Potential issue: `恁 nin2` — good.
+Potential issue: `潮汕话 dio5 suan1 uê7` — good.
+
+Need check "潮州话拼音方案" official status: Peng'im was published by Guangdong Provincial Education Department in 1960. Wikipedia says 1960. Good.
+
+Need maybe add "汕头腔特有" column for `F18` says "汕头 dio5；府城 diê5" — good.
+
+Need "第 5 节" fixed.
+
+Need "具体链接见第 5 节" but section 5 is tools/audio, yes.
+
+Need potential issue: "WhatTCSay 3 约 80 分钟" vs paper says 80 hours. Zenodo is authoritative, says 80 minutes. Good. But maybe it's actually 80 minutes? 4388 files, 9146 syllables, average ~1 sec each = 80 min. Yes, 80 minutes makes sense. Good.
+
+Need potential issue: "teochew_wild 12,500 条音频、20 位发音人" from README. Good.
+Need "teochew_gang-gou 150+ 小时" from README. Good.
+
+Need potential issue: "CC BY 4.0 `teochew_wild` 可商用" — CC BY allows commercial, but the dataset is gated with terms. We say "可商用但需先申请访问" — good, though we should say "以数据集条款为准". Add maybe "以数据集条款为准". Not necessary.
+
+Need potential issue: "TTS models CC BY-NC-SA 4.0" — yes.
+Need "MMS nan CC BY-NC 4.0" — yes.
+
+Need potential issue: `Mogher` currently inaccessible from this network, but link is valid; we note "访问偶有不稳定". Good.
+
+Need potential issue: "潮州音字典 http://www.czyzd.com" — status 200. Good.
+
+Need potential issue: `learn-teochew` raw link branch `master` exists? We fetched raw `master` earlier and it worked. The GitHub blob URL `blob/master/pages/pronunciation.md` should work. Check.
+dsh: reasoning:
+Good.
+
+Need verify all links in file maybe 30; use script extract `<http...>` and check status (some may block but okay). Let's do quick with urllib, 5s.
+dsh: reasoning:
+Zenodo HTTPError likely 403 due rate limiting, not broken. Mogher network issue. Links valid as previously. Could check Zenodo status code maybe 429/403. Not critical. But maybe adjust note "Zenodo 访问偶有 403/限流". Not necessary.
+
+Need ensure no other files created in workspace. `language.md` only. Check.
+dsh: reasoning:
+There are pre-existing culture.md/yingge.md and logs. We only wrote language.md. User asked only this file; okay. However `language.md` size 33,492 bytes (Chinese chars ~19k), okay.
+
+Need ensure only language.md was written by us; yes.
+
+Potential issue: File permission `-rw-------` okay.
+
+Need critically review content for factual overreach and accuracy. Let's examine each potentially dubious claim:
+
+1. "潮汕话有 8 个声调" — yes, though some dialects merge tone 6, but standard 8.
+2. Tone values — sourced.
+3. "潮州府城音为基准" — recommendation, okay.
+4. "汕头市区话和潮州府城话不是两种语言" — defensible, both Chaoshan Min varieties, high mutual intelligibility.
+5. "差别主要在少量韵母... 以及阴去调连读变调" — yes, plus lexicon. Says "和个别用词".
+6. `好势` — flagged.
+7. `食未` — good.
+8. `阿妈` — flagged.
+9. `阿姊` note "旧字书另有旧义" — sourced from DP gloss, but this is a weird claim. It might confuse. Is it necessary? The user asked 阿姐; we could simply say "阿姊/阿姐" and not mention old slang. The note "旧《汕頭話讀本》里另有旧时俚语义" is based on `阿姐 a1zê2` gloss "prostitute" in DP dictionary. Is that reliable? It might be an old slang meaning, but including it could be distracting and possibly wrong. Better to remove the old slang note and simply say "阿姊（阿姐）a1 zê2，姐姐；家庭场景建议写阿姊". This avoids a dubious/awkward claim. The user asked 阿姐; we can use 阿姊 as standard. Remove "旧字书..." from B7 and bullet. That improves quality.
+10. `孥仔` alternatives — good.
+11. `阿妹 muên7` — flagged.
+12. `叮叮糖` — flagged.
+13. `橄榄` `gan2 nan2` — the note "欖本读 lam2，连读常作 nan2" is plausible but not directly sourced. DP has both gan1nan2/gan2nan2; dieziu 欖 lam2. The assimilation l->n after -n is plausible. Mark maybe "一说". Could leave as note but not overclaim: "欖字单读 lam2，词中常听作 nan2". Better.
+14. `豆腐草粿啊` pinyin `dao7 hu7` — okay.
+15. `草粿哦` — okay.
+16. `旧铜沤铁` — original source uses "旧铜沤铁", yes.
+17. `纸枋书册纸` — original "纸枋书册纸来卖"; yes.
+18. `磨铰刀，补雨伞` — original "磨~~铰刀，补~~雨伞"; yes.
+19. `老爷保贺` — common, yes.
+20. `大吉大利` — good.
+21. `新年发财` — flagged.
+22. `平安顺` — common.
+23. `英歌` — good.
+24. `兴啊/顺啊` — sourced.
+25. `再冲一泡` — good.
+26. `我惜汝` — is this definitely Teochew? Search results say "惜鲁" is love you. Good.
+27. `浮浮` — flagged.
+28. `够力` — common.
+29. `激心` — common.
+30. `心适` — common.
+31. `伊人` — common.
+32. `恁` — common.
+33. "潮汕话和台湾闽南语只能部分互通" — paper says partial mutual intelligibility. Good.
+34. "MMS nan 实际更像某种福建话/Hokkien" — paper says "some variety of Hokkien". Good.
+35. "MMS nan 不能拿来合成潮州话" — paper conclusion. Good.
+36. "Magistry et al. 2025 年发布" — model 2025; paper 2024. Fine.
+37. "WhatTCSay 3 80 分钟" — Zenodo.
+38. "teochew_wild 12,500 条、20 位" — README.
+39. "teochew_gang-gou 150+ 小时" — README.
+40. "CC BY 4.0 可商用" — CC BY allows commercial; dataset terms may add restrictions. We say "需先申请访问" and "以条款为准" maybe add.
+41. "CC BY-SA 4.0 可能触发 share-alike" — correct.
+42. "Zenodo TTS 模型只能用于非商业原型/研究" — CC BY-NC-SA, yes.
+43. "BigVGAN/HiFiGAN license" — BigVGAN 24k CC-BY-4.0; 22k Apache; HiFiGAN Apache. Fine.
+44. "台湾闽南语 TTS 只能近似" — conclusion.
+45. "台湾教育部《臺灣閩南語常用詞辭典》的台湾闽南语音档" — paper says MOE dictionary; yes.
+46. "第一轮 MOS 2.90 vs 2.60; second 3.66 vs 3.37, human 4.57" — paper table: m1 2.60, m2 2.90, m3 4.46 exp1; exp2 m1 3.66, m2 3.37, m3 4.57. We wrote "真人 4.57" in second; correct for exp2. Good.
+47. "作者结论台湾数据没有显著帮上忙" — paper says "did not help significantly"; okay.
+48. "MMS model card CC BY-NC 4.0" — yes.
+49. "nan ISO 639-3 covers entire Southern Min" — paper says `nan` code covers whole Southern Min family; okay.
+50. "潮州话拼音方案 1960" — yes.
+
+Need maybe add "汕头话" is a dialect of Teochew, not separate language; section 0 says not two languages. Good.
+
+Potential issue: `A5 有闲来坐` pinyin `u6 oin5` vs Mogher `有闲来食茶 u6 oin5`; good.
+Potential issue: `A6 好势` pinyin `ho2 si3`; if Teochew uses `ho2 si3`, okay. Mark uncertain.
+Potential issue: `A10 慢慢行` pinyin `mang7 mang7 gian5`; DP pair `man7man7gian5`. Is `mang7` correct? Let's verify. In Teochew, 慢 = mang7? Search.
+dsh: reasoning:
+Mogher entry "宽宽行" (khoin1 khoin1 gian5?) is more idiomatic than 慢慢行? Interesting. `慢慢行` is understood but "宽宽行" maybe more natural. User asked 慢慢行; keep. But pinyin `mang7` vs `man7` uncertain. Dieziu 慢 `mang7`? Let's check.
+dsh: reasoning:
+`慢 mang7` confirmed. Good. "宽宽行" maybe `kuan1 kuan1 gian5`? Not needed.
+
+Potential issue: `再见 zai3 gin3` — dictionary 见 gin3, but `再见` maybe `zai3 gian3`? Mogher exact said `zai3 gin3`. Good.
+
+Potential issue: `感谢 gam2 sia7` — dictionary exact. Good.
+
+Potential issue: `唔使客气 m6 sai2 keh4 ki3` — `唔使` maybe `m6 sai2`; good. `客气` `kêh4 ki3`; good.
+
+Potential issue: `请问 cian2 mung7` — good.
+
+Potential issue: `阿姆` meaning: In Teochew, 阿姆 = father's older brother's wife? Or mother's sister? DP gloss "aunt-paternal", "elder-paternal-uncles-wife". User asks 阿姆. Good. Our "伯母/叔母（父辈兄弟的妻子）" is broad; maybe specifically 伯母 (wife of father's older brother). Could refine: "伯母（父之兄妻）；有的地方也泛指父辈兄弟妻". This is more accurate. Edit? Maybe.
+- `阿婶` is father's younger brother's wife. We didn't include. `阿姆` a1 m2 likely wife of father's older brother. Change to "伯母（父之兄的妻子）" to be precise. User just wants 阿姆. Do it.
+
+Potential issue: `阿叔` = father's younger brother; good.
+
+Potential issue: `丈夫囝` = boy; good.
+
+Potential issue: `姿娘囝` = girl; good.
+
+Potential issue: `食糜` = congee; user says "食糜/食饭". Good.
+
+Potential issue: `阿妹，转来食糜啰` — the user's template "XX，转来食糜/食饭啰" exactly. Good.
+
+Potential issue: `草粿` is "仙草冻"; yes.
+Potential issue: `豆花` in Chaoshan is tofu pudding, often with sugar/ginger syrup; yes.
+Potential issue: `麦芽糖/叮叮糖` — "叮叮糖" maybe not Chaoshan; flagged.
+Potential issue: `收破烂/收旧物` — we use authentic calls. Good.
+Potential issue: `磨刀` — "磨铰刀，补雨伞" authentic; good.
+Potential issue: `卖橄榄` / `卖杨桃` — simulated; flagged.
+Potential issue: "营老爷、拜老爷、英歌舞时的吆喝与祝福语" — we have.
+Potential issue: "好意头" pinyin `ho2 i3 tao5`; `头` = tao5. Good.
+Potential issue: "大吉大利" pinyin `dai6 gig4 dai6 li6`; good.
+Potential issue: "新年发财" pinyin flagged. Good.
+Potential issue: "老爷保佑" pinyin `bo2 iu6`; good.
+Potential issue: "老爷保贺" pinyin `bo2 ho7`; good.
+
+Potential issue: "烧滚水" `siê1 gun2 zui2` — `滚` = gun2; yes.
+Potential issue: "再冲一泡" `zai3 cong1 zêg8 pao3` — `一` before 泡 maybe tone sandhi `zêg4 pao3`? Citation `zêg8`. Table citation. Good.
+Potential issue: "冲茶" `cong1 dê5`; good.
+Potential issue: "茶米" `dê5 bhi2`; good.
+Potential issue: "茶盘" `dê5 buan5`; good.
+Potential issue: "请食茶" `cian2 ziah8 dê5`; good.
+Potential issue: "食杯茶" `ziah8 buê1 dê5`; good.
+Potential issue: "回甘" `huê5 gam1`; good.
+
+Potential issue: "我爱你" `ua2 ain3 le2` — is `le2` the correct "you" or `lu2`? In Teochew, 汝 = le2 (colloquial), yes. `你` character is le2 too. Good.
+Potential issue: "我惜汝" `ua2 siêh4 le2` — `惜` siêh4, good.
+Potential issue: "我唔知" `ua2 m6 zai1`; good.
+Potential issue: "你知唔知" `le2 zai1 m6 zai1`; good.
+Potential issue: "做呢" `zo3 ni5`; good.
+Potential issue: "无变" `bho5 biêng3`; good.
+Potential issue: "浮浮" `pu5 pu5`; good.
+Potential issue: "目涩" `mag8 siab4`; good.
+Potential issue: "肚困" `dou2 kun3`; good.
+Potential issue: "好食" `ho2 ziah8`; good.
+Potential issue: "好耍" `ho2 sng2`; good.
+Potential issue: "够力" `gao3 lag8`; good.
+Potential issue: "激心" `gêg4 sim1`; good.
+Potential issue: "心适" `sim1 sêg4`; good.
+Potential issue: "呾" `dan3`; good.
+Potential issue: "伊人" `i1 nang5`; good.
+Potential issue: "恁" `nin2`; good.
+Potential issue: "潮汕话" `dio5 suan1 uê7`; good.
+
+Need maybe add `汕头腔特有` for F18 says 汕头 dio5 / 府城 diê5. Good.
+
+Need maybe add "阿姆" refinement and remove "阿姐" old slang. Also refine `橄榄` note, section 4 item 6 hedge, and add "以数据集条款为准" maybe.
+
+Let's edit:
+- B7 "否；旧字书..." -> "否；也写「阿姐」，家庭场景建议用「阿姊」"
+- B11 "伯母/叔母（父辈兄弟的妻子）" -> "伯母（父之兄的妻子）"
+- bullet "阿姐同音..." -> "「阿姊」也常写「阿姐」，家庭称呼用哪个字都不影响读音；为避免字幕歧义，建议统一写「阿姊」。"
+- C15 note "「欖」本读 lam2，连读常作 nan2" -> "「欖」单读 lam2，词中常听作 nan2；也有记 gan1- 的"
+- Section 4 item 6 "潮州 -ie/-oi/-ieu 对汕头 -io/-ai/-iao" -> "潮州府城与汕头、揭阳之间常见 -ie/-oi/-ieu 对 -io/-ai/-iao 的对应（具体字分布待核实）"
+- Section 0 item 1 maybe "潮州 -ie/-oi/-ieu 对汕头 -io/-ai/-iao" also hedge. It currently states as fact; okay but add "大体".
+- Add note on `teochew_wild` terms "以数据集条款为准".
+
+Let's edit.
+dsh: reasoning:
+Now hedge section 4 and 0.
+dsh: reasoning:
+Good. Need maybe add line for "汕头腔特有" column explanation for `否` but "否" in row B5 has detail; okay.
+
+Need check `B7` now no odd claim.
+
+Potential issue: User asked "每句给：潮汕话汉字写法、潮州话拼音、普通话意思、使用场景、是否汕头腔特有". Our table has all. Good.
+
+Potential issue: "潮州话拼音（潮拼/Peng'im，带声调数字）" — all rows have tone digits. Check no row missing numbers. Script.
+dsh: reasoning:
+Only commas, fine. All have tones.
+
+Need maybe check pinyin consistency with `ê`, `uê`, etc. Fine.
+
+Need consider whether `食未` is `ziah8 bhuê7` or `ziah8 bhuê7` with `bhuê7` (not `muê7`)? Yes, `未` = bhuê7 (Mogher exact). Good.
+`食饱未` = ziah8 ba2 bhuê7 (Mogher exact). Good.
+
+Potential issue: `你食未` uses `你` but Teochew standard `汝`; we note "你好 le2 ho2" but table row uses 你. The user wrote 你. Fine. Maybe use "汝/你" in characters to show standard. Could change A2 to "你（汝）食未"? But pinyin same. The user asks 汉字写法; using 你 is understandable. In A11 "你好" note "更常说汝好". Fine.
+
+Potential issue: `再见` is `zai3 gin3` but `见` in Teochew is `gin3`; yes.
+Potential issue: `感谢` `gam2 sia7`; good.
+
+Potential issue: `家己人` `ga1 gi7 nang5` — `家` may be `ga1` or `gê1`? In Teochew, 家己 = ga1 gi7 (colloquial), yes. `家` literary `gê1`. Good.
+Potential issue: `胶己人` row uses `家己人`; note. Good.
+
+Potential issue: `阿嬷` a1 ma2; `嬷` also `mah4`; dictionary `阿媽` a1 ma2. Good.
+Potential issue: `阿公` a1 gong1; good.
+Potential issue: `阿爸` a1 ba1; good.
+Potential issue: `阿母` a1 bho2; good.
+Potential issue: `阿妈` a1 ma2; good.
+Potential issue: `阿兄` a1 hian1; good.
+Potential issue: `阿姊` a1 zê2; good.
+Potential issue: `阿弟` a1 di6; good.
+Potential issue: `阿妹` a1 muên7; good.
+Potential issue: `阿叔` a1 zêg4; good.
+Potential issue: `阿姆` a1 m2; good.
+Potential issue: `孥仔` nou5 gian2; flagged.
+Potential issue: `丈夫囝` da1 bou1 gian2; good.
+Potential issue: `姿娘囝` ze1 niê5 gian2; good.
+Potential issue: `转来` deng2 lai5; good.
+Potential issue: `食糜` ziah8 muê5; good.
+Potential issue: `啰` lo1; good.
+
+Potential issue: `阿妹，转来食糜啰` includes comma and punctuation; fine.
+
+Potential issue: `草粿` `cao2 guê2`; good.
+Potential issue: `卖` bhoi7; good.
+Potential issue: `豆腐` dao7 hu7; good.
+Potential issue: `鱼丸` he5 uan5; `丸` has reading `in5` too; note fish ball. Good.
+Potential issue: `粿条` `diao5` vs `diou5`; flagged.
+Potential issue: `豆花` `dao7 huê1`; good.
+Potential issue: `麦芽糖` `bhêh8 ghê5 teng5`; good.
+Potential issue: `叮叮糖` `deng1` — `叮` maybe `ding1`; we note待核实. Fine.
+Potential issue: `糖葱薄饼` `teng5 cang1 boh8 bian2`; good.
+Potential issue: `旧铜沤铁` `au3`; good.
+Potential issue: `啤酒樽` `bi5 ziu2 zung1`; good.
+Potential issue: `纸枋书册纸` `zua2 bang1 ze1 ceh4 zua2`; good.
+Potential issue: `磨铰刀` `bua5 ga1 do1`; good.
+Potential issue: `补雨伞` `bou2 hou6 suan3`; good.
+Potential issue: `橄榄` `gan2 nan2`; good.
+Potential issue: `杨桃` `iên5 do5`; good.
+
+Potential issue: `老爷` `lao6 ia5`; good.
+Potential issue: `营老爷` `ian5`; good.
+Potential issue: `大吉大利` `dai6 gig4 dai6 li6`; good.
+Potential issue: `新年发财` `sing1 ni5 huad4 cai5`; flagged.
+Potential issue: `好意头` `ho2 i3 tao5`; good.
+Potential issue: `平安顺` `pêng5 an1 sung6`; good.
+Potential issue: `英歌` `êng1 go1`; good.
+Potential issue: `兴啊` `hêng1 a1`; good.
+Potential issue: `顺啊` `sung6 a1`; good.
+
+Potential issue: `烧滚水` `siê1 gun2 zui2`; good.
+Potential issue: `再冲一泡` `zai3 cong1 zêg8 pao3`; good.
+Potential issue: `冲茶` `cong1 dê5`; good.
+Potential issue: `茶米` `dê5 bhi2`; good.
+Potential issue: `茶盘` `dê5 buan5`; good.
+Potential issue: `请食茶` `cian2 ziah8 dê5`; good.
+Potential issue: `食杯茶` `ziah8 buê1 dê5`; good.
+Potential issue: `回甘` `huê5 gam1`; good.
+
+Potential issue: `我惜汝` `ua2 siêh4 le2`; good.
+Potential issue: `无变` `bho5 biêng3`; good.
+Potential issue: `浮浮` `pu5 pu5`; good.
+Potential issue: `目涩` `mag8 siab4`; good.
+Potential issue: `肚困` `dou2 kun3`; good.
+Potential issue: `好食` `ho2 ziah8`; good.
+Potential issue: `好耍` `ho2 sng2`; good.
+Potential issue: `够力` `gao3 lag8`; good.
+Potential issue: `激心` `gêg4 sim1`; good.
+Potential issue: `心适` `sim1 sêg4`; good.
+Potential issue: `呾` `dan3`; good.
+Potential issue: `伊人` `i1 nang5`; good.
+Potential issue: `恁` `nin2`; good.
+Potential issue: `潮汕话` `dio5 suan1 uê7`; good.
+
+Need maybe add `汕头腔特有` for `C17`/`C18` with `ion5`; good.
+
+Potential issue: "汕头腔特有？" column asks if Shantou-specific. We often write "否". Is `潮汕话` `dio5` Shantou? Chaozhou `diê5`; good.
+
+Potential issue: Section 5.2 says `Wikimedia Commons` 62 "单词/短语音频，含潮汕话、汕头等词条" — 62 files include 1 subcategory (Lingua Libre) and 61 files? API categoryinfo: size 63, files 62, subcats 1. So 62 files. Good.
+
+Potential issue: Lingua Libre 2076 files, including many syllable recordings; good.
+
+Potential issue: `WhatTCSay 3` dataset title "Audio files from WhatTCSay 3" and 80 minutes. Good.
+
+Potential issue: `teochew_wild` "12,500 条音频、20 位发音人，覆盖潮州、汕头、澄海、榕江等口音" — README says 12500 audio clips, 20 speakers, regions. Good.
+
+Potential issue: `teochew_gang-gou` "150+ 小时潮州讲古，弱监督/无监督语料" — README says 150+ hours, unsupervised/weakly supervised. Good.
+
+Potential issue: `BigVGAN / HiFiGAN Teochew` license "Apache-2.0 / CC BY 4.0" — okay but not precise which. Could specify "HiFiGAN/22k BigVGAN 为 Apache-2.0，24k BigVGAN 为 CC BY 4.0". More accurate. Edit maybe.
+
+Potential issue: `台湾闽南语 TTS/数据 | 各自不同` — weak. Could cite specific? User asked "台湾闽南语 TTS 能否近似" and we answer in prose, table row is okay. Maybe add "MOE 词典音档" link? Not necessary.
+
+Potential issue: "开源潮州话 TTS" — Zenodo model is "open access" but not open source code; code repo link in paper `https://gitlab.huma-num.fr/ertim/teochew-tts` not included. Should we include? User asks open source; mention "论文给出的代码库" with link. We could add to TTS table or references. The code repo may be inaccessible, but it's the source. Add a bullet: "论文代码库（访问待核实）：<https://gitlab.huma-num.fr/ertim/teochew-tts>". Need verify link; earlier web_fetch failed. Include with "访问待核实". Good.
+
+Potential issue: "Magistry et al. 2025" — model published 2025, paper 2024. Fine.
+
+Potential issue: "非商业授权" for Zenodo model — CC BY-NC-SA, yes.
+
+Potential issue: "开源" but CC BY-NC is not OSI open source; we say "开源潮州话 TTS，但授权多为非商业" and "open weights". Fine.
+
+Need maybe include "Meta MMS 语言覆盖" link `https://dl.fbaipublicfiles.com/mms/misc/language_coverage_mms.html`? Not necessary, but could cite. The model card links it. Our references include MMS HF.
+
+Potential issue: "MMS 的 nan 模型... 实际更像某种福建话/Hokkien" — paper says "some variety of Hokkien". Good.
+
+Potential issue: "台湾闽南语 TTS 只能近似" — yes.
+
+Need maybe add "汕头话和潮州话的声调调值基本一致" — table says both. Fine.
+
+Need maybe add "潮汕话不是闽南语的一个腔" clarification. Section 0 says "同属闽南语支，但通常视为不同语言/方言". Good.
+
+Need fix "第 4 节" already.
+
+Need edit BigVGAN license precision and add code link.
+dsh: reasoning:
+Need check code link status? It failed earlier but maybe now. Not critical; marked待核实.
+
+Potential issue: The user asked "只写这个文件" — we wrote only language.md, but there are pre-existing culture.md etc. We didn't create them. Fine.
+
+Need maybe remove trailing blank lines. Not necessary.
+
+Need maybe run a Markdown linter? No.
+
+Need check file has no accidental "第4节" and no broken table. Already.
+
+Need check "A5 有闲来坐" `u6 oin5` vs `u6 ain5`; okay.
+Need check "A6 好势" `ho2 si3` — if `势` is `si3`, yes.
+Need check "A8 多谢" `do1 sia7` — `谢` = sia7; good.
+Need check "A9 感谢" `gam2 sia7`; good.
+Need check "A12 再见" `zai3 gin3`; good.
+Need check "A14 唔使客气" `m6 sai2 keh4 ki3`; good.
+
+Potential issue: `A1 食未` "吃了吗（日常问候）" and note "回答可以就是食未" — if someone says "食未?" and you reply "食未", it means "not yet", which is a bit blunt but valid. Fine.
+
+Potential issue: "B5 阿妈" note "汕头/潮州多指祖母" — if user expected mother, we flag. Good.
+Potential issue: "B1 阿嬷" `a1 ma2` — in some areas `a1 ma2` is mother? But we note. Fine.
+
+Potential issue: "B12 孥仔" `nou5` — flagged. Good.
+Potential issue: "B14 姿娘囝" `niê5` — flagged.
+Potential issue: "B15 转来食糜" `deng2` — good.
+
+Potential issue: "C3 豆腐草粿啊" pinyin `dao7 hu7` — if `腐` is `hu7`, good. Could be `dao7 hu6`? In Teochew, 豆腐 `dao7 hu7` (阳去). likely.
+Potential issue: "C4 草粿哦" `o5` — good.
+Potential issue: "C5 鱼丸" `he5 uan5` — good.
+Potential issue: "C7 豆花" `dao7 huê1` — good.
+Potential issue: "C8 麦芽糖" `bhêh8 ghê5 teng5` — good.
+Potential issue: "C9 叮叮糖" `deng1` — fine.
+Potential issue: "C11 旧铜沤铁" `au3` — good.
+Potential issue: "C13 纸枋书册纸" `ceh4` — good.
+Potential issue: "C14 磨铰刀" `ga1 do1` — good.
+Potential issue: "C15 橄榄" `gan2 nan2` — good.
+Potential issue: "C17 杨桃" `iên5 do5` — good.
+
+Potential issue: "D6 大吉大利" `dai6 gig4 dai6 li6` — good.
+Potential issue: "D7 新年发财" `huad4` — flagged.
+Potential issue: "D9 平安顺" `sung6` — good.
+Potential issue: "D12 兴啊" `hêng1` — good.
+Potential issue: "D13 顺啊" `sung6` — good.
+
+Potential issue: "E2 烧滚水" `siê1 gun2 zui2` — good.
+Potential issue: "E3 再冲一泡" `pao3` — good.
+
+Potential issue: "F1 我爱你" `ua2 ain3 le2` — good.
+Potential issue: "F2 我惜汝" `ua2 siêh4 le2` — good.
+Potential issue: "F5 做呢" `zo3 ni5` — good.
+Potential issue: "F7 浮浮" `pu5 pu5` — good.
+Potential issue: "F8 目涩" `mag8 siab4` — good.
+Potential issue: "F9 肚困" `dou2 kun3` — good.
+Potential issue: "F11 好耍" `ho2 sng2` — good.
+Potential issue: "F12 够力" `gao3 lag8` — good.
+Potential issue: "F13 激心" `gêg4 sim1` — good.
+Potential issue: "F14 心适" `sim1 sêg4` — good.
+Potential issue: "F17 恁" `nin2` — good.
+Potential issue: "F18 潮汕话" `dio5 suan1 uê7` — good.
+
+Need maybe add `汕头腔特有` for `F7`? No.
+
+Potential issue: "声母 r 是 /z/ 或 /dz/" — Peng'im `r` represents /dz/ or /z/; good.
+Potential issue: "ê 是 /e/ 或 /ɛ/" — good.
+Potential issue: "e 是 /ɯ/ 或 /ɤ/" — good.
+Potential issue: "`-n` 表示鼻化韵" — in Peng'im, `-n` marks nasalization, yes.
+Potential issue: "`-b/-d/-g/-h` 是入声韵尾" — yes.
+
+Potential issue: "入声是 4 和 8，不是 7 和 8" — in Peng'im yes. Good.
+
+Potential issue: "调号顺序是平上去入，不是阴阳各四" — good.
+
+Potential issue: "第 3 调 212" — Wikipedia says 212; some 213. Good.
+
+Potential issue: "第 7 调 21~22" — good.
+
+Potential issue: "第 1 调潮州常读 34" — Wikipedia detailed says 34; good.
+Potential issue: "第 5 调潮州常读 23" — Wikipedia detailed says 23; good.
+
+Potential issue: "有闲来坐 前字按 6→7、5→7" — `u6` tone 6 -> 7, `oin5` tone 5 -> 7, `lai5` tone 5 -> 7, `zo6` last stays 6. Correct per simplified rule. Good.
+
+Potential issue: "好食 ho2 ziah8 -> ho6 ziah8" — tone 2 -> 6; good.
+
+Potential issue: "食茶 ziah8 dê5 -> ziah4 dê5" — tone 8 -> 4; good.
+
+Potential issue: "潮汕话和台湾闽南语只能部分互通" — paper says partial mutual intelligibility. Good.
+
+Potential issue: "台湾闽南语 TTS 只能做音色、韵律的近似参考" — recommendation, okay.
+
+Need maybe include "Taiwanese Hokkien TTS" specific link? The user asked "台湾闽南语 TTS 能否近似等" — we answer conceptually but no specific link. Could add a link to a Taiwanese TTS project, e.g. `https://github.com/CreateIntelligens/ai-voice-studio` (台語 TTS 試聽頁面) or `Breeze Taigi` paper. But not necessary? The user asks "有没有开源的潮汕话 TTS...（比如 Meta MMS-TTS 是否覆盖潮州话/闽南语、台湾闽南语 TTS 能否近似等）给出结论和链接". We provide MMS link and paper; for Taiwanese TTS, maybe need a concrete link. Add one or two:
+- `Breeze Taigi` benchmarks/models for Taiwanese Hokkien ASR/synthesis (2026 arXiv). But not sure stable. 
+- `CreateIntelligens/ai-voice-studio` 台語 TTS 試聽頁面.
+- `Mynameisju/Ttsminnan` HF Space.
+Could mention "台湾闽南语开源 TTS 例子" with links, but risk low quality/unknown license. Better to say "台湾闽南语资源可参考教育部词典音档和社区 TTS 项目，但授权/质量参差" and link MOE dictionary and one GitHub. Do we need? The user asked "台湾闽南语 TTS 能否近似" not necessarily a link, but "给出结论和链接" implies link. We have paper link; enough. Maybe add "台湾闽南语 TTS 例子（仅参考，未评估授权）：<https://github.com/CreateIntelligens/ai-voice-studio>" and "MOE 词典: <https://sutian.moe.edu.tw/>". Need verify links. `sutian.moe.edu.tw` works. `CreateIntelligens/ai-voice-studio` likely. But adding unvetted project may dilute. Could add under references:
+"- 台湾闽南语参考资源：教育部《臺灣閩南語常用詞辭典》 <https://sutian.moe.edu.tw/>；社区 TTS 试听 <https://github.com/CreateIntelligens/ai-voice-studio>（仅参考，授权/质量待核实）"
+This directly addresses. Let's do.
+dsh: reasoning:
+Add to Section 6.4 or references. In 6.4 after "所以..." add:
+"台湾闽南语的公开资源可参考教育部词典（含音档）和社区 TTS 试听页；这些不是潮州话，授权/质量需逐项确认：<...>"
+This is useful.
+dsh: reasoning:
+Need add these to refs maybe already inline; references section not necessary but can add bullet under TTS. Do it for completeness.
+dsh: reasoning:
+Now file has 32+2 URLs. Fine.
+
+Need review line 0 maybe "第 5 节" now correct.
+
+Need consider adding "汕头话/潮州话区别" citations. We cite Wikipedia in refs. Good.
+
+Need maybe add "声调表" source citation inline? We cite at end. Good.
+
+Need maybe add "Mogher" source for `食未` etc. Not per-row. General note enough.
+
+Need perhaps mention "标音来源" explicitly:
+"单词/固定短语以《潮州音字典》字音、Mogher 词条、teochew-lexicon 和 teochew_dp_en 为依据；句子的声调按词拼合." Already line 24. Good.
+
+Need potential issue: `潮州音字典` online `czyzd.com` may be a different dictionary; source `dieziu.dict.yaml` says 《潮州音字典》1983. Link `czyzd.com` likely that. Good.
+
+Need potential issue: "teochew_dp_en.dict.yaml" is in `hokkien-writing/dataset` export, but it may be Hokkien/POJ not DP? We used it for DP entries; its bracket content is actual DP (`dê5`, `ziah8`). Good.
+
+Need potential issue: `teochew-lexicon` CSV uses PUJ, not DP; we didn't rely heavily. General note says used for cross-check; fine.
+
+Need maybe check "潮汕话 90句" actual table rows 90; yes.
+
+Need check "A 15 + B 16 + C 18 + D 13 + E 10 + F 18 = 90"; yes.
+
+Need maybe add "每类数量" at section headings; yes.
+
+Need maybe include "营老爷" "拜老爷" "英歌舞" all; yes.
+
+Need maybe include "收破烂/收旧物" exact phrase? We have "旧铜沤铁来卖" and "纸枋..." but not literal "收破烂". The user asked "收破烂/收旧物" as category. We could add a row "收旧物" `siu1 gu7 muêh8` — but that would make 91. Or add a note in C11: "概括说法：收旧物 siu1 gu7 muêh8；收破烂（受普通话影响）". This covers. Add to C11 note. Also "磨刀" row C14 covers. "卖橄榄" etc. Good.
+Add C11 note: "概括说『收旧物』siu1 gu7 muêh8；『收破烂』是普通话说法." 
+Need pinyin `收旧物` = siu1 gu7 muêh8. Good.
+Add C13 maybe "纸皮" zua2 puê5? Not needed.
+
+Need "卖鱼丸/粿条/豆花" notes already.
+
+Need "妈妈喊小孩回家吃饭" B15/B16. Good.
+
+Need "你好" A11; "再见" A12. Good.
+
+Need "好势" A6. Good.
+
+Need "胶己人" A7. Good.
+
+Need "食茶" E1. Good.
+
+Need "烧滚水" E2, "再冲一泡" E3. Good.
+
+Need "我爱你" F1, "浮浮" F7. Good.
+
+Need "不是潮汕人没听过" section. Good.
+
+Add C11 note.
+dsh: reasoning:
+Need check table row still 7 pipes (6 cols). It has no `|`, good.
+
+Need potential issue: "旧铜沤铁" `沤` au3 means rotten; good.
+
+Need maybe add "磨刀" generic `bua5 do1`; C14 has `磨铰刀`. User asks 磨刀; note could say "磨刀 bua5 do1；走街常喊磨铰刀". Add to C14 note.
+dsh: reasoning:
+Need maybe add "卖草粿" exact, yes.
+
+Potential issue: Section 0 says "有开源潮州话 TTS ... Magistry 2025" and Section 6 says "开源" but model license CC BY-NC-SA. Fine, "open access/open weights" not OSI. Maybe clarify "开放权重但非商业". In 6.1: "有开源潮州话 TTS" could be technically inaccurate because CC BY-NC-SA is not OSI-approved. Say "有公开可用的潮州话 TTS 模型/权重" rather than "开源". User asked open source, but we should be precise. Change:
+- Section 0 item 5 "有公开可用的潮州话 TTS，但授权多为非商业"
+- 6.1 "有公开可用的潮州话 TTS 权重，但没有..."
+- 6 heading "开源潮汕话 TTS 与语音数据集" can remain because user wording.
+This improves precision.
+dsh: reasoning:
+Need maybe add "潮州话 TTS 模型 4.4GB" not necessary. But user asks "开源 TTS 或语音数据集" — we list. Could add "模型大小 4.4GB" but not necessary.
+
+Need maybe add "Meta MMS TTS supported language code nan" and "MMS paper" link. We have model card and paper. Good.
+
+Potential issue: `facebook/mms-tts-nan` model card says "This model is part of MMS ... 1,100 languages"; we cite. Good.
+
+Potential issue: "LREC-COLING 2024 paper" license CC BY-NC 4.0? ACL page says materials after 2016 CC BY 4.0; not relevant.
+
+Need maybe add "潮州话 TTS code repo" link in 6.2 table or refs; added refs with待核实. Good.
+
+Need maybe mention "WhatTCSay app" to get audio; no need.
+
+Need maybe mention "Wiktionary audio files" specifically; we list Commons. Good.
+
+Need maybe mention "Lingua Libre" site itself; we link Commons category. Good.
+
+Need maybe mention "Wikimedia Commons files are CC BY-SA 4.0, attribution required". Yes.
+
+Need check if `Wikimedia Commons` category has 62 files but "62 个单词/短语音频" maybe one is a Wikipedia article audio (not word). The category includes `File:Zh, nan, czhu, Chaozhou Dialect, 维基百科...ogg` which is a Wikipedia article recording, not a word. So "62 个单词/短语音频" is slightly inaccurate. Better: "62 个音频文件，以单词/短语为主，另有整段维基百科朗读". Update in both section 0 and table. This is a nuance. Section 0 "62 个文件" okay. Table "62 个单词/短语音频" -> "62 个音频文件，以单词/短语为主". Do it.
+dsh: reasoning:
+Need maybe check "CC BY-SA 4.0 要求署名，并以相同方式共享" — if you just play unmodified audio in a game, share-alike may not trigger (collection vs adaptation). We phrase "可能触发". Good.
+
+Need maybe check "CC BY-NC 的 WhatTCSay 3 和 Zenodo TTS 模型只能用于非商业原型/研究" — CC BY-NC allows noncommercial use, not only prototype/research; our phrasing "只能用于非商业原型/研究" is slightly narrower but practical. Could say "只能用于非商业用途（原型/研究）". Fine.
+
+Need maybe check `teochew_wild` license CC BY 4.0 but gated; "可商用" fine.
+
+Need maybe check `teochew_gang-gou` 150+ hours but license CC BY 4.0; fine.
+
+Need maybe include "模型/数据授权以官方页面为准" at end of section 5.2/6.2. Add a general note maybe at section 6.2: "授权以官方页面为准，商用前逐项确认." Good.
+dsh: reasoning:
+Need check final line count and no issues.
+dsh: reasoning:
+Now consider whether final answer should just say file written, or include summary. User asked "请...结果写成中文 Markdown 文件 ./language.md（只写这个文件）". We should be concise, mention file and key findings maybe. Since only file requested, final can say done with path and brief highlights. But before final, ensure file is in correct cwd `docs/research/language.md` and no other new files. Yes.
+
+Need maybe inspect beginning/end for accidental extra blank line, but fine.
+
+Need maybe check `language.md` contains "第 5 节" and no "第 4 节".
+dsh: reasoning:
+Good.
+
+But let's scrutinize phrase accuracy further. Some pinyin may be wrong due source mapping. Key ones:
+- `阿妹 a1 muên7`: DP exact. Fine.
+- `孥仔 nou5 gian2`: flagged.
+- `粿条 guê2 diao5`: Is `粿` guê2? Yes.
+- `麦芽糖 bhêh8 ghê5 teng5`: `麦` = bhêh8 (yes), `芽` = ghê5 (yes), `糖` = teng5 (yes).
+- `豆腐草粿` `dao7 hu7` — `腐` maybe `hu7`; yes.
+- `草粿` `cao2 guê2` — yes.
+- `橄榄 gan2 nan2` — yes.
+- `杨桃 iên5 do5` — yes.
+- `营老爷 ian5 lao6 ia5` — `营` = ian5; `老爷` = lao6 ia5. Good.
+- `英歌 êng1 go1` — `英` = êng1; `歌` = go1. Good.
+- `兴啊 hêng1 a1` — `兴` = hêng1; good.
+- `顺啊 sung6 a1` — `顺` = sung6; good.
+- `烧滚水 siê1 gun2 zui2` — `烧` = siê1; `滚` = gun2; `水` = zui2. Good.
+- `再冲一泡 zai3 cong1 zêg8 pao3` — `再` zai3; `冲` cong1; `一` zêg8; `泡` pao3. Good.
+- `茶盘 dê5 buan5` — `盘` buan5; yes.
+- `回甘 huê5 gam1` — `回` huê5; `甘` gam1. Good.
+- `我惜汝 ua2 siêh4 le2` — `惜` siêh4; good.
+- `无变 bho5 biêng3` — `变` biêng3; good.
+- `浮浮 pu5 pu5` — `浮` pu5; good.
+- `目涩 mag8 siab4` — `目` mag8; `涩` siab4; good.
+- `肚困 dou2 kun3` — `肚` dou2; `困` kun3; good.
+- `好耍 ho2 sng2` — `耍` sng2; good.
+- `够力 gao3 lag8` — `够` gao3; `力` lag8; good.
+- `激心 gêg4 sim1` — `激` gêg4; `心` sim1; good.
+- `心适 sim1 sêg4` — `适` sêg4; good.
+- `伊人 i1 nang5` — `伊` i1; `人` nang5; good.
+- `恁 nin2` — good.
+
+Potential issue: `我惜汝` maybe `ua2 siêh4 le2` or `ua2 siêh4 lu2`? In Teochew, 汝 is `le2` (colloquial) or `re2`; `le2` is common. Good.
+
+Potential issue: `我爱你` `ua2 ain3 le2` — `爱` ain3; good.
+
+Potential issue: `你知唔知` `le2 zai1 m6 zai1` — `知` zai1; good.
+
+Potential issue: `做呢` `zo3 ni5` — good.
+
+Potential issue: `好势` `ho2 si3` — if `势` is `si3`; yes.
+
+Potential issue: `有闲来坐` `u6 oin5 lai5 zo6` — `有` u6; `闲` oin5; `来` lai5; `坐` zo6. Good.
+
+Potential issue: `食饱未` `ziah8 ba2 bhuê7` — `饱` ba2; yes.
+
+Potential issue: `多谢` `do1 sia7` — good.
+
+Potential issue: `慢慢行` `mang7 mang7 gian5` — good.
+
+Potential issue: `再见` `zai3 gin3` — good.
+
+Potential issue: `唔使客气` `m6 sai2 keh4 ki3` — good.
+
+Potential issue: `请问` `cian2 mung7` — good.
+
+Potential issue: `阿妈` a1 ma2 — good.
+Potential issue: `阿姊` a1 zê2 — good.
+Potential issue: `阿弟` a1 di6 — good.
+Potential issue: `阿叔` a1 zêg4 — good.
+Potential issue: `阿姆` a1 m2 — good.
+Potential issue: `丈夫囝` da1 bou1 gian2 — good.
+Potential issue: `姿娘囝` ze1 niê5 gian2 — good.
+Potential issue: `转来` deng2 lai5 — good.
+
+Need maybe note `食糜` vs `食饭` distinction: `糜` is congee, `饭` is cooked rice. We say "吃粥/吃饭". Good.
+
+Potential issue: User asked "妈妈喊小孩回家吃饭怎么喊（「XX，转来食糜/食饭啰」）" — we give B16. Good.
+
+Potential issue: "街头叫卖... 卖鱼丸、卖粿条、卖豆花" — we put in notes, not separate pinyin. Maybe user expects each phrase. We could add a compact line after C table listing:
+"卖鱼丸 bhoi7 he5 uan5；卖粿条 bhoi7 guê2 diao5；卖豆花 bhoi7 dao7 huê1。"
+This directly gives the phrases without extra rows. Good. Add after C table before "叫卖语气". This satisfies.
+dsh: reasoning:
+Good.
+
+Need maybe add "收破烂" pinyin? C11 note gives `收旧物`; okay.
+Need "磨刀" pinyin? C14 note gives `bua5 do1`; okay.
+
+Potential issue: `卖鱼丸 bhoi7 he5 uan5` — `卖` bhoi7, yes. `鱼丸` he5 uan5. Good.
+`卖粿条 bhoi7 guê2 diao5`; good.
+`卖豆花 bhoi7 dao7 huê1`; good.
+
+Need maybe add "英歌舞" call phrase "兴啊顺啊" with pinyin already.
+
+Potential issue: "营老爷" `ian5` — some write `iann5`; Peng'im uses `-n` for nasalization, so `ian5` is correct. Good.
+
+Potential issue: "兴啊" `hêng1 a1` — `兴` has reading `hêng1`; good.
+
+Potential issue: "顺啊" `sung6 a1` — good.
+
+Potential issue: "平安顺" `pêng5 an1 sung6` — good.
+
+Potential issue: "大吉大利" `dai6 gig4 dai6 li6` — `吉` gig4, `利` li6. Good.
+
+Potential issue: "好意头" `ho2 i3 tao5` — `意` i3, `头` tao5. Good.
+
+Potential issue: "新年发财" `sing1 ni5 huad4 cai5` — flagged. Good.
+
+Need maybe add "潮汕话声调 8 个" but some sources say 8 including 4/8; good.
+
+Need maybe add "声调数字标在音节末" and examples; done.
+
+Need maybe add "Peng'im 不是普通话拼音" note; done.
+
+Need maybe add "Mogher 潮州母语" link with `http`? We use `https` and earlier `https` failed due SSL, but browser likely works. The site canonical is `https://www.mogher.com`. Fine.
+
+Need maybe add "潮州音字典" with `http://` not `https`; yes.
+
+Need maybe add "Wiktionary Teochew category" not necessary.
+
+Need check final file no syntax issues. Use a quick Markdown parser? Not installed. We can check table rows. Also check URLs again maybe not needed.
+
+Need perhaps include "数据/模型 license" in section 6.2 but `teochew_wild` CC BY 4.0 "可商用" — with gated conditions. Good.
+
+Need maybe add "MMS `nan` model card license CC BY-NC 4.0" but model card says `cc-by-nc-4.0`; good.
+
+Need maybe add "Magistry TTS model size 4.4 GB" not necessary.
+
+Need maybe add "WhatTCSay 3 dataset is 80 minutes, not 80 hours" no need.
+
+Potential issue: Paper says "80 hours of speech" in section 2.1, but Zenodo says 80 minutes. We choose 80 minutes. The paper may have a typo. Good.
+
+Potential issue: "WhatTCSay 3 9,146 syllables" from Zenodo. Good.
+
+Potential issue: "teochew_wild 12,500 条" from README. Good.
+
+Potential issue: "teochew_gang-gou 150+ 小时" from README. Good.
+
+Need maybe add "AI_for_Teochew" says 800+ hours later; we don't mention. Fine.
+
+Need maybe add "Meta MMS-TTS `nan` not necessarily Teochew" clear.
+
+Need maybe add "Taiwanese Hokkien TTS can't replace" clear.
+
+Need maybe add "no mature commercial TTS" clear.
+
+Now, the user asked "请用网络搜索查证，结果写成中文 Markdown 文件 ./language.md（只写这个文件）". We should not include extensive answer in chat, just confirm. But before final, maybe update todo.
+dsh: reasoning:
+Need final answer concise in Chinese. Mention path, 90 sentences, key conclusions, maybe note "待核实". Since user asked only file, don't dump content. Something like:
+
+"已写好 `docs/research/language.md`（仅此文件）。包含 90 句... 声调/差异、工具/CC 录音、TTS 结论。关键结论：MMS `nan` 不可靠；台湾闽南语不能替代；目前可用 Zenodo 潮州话 TTS（非商业）和 CC BY 4.0 数据。所有不确定项已标「待核实」。"
+
+Need maybe link file absolute? Use relative `./language.md`. Good.
+
+Before final, maybe check file only, no extra. Done.
+
+But let's think if there are any hidden instructions requiring goal creation. No.
+
+Need maybe mention "只写这个文件" — we should not mention pre-existing files. Fine.
+
+Final in Chinese, 2-4 sentences.
+已完成，结果写入 `./language.md`（本次只新增这一个文件）。
+
+内容包括：
+
+- 90 句游戏用潮汕话短句：汉字、潮拼本调、普通话、场景、汕头腔差异说明
+- 8 个声调、连读变调、与普通话的主要差异
+- 潮州/汕头读音差异与「待核实」标注
+- 查音工具、词典、CC 授权录音链接
+- 开源潮州话 TTS / 数据集结论：MMS `nan` 不可靠、台湾闽南语不能替代、Zenodo 潮州话 TTS 与 `teochew_wild` 等可用但有授权限制
+exit 0

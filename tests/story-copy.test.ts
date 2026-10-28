@@ -52,7 +52,7 @@ test('storyText fills {nick} and {full} from setPlayerNames', () => {
     assert.match(storyText('call.player.3', {}, 'zh'), /陈阿宝/);
     assert.match(storyText('call.player.3', {}, 'en'), /陈阿宝/);
     // Character line breaks and explicit values still work.
-    assert.ok(storyText('ayuan.intro', {}, 'zh').split('|').length > 1);
+    assert.ok(storyText('ahong.intro', {}, 'zh').split('|').length > 1);
     assert.equal(storyText('shout.at', { name: '小胖' }, 'zh'), '小胖——下来玩——！');
   } finally {
     setPlayerNames('', '');

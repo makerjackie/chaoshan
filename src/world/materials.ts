@@ -13,12 +13,12 @@ export const GLOW = {
   lamps: 2,
   /** One channel per friend's own window, lit when they get home. */
   homePlayer: 3,
-  homeAyuan: 4,
-  homeXiaopang: 5,
-  homeDaqiang: 6,
-  homeXiaobo: 7,
-  homeAmin: 8,
-  homeNiuniu: 9,
+  homeAhong: 4,
+  homeAhao: 5,
+  homeAyan: 6,
+  homeAhai: 7,
+  homeAjuan: 8,
+  homeArui: 9,
   /** TV glow flickering in a few windows. */
   tv: 10,
   /** Shop freezer light / fridge. */

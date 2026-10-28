@@ -4,7 +4,7 @@ import type { Ctx, HumanoidSpec } from '../humanoid';
 import { skullShell } from '../humanoid';
 import type { GestureFn } from '../animator';
 
-/** Nana: Xiaopang's grandma, mid sixties. Short grey waves, a soft white
+/** Nana: Ahao's grandma, mid sixties. Short grey waves, a soft white
  * cotton undershirt, roomy grey trousers and black cloth shoes. She leans out
  * of a window and puts a finger to her lips to shush the yard. */
 const SKIN = '#eec2a2', SKIN_DARK = '#dba98a';

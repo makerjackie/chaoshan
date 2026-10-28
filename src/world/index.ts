@@ -14,18 +14,17 @@ import { createWorldMaterials, GLOW } from './materials';
 import { buildTerrain, type PaintHook } from './terrainMesh';
 import { groundPoint, terrainHeight } from './terrain';
 import { buildHalos, resetHalos } from './halos';
-import { buildYard } from './yard';
-import { buildBlock } from './block';
-import { buildShop } from './shop';
-import { buildSchool } from './school';
-import { buildBoiler } from './boiler';
+import { buildLaocuo } from './laocuo';
+import { buildCitang } from './citang';
+import { buildQilou } from './qilou';
+import { buildTemple } from './temple';
+import { buildPagoda } from './pagoda';
 import { buildRiver } from './river';
-import { buildDen } from './den';
-import { buildRail } from './rail';
-import { buildFactory } from './factory';
-import { buildCinema } from './cinema';
-import { buildStreet } from './street';
-import { buildHutong } from './hutong';
+import { buildHarbor } from './harbor';
+import { buildTeahill } from './teahill';
+import { buildFanke } from './fanke';
+import { buildPaifang } from './paifang';
+import { buildVillage } from './village';
 import { buildFields } from './fields';
 import { buildRoads, buildWild } from './wild';
 import { buildSigns, resetSigns } from './signs';
@@ -47,8 +46,8 @@ function hintAnchor(lat: number, lon: number, faceLat?: number, faceLon?: number
 export { terrainHeight };
 
 const HOME_CHANNEL: Record<FriendId | 'player', number> = {
-  player: GLOW.homePlayer, ayuan: GLOW.homeAyuan, xiaopang: GLOW.homeXiaopang, daqiang: GLOW.homeDaqiang,
-  xiaobo: GLOW.homeXiaobo, amin: GLOW.homeAmin, niuniu: GLOW.homeNiuniu,
+  player: GLOW.homePlayer, ahong: GLOW.homeAhong, ahao: GLOW.homeAhao, ayan: GLOW.homeAyan,
+  ahai: GLOW.homeAhai, ajuan: GLOW.homeAjuan, arui: GLOW.homeArui,
 };
 const WINDOW_WARM: [number, number, number] = [1.15, 0.8, 0.42];
 
@@ -64,21 +63,20 @@ export async function createWorld(): Promise<World> {
   const paint: PaintHook[] = [];
   const ctx: Ctx = { b, ground, mats, group, paint };
 
-  buildBlock(ctx);
-  buildYard(ctx);
-  buildShop(ctx);
-  buildSchool(ctx);
-  buildBoiler(ctx);
-  buildRail(ctx);
-  buildFactory(ctx);
-  buildCinema(ctx);
-  buildStreet(ctx);
-  buildHutong(ctx);
+  buildLaocuo(ctx);
+  buildCitang(ctx);
+  buildQilou(ctx);
+  buildTemple(ctx);
+  buildPagoda(ctx);
+  buildTeahill(ctx);
+  buildFanke(ctx);
+  buildPaifang(ctx);
+  buildVillage(ctx);
   buildFields(ctx);
-  // roads register their lines before the river and den scatter trees and reeds
+  // roads register their lines before the river and harbor scatter trees and reeds
   buildRoads(ctx);
   buildRiver(ctx);
-  buildDen(ctx);
+  buildHarbor(ctx);
   buildWild(ctx);
   buildSigns(ctx);
 

@@ -41,7 +41,7 @@ export interface WardrobeHandlers {
   turn(dx: number): void;
 }
 
-const PREFERENCE_KEY = 'shujia:ui:v1';
+const PREFERENCE_KEY = 'chaoshan:ui:v1';
 const SHORT_LABELS: Record<Language, string> = { zh: '中文', en: 'EN' };
 
 interface Preferences { sound: boolean; guides: boolean }

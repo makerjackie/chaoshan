@@ -4,8 +4,9 @@ import { DEG } from './frame';
 
 /** Analytic planet surface. Every other module derives ground heights from
  * `terrainHeight`, so buildings, paths and the collision mesh always agree.
- * The only water is a shallow river looping through the southern fields:
- * every part of it can be waded, so it never needs invisible walls. */
+ * Water: the Han river loops through the southern fields and opens into the
+ * harbor bay on the back of the planet. Every part can be waded (tidal flats),
+ * so it never needs invisible walls. The tea mountain rises over the north pole. */
 
 export const BASE = PLANET_RADIUS;
 /** Deepest point the player may wade to (the river bed never goes below it). */
@@ -14,12 +15,13 @@ export const WADE_DEPTH = 0.42;
 /** River centerline (lat, lon), west to east. */
 export const RIVER: [number, number][] = [
   [-26, -118], [-32, -100], [-40, -84], [-44, -64], [-41, -44], [-37, -26], [-38, -8], [-41, 8],
-  [-43, 24], [-40, 40], [-35, 56], [-34, 72], [-38, 88], [-44, 102],
+  [-43, 24], [-40, 40], [-35, 56], [-34, 72], [-38, 88], [-43, 104], [-42, 120], [-38, 134],
 ];
-/** Ponds at both ends of the river. */
+/** A pond at the river's source and the harbor bay at its mouth. */
 const PONDS: { lat: number; lon: number; r: number }[] = [
   { lat: -24, lon: -122, r: 2.1 },
-  { lat: -46, lon: 108, r: 2.2 },
+  { lat: -34, lon: 150, r: 4.6 },
+  { lat: -40, lon: 162, r: 3.4 },
 ];
 export const RIVER_HALF_WIDTH = 1.05;
 
@@ -73,28 +75,30 @@ export function seaDepthField(n: Vector3): number {
 }
 
 const HILLS: { lat: number; lon: number; sigma: number; amp: number }[] = [
-  { lat: 54, lon: 118, sigma: 9, amp: 0.9 },     // boiler-house rise
-  { lat: 62, lon: -40, sigma: 10, amp: 1.2 },    // north meadow
-  { lat: 40, lon: -120, sigma: 9, amp: 1.0 },
-  { lat: -20, lon: 120, sigma: 8, amp: 0.8 },
+  { lat: 70, lon: -35, sigma: 13, amp: 2.6 },    // the tea mountain (Phoenix-mountain terraces)
+  { lat: 82, lon: 60, sigma: 10, amp: 1.2 },     // its eastern shoulder
+  { lat: 54, lon: 118, sigma: 7, amp: 1.0 },     // pagoda hill
+  { lat: 40, lon: -120, sigma: 9, amp: 0.7 },
+  { lat: -12, lon: 125, sigma: 7, amp: 0.8 },    // headland behind the harbor (lighthouse side)
   { lat: -62, lon: -150, sigma: 10, amp: 1.1 },
-  { lat: -70, lon: 40, sigma: 10, amp: 0.9 },
+  { lat: -70, lon: 40, sigma: 10, amp: 0.7 },
   { lat: 30, lon: 165, sigma: 9, amp: 1.0 },
-  { lat: -8, lon: -150, sigma: 8, amp: 0.7 },
-  { lat: 35, lon: 60, sigma: 7, amp: 0.5 },
-  { lat: 82, lon: 0, sigma: 9, amp: 0.8 },
+  { lat: -8, lon: -150, sigma: 8, amp: 0.6 },
+  { lat: 45, lon: 40, sigma: 7, amp: 0.5 },
 ];
 
 /** Areas kept level for yards and buildings: center, flat radius, blend radius (world units). */
 const FLATS: { lat: number; lon: number; r0: number; r1: number }[] = [
-  { lat: 9, lon: 0, r0: 7.4, r1: 10.4 },       // courtyard + block front
-  { lat: 25, lon: 0, r0: 4.2, r1: 6.5 },       // home block footprint
-  { lat: 6, lon: 57, r0: 5.2, r1: 8.2 },       // shop + bike shed
-  { lat: 10, lon: -66, r0: 6.2, r1: 9.2 },     // school + playground
-  { lat: 50, lon: 112, r0: 3.6, r1: 5.8 },     // boiler house yard
-  { lat: -24, lon: 156, r0: 3.4, r1: 5.6 },    // secret den (old building site)
-  { lat: 29.5, lon: 82.5, r0: 3.8, r1: 6.5 },  // the street corner
-  { lat: -0.5, lon: -172, r0: 4.2, r1: 7.0 },  // bungalow lane
+  { lat: 6, lon: 0, r0: 6.0, r1: 9.0 },        // granny's house + front yard
+  { lat: 28, lon: 0, r0: 4.8, r1: 7.2 },       // ancestral hall + forecourt
+  { lat: 4, lon: 52, r0: 4.6, r1: 7.4 },       // arcade street, west half
+  { lat: 4, lon: 66, r0: 4.6, r1: 7.4 },       // arcade street, east half + corner building
+  { lat: 8, lon: -58, r0: 6.0, r1: 9.0 },      // temple square, stage and banyan
+  { lat: 50, lon: 115, r0: 3.0, r1: 5.0 },     // pagoda terrace
+  { lat: -21, lon: 156, r0: 3.4, r1: 5.4 },    // harbor quay
+  { lat: 40, lon: -112, r0: 3.8, r1: 6.0 },    // overseas mansion
+  { lat: 28, lon: 80, r0: 4.2, r1: 6.8 },      // archway street
+  { lat: -1, lon: -172, r0: 4.4, r1: 7.0 },    // village lanes
 ];
 const flatDirs = FLATS.map(f => dir(f.lat, f.lon));
 const hillDirs = HILLS.map(h => dir(h.lat, h.lon));

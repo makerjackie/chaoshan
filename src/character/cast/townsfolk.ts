@@ -52,7 +52,7 @@ function palmFan(c: Ctx): void {
 
 /** 理发师傅: white work coat, side parting, scissors and a comb. Snips the air. */
 export const barber: HumanoidSpec = {
-  id: 'barber', build: 'adult', scale: 1.14,
+  id: 'noodleman', build: 'adult', scale: 1.14,
   skin: SKIN, shirt: '#f4f2ec', pants: '#3d4656', shoes: '#2a2a30',
   outfit: {
     // white work coat to mid-thigh over dark trousers
@@ -85,7 +85,7 @@ export const barber: HumanoidSpec = {
 
 /** 理发的大爷: sits under a white cape, only his round bald head showing. */
 export const customer: HumanoidSpec = {
-  id: 'customer', build: 'adult', scale: 1.1, seat: 0.3,
+  id: 'douhua', build: 'adult', scale: 1.1, seat: 0.3,
   skin: OLD, shirt: '#f6f5f0', pants: '#45474e', shoes: '#2a2a30',
   outfit: {
     top: { kind: 'tee', color: '#f6f5f0', sleeve: 'short' },
@@ -109,7 +109,7 @@ export const customer: HumanoidSpec = {
 
 /** 崩爆米花的: squats on a low stool turning the black pressure cooker over the fire. */
 export const popcorn: HumanoidSpec = {
-  id: 'popcorn', build: 'adult', scale: 1.1, seat: 0.12,
+  id: 'beefman', build: 'adult', scale: 1.1, seat: 0.12,
   skin: DARK, shirt: '#3e4c66', pants: '#2f333c', shoes: '#2a2a30',
   outfit: {
     top: { kind: 'shirt', color: '#3e4c66', sleeve: 'rolled', collar: 'shirt', buttons: '#2a2c3a', trim: '#34405a', hem: -0.06 },
@@ -139,7 +139,7 @@ export const popcorn: HumanoidSpec = {
 
 /** 卖瓜的: tanned, straw hat, white undershirt with a towel over the shoulder, fans himself. */
 export const melonSeller: HumanoidSpec = {
-  id: 'melonSeller', build: 'adult', scale: 1.16,
+  id: 'tangcong', build: 'adult', scale: 1.16,
   skin: TAN, shirt: '#f4f1e8', pants: '#5a6170', shoes: '#3a3530',
   outfit: {
     top: { kind: 'singlet', color: '#f4f1e8' },
@@ -167,7 +167,7 @@ export const melonSeller: HumanoidSpec = {
 
 /** 放映员: young, glasses, pale blue short sleeves, a round film tin under his arm. */
 export const projectionist: HumanoidSpec = {
-  id: 'projectionist', build: 'adult', scale: 1.12,
+  id: 'actor', build: 'adult', scale: 1.12,
   skin: SKIN, shirt: '#b9d3e6', pants: '#3a3f4c', shoes: '#5a3b2a',
   outfit: {
     top: { kind: 'shirt', color: '#b9d3e6', sleeve: 'short', collar: 'shirt', buttons: '#f2f2f2', pocket: true, trim: '#a5c3d9', tucked: true },
@@ -200,7 +200,7 @@ export const projectionist: HumanoidSpec = {
 
 /** 厂门卫: grey jacket over a white shirt, flat cap, a glass jar of tea in his hand. */
 export const guard: HumanoidSpec = {
-  id: 'guard', build: 'adult', scale: 1.14, seat: 0.3,
+  id: 'grandpa', build: 'adult', scale: 1.14, seat: 0.3,
   skin: OLD, shirt: '#7e8590', pants: '#3c4048', shoes: '#2a2a30',
   outfit: {
     // an old grey jacket hanging open over a white shirt
@@ -227,7 +227,7 @@ export const guard: HumanoidSpec = {
 
 /** 遛鸟大爷: white short-sleeve shirt, cloth shoes, a cage with a blue cloth cover. */
 export const birdman: HumanoidSpec = {
-  id: 'birdman', build: 'elder', scale: 1.08,
+  id: 'fanke', build: 'elder', scale: 1.08,
   skin: OLD, shirt: '#f6f5ef', pants: '#4a4c54', shoes: '#262626',
   outfit: {
     top: { kind: 'shirt', color: '#f6f5ef', sleeve: 'short', collar: 'shirt', buttons: '#d8d4c8', trim: '#e6e3da' },
@@ -260,7 +260,7 @@ export const birdman: HumanoidSpec = {
 
 /** 洗衣服的大婶: floral shirt with rolled sleeves, short perm, scrubbing at a washboard. */
 export const washer: HumanoidSpec = {
-  id: 'washer', build: 'adult', scale: 1.12, seat: 0.18,
+  id: 'oyster', build: 'adult', scale: 1.12, seat: 0.18,
   skin: SKIN, shirt: '#f2b7a0', pants: '#3e5a7a', shoes: '#8c5d3d',
   outfit: {
     top: { kind: 'shirt', color: '#f2b7a0', sleeve: 'rolled', collar: 'shirt', buttons: '#f8f2e4', flowers: { petal: '#f8f2e4', center: '#d9473f' } },
@@ -305,7 +305,7 @@ function marbleKid(F: Parameters<NonNullable<HumanoidSpec['animate']>>[0], a: Pa
 
 /** 铁蛋: buzz cut, a red vest, blue shorts, a marble pinched in his fingers. */
 export const marbleA: HumanoidSpec = {
-  id: 'marbleA', build: 'child', scale: 0.96, headScale: 1.1, seat: 0.04,
+  id: 'oliveaunt', build: 'child', scale: 0.96, headScale: 1.1, seat: 0.04,
   skin: TAN, shirt: '#d9473f', pants: '#2f4f8a', shoes: '#3c78c4',
   outfit: {
     top: { kind: 'singlet', color: '#d9473f' },
@@ -324,7 +324,7 @@ export const marbleA: HumanoidSpec = {
 
 /** 二丫: bowl cut, yellow-and-white stripes, shorts; the challenger across the ring. */
 export const marbleB: HumanoidSpec = {
-  id: 'marbleB', build: 'child', scale: 0.93, headScale: 1.12, seat: 0.04,
+  id: 'oliveaunt', build: 'child', scale: 0.93, headScale: 1.12, seat: 0.04,
   skin: SKIN, shirt: '#f4f2ea', pants: '#5a7a4a', shoes: '#e0524a',
   outfit: {
     top: { kind: 'tee', color: '#f4f2ea', sleeve: 'short', stripes: { color: '#f0b43c', every: 0.036, width: 0.016 } },
@@ -345,7 +345,7 @@ export const marbleB: HumanoidSpec = {
 
 /** 看瓜老汉: straw hat, open white shirt over a brown chest, a palm-leaf fan; sits in the hut door. */
 export const farmer: HumanoidSpec = {
-  id: 'farmer', build: 'adult', scale: 1.1, seat: 0.3,
+  id: 'teafarmer', build: 'adult', scale: 1.1, seat: 0.3,
   skin: DARK, shirt: '#efece2', pants: '#3f4652', shoes: '#3a3530',
   outfit: {
     // an open white shirt over his brown chest
@@ -375,7 +375,7 @@ export const farmer: HumanoidSpec = {
 /** 磨刀师傅: walks the road with a long wooden bench over his shoulder (a whetstone
  * and a little water can strapped to it), calling out his trade. */
 export const peddler: HumanoidSpec = {
-  id: 'peddler', build: 'adult', scale: 1.12,
+  id: 'caoguo', build: 'adult', scale: 1.12,
   skin: DARK, shirt: '#4a5a78', pants: '#3a3d46', shoes: '#262626',
   outfit: {
     top: { kind: 'longsleeve', color: '#4a5a78', sleeve: 'rolled', collar: 'shirt', buttons: '#2a2c3a', hem: -0.07 },

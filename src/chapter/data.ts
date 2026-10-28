@@ -1,10 +1,10 @@
 import { Vector3 } from 'three';
 
-/** Canonical ids and layout for 暑假最后一天. World, residents, gang, story and
+/** Canonical ids and layout for 潮汕小星球. World, residents, gang, story and
  * copy all key off these ids; never rename one without updating every user. */
 
 export const PLANET_RADIUS = 14;
-/** The river is the only water; its surface sits a little below the land. */
+/** Water level of the Han river and the harbor bay (both shallow enough to wade). */
 export const SEA_RADIUS = 13.62;
 
 /** Unit direction from latitude/longitude in degrees. */
@@ -13,43 +13,47 @@ export function dir(lat: number, lon: number): Vector3 {
   return new Vector3(Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b));
 }
 
-export type DistrictId = 'yard' | 'block' | 'shop' | 'school' | 'boiler' | 'river' | 'den' | 'factory' | 'cinema' | 'street' | 'hutong' | 'fields';
+export type DistrictId = 'laocuo' | 'citang' | 'qilou' | 'temple' | 'pagoda' | 'hanjiang' | 'harbor' | 'teahill' | 'fanke' | 'paifang' | 'village' | 'fields';
 
 export interface DistrictDef { id: DistrictId; lat: number; lon: number; /** angular radius in degrees */ extent: number }
 export const DISTRICTS: readonly DistrictDef[] = [
-  { id: 'yard', lat: 3, lon: 0, extent: 18 },
-  { id: 'block', lat: 25, lon: 0, extent: 12 },
-  { id: 'shop', lat: 4, lon: 56, extent: 18 },
-  { id: 'school', lat: 10, lon: -60, extent: 20 },
-  { id: 'boiler', lat: 50, lon: 115, extent: 18 },
-  { id: 'river', lat: -40, lon: 0, extent: 30 },
-  { id: 'den', lat: -24, lon: 158, extent: 16 },
-  { id: 'factory', lat: 66, lon: -35, extent: 20 },
-  { id: 'cinema', lat: 40, lon: -112, extent: 14 },
-  { id: 'street', lat: 24, lon: 80, extent: 14 },
-  { id: 'hutong', lat: -2, lon: -174, extent: 18 },
-  { id: 'fields', lat: -64, lon: 30, extent: 40 },
+  { id: 'laocuo', lat: 5, lon: 0, extent: 16 },
+  { id: 'citang', lat: 29, lon: 0, extent: 12 },
+  { id: 'qilou', lat: 4, lon: 58, extent: 18 },
+  { id: 'temple', lat: 8, lon: -60, extent: 18 },
+  { id: 'pagoda', lat: 50, lon: 115, extent: 16 },
+  { id: 'hanjiang', lat: -40, lon: 0, extent: 30 },
+  { id: 'harbor', lat: -28, lon: 156, extent: 20 },
+  { id: 'teahill', lat: 68, lon: -35, extent: 20 },
+  { id: 'fanke', lat: 40, lon: -112, extent: 14 },
+  { id: 'paifang', lat: 28, lon: 80, extent: 14 },
+  { id: 'village', lat: -1, lon: -172, extent: 18 },
+  { id: 'fields', lat: -66, lon: 30, extent: 40 },
 ];
 
-/** The six friends you call down, in the order the story introduces them. */
-export const FRIENDS = ['ayuan', 'xiaopang', 'daqiang', 'xiaobo', 'amin', 'niuniu'] as const;
+/** The six members of the kids' yingge troupe you call out, in story order. */
+export const FRIENDS = ['ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui'] as const;
 export type FriendId = typeof FRIENDS[number];
-/** Townsfolk of the new places: each says one line of the era when you talk to them. */
-export const TOWNSFOLK = ['barber', 'customer', 'popcorn', 'melonSeller', 'projectionist', 'guard', 'birdman', 'washer', 'marbleA', 'marbleB', 'farmer', 'peddler'] as const;
+/** Townsfolk: each says one line (and teaches one Teochew word) when you talk to them;
+ * the food sellers also let you taste their food for the handbook. */
+export const TOWNSFOLK = [
+  'caoguo', 'beefman', 'noodleman', 'gooseaunt', 'tangcong', 'oyster', 'guoaunt', 'oliveaunt',
+  'actor', 'fanke', 'pijiao', 'teafarmer', 'captain', 'douhua',
+] as const;
 export type TownsfolkId = typeof TOWNSFOLK[number];
-export type NpcId = FriendId | 'mom' | 'granny' | 'nana' | 'aunt' | 'chessA' | 'chessB' | 'dog' | 'repairman' | 'gatekeeper' | 'knitter' | TownsfolkId;
+export type NpcId = FriendId | 'mom' | 'granny' | 'grandpa' | 'nana' | 'uncleA' | 'uncleB' | 'dog' | TownsfolkId;
 
 /** Gang members needed before a friend can be helped. */
-export const FRIEND_NEEDS: Record<FriendId, number> = { ayuan: 0, xiaopang: 0, daqiang: 0, xiaobo: 0, amin: 2, niuniu: 3 };
+export const FRIEND_NEEDS: Record<FriendId, number> = { ahong: 0, ahao: 0, ayan: 0, ahai: 0, ajuan: 2, arui: 3 };
 
-/** Instrument each friend adds to the walking theme. */
+/** Instrument each friend adds to the walking theme (gongs-and-drums ensemble). */
 export const FRIEND_INSTRUMENT: Record<FriendId, 'harmonica' | 'drum' | 'bell' | 'bass' | 'marimba' | 'organ'> = {
-  ayuan: 'harmonica', xiaopang: 'drum', daqiang: 'bass', xiaobo: 'organ', amin: 'bell', niuniu: 'marimba',
+  ahong: 'harmonica', ahao: 'drum', ayan: 'bass', ahai: 'organ', ajuan: 'bell', arui: 'marimba',
 };
 
-/** Accent color per friend (gang chips, essay doodles, photo frame). */
+/** Accent color per friend (gang chips, letter doodles, photo frame). */
 export const FRIEND_COLORS: Record<FriendId, string> = {
-  ayuan: '#3c6fb4', xiaopang: '#e0524a', daqiang: '#4f7a4a', xiaobo: '#8a6bc0', amin: '#e86f8f', niuniu: '#f0b43c',
+  ahong: '#c8402f', ahao: '#e0a62e', ayan: '#3b3b44', ahai: '#2f6f9e', ajuan: '#d6382e', arui: '#e86f8f',
 };
 
 export interface NpcPlacement {
@@ -62,78 +66,81 @@ export interface NpcPlacement {
   note: string;
 }
 
-/** Hints only: the world builder authors the exact anchors (window sills, steps). */
+/** Hints only: the world builder authors the exact anchors (window sills, shop counters). */
 export const NPC_PLACEMENTS: readonly NpcPlacement[] = [
-  { id: 'ayuan', district: 'yard', lat: 15.5, lon: 2.5, faceLat: 25, faceLon: -1.5, note: 'below your window, shouting up' },
-  { id: 'xiaopang', district: 'block', lat: 22, lon: 3.2, faceLat: 10, faceLon: 3, note: 'inside his 2F window (sleeping, then at the sill)' },
-  { id: 'nana', district: 'block', lat: 22, lon: 2.2, faceLat: 10, faceLon: 2, note: 'xiaopang’s grandma, pops up at the same window' },
-  { id: 'mom', district: 'block', lat: 22, lon: -2.6, faceLat: 10, faceLon: -2.6, note: 'your mom on the 3F balcony' },
-  { id: 'daqiang', district: 'shop', lat: 1.2, lon: 49, faceLat: 2, faceLon: 40, note: 'on the shop steps with a stack of picture cards' },
-  { id: 'aunt', district: 'shop', lat: 4.6, lon: 55.8, faceLat: 3.5, faceLon: 49, note: 'behind the shop counter' },
-  { id: 'xiaobo', district: 'river', lat: -30, lon: 28, faceLat: -38, faceLon: 34, note: 'on the riverbank, staring at the reeds' },
-  { id: 'amin', district: 'yard', lat: -1, lon: 11, faceLat: 4, faceLon: 4, note: 'between the two rubber-band trees' },
-  { id: 'niuniu', district: 'shop', lat: 13.5, lon: 60, faceLat: 9, faceLon: 54, note: 'crying under the bike shed' },
-  { id: 'granny', district: 'yard', lat: 9.5, lon: -9, faceLat: 5, faceLon: -2, note: 'your granny on a bamboo recliner by the clothesline' },
-  { id: 'chessA', district: 'yard', lat: 5.5, lon: 9.3, faceLat: 5.5, faceLon: 11, note: 'old man at the stone chess table' },
-  { id: 'chessB', district: 'yard', lat: 5.5, lon: 12.7, faceLat: 5.5, faceLon: 11, note: 'his opponent' },
-  { id: 'dog', district: 'yard', lat: 0, lon: -4, faceLat: 3, faceLon: 0, note: 'Dahuang the yard dog, wanders' },
-  { id: 'repairman', district: 'shop', lat: -1, lon: 64, faceLat: -3, faceLon: 64, note: 'the bike repairman at his stall' },
-  { id: 'gatekeeper', district: 'school', lat: 7, lon: -60, faceLat: 7, faceLon: -55, note: 'the school gatekeeper dozing by the gatehouse' },
-  { id: 'knitter', district: 'block', lat: 18, lon: 6, faceLat: 10, faceLon: 6, note: 'Auntie Wang knitting by stairwell 2' },
-  { id: 'barber', district: 'street', lat: 25, lon: 77, faceLat: 22, faceLon: 78, note: 'the barber behind his chair outside the shop' },
-  { id: 'customer', district: 'street', lat: 25, lon: 77.8, faceLat: 22, faceLon: 78, note: 'an old man in the barber chair, white cape on' },
-  { id: 'popcorn', district: 'street', lat: 21, lon: 84, faceLat: 24, faceLon: 84, note: 'the popcorn man cranking his iron cooker over a fire' },
-  { id: 'melonSeller', district: 'street', lat: 27, lon: 72, faceLat: 24, faceLon: 74, note: 'watermelon seller under a big umbrella' },
-  { id: 'projectionist', district: 'cinema', lat: 37, lon: -104, faceLat: 40, faceLon: -112, note: 'the projectionist setting up for tonight' },
-  { id: 'guard', district: 'factory', lat: 60, lon: -27, faceLat: 56, faceLon: -22, note: 'the factory gate guard with his tea jar' },
-  { id: 'birdman', district: 'hutong', lat: 0, lon: -177, faceLat: -4, faceLon: -176, note: 'old man airing his songbird cage' },
-  { id: 'washer', district: 'hutong', lat: -4, lon: -170, faceLat: -2, faceLon: -172, note: 'an auntie washing clothes on a washboard' },
-  { id: 'marbleA', district: 'hutong', lat: 1.5, lon: -171, faceLat: 1.5, faceLon: -172, note: 'a kid crouched at the marble ring' },
-  { id: 'marbleB', district: 'hutong', lat: 1.5, lon: -173, faceLat: 1.5, faceLon: -172, note: 'his rival across the ring' },
-  { id: 'peddler', district: 'yard', lat: 3, lon: 12, faceLat: 3, faceLon: 20, note: 'the knife grinder walking the road with his bench on his shoulder' },
-  { id: 'farmer', district: 'fields', lat: -61, lon: 20, faceLat: -58, faceLon: 18, note: 'old man watching the melon field from his hut' },
+  { id: 'ahong', district: 'laocuo', lat: 1.5, lon: 1.5, faceLat: 10, faceLon: 0, note: 'your cousin in the front yard, shouting at the door; yingge sticks in hand' },
+  { id: 'mom', district: 'laocuo', lat: 8.6, lon: -1.6, faceLat: 2, faceLon: 0, note: 'your mom at the door of the old house' },
+  { id: 'granny', district: 'laocuo', lat: 4.5, lon: -6.5, faceLat: 4.5, faceLon: -4, note: 'granny at the kungfu-tea table in the front yard' },
+  { id: 'dog', district: 'laocuo', lat: 0, lon: -4, faceLat: 3, faceLon: 0, note: 'Ah-Huang the village dog, wanders' },
+  { id: 'grandpa', district: 'citang', lat: 25, lon: 2.6, faceLat: 22, faceLon: 0, note: 'grandpa by the big drum at the ancestral hall door, hand on his back' },
+  { id: 'ajuan', district: 'citang', lat: 22.5, lon: -3.5, faceLat: 22.5, faceLon: 0, note: 'practising yingge sticks alone by a chalk circle on the hall forecourt' },
+  { id: 'ahao', district: 'qilou', lat: 7.2, lon: 50, faceLat: 2, faceLon: 50, note: 'inside his 2F arcade window, doing homework' },
+  { id: 'nana', district: 'qilou', lat: 7.2, lon: 49.2, faceLat: 2, faceLon: 49.2, note: 'ahao’s granny, pops up at the same window' },
+  { id: 'ayan', district: 'qilou', lat: 1.4, lon: 60, faceLat: 4, faceLon: 60, note: 'pounding beef at the beef-ball shop counter under the arcade' },
+  { id: 'beefman', district: 'qilou', lat: 1.0, lon: 61.4, faceLat: 4, faceLon: 61.4, note: 'ayan’s dad, the beef-ball shop owner' },
+  { id: 'noodleman', district: 'qilou', lat: 7.0, lon: 55, faceLat: 4, faceLon: 55, note: 'rice-noodle (kway teow) shop under the arcade' },
+  { id: 'gooseaunt', district: 'qilou', lat: 7.0, lon: 64, faceLat: 4, faceLon: 64, note: 'braised-goose shop, geese hanging behind her' },
+  { id: 'tangcong', district: 'qilou', lat: 3.5, lon: 70, faceLat: 3.5, faceLon: 64, note: 'sugar-onion pancake stall at the corner building' },
+  { id: 'pijiao', district: 'qilou', lat: 1.0, lon: 66, faceLat: 4, faceLon: 66, note: 'old letter carrier in front of the former remittance-letter office' },
+  { id: 'arui', district: 'temple', lat: 9.5, lon: -52, faceLat: 9.5, faceLon: -56, note: 'crying under the big banyan, her red pompom stuck in the branches' },
+  { id: 'uncleA', district: 'temple', lat: 5.5, lon: -51, faceLat: 5.5, faceLon: -53, note: 'old man brewing tea on a stone bench under the banyan' },
+  { id: 'uncleB', district: 'temple', lat: 5.5, lon: -55, faceLat: 5.5, faceLon: -53, note: 'his friend across the tea tray' },
+  { id: 'actor', district: 'temple', lat: 10, lon: -66, faceLat: 10, faceLon: -60, note: 'a Teochew opera actor in costume by the stage' },
+  { id: 'ahai', district: 'harbor', lat: -22, lon: 150, faceLat: -28, faceLon: 154, note: 'on the quay, empty goose basket, looking for his runaway goose' },
+  { id: 'captain', district: 'harbor', lat: -24, lon: 160, faceLat: -28, faceLon: 158, note: 'old captain mending nets by the red-headed junk' },
+  { id: 'oyster', district: 'harbor', lat: -19, lon: 162, faceLat: -22, faceLon: 160, note: 'oyster-omelette stall at the end of the quay' },
+  { id: 'oliveaunt', district: 'pagoda', lat: 46, lon: 110, faceLat: 50, faceLon: 115, note: 'olive seller by the pagoda steps' },
+  { id: 'fanke', district: 'fanke', lat: 37, lon: -108, faceLat: 40, faceLon: -112, note: 'the overseas-returned grandpa on his mansion steps' },
+  { id: 'teafarmer', district: 'teahill', lat: 63, lon: -30, faceLat: 66, faceLon: -35, note: 'tea farmer roasting leaves at the tea shed' },
+  { id: 'guoaunt', district: 'village', lat: 0, lon: -170, faceLat: -2, faceLon: -172, note: 'auntie pressing peach-shaped kueh in wooden molds' },
+  { id: 'douhua', district: 'village', lat: -3, lon: -176, faceLat: -1, faceLon: -172, note: 'tofu-pudding seller with his shoulder-pole buckets' },
+  { id: 'caoguo', district: 'laocuo', lat: 3, lon: 12, faceLat: 3, faceLon: 20, note: 'the grass-jelly seller walking the road with his shoulder pole, calling out' },
 ];
 
 export type SpotId =
-  | 'home_door' | 'pole' | 'under_xiaopang' | 'block_door' | 'car' | 'rope' | 'stack' | 'shuttle'
-  | 'tree' | 'den' | 'popsicle' | 'phone'
-  | 'hide_xiaopang' | 'hide_daqiang' | 'hide_xiaobo' | 'hide_amin' | 'hide_niuniu';
+  | 'home_door' | 'pole' | 'under_ahao' | 'goose' | 'drill' | 'stack' | 'pompom' | 'photo' | 'farewell' | 'tea'
+  | 'st_temple' | 'st_paifang' | 'st_qilou' | 'st_bridge' | 'st_citang';
 
 export interface AnchorHint { lat: number; lon: number; note: string }
 export const SPOT_HINTS: Record<SpotId, AnchorHint> = {
-  home_door: { lat: 19.6, lon: -2.4, note: 'your stairwell door (left unit) — also where you spawn' },
-  block_door: { lat: 19.6, lon: 2.4, note: 'right stairwell door, friends from the block come out here' },
-  pole: { lat: 12.2, lon: -12, note: 'bamboo clothes pole leaning on the clothesline post' },
-  under_xiaopang: { lat: 18.6, lon: 3.6, note: 'ground spot under xiaopang’s window' },
-  car: { lat: -41, lon: 44, note: 'the toy car stuck in the reeds' },
-  rope: { lat: 0.2, lon: 9.2, note: 'chalk circle beside the rubber-band trees (needs 2)' },
-  stack: { lat: 10.8, lon: 59.5, note: 'chalk circle at the bike-shed eave (needs 3)' },
-  shuttle: { lat: 12, lon: 60.5, note: 'the shuttlecock on the bike-shed roof' },
-  tree: { lat: 6.5, lon: 4, note: 'trunk of the big pagoda tree: count here, found kids gather here' },
-  den: { lat: -23.5, lon: 156, note: 'mouth of the big concrete pipe in the secret den' },
-  popsicle: { lat: 3.6, lon: 53.6, note: 'the shop freezer' },
-  phone: { lat: 1.5, lon: 54.5, note: 'public phone on the shop wall' },
-  hide_xiaopang: { lat: 11.5, lon: -14.5, note: 'behind the bedsheets on the clothesline (feet show)' },
-  hide_daqiang: { lat: 46, lon: 104, note: 'behind the coal heap at the boiler house' },
-  hide_xiaobo: { lat: -36.5, lon: 22, note: 'crouched in the reeds by the river' },
-  hide_amin: { lat: 12, lon: -50, note: 'inside the school gatehouse (braids show at the window)' },
-  hide_niuniu: { lat: 1, lon: -5.5, note: 'under the concrete ping-pong table' },
+  home_door: { lat: 8.0, lon: 0, note: 'the recessed door of granny’s house — also where you spawn' },
+  tea: { lat: 4.5, lon: -5, note: 'granny’s kungfu-tea table (the tea mini-game)' },
+  pole: { lat: 6.5, lon: 53, note: 'bamboo laundry pole leaning on an arcade pillar' },
+  under_ahao: { lat: 5.6, lon: 50, note: 'arcade walkway spot under ahao’s window' },
+  goose: { lat: -40, lon: 128, note: 'the runaway lion-head goose hiding in the banana grove by the river mouth' },
+  drill: { lat: 22.5, lon: -1.2, note: 'chalk circle on the ancestral-hall forecourt (needs 2)' },
+  stack: { lat: 9.0, lon: -53.4, note: 'chalk circle under the banyan branch (needs 3)' },
+  pompom: { lat: 9.6, lon: -54, note: 'the red pompom caught in the banyan branch' },
+  photo: { lat: 24.6, lon: 0, note: 'hall steps: face painting and the group photo' },
+  farewell: { lat: -27, lon: 152, note: 'end of the quay beside the red-headed junk: ahong watches the water' },
+  st_temple: { lat: 7, lon: -56, note: 'parade station 1: the temple square' },
+  st_paifang: { lat: 28, lon: 76, note: 'parade station 2: under the first stone archway' },
+  st_qilou: { lat: 4, lon: 62, note: 'parade station 3: middle of the arcade street' },
+  st_bridge: { lat: -32, lon: 8, note: 'parade station 4: north end of the pontoon bridge' },
+  st_citang: { lat: 22, lon: 1.5, note: 'parade station 5: the ancestral-hall forecourt (finale)' },
 };
 
-export const HIDE_SPOT: Record<Exclude<FriendId, 'ayuan'>, SpotId> = {
-  xiaopang: 'hide_xiaopang', daqiang: 'hide_daqiang', xiaobo: 'hide_xiaobo', amin: 'hide_amin', niuniu: 'hide_niuniu',
-};
+/** Parade stations in walking order. */
+export const PARADE: readonly SpotId[] = ['st_temple', 'st_paifang', 'st_qilou', 'st_bridge', 'st_citang'];
 
-/** Where each friend lives (their window lights up at night, they run home here). */
+/** Where each friend lives (their door lantern lights at night, they run home here). */
 export const HOME_DOOR: Record<FriendId, { lat: number; lon: number }> = {
-  ayuan: { lat: 19.6, lon: 2.4 }, xiaopang: { lat: 19.6, lon: 2.4 }, daqiang: { lat: 6, lon: 64 },
-  xiaobo: { lat: 14, lon: -44 }, amin: { lat: 19.6, lon: -2.4 }, niuniu: { lat: 12, lon: 52 },
+  ahong: { lat: 8, lon: 9 }, ahao: { lat: 6, lon: 48 }, ayan: { lat: 2, lon: 62 },
+  ahai: { lat: -18, lon: 148 }, ajuan: { lat: 20, lon: -9 }, arui: { lat: 2, lon: -168 },
 };
 
-/** You start just outside your stairwell door, facing the yard. */
-export const SPAWN = { lat: 18.6, lon: -2.4, faceLat: 5, faceLon: -1 };
+/** You start just outside granny’s door, facing the front yard. */
+export const SPAWN = { lat: 7.4, lon: 0, faceLat: 0, faceLon: 0 };
 
-/** The railway is a great circle tilted 22° against the equator (pole at lat 68, lon 0):
- * it crosses south of the yard at lat −22 and north of the den at lat +22. */
-export const RAIL_POLE = { lat: 68, lon: 0 };
-export const TRAIN_LAP_SECONDS = 95;
+/** Things you can taste on the planet; each has a card in the handbook (art/cards/<id>.png). */
+export const FOODS = [
+  'beefball', 'guotiao', 'goose', 'tangcong', 'oyster', 'fishball', 'caoguo', 'douhua',
+  'hongtaoguo', 'shuquguo', 'tianguo', 'olive', 'tea', 'springroll', 'laoxianghuang', 'shaguozhou',
+] as const;
+export type FoodId = typeof FOODS[number];
+/** Who gives you a taste of what (shaguozhou is the late supper at home). */
+export const FOOD_FROM: Partial<Record<NpcId, FoodId>> = {
+  beefman: 'beefball', noodleman: 'guotiao', gooseaunt: 'goose', tangcong: 'tangcong', oyster: 'oyster',
+  captain: 'fishball', caoguo: 'caoguo', douhua: 'douhua', guoaunt: 'hongtaoguo', mom: 'shuquguo',
+  granny: 'tianguo', oliveaunt: 'olive', teafarmer: 'tea', uncleB: 'springroll', fanke: 'laoxianghuang',
+};

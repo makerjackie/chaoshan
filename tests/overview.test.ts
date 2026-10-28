@@ -45,7 +45,7 @@ test('tapping open ground finds a standing point; tapping a roof or the river is
   const wet = standAt(probe, dir(river.lat, river.lon));
   if (wet) assert.equal(world.isWater(wet.clone().addScaledVector(wet.clone().normalize(), 0.05)), false);
   // the top of Block 3 is a roof: standAt refuses it
-  const roof = world.anchors.npcs.xiaopang.normal.clone().lerp(dir(25, 0), 0.5).normalize();
+  const roof = world.anchors.npcs.ahao.normal.clone().lerp(dir(25, 0), 0.5).normalize();
   const onRoof = standAt(probe, roof);
   if (onRoof) assert.ok(onRoof.length() < world.sampleRadius(roof) + 0.45);
 });

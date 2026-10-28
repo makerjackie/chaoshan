@@ -181,39 +181,39 @@ const step = async (name: string, run: () => Promise<void>) => {
 
 try {
   await page.waitForFunction(() => JSON.parse(document.querySelector('#world')!.getAttribute('data-game-state') ?? '{}').phase === 'playing', null, { timeout: 40_000 });
-  await step('intro', async () => { await until(s => s.gang.includes('ayuan'), 'ayuan joins', 30000); });
-  await step('xiaopang', async () => {
-    await walk(spot('under_xiaopang', 1.8), 'under_xiaopang'); await press('喊'); await settle();
+  await step('intro', async () => { await until(s => s.gang.includes('ahong'), 'ahong joins', 30000); });
+  await step('ahao', async () => {
+    await walk(spot('under_ahao', 1.8), 'under_ahao'); await press('喊'); await settle();
     await walk(spot('pole', 1.2), 'pole'); await press('拿'); await settle();
-    await walk(spot('under_xiaopang', 1.8), 'under_xiaopang'); await press('敲'); await settle();
-    await until(s => s.gang.includes('xiaopang'), 'xiaopang joins');
+    await walk(spot('under_ahao', 1.8), 'under_ahao'); await press('敲'); await settle();
+    await until(s => s.gang.includes('ahao'), 'ahao joins');
   });
-  await step('daqiang', async () => {
-    await walk(npc('daqiang', 1.6), 'daqiang'); await press('大强'); await settle(4000);
+  await step('ayan', async () => {
+    await walk(npc('ayan', 1.6), 'ayan'); await press('大强'); await settle(4000);
     await until(s => s.minigame, 'cards start'); await playCards(); await settle();
-    await until(s => s.gang.includes('daqiang'), 'daqiang joins');
+    await until(s => s.gang.includes('ayan'), 'ayan joins');
   });
-  await step('xiaobo', async () => {
-    await walk(npc('xiaobo', 1.6), 'xiaobo'); await press('小博'); await settle();
+  await step('ahai', async () => {
+    await walk(npc('ahai', 1.6), 'ahai'); await press('小博'); await settle();
     await walk(spot('car', 1.2), 'car'); await press('四驱车'); await settle();
-    await walk(npc('xiaobo', 1.6), 'xiaobo'); await press('还给他'); await settle();
-    await until(s => s.gang.includes('xiaobo'), 'xiaobo joins');
+    await walk(npc('ahai', 1.6), 'ahai'); await press('还给他'); await settle();
+    await until(s => s.gang.includes('ahai'), 'ahai joins');
   });
-  await step('amin', async () => {
-    await walk(npc('amin', 1.6), 'amin'); await press('阿敏'); await settle();
+  await step('ajuan', async () => {
+    await walk(npc('ajuan', 1.6), 'ajuan'); await press('阿敏'); await settle();
     await walk(spot('rope', 1.2), 'rope'); await press('撑皮筋'); await until(s => s.minigame, 'band start'); await playBand(); await settle();
-    await until(s => s.gang.includes('amin'), 'amin joins');
+    await until(s => s.gang.includes('ajuan'), 'ajuan joins');
   });
-  await step('niuniu', async () => {
-    await walk(npc('niuniu', 1.6), 'niuniu'); await press('妞妞'); await settle();
+  await step('arui', async () => {
+    await walk(npc('arui', 1.6), 'arui'); await press('妞妞'); await settle();
     await walk(spot('stack', 1.3), 'stack'); await press('叠罗汉'); await settle(20000);
-    await until(s => s.gang.includes('niuniu'), 'niuniu joins');
+    await until(s => s.gang.includes('arui'), 'arui joins');
   });
   await step('photo', async () => {
     await walk(spot('tree', 1.6), 'tree'); await press('拍合影'); await settle(30000);
     await until(s => s.story === 'seek', 'seek starts', 40000);
   });
-  for (const id of ['niuniu', 'xiaopang', 'daqiang', 'xiaobo', 'amin'] as Exclude<FriendId, 'ayuan'>[]) {
+  for (const id of ['arui', 'ahao', 'ayan', 'ahai', 'ajuan'] as Exclude<FriendId, 'ahong'>[]) {
     await step(`seek-${id}`, async () => {
       await walk(reach(world.anchors.spots[HIDE_SPOT[id]].position, id, 2.0), `hide-${id}`, '找到你了'); await press('找到你了'); await settle();
       await until(s => s.found.includes(id), `found ${id}`);

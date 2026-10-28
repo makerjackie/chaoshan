@@ -69,74 +69,74 @@ test('createResidents builds the whole cast with sane state and talk distances',
 
 test('residents fall back to the placement anchors when the world authors none', () => {
   const residents = createResidents(stubWorld(false));
-  const xiaopang = find(residents, 'xiaopang');
-  const placement = NPC_PLACEMENTS.find(candidate => candidate.id === 'xiaopang')!;
+  const ahao = find(residents, 'ahao');
+  const placement = NPC_PLACEMENTS.find(candidate => candidate.id === 'ahao')!;
   const expected = dir(placement.lat, placement.lon).multiplyScalar(RADIUS);
-  assert.ok(xiaopang.position.distanceTo(expected) < 1e-6, `fallback position ${xiaopang.position.toArray()}`);
-  assert.equal(xiaopang.mode, 'home');
+  assert.ok(ahao.position.distanceTo(expected) < 1e-6, `fallback position ${ahao.position.toArray()}`);
+  assert.equal(ahao.mode, 'home');
 });
 
 test('vanish, appear, place and drive control presence and the render pose', () => {
   const residents = createResidents(stubWorld());
-  const xiaopang = find(residents, 'xiaopang');
+  const ahao = find(residents, 'ahao');
 
-  xiaopang.vanish();
-  assert.equal(xiaopang.present, false);
-  assert.equal(xiaopang.mode, 'away');
-  assert.equal(xiaopang.group.visible, false);
+  ahao.vanish();
+  assert.equal(ahao.present, false);
+  assert.equal(ahao.mode, 'away');
+  assert.equal(ahao.group.visible, false);
   run(residents, 0.5, { playerPosition: far });
-  assert.equal(xiaopang.group.visible, false, 'a vanished resident must stay hidden');
+  assert.equal(ahao.group.visible, false, 'a vanished resident must stay hidden');
 
-  xiaopang.appear(true);
-  assert.equal(xiaopang.present, true);
-  assert.equal(xiaopang.group.visible, true);
-  assert.equal(xiaopang.character.group.scale.x, 1);
+  ahao.appear(true);
+  assert.equal(ahao.present, true);
+  assert.equal(ahao.group.visible, true);
+  assert.equal(ahao.character.group.scale.x, 1);
 
   const anchor = anchorAt(18, 8);
-  xiaopang.place(anchor, 'hidden');
-  assert.equal(xiaopang.mode, 'hidden');
-  assert.equal(xiaopang.present, true);
-  assert.equal(xiaopang.group.visible, true);
-  assert.ok(xiaopang.position.distanceTo(anchor.position) < 1e-6);
-  assert.ok(xiaopang.normal.distanceTo(anchor.normal) < 1e-6);
-  assert.ok(Math.abs(xiaopang.forward.dot(anchor.normal)) < 1e-6);
+  ahao.place(anchor, 'hidden');
+  assert.equal(ahao.mode, 'hidden');
+  assert.equal(ahao.present, true);
+  assert.equal(ahao.group.visible, true);
+  assert.ok(ahao.position.distanceTo(anchor.position) < 1e-6);
+  assert.ok(ahao.normal.distanceTo(anchor.normal) < 1e-6);
+  assert.ok(Math.abs(ahao.forward.dot(anchor.normal)) < 1e-6);
 
   const driven = anchorAt(14, 12);
-  xiaopang.mode = 'follow';
-  xiaopang.drive(driven.position.clone(), driven.normal.clone(), driven.forward.clone(), 2);
-  assert.ok(xiaopang.position.distanceTo(driven.position) < 1e-9);
-  assert.ok(xiaopang.normal.distanceTo(driven.normal) < 1e-9);
+  ahao.mode = 'follow';
+  ahao.drive(driven.position.clone(), driven.normal.clone(), driven.forward.clone(), 2);
+  assert.ok(ahao.position.distanceTo(driven.position) < 1e-9);
+  assert.ok(ahao.normal.distanceTo(driven.normal) < 1e-9);
   run(residents, 0.2, { playerPosition: far });
-  assert.ok(xiaopang.position.distanceTo(driven.position) < 1e-9, 'drive() pose is not moved by idle ticking');
+  assert.ok(ahao.position.distanceTo(driven.position) < 1e-9, 'drive() pose is not moved by idle ticking');
 });
 
 test('appear(false) pops in from small to full size', () => {
   const residents = createResidents(stubWorld());
-  const xiaopang = find(residents, 'xiaopang');
-  xiaopang.vanish();
-  xiaopang.appear(false);
-  assert.ok(xiaopang.character.group.scale.x < 0.1, `starts small (${xiaopang.character.group.scale.x})`);
+  const ahao = find(residents, 'ahao');
+  ahao.vanish();
+  ahao.appear(false);
+  assert.ok(ahao.character.group.scale.x < 0.1, `starts small (${ahao.character.group.scale.x})`);
   run(residents, 0.35, { playerPosition: far });
-  const middle = xiaopang.character.group.scale.x;
+  const middle = ahao.character.group.scale.x;
   assert.ok(middle > 0.1, `grows through the middle (${middle})`);
   run(residents, 1.2, { playerPosition: far });
-  assert.equal(xiaopang.character.group.scale.x, 1);
+  assert.equal(ahao.character.group.scale.x, 1);
 });
 
 test('walkTo walks to the target, calls onArrive and returns to home mode', () => {
   const residents = createResidents(stubWorld());
-  const xiaobo = find(residents, 'xiaobo');
-  const placement = NPC_PLACEMENTS.find(candidate => candidate.id === 'xiaobo')!;
+  const ahai = find(residents, 'ahai');
+  const placement = NPC_PLACEMENTS.find(candidate => candidate.id === 'ahai')!;
   const target = anchorAt(placement.lat + 2, placement.lon + 2).position;
   let arrivals = 0;
-  xiaobo.walkTo(target, 2, () => { arrivals++; });
-  assert.equal(xiaobo.mode, 'walk');
-  assert.equal(xiaobo.present, true);
+  ahai.walkTo(target, 2, () => { arrivals++; });
+  assert.equal(ahai.mode, 'walk');
+  assert.equal(ahai.present, true);
   run(residents, 4, { playerPosition: far });
   assert.equal(arrivals, 1, 'onArrive was not called exactly once');
-  assert.equal(xiaobo.mode, 'home');
-  assert.ok(xiaobo.position.distanceTo(target) < 0.2, `ended ${xiaobo.position.distanceTo(target).toFixed(3)} from the target`);
-  assert.ok(Math.abs(xiaobo.position.length() - RADIUS) < 1e-4);
+  assert.equal(ahai.mode, 'home');
+  assert.ok(ahai.position.distanceTo(target) < 0.2, `ended ${ahai.position.distanceTo(target).toFixed(3)} from the target`);
+  assert.ok(Math.abs(ahai.position.length() - RADIUS) < 1e-4);
 });
 
 test('the news marker bobs while visible and freezes when hidden', () => {

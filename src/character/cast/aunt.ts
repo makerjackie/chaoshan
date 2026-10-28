@@ -47,7 +47,7 @@ const work: GestureFn = (g, a) => {
 };
 
 export const aunt: HumanoidSpec = {
-  id: 'aunt', build: 'adult', scale: 1.13,
+  id: 'gooseaunt', build: 'adult', scale: 1.13,
   skin: SKIN, skinShade: SKIN_DARK, shirt: RED, pants: PANTS, shoes: SHOE,
   outfit: {
     top: { kind: 'shirt', color: RED, sleeve: 'short', collar: 'shirt', stripes: { color: CHECK, every: 0.042, width: 0.011 }, buttons: CHECK },

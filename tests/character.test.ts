@@ -7,7 +7,7 @@ import type { CharacterPose, Gesture } from '../src/contracts.ts';
 import type { NpcId } from '../src/chapter/data.ts';
 
 const IDS: (NpcId | 'player')[] = [
-  'player', 'ayuan', 'xiaopang', 'daqiang', 'xiaobo', 'amin', 'niuniu',
+  'player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui',
   'mom', 'granny', 'nana', 'aunt', 'chessA', 'chessB', 'dog',
 ];
 const GESTURES: Gesture[] = [
@@ -15,7 +15,7 @@ const GESTURES: Gesture[] = [
   'shout', 'cry', 'hide', 'cover', 'carry', 'slap', 'hop', 'sleep',
 ];
 const STANCES = ['default', 'fold', 'hips', 'clasp', 'sill'] as const;
-const FINITE_IDS = IDS.filter(id => id !== 'amin');
+const FINITE_IDS = IDS.filter(id => id !== 'ajuan');
 
 type Character = ReturnType<typeof createCharacter>;
 
@@ -70,7 +70,7 @@ test('every cast member builds with feet on the ground, attachments and a small 
 
 test('heights follow the cast: kids around one metre, adults taller, dog knee-high', () => {
   const height = (id: NpcId | 'player') => createCharacter(id).height;
-  for (const id of ['player', 'ayuan', 'xiaopang', 'daqiang', 'xiaobo', 'amin', 'niuniu'] as const) {
+  for (const id of ['player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui'] as const) {
     assert.ok(height(id) > 0.78 && height(id) < 1.15, `${id}: ${height(id)}`);
     assert.ok(height(id) < height('mom'), `${id} should be shorter than an adult`);
   }
@@ -104,7 +104,7 @@ test('every gesture, stance, mood, walk, run and jump stays finite and grounded'
 });
 
 test('animation stays continuous while speed and gestures change', () => {
-  for (const id of ['player', 'ayuan', 'niuniu', 'dog'] as const) {
+  for (const id of ['player', 'ahong', 'arui', 'dog'] as const) {
     const character = createCharacter(id);
     const array = meshesOf(character)[0].geometry.attributes.position.array as Float32Array;
     let previous = array.slice();
@@ -124,7 +124,7 @@ test('animation stays continuous while speed and gestures change', () => {
   }
 });
 
-test('Amin cast geometry is finite', () => {
-  const { finite } = bounds(createCharacter('amin'));
-  assert.ok(finite, 'Amin geometry contains NaN vertices');
+test('Ajuan cast geometry is finite', () => {
+  const { finite } = bounds(createCharacter('ajuan'));
+  assert.ok(finite, 'Ajuan geometry contains NaN vertices');
 });

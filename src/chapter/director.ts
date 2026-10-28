@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { FRIENDS, FRIEND_COLORS, FRIEND_NEEDS, HIDE_SPOT, TOWNSFOLK, type FriendId, type NpcId, type SpotId } from './data';
+import { FOOD_FROM, FRIENDS, FRIEND_COLORS, FRIEND_NEEDS, PARADE, TOWNSFOLK, type FoodId, type FriendId, type NpcId, type SpotId } from './data';
 import { STORY_ZH, type StoryKey } from './script';
 
 const hasStoryKey = (key: string): key is StoryKey => key in STORY_ZH;
@@ -9,20 +9,22 @@ import type { StoryProgress } from './progress';
 import type { Gesture, Resident, SurfaceAnchor, World } from '../contracts';
 import type { Gang } from '../gang';
 import { setHolding } from '../residents';
-import { BandGame, CardsGame, CountGame, type Minigame } from '../play/minigames';
+import { BandGame, CardsGame, type Minigame } from '../play/minigames';
 import type { BubbleStyle } from '../ui/bubbles';
 import type { CallId, Voice } from '../audio';
 import { Soundscape } from './soundscape';
 
-/** The afternoon, start to finish. Owns story state (via StoryProgress), decides
- * what E does wherever you stand, and runs the scripted beats: friends coming
- * down, the mini-games, the group photo, hide and seek, the evening calls and
- * the walk home. Presentation goes through `StoryHost` (camera, UI, player). */
+/** The day of the parade, start to finish. Owns story state (via StoryProgress), decides
+ * what E does wherever you stand, and runs the scripted beats: calling the troupe out,
+ * the mini-games, face paint and the group photo, the yingge parade through five
+ * stations, the farewell at the harbor, the evening calls and the walk home.
+ * Presentation goes through `StoryHost` (camera, UI, player). */
 
-export type Carry = 'pole' | 'car' | 'shuttle' | 'popsicle' | null;
-export type Phase = 'intro' | 'gather' | 'photo' | 'seek' | 'den' | 'calls' | 'done';
+export type Carry = 'pole' | 'goose' | 'pompom' | 'food' | null;
+export type Phase = 'intro' | 'gather' | 'photo' | 'parade' | 'farewell' | 'calls' | 'done';
 export type Shot = 'photo' | 'tree' | 'stack' | 'rope' | 'den' | 'cards' | 'intro';
-export type SoundCue = 'tap' | 'slap' | 'flip' | 'boing' | 'beat' | 'miss' | 'tick' | 'pop' | 'join' | 'found' | 'giggle' | 'bark' | 'call' | 'chime' | 'buy' | 'paper' | 'train' | 'boom' | 'bell' | 'arcade';
+export type SoundCue = 'tap' | 'slap' | 'flip' | 'boing' | 'beat' | 'miss' | 'tick' | 'pop' | 'join' | 'found' | 'giggle' | 'bark' | 'call' | 'chime' | 'buy' | 'paper' | 'train' | 'boom' | 'bell' | 'arcade'
+  | 'drum' | 'clack' | 'honk' | 'firecracker' | 'firework';
 
 export interface StorySound {
   cue(cue: SoundCue, at?: Vector3): void;
@@ -51,8 +53,12 @@ export interface StoryHost {
   movePlayer(anchor: SurfaceAnchor): void;
   playerGesture(gesture: Gesture, seconds: number): void;
   setCarrying(item: Carry): void;
-  /** The day is over: night planet, essay card. */
+  /** The day is over: night planet, the letter card. */
   ending(): void;
+  /** Yingge costume and face paint on the troupe and the player (photo onward). */
+  costume?(on: boolean): void;
+  /** A taste of something went into the handbook. */
+  tasted?(food: FoodId): void;
   /** Two picture cards lying on the ground for the card game (null clears them). */
   cards(at: Vector3 | null): { flip(): void; shake(): void; reset(): void } | null;
 }
@@ -70,22 +76,22 @@ export interface Action {
 }
 
 const VOICE: Record<NpcId | 'player', Voice> = {
-  player: 'child', ayuan: 'child', xiaopang: 'child', daqiang: 'mid', xiaobo: 'child', amin: 'high', niuniu: 'high',
-  mom: 'high', granny: 'high', nana: 'high', aunt: 'mid', chessA: 'low', chessB: 'low', dog: 'cat',
-  repairman: 'low', gatekeeper: 'low', knitter: 'high',
-  barber: 'mid', customer: 'low', popcorn: 'low', melonSeller: 'mid', projectionist: 'mid', guard: 'low',
-  birdman: 'low', washer: 'high', marbleA: 'child', marbleB: 'child', farmer: 'low', peddler: 'low',
+  player: 'child', ahong: 'mid', ahao: 'child', ayan: 'child', ahai: 'child', ajuan: 'high', arui: 'high',
+  mom: 'high', granny: 'high', grandpa: 'low', nana: 'high', uncleA: 'low', uncleB: 'low', dog: 'cat',
+  caoguo: 'low', beefman: 'low', noodleman: 'mid', gooseaunt: 'high', tangcong: 'low', oyster: 'high', guoaunt: 'high',
+  oliveaunt: 'high', actor: 'mid', fanke: 'low', pijiao: 'low', teafarmer: 'mid', captain: 'low', douhua: 'mid',
 };
 
-/** Essay lines for townsfolk you stopped to talk to, in order of preference. */
+/** Letter lines for townsfolk you stopped to talk to, in order of preference. */
 const ESSAY_WANDER: [NpcId, StoryKey][] = [
-  ['popcorn', 'essay.popcorn'], ['projectionist', 'essay.cinema'], ['peddler', 'essay.peddler'], ['marbleA', 'essay.marbles'],
-  ['marbleB', 'essay.marbles'], ['melonSeller', 'essay.melon'], ['farmer', 'essay.farmer'], ['birdman', 'essay.bird'],
-  ['barber', 'essay.barber'], ['guard', 'essay.factory'],
+  ['caoguo', 'essay.caoguo'], ['actor', 'essay.actor'], ['fanke', 'essay.fanke'], ['captain', 'essay.captain'],
+  ['teafarmer', 'essay.teafarmer'], ['pijiao', 'essay.pijiao'], ['oliveaunt', 'essay.olive'], ['guoaunt', 'essay.guo'],
 ];
 
 /** Who calls each friend home, from where. */
-const CALL_ORDER: FriendId[] = ['xiaopang', 'niuniu', 'daqiang', 'xiaobo', 'amin', 'ayuan'];
+const CALL_ORDER: FriendId[] = ['ahao', 'arui', 'ayan', 'ahai', 'ajuan', 'ahong'];
+
+const FOODS_EATEN = (p: StoryProgress) => p.flagList.filter(flag => flag.startsWith('ate.')).length;
 
 export class StoryDirector {
   carrying: Carry = null;
@@ -96,13 +102,11 @@ export class StoryDirector {
   private pending: { at: number; run: () => void }[] = [];
   private clock = 0;
   private busy = false;
-  private seekClock = 0;
   private callIndex = 0;
   private callTimer = 0;
   private playerCalls = 0;
   private playerCallTimer = 0;
-  private giggleTimer = 4;
-  private ayuanGangLine = 0;
+  private ahongGangLine = 0;
   private banterSeen = new Set<string>();
   private banterClock = 0;
   private readonly soundscape: Soundscape;
@@ -129,21 +133,23 @@ export class StoryDirector {
     const p = this.progress;
     if (!p.has('intro')) return 'intro';
     if (p.recruited.length < FRIENDS.length) return 'gather';
-    if (!p.has('counted')) return 'photo';
-    if (p.found.length < 5) return 'seek';
-    if (!p.has('den')) return 'den';
+    if (!p.has('photo')) return 'photo';
+    if (this.stationsDone < PARADE.length) return 'parade';
+    if (!p.has('farewell')) return 'farewell';
     if (!p.has('home')) return 'calls';
     return 'done';
   }
   get busyNow(): boolean { return this.busy; }
+  /** Parade stations already played, in order. */
+  get stationsDone(): number { let n = 0; while (n < PARADE.length && this.progress.has(`station.${PARADE[n]}`)) n++; return n; }
   get recruited(): readonly FriendId[] { return this.progress.recruited; }
   get dayTarget(): number {
     switch (this.phase) {
       case 'intro': return 0.02;
-      case 'gather': return 0.04 + this.progress.recruited.length * 0.085;
-      case 'photo': return 0.56;
-      case 'seek': return 0.6 + this.progress.found.length * 0.035;
-      case 'den': return 0.8;
+      case 'gather': return 0.04 + this.progress.recruited.length * 0.08;
+      case 'photo': return 0.52;
+      case 'parade': return 0.58 + this.stationsDone * 0.05;
+      case 'farewell': return 0.84;
       case 'calls': return 0.9;
       case 'done': return 1;
     }
@@ -162,31 +168,31 @@ export class StoryDirector {
     const phase = this.phase;
     this.day = this.dayTarget;
     for (const id of ['nana', 'mom'] as NpcId[]) this.r(id).vanish();
-    setHolding(this.r('xiaobo'), this.progress.recruited.includes('xiaobo'));
-    setHolding(this.r('niuniu'), this.progress.recruited.includes('niuniu'));
-    if (this.progress.has('xiaopang.awake') || this.progress.recruited.includes('xiaopang')) this.world.event('xiaopang:awake', true);
-    if (this.progress.recruited.includes('niuniu')) this.world.event('shuttle:down', true);
-    if (this.progress.recruited.includes('xiaobo') || this.progress.has('car:found')) this.world.event('car:found', true);
+    setHolding(this.r('ahai'), this.progress.recruited.includes('ahai'));
+    setHolding(this.r('arui'), this.progress.recruited.includes('arui'));
+    if (this.progress.has('ahao.awake') || this.progress.recruited.includes('ahao')) this.world.event('ahao:awake', true);
+    if (this.progress.recruited.includes('arui')) this.world.event('pompom:down', true);
+    if (this.progress.recruited.includes('ahai') || this.progress.has('goose:found')) this.world.event('goose:found', true);
     const pose = this.host.playerPose();
     this.gang.reset(pose.position, pose.normal, pose.forward);
-    if (this.progress.has('car:found') && !this.progress.recruited.includes('xiaobo')) { this.carrying = 'car'; this.host.setCarrying('car'); }
+    if (this.progress.has('goose:found') && !this.progress.recruited.includes('ahai')) { this.carrying = 'goose'; this.host.setCarrying('goose'); }
+    if (this.progress.has('photo')) this.host.costume?.(true);
+    if (this.progress.has('photo')) {
+      this.world.event('parade:start', true);
+      for (let i = 0; i < this.stationsDone; i++) this.world.event(`station:${PARADE[i]}` as 'station:st_temple', true);
+    }
     if (phase === 'intro') { this.r('mom').place(this.world.anchors.npcs.mom, 'home'); this.r('mom').appear(true); return; }
     if (phase === 'gather' || phase === 'photo') {
       for (const id of this.progress.recruited) this.gang.add(id, this.r(id));
-    } else if (phase === 'seek') {
-      for (const id of FRIENDS) {
-        if (id === 'ayuan') this.r(id).place(this.spot('den'), 'hidden');
-        else if (this.progress.found.includes(id)) this.gang.add(id, this.r(id));
-        else this.r(id).place(this.spot(HIDE_SPOT[id]), 'hidden');
-      }
-      this.world.event('seek:start', true);
-    } else if (phase === 'den') {
-      for (const id of FRIENDS) if (id !== 'ayuan') this.gang.add(id, this.r(id));
-      this.r('ayuan').place(this.spot('den'), 'hidden');
+    } else if (phase === 'parade') {
+      for (const id of FRIENDS) this.gang.add(id, this.r(id));
+    } else if (phase === 'farewell') {
+      for (const id of FRIENDS) if (id !== 'ahong') this.gang.add(id, this.r(id));
+      this.r('ahong').place(this.spot('farewell'), 'home');
     } else if (phase === 'calls') {
       for (const id of FRIENDS) this.gang.add(id, this.r(id));
     } else {
-      for (const id of FRIENDS) { this.r(id).vanish(); if (id !== 'ayuan') this.world.setHomeLight(id, true); }
+      for (const id of FRIENDS) { this.r(id).vanish(); if (id !== 'ahong') this.world.setHomeLight(id, true); }
       this.world.setHomeLight('player', true);
     }
     this.host.sound.setGang(this.gang.size);
@@ -205,12 +211,12 @@ export class StoryDirector {
       title: storyText(key, values), detail: storyText(`${key}.detail` as StoryKey), target, targetName,
     });
     const phase = this.phase;
-    if (phase === 'intro') return make('obj.xiaopang');
+    if (phase === 'intro') return make('obj.ahao');
     if (phase === 'gather') {
-      if (this.carrying === 'pole') return make('obj.pole', this.spot('under_xiaopang').position, this.name('xiaopang'));
-      if (this.carrying === 'car') return make('obj.carBack', this.r('xiaobo').position, this.name('xiaobo'));
-      if (this.progress.has('xiaopang.hushed') && !this.progress.recruited.includes('xiaopang')) return make('obj.hushed', this.r('granny').position, this.name('granny'));
-      if (this.progress.has('xiaobo.asked') && !this.progress.recruited.includes('xiaobo')) return make('obj.car', this.spot('car').position, storyText('spot.car'));
+      if (this.carrying === 'pole') return make('obj.pole', this.spot('under_ahao').position, this.name('ahao'));
+      if (this.carrying === 'goose') return make('obj.gooseBack', this.r('ahai').position, this.name('ahai'));
+      if (this.progress.has('ahao.hushed') && !this.progress.recruited.includes('ahao')) return make('obj.hushed', this.r('noodleman').position, this.name('noodleman'));
+      if (this.progress.has('ahai.asked') && !this.progress.recruited.includes('ahai')) return make('obj.goose', this.spot('goose').position, storyText('spot.goose'));
       // nearest friend still at home that we can actually help now
       const waiting = FRIENDS.filter(id => !this.progress.recruited.includes(id));
       const ready = waiting.filter(id => this.gang.size >= FRIEND_NEEDS[id]);
@@ -219,12 +225,12 @@ export class StoryDirector {
       const next = pool[0];
       return { ...make('obj.gather', null, null, { count: this.progress.recruited.length }), target: next ? this.r(next).position : null, targetName: next ? this.name(next) : null };
     }
-    if (phase === 'photo') return make('obj.photo', this.spot('tree').position, storyText('spot.tree'));
-    if (phase === 'seek') {
-      const hint = this.seekClock > 50 ? FRIENDS.find(id => id !== 'ayuan' && !this.progress.found.includes(id)) : undefined;
-      return { ...make('obj.seek', hint ? this.r(hint).position : null, hint ? '？' : null, { count: this.progress.found.length }) };
+    if (phase === 'photo') return make('obj.photo', this.spot('photo').position, storyText('spot.photo'));
+    if (phase === 'parade') {
+      const next = PARADE[this.stationsDone];
+      return make('obj.parade', this.spot(next).position, storyText(`spot.${next}` as StoryKey), { count: this.stationsDone, total: PARADE.length });
     }
-    if (phase === 'den') return make('obj.den', this.spot('den').position, storyText('place.den'));
+    if (phase === 'farewell') return make('obj.farewell', this.spot('farewell').position, storyText('spot.farewell'));
     if (phase === 'calls') return this.playerCalls > 0 ? make('obj.home', this.spot('home_door').position, storyText('spot.home_door')) : make('obj.calls');
     return make('obj.done');
   }
@@ -232,7 +238,7 @@ export class StoryDirector {
   /** Notebook rows: every friend and whether they are out yet. */
   journal(): { id: string; district: string; title: string; color: string; status: 'locked' | 'available' | 'done' }[] {
     return FRIENDS.map(id => ({
-      id, district: storyText(`place.${({ ayuan: 'yard', xiaopang: 'block', daqiang: 'shop', xiaobo: 'river', amin: 'yard', niuniu: 'shop' } as const)[id]}` as StoryKey),
+      id, district: storyText(`place.${({ ahong: 'laocuo', ahao: 'qilou', ayan: 'qilou', ahai: 'harbor', ajuan: 'citang', arui: 'temple' } as const)[id]}` as StoryKey),
       title: this.name(id), color: FRIEND_COLORS[id],
       status: this.progress.recruited.includes(id) ? 'done' as const : this.gang.size < FRIEND_NEEDS[id] ? 'locked' as const : 'available' as const,
     }));
@@ -243,9 +249,9 @@ export class StoryDirector {
     const phase = this.phase;
     if (phase === 'gather') {
       if ((FRIENDS as readonly string[]).includes(id)) return !this.progress.recruited.includes(id as FriendId) && !this.gang.has(id as FriendId);
-      if (id === 'granny') return this.progress.has('xiaopang.hushed') && !this.progress.has('granny.hint') && !this.progress.recruited.includes('xiaopang');
+      if (id === 'noodleman') return this.progress.has('ahao.hushed') && !this.progress.has('noodle.hint') && !this.progress.recruited.includes('ahao');
     }
-    if (phase === 'den') return id === 'ayuan';
+    if (phase === 'farewell') return id === 'ahong';
     return false;
   }
 
@@ -265,59 +271,59 @@ export class StoryDirector {
 
     if (phase === 'gather') {
       const has = (id: FriendId) => this.progress.recruited.includes(id);
-      // xiaopang under his window
-      if (!has('xiaopang') && near(spot('under_xiaopang'), 1.8)) {
+      // ahao under his window
+      if (!has('ahao') && near(spot('under_ahao'), 1.8)) {
         out.push(this.carrying === 'pole'
-          ? { subject: storyText('spot.under_xiaopang'), action: storyText('prompt.knock'), position: spot('under_xiaopang'), radius: 1.8, run: () => this.knock() }
-          : { subject: this.name('xiaopang'), action: storyText('prompt.shout'), position: spot('under_xiaopang'), radius: 1.8, run: () => this.callXiaopang() });
+          ? { subject: storyText('spot.under_ahao'), action: storyText('prompt.knock'), position: spot('under_ahao'), radius: 1.8, run: () => this.knock() }
+          : { subject: this.name('ahao'), action: storyText('prompt.shout'), position: spot('under_ahao'), radius: 1.8, run: () => this.callAhao() });
       }
-      if (this.carrying === null && !has('xiaopang') && near(spot('pole'), 1.3)) {
+      if (this.carrying === null && !has('ahao') && near(spot('pole'), 1.3)) {
         out.push({ subject: storyText('spot.pole'), action: storyText('prompt.take'), position: spot('pole'), radius: 1.3, run: () => this.takePole() });
       } else if (this.carrying === 'pole' && near(spot('pole'), 1.3)) {
         out.push({ subject: storyText('spot.pole'), action: storyText('prompt.drop'), position: spot('pole'), radius: 1.3, run: () => this.dropPole() });
       }
-      if (!has('daqiang')) out.push({ subject: this.name('daqiang'), action: storyText(this.progress.has('daqiang.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('daqiang').position, radius: 2.2, run: () => this.callDaqiang() });
-      if (!has('xiaobo')) {
-        out.push(this.carrying === 'car'
-          ? { subject: this.name('xiaobo'), action: storyText('prompt.give'), position: this.r('xiaobo').position, radius: 2.2, run: () => this.giveCar() }
-          : { subject: this.name('xiaobo'), action: storyText(this.progress.has('xiaobo.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('xiaobo').position, radius: 2.2, run: () => this.callXiaobo() });
-        if (this.carrying === null && !this.progress.has('car:found') && near(spot('car'), 1.3)) out.push({ subject: storyText('spot.car'), action: storyText('prompt.pick'), position: spot('car'), radius: 1.3, run: () => this.pickCar() });
+      if (!has('ayan')) out.push({ subject: this.name('ayan'), action: storyText(this.progress.has('ayan.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('ayan').position, radius: 2.2, run: () => this.callAyan() });
+      if (!has('ahai')) {
+        out.push(this.carrying === 'goose'
+          ? { subject: this.name('ahai'), action: storyText('prompt.give'), position: this.r('ahai').position, radius: 2.2, run: () => this.giveGoose() }
+          : { subject: this.name('ahai'), action: storyText(this.progress.has('ahai.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('ahai').position, radius: 2.2, run: () => this.callAhai() });
+        if ((this.carrying === null || this.carrying === 'food') && this.progress.has('ahai.asked') && !this.progress.has('goose:found') && near(spot('goose'), 1.4)) out.push({ subject: storyText('spot.goose'), action: storyText('prompt.pick'), position: spot('goose'), radius: 1.4, run: () => this.pickGoose() });
       }
-      if (!has('amin')) {
-        out.push({ subject: this.name('amin'), action: storyText(this.progress.has('amin.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('amin').position, radius: 2.0, run: () => this.callAmin() });
-        const enough = this.gang.size >= FRIEND_NEEDS.amin;
-        if (this.progress.has('amin.asked')) out.push({ subject: storyText('spot.rope'), action: enough ? storyText('prompt.band') : storyText('prompt.needMore', { count: FRIEND_NEEDS.amin - this.gang.size }), position: spot('rope'), radius: 1.3, disabled: !enough, priority: enough ? 1.5 : 0, run: () => this.playBand() });
+      if (!has('ajuan')) {
+        out.push({ subject: this.name('ajuan'), action: storyText(this.progress.has('ajuan.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('ajuan').position, radius: 2.0, run: () => this.callAjuan() });
+        const enough = this.gang.size >= FRIEND_NEEDS.ajuan;
+        if (this.progress.has('ajuan.asked')) out.push({ subject: storyText('spot.drill'), action: enough ? storyText('prompt.band') : storyText('prompt.needMore', { count: FRIEND_NEEDS.ajuan - this.gang.size }), position: spot('drill'), radius: 1.3, disabled: !enough, priority: enough ? 1.5 : 0, run: () => this.playBand() });
       }
-      if (!has('niuniu')) {
-        out.push({ subject: this.name('niuniu'), action: storyText(this.progress.has('niuniu.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('niuniu').position, radius: 2.0, run: () => this.callNiuniu() });
-        const enough = this.gang.size >= FRIEND_NEEDS.niuniu;
-        if (this.progress.has('niuniu.asked')) out.push({ subject: storyText('spot.stack'), action: enough ? storyText('prompt.stack') : storyText('prompt.needMore', { count: FRIEND_NEEDS.niuniu - this.gang.size }), position: spot('stack'), radius: 1.4, disabled: !enough, priority: enough ? 1.5 : 0, run: () => this.stackUp() });
+      if (!has('arui')) {
+        out.push({ subject: this.name('arui'), action: storyText(this.progress.has('arui.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('arui').position, radius: 2.0, run: () => this.callArui() });
+        const enough = this.gang.size >= FRIEND_NEEDS.arui;
+        if (this.progress.has('arui.asked')) out.push({ subject: storyText('spot.stack'), action: enough ? storyText('prompt.stack') : storyText('prompt.needMore', { count: FRIEND_NEEDS.arui - this.gang.size }), position: spot('stack'), radius: 1.4, disabled: !enough, priority: enough ? 1.5 : 0, run: () => this.stackUp() });
       }
-      out.push(talk('granny', () => this.progress.has('xiaopang.hushed') && !has('xiaopang') ? (this.carrying === 'pole' ? 'granny.pole' : 'granny.hint') : 'granny.default', () => { if (this.progress.has('xiaopang.hushed')) this.progress.flag('granny.hint'); }));
+      out.push(talk('noodleman', () => this.progress.has('ahao.hushed') && !has('ahao') ? (this.carrying === 'pole' ? 'noodleman.pole' : 'noodleman.hint') : 'noodleman.default',
+        () => { if (this.progress.has('ahao.hushed') && !has('ahao')) this.progress.flag('noodle.hint'); else this.taste('noodleman'); }));
     }
-    if (phase === 'photo') out.push({ subject: storyText('spot.tree'), action: storyText('prompt.photo'), position: spot('tree'), radius: 2.0, run: () => this.groupPhoto() });
-    if (phase === 'seek') {
-      for (const id of FRIENDS) {
-        if (id === 'ayuan' || this.progress.found.includes(id)) continue;
-        out.push({ subject: '？', action: storyText('prompt.found'), position: this.r(id).position, radius: 1.5, run: () => this.found(id) });
-      }
-      out.push({ subject: this.name('ayuan'), action: storyText('prompt.found'), position: this.r('ayuan').position, radius: 1.6, run: () => this.say('ayuan', 'seek.ayuan.early') });
-      out.push(talk('granny', 'granny.seek'));
-      out.push(talk('chessA', 'chessA.seek'));
+    if (phase === 'photo') out.push({ subject: storyText('spot.photo'), action: storyText('prompt.photo'), position: spot('photo'), radius: 2.0, run: () => this.groupPhoto() });
+    if (phase === 'parade') {
+      const next = PARADE[this.stationsDone];
+      out.push({ subject: storyText(`spot.${next}` as StoryKey), action: storyText('prompt.yingge'), position: spot(next), radius: 2.4, priority: 2, run: () => this.paradeStation(next) });
     }
-    if (phase === 'den') out.push({ subject: this.name('ayuan'), action: storyText('prompt.found'), position: this.r('ayuan').position, radius: 1.8, run: () => this.den() });
+    if (phase === 'farewell') out.push({ subject: this.name('ahong'), action: storyText('prompt.talk'), position: this.r('ahong').position, radius: 2.0, priority: 2, run: () => this.farewell() });
+    if (phase !== 'calls' && phase !== 'done' && phase !== 'intro') {
+      out.push(talk('granny', () => this.day > 0.8 ? 'granny.evening' : 'granny.default', () => this.taste('granny')));
+      out.push({ subject: storyText('spot.tea'), action: storyText('prompt.tea'), position: spot('tea'), radius: 1.1, run: () => this.say('granny', 'granny.tea', () => this.taste('granny')) });
+      out.push(talk('grandpa', () => phase === 'gather' ? 'grandpa.gather' : 'grandpa.default', () => this.taste('grandpa')));
+    }
     if (phase === 'calls' && this.playerCalls > 0) out.push({ subject: storyText('spot.home_door'), action: storyText('prompt.home'), position: spot('home_door'), radius: 1.5, run: () => this.goHome() });
     if (phase !== 'calls' && phase !== 'done') {
-      out.push(talk('aunt', () => this.day > 0.8 ? 'aunt.evening' : 'aunt.default', () => this.buyPopsicle()));
-      out.push(talk('chessB', 'chessB.default'));
-      out.push(talk('repairman', 'repairman.default'));
-      out.push(talk('gatekeeper', phase === 'seek' && !this.progress.found.includes('amin') ? 'gatekeeper.seek' : 'gatekeeper.default'));
-      out.push(talk('knitter', 'knitter.default'));
-      if (phase !== 'seek') out.push(talk('chessA', 'chessA.default'));
-      out.push({ subject: storyText('spot.phone'), action: storyText('prompt.call'), position: spot('phone'), radius: 1.0, run: () => this.host.dialogue(() => storyText('spot.phone'), () => storyLines('phone.dial'), 'mid', () => {}) });
+      out.push(talk('uncleA', 'uncleA.default', () => this.progress.flag('met.uncleA')));
+      out.push(talk('uncleB', 'uncleB.default', () => { this.progress.flag('met.uncleB'); this.taste('uncleB'); }));
+      if (phase !== 'intro') out.push(talk('mom', 'mom.default', () => this.taste('mom')));
     }
-    if (phase === 'calls' || phase === 'done') { out.push(talk('granny', 'granny.evening')); out.push(talk('knitter', 'knitter.evening')); }
-    for (const id of TOWNSFOLK) out.push(talk(id, () => (this.day > 0.72 && hasStoryKey(`${id}.evening`) ? `${id}.evening` : `${id}.default`) as StoryKey, () => this.progress.flag(`met.${id}`)));
+    if (phase === 'calls' || phase === 'done') out.push(talk('granny', 'granny.evening'));
+    for (const id of TOWNSFOLK) {
+      if (id === 'noodleman' && phase === 'gather') continue;
+      out.push(talk(id, () => (this.day > 0.72 && hasStoryKey(`${id}.evening`) ? `${id}.evening` : `${id}.default`) as StoryKey, () => { this.progress.flag(`met.${id}`); this.taste(id); }));
+    }
     out.push({ subject: this.name('dog'), action: storyText('prompt.talk'), position: this.r('dog').position, radius: 1.3, run: () => { this.host.sound.cue('bark', this.r('dog').position); this.r('dog').perform('cheer', 1.5); this.host.bubble(() => storyText('dog.default'), this.head(this.r('dog')), 1.4, 'say'); } });
     return out.filter(action => action.position.distanceTo(playerPosition) < action.radius + 0.0001 && (!this.residentAction(action) || this.residentAction(action)!.present));
   }
@@ -331,6 +337,22 @@ export class StoryDirector {
   private say(id: NpcId, key: StoryKey, after?: () => void): void {
     const resident = this.r(id);
     this.host.dialogue(() => this.name(id), () => storyLines(key), VOICE[id], () => { this.progress.flag(`seen:${key}`); after?.(); this.onChange(); }, resident);
+  }
+
+  /** A taste of whatever this person sells or cooks (once per food), into the handbook. */
+  private taste(id: NpcId): void {
+    const food = FOOD_FROM[id];
+    if (!food || this.progress.has(`ate.${food}`) || this.day > 0.95) return;
+    this.progress.flag(`ate.${food}`);
+    if (this.carrying === null) {
+      this.carrying = 'food';
+      this.host.setCarrying('food');
+      this.after(6, () => { if (this.carrying === 'food') { this.carrying = null; this.host.setCarrying(null); } });
+    }
+    this.host.sound.cue('buy');
+    this.host.notice(() => storyText('notice.taste', { food: storyText(`food.${food}` as StoryKey) }), 3);
+    this.host.tasted?.(food);
+    this.onChange();
   }
 
   /** The player cups their hands and shouts (at someone, or at nobody in particular). */
@@ -347,13 +369,13 @@ export class StoryDirector {
 
   private playIntro(): void {
     this.busy = true;
-    const ayuan = this.r('ayuan'), mom = this.r('mom');
+    const ahong = this.r('ahong'), mom = this.r('mom');
     mom.place(this.world.anchors.npcs.mom, 'home'); mom.appear(true);
-    // open on Ayuan in the yard, calling up at your window
-    this.host.shot('intro', ayuan.position, this.spot('home_door').position.clone().sub(ayuan.position));
-    ayuan.perform('shout', 2.4);
-    this.host.sound.shout('child', ayuan.position);
-    this.host.bubble(() => storyText('intro.call'), this.head(ayuan), 3, 'shout', 'ayuan-intro');
+    // open on Ahong in the yard, calling up at your window
+    this.host.shot('intro', ahong.position, this.spot('home_door').position.clone().sub(ahong.position));
+    ahong.perform('shout', 2.4);
+    this.host.sound.shout('child', ahong.position);
+    this.host.bubble(() => storyText('intro.call'), this.head(ahong), 3, 'shout', 'ahong-intro');
     this.after(2.8, () => {
       mom.perform('talk', 2.5);
       this.host.sound.shout('high', mom.position);
@@ -362,9 +384,9 @@ export class StoryDirector {
     this.after(5.6, () => this.host.shot(null));
     this.after(6.0, () => {
       this.busy = false;
-      this.say('ayuan', 'ayuan.intro', () => {
+      this.say('ahong', 'ahong.intro', () => {
         this.progress.flag('intro');
-        this.recruit('ayuan');
+        this.recruit('ahong');
         this.after(4, () => mom.vanish());
       });
     });
@@ -383,30 +405,30 @@ export class StoryDirector {
     this.onChange();
     if (this.progress.recruited.length === FRIENDS.length) {
       this.after(2.2, () => {
-        this.host.bubble(() => storyText('photo.gather').split('|')[0], this.head(this.r('ayuan')), 3, 'shout', 'all-here');
+        this.host.bubble(() => storyText('photo.gather').split('|')[0], this.head(this.r('ahong')), 3, 'shout', 'all-here');
         this.host.sound.cue('chime');
       });
     }
   }
 
-  // --------------------------------------------------------------- xiaopang
+  // --------------------------------------------------------------- ahao
 
-  private callXiaopang(): void {
-    this.shoutAt(this.name('xiaopang'));
+  private callAhao(): void {
+    this.shoutAt(this.name('ahao'));
     const nana = this.r('nana');
     this.busy = true;
     this.after(1.3, () => {
       nana.appear(false); nana.place(this.world.anchors.npcs.nana, 'home');
       nana.perform('work', 3);
       this.host.sound.cue('pop', nana.position);
-      if (this.progress.has('xiaopang.hushed')) {
+      if (this.progress.has('ahao.hushed')) {
         this.host.bubble(() => storyText('nana.again'), this.head(nana), 2.6, 'call', 'nana');
         this.after(2.8, () => { nana.vanish(); this.busy = false; });
         return;
       }
       this.busy = false;
       this.say('nana', 'nana.hush', () => {
-        this.progress.flag('xiaopang.hushed');
+        this.progress.flag('ahao.hushed');
         this.after(0.5, () => nana.vanish());
       });
     });
@@ -432,110 +454,110 @@ export class StoryDirector {
   private knock(): void {
     this.busy = true;
     this.host.playerGesture('shout', 0.2);
-    const at = this.spot('under_xiaopang').position;
+    const at = this.spot('under_ahao').position;
     for (let i = 0; i < 3; i++) this.after(0.25 + i * 0.35, () => this.host.sound.cue('tap', at));
-    const xiaopang = this.r('xiaopang');
+    const ahao = this.r('ahao');
     this.after(1.6, () => {
-      this.world.event('xiaopang:awake', false);
-      this.progress.flag('xiaopang.awake');
-      xiaopang.perform('wave', 1.5);
+      this.world.event('ahao:awake', false);
+      this.progress.flag('ahao.awake');
+      ahao.perform('wave', 1.5);
       this.busy = false;
-      this.say('xiaopang', 'xiaopang.awake', () => {
+      this.say('ahao', 'ahao.awake', () => {
         this.dropPole();
-        xiaopang.vanish();
+        ahao.vanish();
         this.busy = true;
         this.after(2.4, () => {
           this.busy = false;
-          this.recruit('xiaopang', this.spot('block_door'));
-          this.host.bubble(() => storyText('xiaopang.join'), this.head(xiaopang), 3, 'say');
+          this.recruit('ahao', this.spot('under_ahao'));
+          this.host.bubble(() => storyText('ahao.join'), this.head(ahao), 3, 'say');
         });
       });
     });
   }
 
-  // ---------------------------------------------------------------- daqiang
+  // ---------------------------------------------------------------- ayan
 
-  private callDaqiang(): void {
-    const first = !this.progress.has('daqiang.asked');
-    if (first) this.shoutAt(this.name('daqiang'));
-    this.after(first ? 1.2 : 0, () => this.say('daqiang', first ? 'daqiang.challenge' : 'daqiang.again', () => {
-      this.progress.flag('daqiang.asked');
+  private callAyan(): void {
+    const first = !this.progress.has('ayan.asked');
+    if (first) this.shoutAt(this.name('ayan'));
+    this.after(first ? 1.2 : 0, () => this.say('ayan', first ? 'ayan.challenge' : 'ayan.again', () => {
+      this.progress.flag('ayan.asked');
       this.playCards();
     }));
   }
 
   private playCards(): void {
-    const daqiang = this.r('daqiang');
+    const ayan = this.r('ayan');
     const me = this.host.playerPose().position;
-    this.host.shot('cards', daqiang.position, me.clone().sub(daqiang.position));
-    const cards = this.host.cards(daqiang.position.clone().lerp(me, 0.5));
-    daqiang.perform('hide', 999);
+    this.host.shot('cards', ayan.position, me.clone().sub(ayan.position));
+    const cards = this.host.cards(ayan.position.clone().lerp(me, 0.5));
+    ayan.perform('hide', 999);
     const game = new CardsGame(this.host.minigameRoot, {
       slap: (_mine, flipped) => {
         this.host.playerGesture('slap', 0.7);
         this.host.sound.cue('slap');
         this.after(0.25, () => { if (flipped) { cards?.flip(); this.host.sound.cue('flip'); } else cards?.shake(); });
-        daqiang.perform(flipped ? 'shrug' : 'cheer', 1.0);
-        this.after(1.1, () => daqiang.perform('hide', 999));
+        ayan.perform(flipped ? 'shrug' : 'cheer', 1.0);
+        this.after(1.1, () => ayan.perform('hide', 999));
       },
-      say: text => this.host.bubble(() => text, this.head(daqiang), 2.2, 'say', 'daqiang-say'),
+      say: text => this.host.bubble(() => text, this.head(ayan), 2.2, 'say', 'ayan-say'),
       round: () => cards?.reset(),
       finish: score => {
         this.progress.score('cards', score.him === 0 ? 20 : 21);
         this.after(1.0, () => {
           this.host.cards(null);
-          daqiang.perform('none', 0.1);
+          ayan.perform('none', 0.1);
           this.host.minigame(null);
           this.host.shot(null);
-          this.say('daqiang', 'daqiang.win', () => this.recruit('daqiang'));
+          this.say('ayan', 'ayan.win', () => this.recruit('ayan'));
         });
       },
     });
     this.host.minigame(game);
   }
 
-  // ----------------------------------------------------------------- xiaobo
+  // ----------------------------------------------------------------- ahai
 
-  private callXiaobo(): void {
-    const first = !this.progress.has('xiaobo.asked');
-    if (first) this.shoutAt(this.name('xiaobo'));
-    this.after(first ? 1.2 : 0, () => this.say('xiaobo', first ? 'xiaobo.lost' : 'xiaobo.waiting', () => this.progress.flag('xiaobo.asked')));
+  private callAhai(): void {
+    const first = !this.progress.has('ahai.asked');
+    if (first) this.shoutAt(this.name('ahai'));
+    this.after(first ? 1.2 : 0, () => this.say('ahai', first ? 'ahai.lost' : 'ahai.waiting', () => this.progress.flag('ahai.asked')));
   }
 
-  private pickCar(): void {
-    this.carrying = 'car';
-    this.host.setCarrying('car');
-    this.progress.flag('car:found');
-    this.world.event('car:found', false);
-    this.host.sound.cue('pop');
-    this.host.notice(() => storyText('notice.car'), 3.5);
+  private pickGoose(): void {
+    this.carrying = 'goose';
+    this.host.setCarrying('goose');
+    this.progress.flag('goose:found');
+    this.world.event('goose:found', false);
+    this.host.sound.cue('honk');
+    this.host.notice(() => storyText('notice.goose'), 3.5);
     this.onChange();
   }
 
-  private giveCar(): void {
-    setHolding(this.r('xiaobo'), true);
-    this.say('xiaobo', 'xiaobo.thanks', () => {
+  private giveGoose(): void {
+    setHolding(this.r('ahai'), true);
+    this.say('ahai', 'ahai.thanks', () => {
       this.carrying = null;
       this.host.setCarrying(null);
-      this.recruit('xiaobo');
+      this.recruit('ahai');
     });
   }
 
-  // ------------------------------------------------------------------- amin
+  // ------------------------------------------------------------------- ajuan
 
-  private callAmin(): void {
-    const first = !this.progress.has('amin.asked');
-    if (first) this.shoutAt(this.name('amin'));
-    const key: StoryKey = this.gang.size >= FRIEND_NEEDS.amin ? 'amin.ready' : 'amin.need';
-    this.after(first ? 1.2 : 0, () => this.say('amin', key, () => this.progress.flag('amin.asked')));
+  private callAjuan(): void {
+    const first = !this.progress.has('ajuan.asked');
+    if (first) this.shoutAt(this.name('ajuan'));
+    const key: StoryKey = this.gang.size >= FRIEND_NEEDS.ajuan ? 'ajuan.ready' : 'ajuan.need';
+    this.after(first ? 1.2 : 0, () => this.say('ajuan', key, () => this.progress.flag('ajuan.asked')));
   }
 
-  /** Two friends hold the rubber band between the trees; you and Amin skip. */
+  /** Two friends hold the rubber band between the trees; you and Ajuan skip. */
   private playBand(): void {
     this.busy = true;
-    const amin = this.r('amin');
+    const ajuan = this.r('ajuan');
     const holders = this.gang.residents().slice(0, 2);
-    const rope = this.spot('rope');
+    const rope = this.spot('drill');
     const side = new Vector3().crossVectors(rope.normal, rope.forward).normalize();
     const center = rope.position.clone().addScaledVector(rope.forward, 1.5);
     const at = (s: number) => { const p = center.clone().addScaledVector(side, s); return p.normalize().multiplyScalar(this.world.sampleRadius(p)); };
@@ -546,34 +568,34 @@ export class StoryDirector {
         resident.place({ position: p, normal: p.clone().normalize(), forward: side.clone().multiplyScalar(i === 0 ? 1 : -1) }, 'pose');
         resident.perform('carry', 999);
       });
-      this.world.event('rope:1', true);
+      this.world.event('drill:up', true);
       const me = at(-0.3);
       this.host.movePlayer({ position: me, normal: me.clone().normalize(), forward: rope.forward.clone().negate() });
       const her = at(0.3);
-      amin.place({ position: her, normal: her.clone().normalize(), forward: rope.forward.clone().negate() }, 'pose');
+      ajuan.place({ position: her, normal: her.clone().normalize(), forward: rope.forward.clone().negate() }, 'pose');
       this.host.shot('rope', center.clone(), rope.forward.clone().negate());
     });
     this.after(0.9, () => {
       const game = new BandGame(this.host.minigameRoot, {
         tick: () => this.host.sound.cue('tick'),
         beat: hit => {
-          this.host.sound.cue(hit ? 'boing' : 'miss');
-          if (hit) { this.host.playerGesture('hop', 0.45); amin.perform('hop', 0.45); }
+          this.host.sound.cue(hit ? 'clack' : 'miss');
+          if (hit) { this.host.playerGesture('hop', 0.45); ajuan.perform('hop', 0.45); }
         },
         level: (level, passed) => {
           this.host.sound.cue(passed ? 'chime' : 'miss');
-          if (passed && level < 3) this.world.event(`rope:${level + 1}` as 'rope:2', false);
+          if (passed && level < 3) this.world.event(`drill:${level + 1}` as 'drill:2', false);
         },
         finish: level => {
           this.progress.score('band', level);
           this.after(0.8, () => {
             this.host.minigame(null);
             for (const resident of holders) resident.perform('none', 0.1);
-            this.world.event('rope:down', true);
+            this.world.event('drill:down', true);
             this.gang.active = true;
             this.host.shot(null);
             this.busy = false;
-            this.say('amin', 'amin.win', () => this.recruit('amin'));
+            this.say('ajuan', 'ajuan.win', () => this.recruit('ajuan'));
           });
         },
       });
@@ -581,13 +603,13 @@ export class StoryDirector {
     });
   }
 
-  // ----------------------------------------------------------------- niuniu
+  // ----------------------------------------------------------------- arui
 
-  private callNiuniu(): void {
-    const first = !this.progress.has('niuniu.asked');
-    if (first) this.shoutAt(this.name('niuniu'));
-    const key: StoryKey = first ? 'niuniu.cry' : this.gang.size >= FRIEND_NEEDS.niuniu ? 'niuniu.ready' : 'niuniu.need';
-    this.after(first ? 1.2 : 0, () => this.say('niuniu', key, () => this.progress.flag('niuniu.asked')));
+  private callArui(): void {
+    const first = !this.progress.has('arui.asked');
+    if (first) this.shoutAt(this.name('arui'));
+    const key: StoryKey = first ? 'arui.cry' : this.gang.size >= FRIEND_NEEDS.arui ? 'arui.ready' : 'arui.need';
+    this.after(first ? 1.2 : 0, () => this.say('arui', key, () => this.progress.flag('arui.asked')));
   }
 
   /** Two friends crouch, the third climbs onto their backs and knocks the shuttlecock down. */
@@ -610,42 +632,32 @@ export class StoryDirector {
     });
     this.after(1.2, () => this.host.bubble(() => storyText('stack.go'), this.head(top), 2, 'shout'));
     this.after(2.6, () => {
-      this.host.sound.cue('pop', this.spot('shuttle').position);
-      this.world.event('shuttle:down', false);
-      this.host.notice(() => storyText('notice.shuttle'), 3);
+      this.host.sound.cue('pop', this.spot('pompom').position);
+      this.world.event('pompom:down', false);
+      this.host.notice(() => storyText('notice.pompom'), 3);
     });
     this.after(3.8, () => {
       for (const resident of [a, b, top]) resident.perform('none', 0.1);
       this.gang.active = true;
       this.host.shot(null);
       this.busy = false;
-      setHolding(this.r('niuniu'), true);
-      this.say('niuniu', 'niuniu.thanks', () => this.recruit('niuniu'));
+      setHolding(this.r('arui'), true);
+      this.say('arui', 'arui.thanks', () => this.recruit('arui'));
     });
-  }
-
-  // -------------------------------------------------------------- shopping
-
-  private buyPopsicle(): void {
-    if (this.carrying !== null || this.day > 0.8) return;
-    this.carrying = 'popsicle';
-    this.host.setCarrying('popsicle');
-    this.host.sound.cue('buy');
-    this.host.notice(() => storyText('notice.popsicle'), 2.5);
-    this.after(40, () => { if (this.carrying === 'popsicle') { this.carrying = null; this.host.setCarrying(null); } });
   }
 
   // ------------------------------------------------------ group photo + count
 
   private groupPhoto(): void {
     this.busy = true;
-    const tree = this.spot('tree');
+    const tree = this.spot('photo');
     const side = new Vector3().crossVectors(tree.normal, tree.forward).normalize();
-    const order: FriendId[] = ['niuniu', 'xiaopang', 'ayuan', 'amin', 'daqiang', 'xiaobo'];
+    const order: FriendId[] = ['arui', 'ahao', 'ahong', 'ajuan', 'ayan', 'ahai'];
     const front = tree.forward.clone().negate();
     this.host.fade(0.6, () => {
       this.gang.active = false;
       if (this.carrying) { if (this.carrying === 'pole') this.world.event('pole:returned', true); this.carrying = null; this.host.setCarrying(null); }
+      this.host.costume?.(true);
       const center = tree.position.clone().addScaledVector(front, 0.7);
       const slots = [-1.5, -1.0, -0.5, 0.5, 1.0, 1.5];
       order.forEach((id, i) => {
@@ -655,9 +667,9 @@ export class StoryDirector {
       this.host.movePlayer({ position: center.clone(), normal: center.clone().normalize(), forward: front.clone() });
       this.host.shot('photo', center.clone().addScaledVector(tree.normal, 0.65), front.clone());
     });
-    this.after(1.0, () => this.say('ayuan', 'photo.gather', () => {
-      const ayuan = this.r('ayuan');
-      this.host.bubble(() => storyText('photo.cheese'), this.head(ayuan), 3.0, 'shout');
+    this.after(1.0, () => this.say('ahong', 'photo.gather', () => {
+      const ahong = this.r('ahong');
+      this.host.bubble(() => storyText('photo.cheese'), this.head(ahong), 3.0, 'shout');
       for (let i = 0; i < 3; i++) this.after(0.6 + i * 0.6, () => this.host.sound.cue('tick'));
       this.after(2.4, () => {
         for (const id of FRIENDS) this.r(id).perform('cheer', 1.6);
@@ -669,83 +681,102 @@ export class StoryDirector {
         this.host.capturePhoto(photo => { this.photo = photo; });
         this.progress.flag('photo');
       });
-      this.after(4.6, () => this.say('ayuan', 'photo.after', () => this.count()));
+      this.after(4.6, () => this.say('ahong', 'photo.after', () => this.startParade()));
     }));
   }
 
-  private count(): void {
-    const tree = this.spot('tree');
-    this.host.fade(0.5, () => {
-      // face the trunk, hands over the eyes
-      const at = tree.position.clone().addScaledVector(tree.forward, -0.15);
-      this.host.movePlayer({ position: at, normal: at.clone().normalize(), forward: tree.forward.clone() });
-      this.host.shot('tree', at.clone().addScaledVector(tree.normal, 0.8), tree.forward.clone());
+  private startParade(): void {
+    this.host.fade(0.6, () => {
+      for (const id of FRIENDS) this.r(id).perform('none', 0.1);
+      this.gang.active = true;
+      this.host.shot(null);
+      this.world.event('parade:start', false);
     });
-    this.after(0.7, () => {
-      this.host.playerGesture('cover', 30);
-      const game = new CountGame(this.host.minigameRoot, {
-        count: n => {
-          this.host.sound.cue('tick');
-          if (n === 3) this.hideEveryone();
-        },
-        finish: () => {
-          this.host.minigame(null);
-          this.host.playerGesture('none', 0.1);
-          this.host.sound.shout('child');
-          this.host.bubble(() => storyText('count.ready'), this.playerHead(), 2.2, 'shout');
-          this.after(1.8, () => {
-            for (const id of ['xiaopang', 'amin'] as FriendId[]) this.host.bubble(() => storyText('count.voices'), this.head(this.r(id)), 2, 'call');
-            this.host.sound.shout('high');
-          });
-          this.progress.flag('counted');
-          this.world.event('seek:start', false);
-          this.gang.active = true;
-          this.host.shot(null);
-          this.busy = false;
-          this.seekClock = 0;
-          this.onChange();
-        },
+    this.after(0.8, () => {
+      this.busy = false;
+      this.host.sound.cue('boom', this.spot('photo').position);
+      this.host.notice(() => storyText('notice.parade'), 4);
+      this.onChange();
+    });
+  }
+
+  // -------------------------------------------------------------- the parade
+
+  /** The troupe lines up in two files at a station and plays one yingge set. */
+  private paradeStation(id: SpotId): void {
+    this.busy = true;
+    const station = this.spot(id);
+    const side = new Vector3().crossVectors(station.normal, station.forward).normalize();
+    const crew = this.gang.residents();
+    const center = station.position.clone();
+    const ground = (p: Vector3) => p.normalize().multiplyScalar(this.world.sampleRadius(p));
+    this.host.fade(0.5, () => {
+      this.gang.active = false;
+      crew.forEach((resident, i) => {
+        const row = Math.floor(i / 2), file = i % 2 ? 1 : -1;
+        const p = ground(center.clone().addScaledVector(side, file * 0.75).addScaledVector(station.forward, 0.9 + row * 0.85));
+        resident.place({ position: p, normal: p.clone().normalize(), forward: station.forward.clone().negate() }, 'pose');
       });
+      const me = ground(center.clone().addScaledVector(station.forward, -0.1));
+      this.host.movePlayer({ position: me, normal: me.clone().normalize(), forward: station.forward.clone().negate() });
+      this.host.shot('rope', center.clone().addScaledVector(station.forward, 1.4), station.forward.clone().negate());
+    });
+    this.after(0.9, () => {
+      const game = new BandGame(this.host.minigameRoot, {
+        tick: () => this.host.sound.cue('drum'),
+        beat: hit => {
+          this.host.sound.cue(hit ? 'clack' : 'miss');
+          if (hit) {
+            this.host.playerGesture('slap', 0.3);
+            for (const resident of crew) resident.perform('slap', 0.3);
+          }
+        },
+        level: (_level, passed) => this.host.sound.cue(passed ? 'chime' : 'miss'),
+        finish: () => {
+          this.progress.flag(`station.${id}`);
+          this.world.event(`station:${id}` as 'station:st_temple', false);
+          this.host.sound.cue('boom', center);
+          this.after(0.4, () => this.host.sound.cue('firecracker', center));
+          this.host.bubble(() => storyText('parade.cheer'), this.head(crew[0] ?? this.r('ahong')), 3, 'shout', 'parade-cheer');
+          for (const resident of crew) resident.perform('cheer', 1.6);
+          this.after(1.6, () => {
+            this.host.minigame(null);
+            this.gang.active = true;
+            this.host.shot(null);
+            this.busy = false;
+            if (this.stationsDone >= PARADE.length) this.paradeDone();
+            else this.host.notice(() => storyText('notice.station', { count: this.stationsDone, total: PARADE.length }), 3);
+            this.onChange();
+          });
+        },
+      }, { levels: 1, keys: 'yingge', speed: 0.8 + this.stationsDone * 0.04 });
       this.host.minigame(game);
     });
   }
 
-  private hideEveryone(): void {
-    for (const id of FRIENDS) {
-      const resident = this.gang.leave(id) ?? this.r(id);
-      if (id === 'ayuan') resident.place(this.spot('den'), 'hidden');
-      else resident.place(this.spot(HIDE_SPOT[id]), 'hidden');
-    }
-    this.host.sound.setGang(0);
+  /** After the last station Ahong slips away to the harbor. */
+  private paradeDone(): void {
+    const ahong = this.r('ahong');
+    this.say('grandpa', 'grandpa.parade', () => {
+      this.gang.leave('ahong');
+      this.host.sound.setGang(this.gang.size);
+      this.host.fade(0.5, () => ahong.place(this.spot('farewell'), 'home'));
+      this.after(0.8, () => this.host.notice(() => storyText('notice.ahongGone'), 4));
+      this.onChange();
+    });
   }
 
-  // ----------------------------------------------------------- hide and seek
-
-  private found(id: FriendId): void {
-    const resident = this.r(id);
-    this.progress.find(id);
-    resident.mode = 'home';
-    resident.perform('cheer', 1.4);
-    this.host.sound.cue('found', resident.position);
-    this.host.bubble(() => storyText(`seek.found.${id}` as StoryKey), this.head(resident), 3, 'say');
-    this.host.notice(() => storyText('notice.found', { name: this.name(id), count: this.progress.found.length, total: 5 }), 3);
-    this.after(1.0, () => { this.gang.join(id, resident); this.host.sound.setGang(this.gang.size); });
-    if (this.progress.found.length === 5) this.progress.score('seekSeconds', Math.round(this.seekClock));
-    this.seekClock = 0;
-    this.onChange();
-  }
-
-  // ------------------------------------------------------------------ the den
-
-  private den(): void {
-    const ayuan = this.r('ayuan');
-    ayuan.mode = 'home';
-    ayuan.perform('none', 0.1);
-    this.say('ayuan', 'ayuan.den', () => {
-      this.progress.flag('den');
-      this.host.notice(() => storyText('notice.note'), 4);
-      this.host.sound.cue('paper');
-      this.gang.join('ayuan', ayuan);
+  private farewell(): void {
+    const ahong = this.r('ahong');
+    ahong.mode = 'home';
+    ahong.perform('none', 0.1);
+    this.host.shot('den', ahong.position, this.host.playerPose().position.clone().sub(ahong.position));
+    this.say('ahong', 'ahong.farewell', () => {
+      this.host.shot(null);
+      this.progress.flag('farewell');
+      this.host.notice(() => storyText('notice.sticks'), 4);
+      this.host.sound.cue('firework', ahong.position);
+      this.gang.join('ahong', ahong);
       this.host.sound.setGang(this.gang.size);
       this.callIndex = 0;
       this.callTimer = 6;
@@ -757,7 +788,7 @@ export class StoryDirector {
 
   private callHome(id: FriendId): void {
     const resident = this.r(id);
-    const door = this.world.anchors.paths[`home_${id}`]?.[0] ?? this.spot('block_door').position;
+    const door = this.world.anchors.paths[`home_${id}`]?.[0] ?? this.spot('home_door').position;
     this.host.sound.cue('call', door);
     this.host.bubble(() => storyText(`call.${id}` as StoryKey), () => door.clone().addScaledVector(door.clone().normalize(), 2.4), 4, 'call', `call-${id}`);
     this.after(1.6, () => {
@@ -768,7 +799,7 @@ export class StoryDirector {
       this.gang.leave(id);
       this.host.sound.setGang(this.gang.size);
       resident.walkTo(door, 2.8, () => resident.vanish());
-      this.after(4.5, () => { if (resident.present) resident.vanish(); if (id !== 'ayuan') this.world.setHomeLight(id, true); });
+      this.after(4.5, () => { if (resident.present) resident.vanish(); if (id !== 'ahong') this.world.setHomeLight(id, true); });
       this.onChange();
     });
   }
@@ -789,32 +820,29 @@ export class StoryDirector {
   private goHome(): void {
     this.busy = true;
     this.progress.flag('home');
+    this.progress.flag('ate.shaguozhou');
     this.r('mom').vanish();
     this.onChange();
     this.host.ending();
   }
 
-  /** Lines of the end-of-day essay, from what actually happened. */
+  /** Lines of the letter to Ahong, from what actually happened. */
   essay(): string[] {
     const p = this.progress;
-    const first = p.recruited[1] ?? 'xiaopang', last = p.recruited[p.recruited.length - 1] ?? 'niuniu';
+    const first = p.recruited[1] ?? 'ahao', last = p.recruited[p.recruited.length - 1] ?? 'arui';
     const lines: string[] = [storyText('essay.open'), storyText('essay.move')];
     lines.push(storyText('essay.order', { first: this.name(first), last: this.name(last) }));
-    const middle: string[] = [storyText('essay.xiaopang')];
-    middle.push(storyText(p.scores.cards === 20 ? 'essay.cards.20' : 'essay.cards.21'));
-    middle.push(storyText('essay.xiaobo'));
-    middle.push(storyText((p.scores.band ?? 2) >= 3 ? 'essay.band.3' : 'essay.band.2'));
-    middle.push(storyText('essay.niuniu'));
-    // keep the order the player did things in, roughly
-    const order = p.recruited.filter(id => id !== 'ayuan');
-    const byFriend: Partial<Record<FriendId, string>> = { xiaopang: middle[0], daqiang: middle[1], xiaobo: middle[2], amin: middle[3], niuniu: middle[4] };
+    const byFriend: Partial<Record<FriendId, string>> = {
+      ahao: storyText('essay.ahao'), ayan: storyText(p.scores.cards === 20 ? 'essay.cards.20' : 'essay.cards.21'), ahai: storyText('essay.ahai'),
+      ajuan: storyText((p.scores.band ?? 2) >= 3 ? 'essay.band.3' : 'essay.band.2'), arui: storyText('essay.arui'),
+    };
     const gap = getLanguage() === 'zh' ? '' : ' ';
-    lines.push(order.map(id => byFriend[id]).filter(Boolean).join(gap));
-    // up to two things you happened on while wandering
+    lines.push(p.recruited.filter(id => id !== 'ahong').map(id => byFriend[id]).filter(Boolean).join(gap));
+    const eaten = FOODS_EATEN(p);
+    lines.push(storyText(eaten >= 10 ? 'essay.food.many' : eaten >= 4 ? 'essay.food.some' : 'essay.food.few', { count: eaten }));
     const wandered = ESSAY_WANDER.filter(([id]) => p.has(`met.${id}`)).slice(0, 2).map(([, key]) => storyText(key));
     if (wandered.length) lines.push(wandered.join(gap));
-    if (p.scores.firstFound) lines.push(storyText('essay.seek', { first: this.name(p.scores.firstFound) }));
-    lines.push(storyText('essay.ayuan'), storyText('essay.close'));
+    lines.push(storyText('essay.parade'), storyText('essay.ahong'), storyText('essay.close'));
     return lines;
   }
 
@@ -859,61 +887,43 @@ export class StoryDirector {
       for (const item of due) item.run();
     }
     const phase = this.phase;
-    if (phase === 'seek') {
-      this.seekClock += dt;
-      this.giggleTimer -= dt;
-      if (this.giggleTimer <= 0 && !this.busy) {
-        this.giggleTimer = 5 + Math.random() * 4;
-        // the nearest hidden friend giggles; louder when you are close
-        let best: Resident | null = null, distance = Infinity;
-        for (const id of FRIENDS) {
-          if (id === 'ayuan' || this.progress.found.includes(id)) continue;
-          const d = this.r(id).position.distanceTo(playerPosition);
-          if (d < distance) { distance = d; best = this.r(id); }
-        }
-        if (best && distance < 9) {
-          this.host.sound.cue('giggle', best.position);
-          if (distance < 5) this.host.bubble(() => storyText('seek.giggle'), this.head(best!), 1.5, 'whisper');
-        }
-      }
-    }
     // street calls: the knife grinder, popcorn, melons, ice pops, the junk man, mothers at dusk
     this.soundscape.update(dt, playerPosition, this.day, this.busy);
     // first time the gang passes a place, someone has something to say about it
     this.banterClock -= dt;
-    if (this.banterClock <= 0 && !this.busy && this.gang.size > 0 && (phase === 'gather' || phase === 'photo' || phase === 'seek' || phase === 'den')) {
+    if (this.banterClock <= 0 && !this.busy && this.gang.size > 0 && (phase === 'gather' || phase === 'photo' || phase === 'parade' || phase === 'farewell')) {
       this.banterClock = 1.5;
+      const npc = this.world.anchors.npcs, spots = this.world.anchors.spots;
       const places: { key: string; at: Vector3; who: FriendId[] }[] = [
-        { key: 'school', at: this.world.anchors.npcs.gatekeeper.position, who: ['xiaobo', 'amin', 'ayuan'] },
-        { key: 'river', at: this.spot('car').position, who: ['xiaobo', 'niuniu', 'xiaopang'] },
-        { key: 'shop', at: this.world.anchors.spots.popsicle.position, who: ['xiaopang', 'niuniu', 'ayuan'] },
-        { key: 'boiler', at: this.spot('hide_daqiang').position, who: ['daqiang', 'xiaopang', 'ayuan'] },
-        { key: 'den', at: this.spot('den').position, who: ['ayuan', 'daqiang'] },
-        { key: 'rail', at: this.world.anchors.paths.train?.[0] ?? this.spot('den').position, who: ['daqiang', 'xiaobo', 'ayuan'] },
-        { key: 'factory', at: this.world.anchors.npcs.guard.position, who: ['daqiang', 'ayuan', 'xiaopang'] },
-        { key: 'cinema', at: this.world.anchors.npcs.projectionist.position, who: ['amin', 'niuniu', 'xiaopang'] },
-        { key: 'street', at: this.world.anchors.npcs.popcorn.position, who: ['niuniu', 'xiaopang', 'amin'] },
-        { key: 'hutong', at: this.world.anchors.npcs.birdman.position, who: ['xiaobo', 'amin', 'ayuan'] },
-        { key: 'fields', at: this.world.anchors.npcs.farmer.position, who: ['ayuan', 'daqiang', 'xiaobo'] },
+        { key: 'temple', at: npc.uncleA.position, who: ['arui', 'ajuan', 'ahong'] },
+        { key: 'river', at: spots.st_bridge.position, who: ['ahai', 'arui', 'ahao'] },
+        { key: 'qilou', at: npc.ayan.position, who: ['ahao', 'arui', 'ahong'] },
+        { key: 'pagoda', at: npc.oliveaunt.position, who: ['ayan', 'ahao', 'ahong'] },
+        { key: 'harbor', at: npc.captain.position, who: ['ahai', 'ayan'] },
+        { key: 'teahill', at: npc.teafarmer.position, who: ['ayan', 'ahong', 'ahao'] },
+        { key: 'fanke', at: npc.fanke.position, who: ['ajuan', 'arui', 'ahao'] },
+        { key: 'paifang', at: spots.st_paifang.position, who: ['arui', 'ahao', 'ajuan'] },
+        { key: 'village', at: npc.guoaunt.position, who: ['ahai', 'ajuan', 'ahong'] },
+        { key: 'fields', at: spots.goose.position, who: ['ahong', 'ayan', 'ahai'] },
       ];
       for (const place of places) {
-        if (this.banterSeen.has(place.key) || place.at.distanceTo(playerPosition) > (place.key === 'rail' ? 3.5 : 4.5)) continue;
+        if (this.banterSeen.has(place.key) || place.at.distanceTo(playerPosition) > 4.5) continue;
         const speaker = place.who.find(id => this.gang.has(id));
         if (!speaker) continue;
         this.banterSeen.add(place.key);
         const resident = this.r(speaker);
         this.host.bubble(() => storyText(`place.banter.${place.key}` as StoryKey), this.head(resident), 4.2, 'say', 'banter');
-        this.ayuanGangLine = Math.max(this.ayuanGangLine, 20);
+        this.ahongGangLine = Math.max(this.ahongGangLine, 20);
         break;
       }
     }
-    if (phase === 'gather' && this.gang.has('ayuan') && !this.busy) {
-      this.ayuanGangLine -= dt;
-      if (this.ayuanGangLine <= 0) {
-        this.ayuanGangLine = 55 + Math.random() * 30;
+    if (phase === 'gather' && this.gang.has('ahong') && !this.busy) {
+      this.ahongGangLine -= dt;
+      if (this.ahongGangLine <= 0) {
+        this.ahongGangLine = 55 + Math.random() * 30;
         if (this.clock > 30) {
-          const keys: StoryKey[] = ['ayuan.gang.2', 'ayuan.gang.3', 'xiaopang.gang', 'daqiang.gang', 'xiaobo.gang', 'niuniu.gang', 'amin.gang'];
-          const speakers: FriendId[] = ['ayuan', 'ayuan', 'xiaopang', 'daqiang', 'xiaobo', 'niuniu', 'amin'];
+          const keys: StoryKey[] = ['ahong.gang.2', 'ahong.gang.3', 'ahao.gang', 'ayan.gang', 'ahai.gang', 'arui.gang', 'ajuan.gang'];
+          const speakers: FriendId[] = ['ahong', 'ahong', 'ahao', 'ayan', 'ahai', 'arui', 'ajuan'];
           const options = keys.map((key, i) => ({ key, id: speakers[i] })).filter(o => this.gang.has(o.id));
           const pick = options[Math.floor(Math.random() * options.length)];
           if (pick) this.host.bubble(() => storyText(pick.key).split('|')[0], this.head(this.r(pick.id)), 4, 'say', 'gang-line');

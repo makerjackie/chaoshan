@@ -10,27 +10,27 @@ import { terrainHeight } from './terrain';
 import { utilityPole } from './props90';
 import { wire } from './strings';
 import { shade } from './kit';
-import { railDistance } from './rail';
 
-/** Dirt roads between the districts (lined with poplars and telegraph poles, as
- * every road out of a compound was), vegetable plots, and the wild fields. */
+/** Village roads between the districts (lined with banyans' cousins, longan and
+ * telegraph poles), vegetable plots, and the wild fields. */
 
 export interface RoadSpec { name: string; points: [number, number][]; width: number; poplars?: boolean; poles?: boolean }
 
 export const ROADS: RoadSpec[] = [
-  { name: 'yard-shop', width: 0.85, poles: true, points: [[2, 7], [2, 20], [3, 34], [4, 46]] },
-  { name: 'yard-school', width: 0.85, poles: true, points: [[2, -7], [3, -20], [6, -34], [9, -48]] },
-  { name: 'gate-bridge', width: 0.8, poplars: true, points: [[-17.5, 1.5], [-23, 2.2], [-29, 2.8], [-35, 3.4], [-37, 3.6]] },
-  { name: 'bridge-south', width: 0.7, points: [[-41.5, 3.6], [-47, 5], [-54, 10], [-60, 20]] },
-  { name: 'shop-boiler', width: 0.8, poplars: true, points: [[12, 60], [22, 72], [32, 86], [41, 98], [46, 106]] },
-  { name: 'block-back', width: 0.7, points: [[29, 0], [36, 12], [42, 35], [46, 62], [49, 88], [50, 104]] },
-  { name: 'boiler-den', width: 0.75, poplars: true, points: [[44, 120], [34, 132], [22, 142], [8, 150], [-6, 154], [-17, 156]] },
-  { name: 'school-den', width: 0.75, poplars: true, points: [[8, -74], [4, -96], [0, -120], [-6, -142], [-14, -162], [-20, 174], [-23, 162]] },
-  { name: 'river-path', width: 0.6, points: [[-33, 18], [-31, 30], [-30, 44], [-29, 56], [-28, 70]] },
-  { name: 'block-factory', width: 0.85, poles: true, points: [[29, -2], [38, -8], [48, -14], [56, -21], [60, -25]] },
-  { name: 'school-cinema', width: 0.7, poplars: true, points: [[13, -64], [22, -70], [30, -80], [34, -90], [36.5, -100.7]] },
-  { name: 'field-corn', width: 0.6, points: [[-60, 20], [-64, 0], [-66, -22], [-66, -36]] },
-  { name: 'field-kiln', width: 0.65, poplars: true, points: [[-60, 22], [-64, 50], [-65, 80], [-64, 108], [-62, 128]] },
+  { name: 'laocuo-qilou', width: 0.9, poles: true, points: [[2, 7], [2, 20], [3, 34], [4, 45]] },
+  { name: 'laocuo-temple', width: 0.9, poles: true, points: [[2, -7], [3, -20], [5, -34], [7, -48]] },
+  { name: 'laocuo-bridge', width: 0.85, poplars: true, points: [[-4, 2], [-12, 3], [-20, 4], [-28, 6], [-34, 7]] },
+  { name: 'bridge-south', width: 0.7, points: [[-46, 8], [-52, 10], [-58, 16], [-62, 22]] },
+  { name: 'qilou-paifang', width: 0.85, poplars: true, points: [[8, 70], [15, 74], [21, 77], [25, 78]] },
+  { name: 'paifang-pagoda', width: 0.8, poplars: true, points: [[32, 86], [38, 96], [44, 106], [47, 110]] },
+  { name: 'citang-back', width: 0.7, points: [[34, 4], [40, 16], [44, 34], [46, 60], [48, 88], [50, 104]] },
+  { name: 'pagoda-harbor', width: 0.75, poplars: true, points: [[44, 122], [34, 134], [22, 142], [8, 150], [-4, 154], [-15, 156]] },
+  { name: 'temple-village', width: 0.75, poplars: true, points: [[8, -72], [4, -96], [0, -120], [-2, -142], [-2, -160]] },
+  { name: 'village-harbor', width: 0.7, points: [[-4, -180], [-10, 172], [-16, 164], [-19, 160]] },
+  { name: 'citang-teahill', width: 0.85, poles: true, points: [[34, -3], [42, -10], [50, -18], [57, -25], [61, -29]] },
+  { name: 'temple-fanke', width: 0.75, poplars: true, points: [[14, -64], [22, -72], [30, -84], [35, -96], [37, -104]] },
+  { name: 'field-west', width: 0.6, points: [[-62, 22], [-66, 0], [-67, -22], [-66, -40]] },
+  { name: 'field-east', width: 0.65, poplars: true, points: [[-62, 24], [-64, 52], [-64, 80], [-60, 104], [-52, 120]] },
 ];
 
 /** Vegetable plots: ridged beds with stakes and a scarecrow-free simplicity. */
@@ -66,13 +66,13 @@ function vegetablePlot(ctx: Ctx, center: Vector3, bearing: number, rows: number,
 export function buildRoads(ctx: Ctx): void {
   const { ground, b } = ctx;
   const r = b.random;
-  // the knife grinder's round: out of the yard, past the shop and up the street
-  const round = [...ROADS[0].points, ...ROADS.find(road => road.name === 'shop-boiler')!.points.slice(0, 3)];
-  b.paths.peddler = sampleLine(smoothLine(round.map(([a, o]) => dir(a, o)), 6), 0.9).map(n => n.clone().multiplyScalar(terrainHeight(n)));
+  // the grass-jelly seller's round: out of the front yard, along the arcade street and up to the archways
+  const round = [...ROADS[0].points, [4, 58], [5, 66], ...ROADS.find(road => road.name === 'qilou-paifang')!.points] as [number, number][];
+  b.paths.caoguo = sampleLine(smoothLine(round.map(([a, o]) => dir(a, o)), 6), 0.9).map(n => n.clone().multiplyScalar(terrainHeight(n)));
   // street sounds along the roads: the junk collector walking the back road with his clapper,
   // bicycle bells now and then, frogs by the river and in the fields after dark
   const lift = (a: number, o: number, h: number) => { const n = dir(a, o); return n.multiplyScalar(terrainHeight(n) + h); };
-  const junk = sampleLine(smoothLine(ROADS.find(road => road.name === 'block-back')!.points.map(([a, o]) => dir(a, o)), 6), 1.2).map(n => n.clone().multiplyScalar(terrainHeight(n) + 1.4));
+  const junk = sampleLine(smoothLine(ROADS.find(road => road.name === 'citang-back')!.points.map(([a, o]) => dir(a, o)), 6), 1.2).map(n => n.clone().multiplyScalar(terrainHeight(n) + 1.4));
   b.emitter('cry', junk[0], { call: 'junk', reach: 16, every: [35, 70], to: 0.8, route: junk });
   for (const [a, o] of [[3, 30], [4, -24], [46, -15], [-27, 2.6], [30, 84], [2, -150]]) b.emitter('bikebell', lift(a, o, 1), { reach: 9, to: 0.8 });
   for (const [a, o] of [[-37, 12], [-36, -14], [-33, 38], [-62, 26], [-60, 60]]) b.emitter('frogs', lift(a, o, 0.2), { reach: 9, from: 0.7 });
@@ -86,8 +86,7 @@ export function buildRoads(ctx: Ctx): void {
       for (const sgn of road.poplars ? [-1, 1] : [1]) {
         const at = walk(n, side.clone().multiplyScalar(sgn), road.width / 2 + 0.55);
         if (terrainHeight(at) < SEA_RADIUS + 0.3) continue;
-        if (railDistance(at) < 1.1) continue;
-        if (!ground.isClear(at, 0.25)) continue;
+                if (!ground.isClear(at, 0.25)) continue;
         if (road.poplars) poplar(b.kit(b.placeAt(at, r() * 6)), r, { scale: 1.2 + r() * 0.25, leaf: r() > 0.5 ? C.poplarLeaf : C.leafMid });
         ground.clear(at, 0.4);
       }
@@ -98,7 +97,7 @@ export function buildRoads(ctx: Ctx): void {
         const n = line[i], next = line[i + 1];
         const side = new Vector3().crossVectors(n, next.clone().sub(n)).normalize();
         const at = walk(n, side, -(road.width / 2 + 0.6));
-        if (!ground.isClear(at, 0.2) || railDistance(at) < 1.1) continue;
+        if (!ground.isClear(at, 0.2)) continue;
         const k = b.kit(b.placeAt(at, 0));
         const h = utilityPole(k, 3.3, r() > 0.4);
         tops.push(k.p(0, h, 0));
@@ -143,7 +142,7 @@ function poplarRow(ctx: Ctx, start: Vector3, heading: Vector3, count: number): v
   const r = b.random;
   for (let i = 0; i < count; i++) {
     const at = walk(start, heading, i * 0.95 + (r() - 0.5) * 0.15);
-    if (terrainHeight(at) < SEA_RADIUS + 0.4 || railDistance(at) < 1.2 || !ground.isClear(at, 0.35)) continue;
+    if (terrainHeight(at) < SEA_RADIUS + 0.4 || !ground.isClear(at, 0.35)) continue;
     poplar(b.kit(b.placeAt(at, r() * 6)), r, { scale: 1.05 + r() * 0.2, leaf: r() > 0.5 ? C.poplarLeaf : C.leafMid });
     ground.clear(at, 0.45);
   }
@@ -168,7 +167,7 @@ export function buildWild(ctx: Ctx): void {
     const east = new Vector3().crossVectors(north, center).normalize();
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
       const at = walk(walk(center, north, (i - 1) * 1.15), east, (j - 1) * 1.15 + (i % 2) * 0.3);
-      if (terrainHeight(at) < SEA_RADIUS + 0.4 || railDistance(at) < 1.2 || !ctx.ground.isClear(at, 0.4)) continue;
+      if (terrainHeight(at) < SEA_RADIUS + 0.4 || !ctx.ground.isClear(at, 0.4)) continue;
       fruitTree(ctx.b.kit(ctx.b.placeAt(at, r() * 6)), r, fruit);
       ctx.ground.clear(at, 0.5);
     }

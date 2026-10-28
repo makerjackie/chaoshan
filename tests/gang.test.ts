@@ -69,7 +69,7 @@ test('followers fall in behind the player along the recorded trail, in order', (
   const gang = new Gang();
   const trail = walk(gang);
   const player = trail.points[trail.points.length - 1].clone();
-  const ids: FriendId[] = ['ayuan', 'xiaopang', 'daqiang'];
+  const ids: FriendId[] = ['ahong', 'ahao', 'ayan'];
   for (const id of ids) gang.join(id, fake(id));
   assert.deepEqual(gang.ids, ids);
   assert.equal(gang.size, 3);
@@ -94,22 +94,22 @@ test('followers fall in behind the player along the recorded trail, in order', (
 test('leave() keeps the remaining order and join() appends to the end', () => {
   const gang = new Gang();
   const trail = walk(gang);
-  const [ayuan, xiaopang, daqiang] = [fake('ayuan'), fake('xiaopang'), fake('daqiang')];
-  gang.join('ayuan', ayuan);
-  gang.join('xiaopang', xiaopang);
-  gang.join('daqiang', daqiang);
+  const [ahong, ahao, ayan] = [fake('ahong'), fake('ahao'), fake('ayan')];
+  gang.join('ahong', ahong);
+  gang.join('ahao', ahao);
+  gang.join('ayan', ayan);
   settle(gang);
 
-  assert.equal(gang.leave('xiaopang'), xiaopang);
-  assert.deepEqual(gang.ids, ['ayuan', 'daqiang']);
-  assert.equal(gang.has('xiaopang'), false);
-  assert.equal(gang.leave('xiaopang'), undefined);
+  assert.equal(gang.leave('ahao'), ahao);
+  assert.deepEqual(gang.ids, ['ahong', 'ayan']);
+  assert.equal(gang.has('ahao'), false);
+  assert.equal(gang.leave('ahao'), undefined);
 
-  gang.join('niuniu', fake('niuniu'));
-  assert.deepEqual(gang.ids, ['ayuan', 'daqiang', 'niuniu']);
+  gang.join('arui', fake('arui'));
+  assert.deepEqual(gang.ids, ['ahong', 'ayan', 'arui']);
   // Joining someone already in line is a no-op.
-  gang.join('ayuan', fake('ayuan'));
-  assert.deepEqual(gang.ids, ['ayuan', 'daqiang', 'niuniu']);
+  gang.join('ahong', fake('ahong'));
+  assert.deepEqual(gang.ids, ['ahong', 'ayan', 'arui']);
 
   settle(gang);
   gang.ids.forEach((id, index) => {

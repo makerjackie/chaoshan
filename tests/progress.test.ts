@@ -20,27 +20,27 @@ test('garbage saves are rejected', () => {
   }
   assert.equal(parse({}), null);
   assert.equal(parse({ version: 1, recruited: [], flags: [] }), null);
-  assert.equal(parse({ version: 2, recruited: 'ayuan', flags: [] }), null);
+  assert.equal(parse({ version: 2, recruited: 'ahong', flags: [] }), null);
   assert.equal(parse({ version: 2, recruited: [], flags: 'intro' }), null);
 });
 
 test('unknown friend ids are dropped instead of entering the save', () => {
   const parsed = parse({
     version: 2,
-    recruited: ['ayuan', 'nobody', 'xiaopang', 'ayuan', 7],
-    found: ['ghost', 'daqiang', 'daqiang'],
-    flags: ['intro', 3, 'seen:ayuan.intro'],
-    scores: { cards: 21, band: '3', seekSeconds: 42, firstFound: 'daqiang', lastFound: 'ghost' },
+    recruited: ['ahong', 'nobody', 'ahao', 'ahong', 7],
+    found: ['ghost', 'ayan', 'ayan'],
+    flags: ['intro', 3, 'seen:ahong.intro'],
+    scores: { cards: 21, band: '3', seekSeconds: 42, firstFound: 'ayan', lastFound: 'ghost' },
     nickname: '阿宝', fullname: '陈阿宝',
   });
   assert.ok(parsed);
-  assert.deepEqual(parsed.recruited, ['ayuan', 'xiaopang']);
-  assert.deepEqual(parsed.found, ['daqiang']);
-  assert.deepEqual(parsed.flags, ['intro', 'seen:ayuan.intro']);
+  assert.deepEqual(parsed.recruited, ['ahong', 'ahao']);
+  assert.deepEqual(parsed.found, ['ayan']);
+  assert.deepEqual(parsed.flags, ['intro', 'seen:ahong.intro']);
   assert.equal(parsed.scores.cards, 21);
   assert.equal(parsed.scores.band, undefined);
   assert.equal(parsed.scores.seekSeconds, 42);
-  assert.equal(parsed.scores.firstFound, 'daqiang');
+  assert.equal(parsed.scores.firstFound, 'ayan');
   assert.equal(parsed.scores.lastFound, undefined);
   assert.equal(parsed.nickname, '阿宝');
   assert.equal(parsed.fullname, '陈阿宝');
@@ -53,11 +53,11 @@ test('recruit, find, flag, score and names persist and parse back', () => {
   assert.equal(progress.hasProgress, false);
 
   progress.setNames('阿宝', '陈阿宝');
-  progress.recruit('ayuan');
-  progress.recruit('xiaopang');
-  progress.recruit('ayuan');
-  progress.find('daqiang');
-  progress.find('xiaobo');
+  progress.recruit('ahong');
+  progress.recruit('ahao');
+  progress.recruit('ahong');
+  progress.find('ayan');
+  progress.find('ahai');
   progress.flag('intro');
   progress.flag('intro');
   progress.score('cards', 21);
@@ -65,14 +65,14 @@ test('recruit, find, flag, score and names persist and parse back', () => {
   progress.score('seekSeconds', 42);
 
   const reloaded = new StoryProgress(storage);
-  assert.deepEqual([...reloaded.recruited], ['ayuan', 'xiaopang']);
-  assert.deepEqual([...reloaded.found], ['daqiang', 'xiaobo']);
+  assert.deepEqual([...reloaded.recruited], ['ahong', 'ahao']);
+  assert.deepEqual([...reloaded.found], ['ayan', 'ahai']);
   assert.equal(reloaded.has('intro'), true);
   assert.equal(reloaded.scores.cards, 21);
   assert.equal(reloaded.scores.band, 3);
   assert.equal(reloaded.scores.seekSeconds, 42);
-  assert.equal(reloaded.scores.firstFound, 'daqiang');
-  assert.equal(reloaded.scores.lastFound, 'xiaobo');
+  assert.equal(reloaded.scores.firstFound, 'ayan');
+  assert.equal(reloaded.scores.lastFound, 'ahai');
   assert.equal(reloaded.nickname, '阿宝');
   assert.equal(reloaded.fullname, '陈阿宝');
   assert.equal(reloaded.hasProgress, true);
@@ -86,8 +86,8 @@ test('restart clears the run but keeps the names the player typed', () => {
   const storage = new MemoryStorage();
   const progress = new StoryProgress(storage);
   progress.setNames('阿宝', '陈阿宝');
-  progress.recruit('ayuan');
-  progress.find('daqiang');
+  progress.recruit('ahong');
+  progress.find('ayan');
   progress.flag('intro');
   progress.score('cards', 20);
 

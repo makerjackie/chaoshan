@@ -1,7 +1,7 @@
 import { FRIENDS, type FriendId } from './data';
 import type { StorageLike } from '../journey';
 
-export const PROGRESS_SAVE_KEY = 'shujia:story:v2';
+export const PROGRESS_SAVE_KEY = 'chaoshan:story:v1';
 
 /** Everything the story needs to resume: who has come down (in order), who has been
  * found in hide and seek, one-shot beats already seen, mini-game results and the
@@ -63,6 +63,7 @@ export class StoryProgress {
   }
   get recruited(): readonly FriendId[] { return this.state.recruited; }
   get found(): readonly FriendId[] { return this.state.found; }
+  get flagList(): readonly string[] { return this.state.flags; }
   get scores(): Readonly<StorySave['scores']> { return this.state.scores; }
   get nickname(): string { return this.state.nickname; }
   get fullname(): string { return this.state.fullname; }

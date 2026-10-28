@@ -90,7 +90,7 @@ const repairmanWork: GestureFn = (g, a) => {
 };
 
 export const repairman: HumanoidSpec = {
-  id: 'repairman', build: 'adult', scale: 1.16,
+  id: 'captain', build: 'adult', scale: 1.16,
   skin: R_SKIN, skinShade: R_SKIN_DARK, shirt: R_JACKET, pants: R_PANTS, shoes: R_SHOE,
   outfit: {
     top: { kind: 'shirt', color: R_JACKET, sleeve: 'rolled', collar: 'shirt', buttons: R_JACKET_LIGHT, pocket: true, trim: R_JACKET_DARK, hem: -0.07 },
@@ -235,7 +235,7 @@ const gatekeeperSit: GestureFn = (g, a) => {
 };
 
 export const gatekeeper: HumanoidSpec = {
-  id: 'gatekeeper', build: 'adult', scale: 1.12,
+  id: 'pijiao', build: 'adult', scale: 1.12,
   skin: G_SKIN, skinShade: G_SKIN_DARK, shirt: G_SHIRT, pants: G_PANTS, shoes: G_SHOE,
   outfit: {
     top: { kind: 'shirt', color: G_SHIRT, sleeve: 'short', collar: 'shirt', buttons: '#e8e2d4', pocket: true, trim: G_SHIRT_SHADE, tucked: true },
@@ -359,7 +359,7 @@ const knitterWork: GestureFn = (g, a) => {
 };
 
 export const knitter: HumanoidSpec = {
-  id: 'knitter', build: 'adult', scale: 1.14,
+  id: 'guoaunt', build: 'adult', scale: 1.14,
   skin: K_SKIN, skinShade: K_SKIN_DARK, shirt: K_BLOUSE, pants: K_PANTS, shoes: K_SANDAL,
   outfit: {
     top: { kind: 'shirt', color: K_BLOUSE, sleeve: 'short', collar: 'shirt', buttons: K_BLOUSE_LIGHT, trim: K_BLOUSE_DARK },

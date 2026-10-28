@@ -18,12 +18,12 @@ import type { PaintHook } from './terrainMesh';
 
 export interface ZoneDef { id: string; lat: number; lon: number }
 export const ZONES: ZoneDef[] = [
-  { id: 'yard', lat: 4, lon: 0 }, { id: 'block', lat: 25, lon: 0 }, { id: 'shop', lat: 5, lon: 57 },
-  { id: 'school', lat: 10, lon: -64 }, { id: 'boiler', lat: 50, lon: 112 }, { id: 'den', lat: -24, lon: 156 },
-  { id: 'river-w', lat: -38, lon: -70 }, { id: 'river-m', lat: -40, lon: 5 }, { id: 'river-e', lat: -38, lon: 75 },
-  { id: 'factory', lat: 66, lon: -35 }, { id: 'cinema', lat: 40, lon: -112 }, { id: 'street', lat: 24, lon: 80 },
-  { id: 'hutong', lat: -2, lon: -174 }, { id: 'melon', lat: -62, lon: 22 }, { id: 'corn', lat: -66, lon: -45 },
-  { id: 'kiln', lat: -62, lon: 135 },
+  { id: 'laocuo', lat: 5, lon: 0 }, { id: 'citang', lat: 29, lon: 0 }, { id: 'qilou', lat: 4, lon: 58 },
+  { id: 'temple', lat: 8, lon: -60 }, { id: 'pagoda', lat: 50, lon: 115 }, { id: 'harbor', lat: -28, lon: 156 },
+  { id: 'river-w', lat: -38, lon: -70 }, { id: 'river-m', lat: -40, lon: 5 }, { id: 'river-e', lat: -40, lon: 85 },
+  { id: 'teahill', lat: 68, lon: -35 }, { id: 'fanke', lat: 40, lon: -112 }, { id: 'paifang', lat: 28, lon: 80 },
+  { id: 'village', lat: -1, lon: -172 }, { id: 'fields-a', lat: -62, lon: 22 }, { id: 'fields-b', lat: -66, lon: -45 },
+  { id: 'fields-c', lat: -64, lon: 115 },
   // the wild in between
   { id: 'wild-ne', lat: 40, lon: 45 }, { id: 'wild-n2', lat: 45, lon: 170 }, { id: 'wild-w', lat: 2, lon: -120 },
   { id: 'wild-e', lat: 5, lon: 115 }, { id: 'wild-sw', lat: -15, lon: -60 }, { id: 'wild-se', lat: -18, lon: 85 },

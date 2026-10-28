@@ -25,8 +25,9 @@ export interface WorldAnchors {
 
 /** Story events the world reacts to (props appear/disappear, windows light...). */
 export type WorldEvent =
-  | 'pole:taken' | 'pole:returned' | 'xiaopang:awake' | 'car:found' | 'shuttle:down'
-  | 'rope:up' | 'rope:down' | 'rope:1' | 'rope:2' | 'rope:3' | 'seek:start' | 'seek:end';
+  | 'pole:taken' | 'pole:returned' | 'ahao:awake' | 'goose:found' | 'pompom:down'
+  | 'drill:up' | 'drill:down' | 'drill:1' | 'drill:2' | 'drill:3'
+  | 'parade:start' | `station:${import('./chapter/data').SpotId}`;
 
 /** A sound that lives at a place. `kind`: 'tune' (with `tune`), 'cry' (a street call, with `call`),
  * or an ambient happening: 'pingpong' | 'frogs' | 'kitchen' | 'skipping' | 'bikebell' | 'crossing'. */
@@ -103,7 +104,7 @@ export interface CharacterPose {
   /** Friends: false hides their signature item (the lost toy car, the stuck shuttlecock). */
   holding?: boolean;
   /** Player only: what is held in both arms. */
-  carrying?: 'pole' | 'car' | 'shuttle' | 'popsicle' | null;
+  carrying?: 'pole' | 'goose' | 'pompom' | 'food' | null;
 }
 
 export interface Character {

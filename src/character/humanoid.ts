@@ -51,7 +51,7 @@ function proportions(spec: HumanoidSpec): BodyDims & { headUnit: number } {
   };
 }
 
-export type HumanoidId = 'player' | 'ayuan' | 'xiaopang' | 'daqiang' | 'xiaobo' | 'amin' | 'niuniu' | 'mom' | 'granny' | 'nana' | 'aunt' | 'chessA' | 'chessB' | 'repairman' | 'gatekeeper' | 'knitter' | import('../chapter/data').TownsfolkId;
+export type HumanoidId = 'player' | Exclude<import('../chapter/data').NpcId, 'dog'>;
 
 export interface Gait {
   /** Stride frequency multiplier (small legs scurry faster). */

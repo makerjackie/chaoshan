@@ -10,18 +10,18 @@ import { sphereTangent } from '../sphere';
 
 /** What you look at when you arrive in a district: its signature feature. */
 export const PLACE_FOCUS: Record<DistrictId, { kind: 'spot'; id: SpotId } | { kind: 'npc'; id: NpcId }> = {
-  yard: { kind: 'spot', id: 'tree' },
-  block: { kind: 'spot', id: 'home_door' },
-  shop: { kind: 'spot', id: 'popsicle' },
-  school: { kind: 'npc', id: 'gatekeeper' },
-  boiler: { kind: 'spot', id: 'hide_daqiang' },
-  river: { kind: 'npc', id: 'xiaobo' },
-  den: { kind: 'spot', id: 'den' },
-  factory: { kind: 'npc', id: 'guard' },
-  cinema: { kind: 'npc', id: 'projectionist' },
-  street: { kind: 'npc', id: 'popcorn' },
-  hutong: { kind: 'npc', id: 'birdman' },
-  fields: { kind: 'npc', id: 'farmer' },
+  laocuo: { kind: 'spot', id: 'home_door' },
+  citang: { kind: 'spot', id: 'photo' },
+  qilou: { kind: 'npc', id: 'ayan' },
+  temple: { kind: 'npc', id: 'uncleA' },
+  pagoda: { kind: 'npc', id: 'oliveaunt' },
+  hanjiang: { kind: 'spot', id: 'st_bridge' },
+  harbor: { kind: 'npc', id: 'captain' },
+  teahill: { kind: 'npc', id: 'teafarmer' },
+  fanke: { kind: 'npc', id: 'fanke' },
+  paifang: { kind: 'spot', id: 'st_paifang' },
+  village: { kind: 'npc', id: 'guoaunt' },
+  fields: { kind: 'spot', id: 'goose' },
 };
 
 export function focusAnchor(anchors: WorldAnchors, district: DistrictId): SurfaceAnchor {

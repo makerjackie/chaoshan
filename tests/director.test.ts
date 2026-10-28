@@ -102,47 +102,47 @@ async function harness(): Promise<Harness> {
   return { world, residents, gang, progress, host, director };
 }
 
-test('the intro plays after about six seconds and recruits Ayuan', async () => {
+test('the intro plays after about six seconds and recruits Ahong', async () => {
   const { director, progress, gang, host } = await harness();
   assert.equal(director.phase, 'intro');
   assert.deepEqual([...progress.recruited], []);
   director.begin();
   for (let t = 0; t < 7; t += 1 / 60) director.update(1 / 60, host.position);
   assert.ok(progress.has('intro'), 'intro flag was not set');
-  assert.deepEqual([...progress.recruited], ['ayuan']);
+  assert.deepEqual([...progress.recruited], ['ahong']);
   assert.equal(gang.size, 1);
-  assert.equal(gang.has('ayuan'), true);
+  assert.equal(gang.has('ahong'), true);
   assert.equal(director.phase, 'gather');
-  const intro = host.dialogues.find(entry => entry.name === storyText('name.ayuan') && entry.lines.length === storyLines('ayuan.intro').length);
-  assert.ok(intro, `Ayuan intro dialogue missing: ${host.dialogues.map(entry => entry.name).join(', ')}`);
+  const intro = host.dialogues.find(entry => entry.name === storyText('name.ahong') && entry.lines.length === storyLines('ahong.intro').length);
+  assert.ok(intro, `Ahong intro dialogue missing: ${host.dialogues.map(entry => entry.name).join(', ')}`);
   assert.ok(host.gangCounts.includes(1));
 });
 
-test('actions near Daqiang offer the shout prompt, and the day grows with recruits', async () => {
+test('actions near Ayan offer the shout prompt, and the day grows with recruits', async () => {
   const { world, director, progress } = await harness();
   progress.flag('intro');
   assert.equal(director.phase, 'gather');
-  const anchor = world.anchors.npcs.daqiang;
+  const anchor = world.anchors.npcs.ayan;
   const actions = director.actions(anchor.position);
   const shout = actions.find(action => action.action === storyText('prompt.shout'));
   assert.ok(shout, `no shout prompt: ${actions.map(action => `${action.subject}:${action.action}`).join(' | ')}`);
-  assert.equal(shout.subject, storyText('name.daqiang'));
+  assert.equal(shout.subject, storyText('name.ayan'));
   assert.equal(shout.disabled, undefined);
 
   const before = director.dayTarget;
-  progress.recruit('xiaopang');
+  progress.recruit('ahao');
   assert.ok(director.dayTarget > before, `dayTarget did not grow: ${before} -> ${director.dayTarget}`);
-  progress.recruit('daqiang');
+  progress.recruit('ayan');
   assert.ok(director.dayTarget > before + 0.08);
 });
 
 test('essay lines are non-empty strings', async () => {
   const { director, progress } = await harness();
   progress.flag('intro');
-  progress.recruit('ayuan');
-  progress.recruit('xiaopang');
-  progress.recruit('daqiang');
-  progress.find('xiaobo');
+  progress.recruit('ahong');
+  progress.recruit('ahao');
+  progress.recruit('ayan');
+  progress.find('ahai');
   progress.score('cards', 20);
   progress.score('band', 3);
   const essay = director.essay();
@@ -175,12 +175,12 @@ test('objective() works in every story phase', async () => {
   for (const id of FRIENDS) progress.recruit(id);
   check(); // photo (everyone is out, the count has not finished)
   progress.flag('counted');
-  progress.find('xiaopang');
-  progress.find('daqiang');
+  progress.find('ahao');
+  progress.find('ayan');
   check(); // seek
-  progress.find('xiaobo');
-  progress.find('amin');
-  progress.find('niuniu');
+  progress.find('ahai');
+  progress.find('ajuan');
+  progress.find('arui');
   check(); // den
   progress.flag('den');
   check(); // calls

@@ -6,7 +6,7 @@ export const LANGUAGE_OPTIONS: ReadonlyArray<{ code: Language; tag: string; labe
 export const isLanguage = (value: unknown): value is Language => LANGUAGES.some(language => language === value);
 export const languageTag = (language: Language): string => LANGUAGE_OPTIONS.find(option => option.code === language)!.tag;
 export type LocalizedText = string | (() => string);
-export const LANGUAGE_SAVE_KEY = 'shujia:language:v1';
+export const LANGUAGE_SAVE_KEY = 'chaoshan:language:v1';
 type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 export function initialLanguage(saved: string | null, browserLanguage?: string): Language {

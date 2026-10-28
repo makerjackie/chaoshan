@@ -12,7 +12,8 @@ import type { Voice } from './types';
  * - the afternoon track (a recording, docs/ASSETS.md): played through once, then a few minutes of
  *   just the yard, ducked under radios, loudspeakers and conversation */
 
-export type Cue = 'tap' | 'slap' | 'flip' | 'boing' | 'beat' | 'miss' | 'tick' | 'pop' | 'join' | 'found' | 'giggle' | 'bark' | 'call' | 'chime' | 'buy' | 'paper' | 'train' | 'boom' | 'bell' | 'arcade';
+export type Cue = 'tap' | 'slap' | 'flip' | 'boing' | 'beat' | 'miss' | 'tick' | 'pop' | 'join' | 'found' | 'giggle' | 'bark' | 'call' | 'chime' | 'buy' | 'paper' | 'train' | 'boom' | 'bell' | 'arcade'
+  | 'drum' | 'clack' | 'honk' | 'firecracker' | 'firework';
 
 interface Beds {
   /** The recorded cicada loop (CC0), when it has loaded. */
@@ -326,6 +327,35 @@ export class SummerAudio {
         break;
       case 'arcade': // cabinet bleeps through the doorway
         for (let i = 0; i < 4; i++) s.tone(g, bus, { start: t + i * 0.11, freq: [660, 880, 990, 1320][(i * 3 + Math.floor(t * 7)) % 4], type: 'square', attack: 0.002, decay: 0.08, gain: 0.06 * k, lowpass: 3000, pan });
+        break;
+      case 'drum': // the big yingge drum: a deep skin thump with a slap of the stick
+        s.tone(g, bus, { freq: 92, glide: { to: 58, time: 0.18 }, attack: 0.002, decay: 0.42, gain: 0.34, wet: 0.35 });
+        s.noise(g, bus, { color: 'brown', attack: 0.001, decay: 0.12, gain: 0.22, filter: { type: 'lowpass', freq: 260 } });
+        s.noise(g, bus, { color: 'white', attack: 0.001, decay: 0.02, gain: 0.05, filter: { type: 'bandpass', freq: 1800, q: 2 } });
+        break;
+      case 'clack': // two hardwood yingge sticks struck together, with a cymbal splash under it
+        s.tone(g, bus, { freq: 1350, attack: 0.001, decay: 0.06, gain: 0.12 });
+        s.tone(g, bus, { freq: 760, attack: 0.001, decay: 0.08, gain: 0.08 });
+        s.noise(g, bus, { color: 'white', attack: 0.001, decay: 0.03, gain: 0.12, filter: { type: 'bandpass', freq: 2600, q: 2.5 } });
+        s.noise(g, bus, { color: 'white', attack: 0.002, decay: 0.32, gain: 0.05, filter: { type: 'highpass', freq: 5200 }, wet: 0.3 });
+        break;
+      case 'honk': // a lion-head goose: a nasal two-tone honk
+        for (const d of [0, 0.3]) {
+          s.tone(g, bus, { start: t + d, freq: 480, glide: { to: 380, time: 0.16 }, type: 'sawtooth', attack: 0.01, decay: 0.2, gain: 0.07 * k, lowpass: 1700, vibrato: { cents: 60, rate: 26 }, pan });
+          s.tone(g, bus, { start: t + d, freq: 960, glide: { to: 760, time: 0.16 }, type: 'square', attack: 0.01, decay: 0.16, gain: 0.025 * k, lowpass: 2400, pan });
+        }
+        break;
+      case 'firecracker': // a string of firecrackers: dense uneven cracks, then smoke
+        for (let i = 0; i < 46; i++) {
+          const d = i * 0.045 + Math.random() * 0.03;
+          s.noise(g, g.ambient, { start: t + d, color: 'white', attack: 0.001, decay: 0.025 + Math.random() * 0.02, gain: (0.09 + Math.random() * 0.08) * k, filter: { type: 'bandpass', freq: 1500 + Math.random() * 2500, q: 0.7 }, pan, wet: 0.35 });
+          if (i % 5 === 0) s.noise(g, g.ambient, { start: t + d, color: 'brown', attack: 0.001, decay: 0.08, gain: 0.12 * k, filter: { type: 'lowpass', freq: 300 }, pan });
+        }
+        break;
+      case 'firework': // a rocket whistle, a burst and crackle
+        s.tone(g, g.ambient, { freq: 900, glide: { to: 2400, time: 1.1 }, attack: 0.05, hold: 0.9, decay: 0.15, gain: 0.025 * k, pan, wet: 0.4 });
+        s.noise(g, g.ambient, { start: t + 1.2, color: 'brown', attack: 0.001, decay: 0.9, gain: 0.4 * k, filter: { type: 'lowpass', freq: 420 }, pan, wet: 0.7 });
+        for (let i = 0; i < 18; i++) s.noise(g, g.ambient, { start: t + 1.4 + i * 0.07 + Math.random() * 0.05, color: 'white', attack: 0.001, decay: 0.02, gain: 0.04 * k, filter: { type: 'bandpass', freq: 3500, q: 2 }, pan, wet: 0.6 });
         break;
       case 'train':
         if (this.trainClock > 0) return;

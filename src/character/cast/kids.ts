@@ -230,7 +230,8 @@ export function playerSpec(look: WardrobeState = DEFAULT_WARDROBE): HumanoidSpec
     animate(F, a) {
       const carrying = a.input.carrying ?? null;
       for (const name of ['pole', 'car', 'shuttle', 'ice'] as const) {
-        const want = (name === 'ice' ? carrying === 'popsicle' : carrying === name) ? 1 : 0;
+        // TEMPORARY: the goose and the pompom borrow the summer props until their own land
+        const want = (name === 'ice' ? carrying === 'food' : name === 'car' ? carrying === 'goose' : name === 'shuttle' ? carrying === 'pompom' : carrying === name) ? 1 : 0;
         a.state[`${name}Scale`] = a.ease(name, want, 8);
       }
       a.state.poleTilt = a.spring('poleTilt', 0.05 * a.accel - 0.1 * a.walkW, 40, 5);
@@ -243,8 +244,8 @@ export function playerSpec(look: WardrobeState = DEFAULT_WARDROBE): HumanoidSpec
 export const player: HumanoidSpec = playerSpec();
 
 /** 阿远: buzz cut, navy-and-white sailor stripes, khaki shorts, white sneakers, slingshot. */
-export const ayuan: HumanoidSpec = {
-  id: 'ayuan', ...KID, scale: 1.02, headScale: 1.06,
+export const ahong: HumanoidSpec = {
+  id: 'ahong', ...KID, scale: 1.02, headScale: 1.06,
   skin: TAN, shirt: '#f4f2ea', pants: '#b9a272', shoes: '#f4f2ea',
   outfit: { top: TOPS.sailor, bottom: BOTTOMS.khakiShorts, shoes: { kind: 'sneaker', color: '#f4f2ea', accent: '#d9473f' }, socks: '#f6f4ec' },
   blush: '#e9927e', torso: { w: 0.98 },
@@ -258,8 +259,8 @@ export const ayuan: HumanoidSpec = {
 };
 
 /** 小胖: round, white vest, red shorts, flip-flops, a mung-bean popsicle. */
-export const xiaopang: HumanoidSpec = {
-  id: 'xiaopang', ...KID, scale: 0.98, headScale: 1.14,
+export const ahao: HumanoidSpec = {
+  id: 'ahao', ...KID, scale: 0.98, headScale: 1.14,
   skin: SKIN, shirt: '#f8f6f0', pants: '#d9473f', shoes: '#3c78c4',
   outfit: { top: TOPS.singlet, bottom: BOTTOMS.redShorts, shoes: SHOES.flipflops },
   blush: '#f2806f', torso: { w: 1.28, d: 1.22, belly: 0.06 }, arm: 1.22, leg: 1.2,
@@ -285,8 +286,8 @@ export const xiaopang: HumanoidSpec = {
 };
 
 /** 大强: tall and tanned, green polo, black trousers rolled up, flat top, a fat stack of cards. */
-export const daqiang: HumanoidSpec = {
-  id: 'daqiang', ...KID, scale: 1.08, headScale: 1.0, legLength: 1.05,
+export const ayan: HumanoidSpec = {
+  id: 'ayan', ...KID, scale: 1.08, headScale: 1.0, legLength: 1.05,
   skin: SKIN_DARK, shirt: '#3f6e4a', pants: '#2c2c34', shoes: '#f0ede4',
   outfit: { top: TOPS.greenPolo, bottom: BOTTOMS.rolledBlack, shoes: { kind: 'sneaker', color: '#f0ede4', accent: '#3c78c4' }, socks: '#f6f4ec' },
   blush: null, torso: { w: 1.04 },
@@ -305,8 +306,8 @@ export const daqiang: HumanoidSpec = {
 };
 
 /** 小博: big round glasses, checked shirt buttoned to the top, suspender shorts, high socks. */
-export const xiaobo: HumanoidSpec = {
-  id: 'xiaobo', ...KID, scale: 0.95, headScale: 1.12,
+export const ahai: HumanoidSpec = {
+  id: 'ahai', ...KID, scale: 0.95, headScale: 1.12,
   skin: SKIN, shirt: '#e9edf2', pants: '#7a5a3c', shoes: '#4a3a30',
   outfit: {
     top: { kind: 'shirt', color: '#e9edf2', sleeve: 'short', stripes: { color: '#8fa8d6', every: 0.04, width: 0.008 }, buttons: '#f6f8fb', tucked: true },
@@ -341,8 +342,8 @@ export const xiaobo: HumanoidSpec = {
 };
 
 /** 阿敏: two braids with red ties, pink floral dress, red sandals, rubber bands on the wrist. */
-export const amin: HumanoidSpec = {
-  id: 'amin', ...KID, scale: 0.98, headScale: 1.1,
+export const ajuan: HumanoidSpec = {
+  id: 'ajuan', ...KID, scale: 0.98, headScale: 1.1,
   skin: SKIN, shirt: '#f2a7b8', pants: SKIN, shoes: '#d9473f',
   outfit: { top: TOPS.floralDress, bottom: { kind: 'none', color: SKIN }, shoes: { kind: 'sandal', color: '#d9473f' } },
   blush: '#f58f8c', torso: { w: 0.94 },
@@ -361,8 +362,8 @@ export const amin: HumanoidSpec = {
 };
 
 /** 妞妞: the littlest, a sprout ponytail, yellow pinafore over a white blouse, red shoes, a shuttlecock. */
-export const niuniu: HumanoidSpec = {
-  id: 'niuniu', ...KID, scale: 0.84, headScale: 1.18, legLength: 0.94,
+export const arui: HumanoidSpec = {
+  id: 'arui', ...KID, scale: 0.84, headScale: 1.18, legLength: 0.94,
   skin: SKIN, shirt: '#f8f4ea', pants: SKIN, shoes: '#d9473f',
   outfit: {
     top: { kind: 'tee', color: '#f8f4ea', sleeve: 'short', trim: '#f2c13a', tucked: true },

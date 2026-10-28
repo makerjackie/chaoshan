@@ -175,7 +175,7 @@ export function wardrobeOutfit(state: WardrobeState): Outfit {
   return { top: TOPS[state.top], bottom: BOTTOMS[state.bottom], shoes, socks };
 }
 
-export const WARDROBE_SAVE_KEY = 'shujia:wardrobe:v1';
+export const WARDROBE_SAVE_KEY = 'chaoshan:wardrobe:v1';
 
 export function parseWardrobeSave(raw: string | null): WardrobeState | null {
   if (!raw) return null;

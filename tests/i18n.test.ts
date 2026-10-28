@@ -30,7 +30,7 @@ test('a saved choice wins; otherwise Chinese browsers get zh and everything else
 });
 
 test('language switches persist only a preference and notify once per real change', () => {
-  const values = new Map([['shujia:story:v2', '{"version":2,"recruited":["ayuan"],"flags":[]}']]);
+  const values = new Map([['shujia:story:v2', '{"version":2,"recruited":["ahong"],"flags":[]}']]);
   const storage = {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => { values.set(key, value); },
@@ -46,7 +46,7 @@ test('language switches persist only a preference and notify once per real chang
   preference.set('en');
   assert.deepEqual(calls, ['en']);
   assert.equal(values.get(LANGUAGE_SAVE_KEY), 'en');
-  assert.equal(values.get('shujia:story:v2'), '{"version":2,"recruited":["ayuan"],"flags":[]}');
+  assert.equal(values.get('shujia:story:v2'), '{"version":2,"recruited":["ahong"],"flags":[]}');
   assert.equal(new LanguagePreference(storage, 'zh-CN').current, 'en');
   unsubscribe();
   preference.set('zh');

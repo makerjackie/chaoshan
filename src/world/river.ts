@@ -13,7 +13,7 @@ import { sphereTangent } from '../sphere';
 import { scatterDisc } from './scatter';
 
 /** The shallow river through the southern fields: a stone slab bridge on the way
- * out of the compound gate, stepping stones, reeds along both banks (Xiaobo's toy
+ * out of the compound gate, stepping stones, reeds along both banks (Ahai's toy
  * car is stuck in them), willows, and a little fishing spot. */
 
 function willow(k: ReturnType<Ctx['b']['kit']>, r: () => number, s = 1): void {
@@ -90,7 +90,7 @@ export function buildRiver(ctx: Ctx): void {
     k.c.cyl(0.24, 0.5, 0, -0.32, 0, undefined, { seg: 7, rTop: 0.2 });
   }
 
-  // ---- xiaobo's spot and the toy car stuck in the reeds
+  // ---- ahai's spot and the toy car stuck in the reeds
   const carDir = dir(-35.6, 44);
   const carFrame = makeFrame(groundAt(carDir, 0), sphereTangent(carDir, dir(-30, 40).sub(carDir)));
   const root = frameRoot(ctx, carFrame);
@@ -102,12 +102,12 @@ export function buildRiver(ctx: Ctx): void {
   for (const [x, z] of [[-0.09, 0.1], [0.09, 0.1], [-0.09, -0.1], [0.09, -0.1]]) ck.s.cyl(0.04, 0.03, x, 0.04, z, C.coal, { rot: [0, 0, Math.PI / 2], seg: 8, jitter: 0 });
   ck.d.ball(0.05, 0, 0.18, 0, '#f0d48a', { glow: GLOW.hint, detail: 0, jitter: 0 });
   car.mount();
-  b.spots.car = { position: groundAt(carDir, 0), normal: carDir.clone(), forward: carFrame.forward.clone() };
+  b.spots.goose = { position: groundAt(carDir, 0), normal: carDir.clone(), forward: carFrame.forward.clone() };
   b.onEvent('car:found', () => { car.group.visible = false; });
   reeds(b.kit(b.placeAt(dir(-35.3, 43.4), 0.3)), r, 9);
   reeds(b.kit(b.placeAt(dir(-35.9, 44.8), 1.2)), r, 9);
 
-  // xiaobo on the bank; a fishing stool with a rod for atmosphere
+  // ahai on the bank; a fishing stool with a rod for atmosphere
   const fish = b.kit(b.placeAt(dir(-36.2, -18), 0.2));
   fish.s.box(0.26, 0.2, 0.22, 0, 0.1, 0, '#3e5f8a', { jitter: 0 });
   fish.s.rod(0.1, 0.3, 0, 0.2, 1.4, -1.5, 0.012, '#d8b56a', { seg: 4 });

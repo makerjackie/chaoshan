@@ -1,0 +1,1100 @@
+dsh: all_proxy names a SOCKS proxy, which is not supported; connecting directly for that scheme — set an http:// or https:// proxy URL instead
+dsh: reasoning:
+We need to do web research, write ./sounds.md. No skill specifically? The "research" skill might apply: "Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo." That matches. But the user says only write sounds.md. Let me load the research skill maybe. However, the catalog says load all applicable skills. The research skill is likely appropriate. Let's call it.
+
+We need extensive web search. Key challenge: finding real specific links with timecodes, durations, licenses. We need to be honest where unverifiable. Need to search Bilibili, YouTube, Freesound, Wikimedia Commons, archive.org, Douyin.
+
+Let's load research skill first.
+dsh: reasoning:
+The task is research-heavy. Could delegate to background subagent. But the skill says spin up a background agent. However, we are the agent; we can use subagent. Yet the task requires lots of careful link verification, maybe better to do ourselves with web_search. The context window is large. We can do both: launch a subagent for Freesound/Wikimedia while we handle Bilibili/YouTube. But subagent results may be unreliable/hallucinated. We need verify URLs ourselves via web_fetch.
+
+Let's think about strategy. We need produce `sounds.md` in current dir (docs/research). The user says "只写这个文件" — only write this file. So no other files. Fine.
+
+We need 9 sound categories, each 3-6 candidates. That's 27-54 candidates, plus Freesound/Wikimedia special section, plus summary. This is a big document. Need real URLs.
+
+Let's start with web searches. DeepSeek's web_search returns summaries and source URLs; maybe enough. We need specific pages. Let's probe several queries at once.
+
+Categories:
+1. 潮汕街头叫卖 草粿 卖鱼丸 豆花 麦芽糖 叮叮糖 收破烂 卖粿 卖橄榄
+2. 英歌舞 现场 锣鼓 普宁 潮阳
+3. 潮州大锣鼓 弦诗乐 潮州筝 二弦 椰胡 潮剧
+4. 营老爷 游神 鞭炮
+5. 工夫茶 烧水 冲茶
+6. 打牛肉丸 铁棒 牛肉火锅
+7. 汕头 海边 海浪 渔港 汽笛 轮渡
+8. 潮汕话 日常对话 阿嬷
+9. 潮汕童谣 天顶一粒星 月娘月光光 拍手掌 歌词
+
+Search queries in Chinese and English. Let's begin with a batch of 4.
+dsh: reasoning:
+There is a sounds.log existing. Could contain research from previous session. Read it. Also maybe culture.log relevant.
+dsh: reasoning:
+Those are logs of previous sessions, not useful. We must write sounds.md only. Need research.
+
+Let's search. I'll use web_search with multiple queries.
+dsh: reasoning:
+Search gives some. Need better. Let's open Bilibili search via web_fetch? Bilibili search pages may need JS, but web_fetch may get HTML. Could use search URLs with `api.bilibili.com/x/web-interface/search/type` maybe blocked. Let's test direct fetch of search result page.
+
+Also the "snm0516.aisee.tv" mirror URL has BV1Mc411t7fE. Need canonical bilibili link. Let's investigate.
+
+First, use Bilibili's public search API:
+https://api.bilibili.com/x/web-interface/wbi/search/type?search_type=video&keyword=草粿叫卖
+May require wbi signature. Older endpoint: https://api.bilibili.com/x/web-interface/search/type?search_type=video&keyword=... maybe works. Let's curl.
+dsh: reasoning:
+Bilibili blocks. Maybe use search engine queries with site:bilibili.com. web_search can do that. Let's query multiple specific phrases. Also YouTube via search.
+
+We need to be efficient but thorough. Let's run batches of searches.
+dsh: reasoning:
+We need actual video pages and verify content. Can fetch Bilibili video pages, get title, duration, description. Let's test on BV1Mc411t7fE.
+dsh: reasoning:
+No title? Check head.
+dsh: reasoning:
+Gzip without decompression? curl doesn't auto decompress unless --compressed. Do that.
+dsh: reasoning:
+Great, can fetch pages. So workflow: search via web_search (Bing-like) with site:bilibili, then fetch candidate pages to verify title, description, duration. Could also use Bilibili's "related" recommendations to discover more, but search works.
+
+Let's extract metadata from page. Use python or grep around `"title":"..."`. Need desc. Let's inspect relevant JSON.
+dsh: reasoning:
+Regex hit ads. Search for `"aid":` near `"title"`. Let's inspect script with `__INITIAL_STATE__`.
+dsh: reasoning:
+Parse JSON up to `};` maybe. Use regex `__INITIAL_STATE__=(\{.*?\});` with DOTALL. Then inspect keys.
+dsh: reasoning:
+Excellent. We can fetch each Bilibili candidate and extract title/duration/desc, verify existence. This is solid.
+
+Need find Bilibili videos for each category. Search results from web_search could give. Let's query more systematically. Maybe Bilibili search through a search engine (Bing). Queries like `site:bilibili.com/video 草粿`. We need multiple variants.
+
+We need to be careful not to invent timestamps. We can describe likely sound location, but should mark as approximate ("约 0:xx–1:xx，需试听确认") rather than precise false claim. The user asks "第几秒有我们要的声音". We can provide approximate ranges based on descriptions, and note that timestamps need spot-check. But should try to be accurate. Can we access audio/subtitles to determine? We could download audio from Bilibili with yt-dlp and listen? We can't listen, but could use ASR? No. We can inspect video pages/description and comments maybe. But the sound itself can't be heard. Could use audio event detection? Overkill.
+
+Maybe better to choose videos specifically about the sound so the whole video is relevant, and say "全片/开头即". For street calls, specific videos dedicated to 叫卖. For Yingge, whole video is drums. For tea, whole video is brewing. Timestamps can be broad.
+
+We can also download audio and use ffmpeg loudness/silence to identify segments, but that doesn't tell what sound. Could use a speech model? No. We'll be honest: timestamps are "estimated from video content/description; verify by ear".
+
+Need 3-6 per category, 9 categories. 30+ Bilibili/YouTube candidates. We need enough URL research. Let's allocate:
+1. 6 candidates: 草粿 (2-3), 鱼丸, 豆花, 叮叮糖, 收破烂, 卖橄榄 maybe.
+2. 5: 普宁英歌, 潮阳英歌, 英歌慢板, 锣鼓点, 少儿英歌.
+3. 5: 潮州大锣鼓, 弦诗乐, 潮州筝, 椰胡/二弦, 潮剧老唱段.
+4. 4: 营老爷/游神, 鞭炮, 锣鼓, 人声.
+5. 4: 工夫茶冲泡, 烧水, 倒茶, 茶杯.
+6. 4: 打牛肉丸 (2), 牛肉火锅 (2).
+7. 5: 汕头海浪, 渔港, 轮渡, 汽笛.
+8. 4: 潮汕话日常, 阿嬷, 妈妈喊吃饭.
+9. 6: 天顶一粒星, 月娘月光光, 拍手掌, 童谣合集, 老人念唱, 小孩.
+
+Plus Freesound/Wikimedia 10-20 items. Need actual pages/URLs. Freesound search pages? User says "不是搜索页" for video/audio pages. For Freesound, individual sound pages. Wikimedia Commons file pages. We can query Freesound API? Without key maybe website search HTML is accessible. Let's test.
+
+Also archive.org advanced search API and item pages. Search metadata and audio files. Need license info (CC0/CC BY). archive.org items may have licenses.
+
+Let's check network access: Freesound, Wikimedia API.
+
+Plan:
+1. Gather Bilibili candidates via search.
+2. Verify via page fetch. Build helper script to fetch metadata for a list of BVs.
+3. YouTube: use search via web_search and maybe YouTube oEmbed for title (no duration). Could fetch page and parse length. But search engines.
+4. Freesound: use API? There's a public search endpoint requiring token. Maybe web page HTML includes results. Test.
+5. Wikimedia Commons API search for audio files. Use `https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=...&srnamespace=6&format=json`. Then get imageinfo extmetadata for license and duration. This is great and reliable.
+6. archive.org advancedsearch for "Chaozhou", "Teochew", "Yingge", "潮州", "汕头".
+
+Let's start with Wikimedia and Freesound in parallel with Bilibili searches.
+
+First, Bilibili search queries. web_search limit 4 queries per call. Let's do many.
+dsh: reasoning:
+Only 3, mostly pronunciation. Search Teochew, Shantou, Yingge, 潮州, 汕头, 英歌. Use API. Also Commons categories: Category:Audio files of Teochew, Category:Chaozhou. Let's query search multiple.
+dsh: reasoning:
+I filtered extensions but nothing? Teochew has 5495 hits but no audio? Because search includes all namespaces? Namespace 6 = File. It returned images. Maybe audio titles end .wav but not in top 30. Let's print all top titles for Teochew.
+dsh: reasoning:
+429 rate limit. Need slow down. Also Commons has very little Chaoshan audio likely. We can query Lingua Libre? But that's word pronunciations, not useful. The user specifically asks "专门检索 Freesound.org 和 Wikimedia Commons 上和 Chaozhou / Teochew / Shantou / Chaoshan / Yingge 相关的开放授权音频，列出来." We can report that Commons has almost none except pronunciation, and list what exists. Need verify.
+
+Freesound search. Try `https://freesound.org/search/?q=teochew` with curl.
+dsh: reasoning:
+Maybe Cloudflare or no results server-rendered. Inspect.
+dsh: reasoning:
+Search results loaded client-side via API. There is a public API endpoint: `https://freesound.org/apiv2/search/text/?query=teochew&token=...` needs token. But maybe the site's internal endpoint `/api/v1/search`? Let's inspect JS or network. Search for `api` in page.
+dsh: reasoning:
+Could use Freesound API with a public token embedded in frontend JS? Let's fetch search JS and grep for endpoint.
+dsh: reasoning:
+Network flaky. Could use web_search for Freesound pages. Search `site:freesound.org teochew`, `site:freesound.org chaozhou`, etc. Freesound may have field recordings tagged "chinese street" but not Teochew. Let's query.
+
+Also for general sounds: street hawker calls in Chinese, temple firecrackers, wok, tea pouring,海浪, ferry. Freesound likely has generic ones. But the user wants "Chaozhou/Teochew/Shantou/Chaoshan/Yingge related". We can list actual ones if any, otherwise state none found.
+
+Let's use web_search.
+dsh: reasoning:
+No results. Try tag pages for "china", "street vendor", "firecrackers". But specific Chaoshan likely none. We can use Freesound's search via Google cache? Maybe use API with token from public samples. Let's search "freesound api token" no.
+
+Alternative: Freesound search pages can be fetched through `https://freesound.org/search/?q=...&f=...`; results are embedded in a JSON script maybe not. Let's inspect the HTML for `sound` data. `grep -i "sound"` maybe.
+dsh: reasoning:
+Maybe the search is server-rendered only for no-JS? 30KB is too small. It may show "0 results" or login wall. Let's search for "result".
+dsh: reasoning:
+Maybe results section is at bottom omitted? `grep "sound_filename"`. Let's just use web_search and targeted URLs. Maybe we can rely on Freesound's sitemap? Hmm.
+
+Try `https://freesound.org/apiv2/search/text/?query=teochew` without token, see error.
+dsh: reasoning:
+Could register? No. Maybe there is a public demo token in Freesound docs? The docs API uses token examples maybe invalid. We could create an account? Not appropriate. Could query via `https://freesound.org/search/?q=teochew&format=json` maybe. Let's check if search has an AJAX endpoint. Search bundle blocked; retry.
+dsh: reasoning:
+No API. Perhaps server does render results but our query has zero results so page is empty. Let's test common query "rain" and see size.
+dsh: reasoning:
+Aha, results render but sound URLs maybe JS-generated. Search for `/people/` or `sound_id`.
+dsh: reasoning:
+Great. So Freesound search pages render results. Our "teochew" query had likely 0 results, hence small. We can parse search result pages for specific queries. Individual sound page includes title, duration, license. Let's write a helper to query Freesound and extract first N results. Then search terms: teochew, chaozhou, shantou, chaoshan, yingge, "chinese street", "street vendor", "firecracker", "temple", "gongfu tea", "tea pour", "waves", "ferry", "harbor", "butcher", "meat hammer". But the specific section asks Chaoshan-related; we may need to conclude none. We can still list generic open-license candidates that match the sound type, clearly labeled not Chaoshan-specific.
+
+Let's write Python parser using requests? urllib. Need handle cookies? Freesound result pages accessible. Extract `data-sound-id`, `data-mp3`, title text, etc. Inspect structure around a result.
+dsh: reasoning:
+Excellent. We can parse data attributes. License on search card? Maybe later. Individual page has license. Let's fetch one and parse.
+dsh: reasoning:
+Great.
+
+Let's build a script that queries Freesound search for a list and prints candidates: id, title, user, duration, license maybe search page has license. Check card for license icon/title. Search `data-license`.
+dsh: reasoning:
+We can filter search by license in URL `f=license:"Creative Commons 0"` and parse. Great. Individual page for license.
+
+Let's query Freesound terms. Use script, wait between to avoid 429. Search each, output first 10.
+dsh: reasoning:
+While that runs, Bilibili searches. Let's do multiple web searches.
+dsh: reasoning:
+Search engine doesn't prioritize "叫卖". Let's query explicit phrases e.g. "草粿～" "草粿 吆喝".
+dsh: reasoning:
+Interesting "shantou street.wav" id 210148! Let's inspect. "chaozhou" matched Polish "wyroby metalowe" (metal products) maybe username Chaozhou? Check.
+
+Fetch individual pages 210148, 210152.
+dsh: reasoning:
+Need username, not x. Parse search result href. Get sound URL by querying search page and extracting hrefs. Let's write helper for a query: output title, href, duration, license filter. Search page card contains link `/people/user/sounds/id/`. Use that.
+
+Do that for key terms, and fetch individual.
+dsh: reasoning:
+Now fetch metadata/licenses for key Freesound candidates: 210148 (shantou street), 210152 (wyroby metalowe — likely not Chaozhou but Polish metalworks; maybe username? Check description), plus generic ones.
+dsh: reasoning:
+Need description actual, parse `og:description` or page text. Not critical but useful. Fetch `https://freesound.org/people/pcfstnk/sounds/210148/` and inspect around "Description".
+dsh: reasoning:
+Search for `id="sound-description"` or "description".
+dsh: reasoning:
+Great! Freesound "shantou street" is actual Shantou street noise with beggar cart mantra. CC0. Useful for street ambience, not a call. "wyroby metalowe" is Polish metal products—why matched chaozhou? Maybe username location? Check description.
+dsh: reasoning:
+Oops wrong username for others. But 210152 is "forging metalware ... Chaozhou" CC0! Excellent, useful for 打牛肉丸? It's metal hammering, could be reference. Let's get correct URLs and descriptions.
+
+Also perhaps pcfstnk has a set of Chaoshan field recordings. Browse user's sounds. This is gold. Fetch `/people/pcfstnk/` and list sound titles.
+dsh: reasoning:
+Only two Chaoshan-related, but valuable. Check 210151 "gardlowe" (throat singing? Polish "gardłowe") maybe street call? 210149 "sekegind" unknown. 210150 "gulang yu" Xiamen. Let's check descriptions.
+dsh: reasoning:
+Excellent. 210152 67s of forging metalware in Chaozhou — perfect raw material for 打牛肉丸 hammer rhythm (not actual beef ball but metal hammer). CC0.
+
+Could search Freesound tags "china", "chinese", "street" and fetch many, looking for Chaoshan. Use search query with `china street` etc. Let's query.
+dsh: reasoning:
+Good. But for specific section we can state no Teochew/Chaoshan hits beyond two pcfstnk. Freesound's search seems to match descriptions; only 2.
+
+Now Wikimedia Commons. Rate limit. We can use one API call with multiple search terms via `generator=search`? Or `srsearch` with OR. Query `Chaozhou OR Teochew OR Shantou OR Chaoshan OR Yingge` and filter audio. Commons search supports boolean? `incategory` maybe. Better query categories.
+
+Let's find categories: `Category:Audio files of Teochew` maybe. Use API `list=categorymembers` for `Category:Teochew language`, `Category:Chaozhou`, etc. Or search `filetype:audio`. Commons search supports `filetype:audio`? Yes, `filetype:audio` in search. Let's try with `srsearch=Teochew filetype:audio`. Need spacing encoding.
+
+Also Lingua Libre files are pronunciation, not useful. There may be Chinese traditional music recordings, but likely from other regions.
+
+Let's query slowly, 2s apart.
+dsh: reasoning:
+Commons has lots of Teochew dialect word pronunciations (Lingua Libre) and old Zh-nan-czhu words. Not actual street recordings. Could use for folk rhyme? Maybe "月娘月光光" pronunciation? Search Commons for the rhyme text. Query `月娘月光光 filetype:audio`, `天顶一粒星 filetype:audio`, `拍手掌 filetype:audio`. Also `Teochew nursery rhyme`.
+
+Need get metadata for a few useful Commons files and their licenses. Lingua Libre is CC BY-SA 4.0 typically. The "Zh-nan-czhu" files maybe own work CC BY-SA. We can list them as pronunciation reference, not atmospheric recordings.
+
+Also Commons has "File:Zh, nan, czhu, Chaozhou Dialect, 维基百科, 自由的百科全书.ogg" - a spoken Wikipedia article in Teochew. That's a long speech recording, useful for language reference. License likely CC BY-SA.
+
+Could search Commons categories:
+- Category:Teochew language
+- Category:Chaozhou
+- Category:Yingge dance
+- Category:Audio files of Chinese languages
+
+But for "open licensed audio related to Chaozhou/Teochew/Shantou/Chaoshan/Yingge", list what exists with honest note: mostly pronunciation, almost no field recordings.
+
+The specific section can include:
+- Freesound: shantou street (CC0), Chaozhou forging metalware (CC0). That's 2.
+- Commons: Teochew spoken Wikipedia (CC BY-SA), Teochew dialect word list (CC BY-SA), maybe "月娘月光光" if exists, "天顶一粒星" if exists.
+- Note none for Yingge.
+
+Need actual URLs and durations/licenses. Use `imageinfo` API for extmetadata and duration. MediaWiki imageinfo has `duration` for audio? `size`, `mediatype`, and `extmetadata` includes `LicenseShortName`. Duration may be in `imageinfo` `duration`? I think `duration` is available for audio/video via `imageinfo` prop. Let's test with the spoken Wikipedia file.
+
+First, search specific rhymes. Rate limit is a concern; wait 4s. Use one query with OR? `srsearch="月娘月光光" OR "天顶一粒星"` might work. Let's try individual with sleeps.
+
+Also search `潮州音乐 filetype:audio`, `潮剧 filetype:audio`, `潮州大锣鼓 filetype:audio`. Could yield public domain recordings from Chinese archives. Let's do.
+dsh: reasoning:
+Commons essentially has no music. But maybe category "Chaozhou music" with files not audio? Search total 68 earlier, all images. So report absence.
+
+Need metadata for selected Commons files:
+1. File:Zh, nan, czhu, Chaozhou Dialect, 维基百科, 自由的百科全书.ogg
+2. File:Zh-nan-czhu, dio5 ziu1.ogg (Chaozhou pronunciation)
+3. File:Zh-nan-czhu, ghuêh8 nio5.ogg ("月娘" moon)
+4. File:Zh-nan-czhu, Dan3 m6 tian1.ogg maybe "等唔天"? 
+5. File:LL-Q36759-Ah Mean (Kitkatmaw)-dio5(7) jiu1 chi6 潮州市 ...wav
+6. File:LL-Q36759-Youvalentine-dio5(7) jiu1 gue2(6) diao5 潮州粿條 ...wav
+7. File:梅菜配糜 ...wav
+
+Need licenses and durations. Query imageinfo with `iiprop=url|size|mime|extmetadata|mediatype` maybe duration included. Let's test.
+dsh: reasoning:
+Interesting: the "Zh, nan, czhu, Chaozhou Dialect, 维基百科..." is only 5 seconds? Description says read "Wikipedia, the free encyclopedia" — pronunciation, not full article. Fine.
+
+"ghuêh8 nio5" title mismatch maybe encoded? Search result had `File:Zh-nan-chzu, ghuêh8 nio5.ogg` (chzu not czhu). Let's get correct.
+
+But for section 9 rhymes, Commons doesn't have. We can use YouTube/Bilibili.
+
+Now Bilibili research. We need to gather candidates and verify. Since search engines are hit-or-miss, maybe use Bilibili's own search via `search.bilibili.com` HTML (server-rendered?) Let's test.
+dsh: reasoning:
+Excellent! Bilibili search page is server-rendered with BV ids. Parse titles/durations. This changes everything. We can query many keywords and get real candidates. Let's parse the result structure.
+dsh: reasoning:
+Parsing: `<a href="//www.bilibili.com/video/BV.../" ...>` ... `<h3 ... title="TITLE">TITLE</h3>` and duration before. We can regex card blocks. Let's write a parser that extracts BV, title, duration from the `<a href="//www.bilibili.com/video/BV...">` through next. Also author. Need exclude ads.
+
+Let's test on current page.
+dsh: reasoning:
+Great. Search results quality can be improved with quoted keywords/order. Query "草粿 叫卖" gives song and cooking videos. Search "草粿 叫卖声" maybe. Let's build a helper shell function that fetches search and parses, for many queries, printing top results. We'll use Python with urllib and 2s delay.
+
+Queries:
+- 草粿 叫卖
+- 草粿 吆喝
+- 潮汕 叫卖
+- 潮汕 叫卖声
+- 潮汕 吆喝
+- 卖草粿
+- 卖鱼丸 叫卖
+- 卖豆花 叫卖 潮汕
+- 叮叮糖 潮汕
+- 麦芽糖 叫卖 潮汕
+- 收破烂 潮汕 叫卖
+- 卖橄榄 潮汕
+- 英歌舞 普宁
+- 英歌舞 潮阳
+- 英歌 锣鼓
+- 潮州大锣鼓
+- 潮州弦诗
+- 潮州筝
+- 潮剧 老
+- 营老爷 潮汕
+- 游神 潮汕 鞭炮
+- 工夫茶 冲泡
+- 潮汕 工夫茶 声音
+- 打牛肉丸
+- 牛肉丸 捶打
+- 汕头 轮渡
+- 汕头 渔港
+- 汕头 海浪
+- 潮汕话 日常
+- 潮汕 阿嬷
+- 潮汕童谣
+- 天顶一粒星
+- 月娘月光光
+- 拍手掌 潮汕
+
+That's a lot but each request is fast. Server may rate-limit. Do ~15 at a time with 2s. We'll store results.
+
+Let's write /tmp/bili_search.py.
+dsh: reasoning:
+Good candidates:
+- BV1vJ4m1u7w2 "潮汕的吆喝" 00:43 — likely exactly what we need.
+- BV1Ee4y1Z7L4 "叮叮糖... 征得同意录了一小段" 00:11 — actual field recording! Great.
+- BV1Ae4y1b7eq "越来越难听到的卖麦芽糖声音" 00:13.
+- BV1cq4y1p7R9 潮菜叶飞 intro says "咚咚咚！豆花草粿..." maybe has call.
+
+Need verify descriptions. Fetch metadata for these.
+
+Search "草粿 叫卖" didn't find a dedicated old person call. Maybe query "草粿 声" "草粿 声音" "草粿 阿伯" "草粿 阿婆". Let's try. Also "豆花草粿 叫卖".
+dsh: reasoning:
+Great candidates:
+- BV1aa411p7BW "潮汕人最怀念的声音，“豆花，草粿~”" 02:18 — likely perfect, maybe compilation of calls.
+- BV1AM4y1n74y "豆花、草粿，是汕头人最耳熟能详的叫卖声..." 01:17.
+- BV19f4y1C75S 揭阳阿伯 20年卖草粿豆花 03:00 — may have call.
+- BV1vJ4m1u7w2 "潮汕的吆喝" 00:43.
+- BV1Ee4y1Z7L4 叮叮糖 actual recording 00:11.
+- BV1Ae4y1b7eq 卖麦芽糖声音 00:13.
+
+Need "卖鱼丸" specific call. Search "鱼丸 叫卖" "鱼丸 吆喝". "卖粿" call maybe "卖粿条" or "草粿" covers. "卖橄榄" maybe "橄榄 叫卖". "收破烂" in Chaoshan maybe "卖旧书纸" etc. Search more specifically with 潮汕话.
+dsh: reasoning:
+"潮汕的吆喝" 00:43 likely a gem. Need metadata. Also "潮汕老城区的烟火气" 01:16 might have ambient sounds.
+
+We need avoid ad/recorded-to-order call recordings (not authentic). Prioritize field recordings.
+
+Let's fetch metadata for candidates. Create helper that pulls title, duration, desc, pubdate, owner. We'll fetch ~25 pages. Bilibili page may be large but okay. Use Python with 1s delay.
+
+Candidate BVs:
+Street calls:
+- BV1aa411p7BW (豆花草粿~)
+- BV1AM4y1n74y (汕头叫卖声)
+- BV1vJ4m1u7w2 (潮汕的吆喝)
+- BV1Ee4y1Z7L4 (叮叮糖 field recording)
+- BV1Ae4y1b7eq (卖麦芽糖声音)
+- BV19f4y1C75S (揭阳阿伯)
+- BV1cq4y1p7R9 (潮菜叶飞 豆花草粿)
+- BV1owD2YREsc (闽南语收废品 - not Chaoshan but Minnan)
+- BV1qT411k7XX (收废品 ad - not authentic)
+- BV1gUNFzEEkd (橄榄汁叫卖 ad)
+
+Yingge:
+Need search. Do later.
+
+Music:
+- BV1Yg4y1M7AC 潮州小锣鼓《画眉跳架》 03:18
+- BV1Z3411h7gs 潮汕民间音乐南宋宫廷音乐 11:38
+Need specific.
+
+Let's search categories one at a time. Start with Yingge.
+dsh: reasoning:
+Great. Yingge candidates:
+- BV1MC4y1F7eZ 普宁水供塘英歌锣鼓组 鼓点演示 01:51 — isolated drums, excellent.
+- BV1Xo4y1t7Ze 潮阳凤岗慢板 01:59.
+- BV1De4y1J77m 英歌舞-原声版 09:43.
+- BV1nA411d7Ld 普宁富美青年 04:13.
+- BV1qc411V7Q2 潮阳金浦 16:24.
+- BV11cxuesEmj 慢板鼓点与动作 07:35.
+
+Now music: 潮州大锣鼓, 弦诗乐, 潮州筝, 二弦, 椰胡, 潮剧老唱段.
+dsh: reasoning:
+Good. Now 营老爷/游神.
+dsh: reasoning:
+Good candidates:
+- BV1xY411S7EX 潮州坽头正月初九游神赛会 07:01
+- BV1JM411e73M 潮州金石 12:33 "锣鼓喧天，人声鼎沸"
+- BV1pr421s7UR 放鞭炮 01:34
+- BV1W54y1N7m8 炮能续多久 11:13
+- BV1hH4y177yw 汕头濠江营老爷原声 08:36
+- BV1q84y157R9 沉浸式 53:56
+
+Now 工夫茶.
+dsh: reasoning:
+Great, especially BV1ob4y1v7pf "【4k立体声】听，这是茶的声音！" — perfect for tea sounds. BV1Kr4y1X7nK immersive 21-style. BV1QZ4y1H7bi.
+
+Now 牛肉丸/火锅.
+dsh: reasoning:
+Candidates:
+- BV1mQ4y1P7Rb (毕设) 小城巷味——潮汕手打牛肉丸 03:16 — likely good sound.
+- BV1pz411b7rB 02:33
+- BV1QM411m7ew 叶师傅 10:10
+- BV1hD4y1X7ef 机械手捶 03:58
+- BV1u9bzzDEQz 广州牛肉火锅小店 04:55 (ambience)
+- BV1AB4y1X7wd 06:36
+- BV1RqvHBgEEg 08:13.
+
+Now Shantou seaside/ferry.
+dsh: reasoning:
+Great:
+- BV1Gg4y1t77w 汕头广场轮渡 沉浸式原声体验 06:07 — perfect for ferry engine/horn/ambience.
+- BV1d63heKEba 17:02 first-person ferry.
+- BV1Rh411g7U1 18:06 round trip.
+- BV18v41137gw 西堤海鲜市场 凌晨渔船靠岸 08:03 — fishing port ambience.
+- BV1yF411R722 1h ocean waves (generic 4K) — not Shantou but good.
+- BV1DThTegEuH 38:15 free commercial 4K sea footage — license unclear, avoid.
+
+Now 潮汕话日常对话/阿嬷/妈妈喊吃饭.
+dsh: reasoning:
+"潮阳话［潮汕话］方言对话" 30:00 is great for dialogue. "潮汕老人烧骂" 00:17. "那些日常听到的潮州俗语" 05:45. "分享一个潮汕家庭主妇的早市日常" 05:31 could have mom calling. "妈妈喊吃饭" not found specifically. Maybe search "阿妈 喊 食饭" or "潮汕 喊食饭". Later.
+
+Now 童谣.
+dsh: reasoning:
+Good candidates:
+- BV1BV411o7Pb "潮州童谣 - 天顶一粒星" 03:01 — maybe authentic.
+- BV1tL4y1i7aj 汕头口音 00:51
+- BV1DY411x74B 潮州口音 00:42
+- BV1iCtseZEHi 潮汕歌谣《月娘月光光》 01:21
+- BV1xM411M78k 潮语童谣歌仔《月光光》《东爿落雨白濆濆》潮阳口音 01:16
+- BV1DP4y1H7Jk 潮州摇篮曲 唪啊唪 00:49
+- BV1f34y167xn 潮汕童谣《粿品歌》04:24
+- BV1Wj411s7oz compilation 1:48:04.
+
+Need lyrics for "天顶一粒星", "月娘月光光", "拍手掌". We know some. Need verify original lyrics and meaning. Let's research.
+
+"天顶一粒星" common version:
+天顶一粒星，
+地下开书斋。
+书斋门未开，
+阿奴拼欲食油锥。
+油锥未曾熟，
+阿奴拼欲食猪肉。
+猪肉未曾割，
+阿奴拼欲食番薯。
+番薯未曾刨，
+阿奴拼欲食老阿公。
+老阿公，偷吃蒜头葱；
+老阿嬷，偷吃番薯蒂。
+This is a well-known Teochew nursery rhyme. Variants. Need accurate text, meaning.
+
+"月娘月光光":
+月娘月光光，
+照地照厅堂。
+厅堂食茶配槟榔，
+槟榔咬唔开，
+阿公阿嬷来。
+Also variant:
+月娘月光光，照地照厅堂。厅堂食茶配槟榔，槟榔咬不开，阿公阿嬷来。。
+There is a longer version:
+月娘月光光，照地照厅堂。鸡母带鸡仔，鸡仔去食谷，鸡母去担水...
+Need be careful.
+
+"拍手掌" maybe:
+拍手掌，唱山歌，爸爸种田养老婆，老婆食饱无事做，手牵手去看溪。
+Or "拍手掌，唱山歌，阿公阿嬷来食茶". Hmm.
+
+Let's search web for lyrics and variants, primary/folk sources. Also for "草粿" call lyrics perhaps "草粿~豆花~" just the words.
+
+Need verify Bilibili metadata for selected videos. Let's write a helper to fetch and parse `__INITIAL_STATE__` for any BV. It requires fetching page. Use 1s delay. We'll collect title, duration, desc, pubdate, owner, pages. We'll store JSON and print.
+
+Do for ~30 BVs.
+dsh: reasoning:
+Hmm earlier worked. Maybe anti-bot returns verification page due to rapid requests. Check one.
+dsh: reasoning:
+Now page fetched via curl is 155KB but no initial state? Maybe new page format uses `__playinfo__` or `__INITIAL_STATE__` absent due to bot? Let's grep.
+dsh: reasoning:
+`__INITIAL_STATE__` maybe formatted with spaces or newline, regex assumed `=({`. Let's find.
+dsh: reasoning:
+Regex `(\{.*?\});` non-greedy may stop at an inner `};`? But earlier worked. Actually maybe no `;` terminator? Search.
+dsh: reasoning:
+The regex `.*?` with re.S should match to `};` at 73615. But it failed? Maybe Python's json load issue? In helper, we catch "no state" if `not m`. It said no state though file size 23KB (truncated fetch because server returned challenge). The curl file is 155KB. So request in Python got a different page due to headers (no Accept-Language? cookies?). Need add headers like Accept, Accept-Language, Referer. Or use curl subprocess. Simpler: use bash/curl then parse. We can use Python `subprocess.run(['curl',...])` to fetch. That worked. Add `--compressed`.
+
+Let's rewrite with subprocess curl.
+dsh: reasoning:
+Good. Descriptions empty for most, but title sufficient.
+
+For timestamp of sound, we need know video content. Without watching, can infer:
+- BV1aa411p7BW title says the sound, likely starts with call and repeats. Could say "开篇 0:00–0:20 即是'豆花，草粿~'原声；全片循环播放/采访". But can't be sure.
+- BV1vJ4m1u7w2 43s "潮汕的吆喝" likely a montage. Maybe full video.
+- BV1Ee4y1Z7L4 11s: field recording, likely entire clip.
+- BV1Ae4y1b7eq 13s: entire clip.
+
+Could download the audio and inspect speech/music, but not identify words. We can use Bilibili subtitles? Maybe no.
+
+Maybe there is a way to get video storyboard/description or comments mentioning timestamps. Could fetch comments? Too much. We can write "约 0:00–0:15（开头就是叫卖原声）" with note "以实际试听为准". That's acceptable if we're transparent.
+
+But user asked "第几秒有我们要的声音". We can give approximate. For videos where the sound is throughout, say "全片". Better than fake precision.
+
+Need actual "卖草粿" call. BV1aa411p7BW likely exactly. Let's see its cover image or comments? Could fetch comments via API `https://api.bilibili.com/x/v2/reply?type=1&oid=...` needs aid. We have aid from page. But no need.
+
+Need Bilibili "卖橄榄" authentic call. Search "卖橄榄 潮汕话" or "橄榄 吆喝 潮州". We found only ad recordings. Maybe "鸡公榄" is Cantonese, not Chaoshan. In Chaoshan, olive sellers may call "买橄榄~". Search "买橄榄" maybe. Also "卖杨梅" "卖朥饼". But the requirement says "卖粿、卖橄榄等，越原汁原味越好" — we can include what exists, and note scarcity. Maybe use 潮汕叫卖 compilation BV1vJ4m1u7w2 covering multiple.
+
+Need "收破烂" in Chaoshan. Search "潮汕 收破烂 叫卖" gave generic. Maybe "收旧衫旧裤" or "收废纸". Search "潮汕 收废纸" "潮汕 酒矸". Could be "有酒矸通卖无" in Hokkien (酒干倘卖无), also used in Chaoshan? The Minnan video BV1owD2YREsc is not Chaoshan (闽南语), but close. Better find Chaoshan-specific. Search "潮汕 收旧物" etc.
+
+Let's also search "市声 潮汕" maybe documentary with old street calls. There is a WeChat article with audio but not video page. User wants video/audio pages. Could include WeChat article if it has embedded audio? But URL is an article, not a search page. It might be acceptable as "audio page" but harder to verify.
+
+The request emphasizes B站/YouTube/抖音/Freesound/Wikimedia/archive.org. We should have YouTube candidates too, especially for international/CC-licensed content. Need to find YouTube videos: Chaozhou street food, Teochew opera, Yingge dance, Chaoshan, Shantou ferry, Teochew nursery rhymes.
+
+Let's search YouTube.
+dsh: reasoning:
+Search results messy. We can use YouTube search page HTML? `https://www.youtube.com/results?search_query=...` may be accessible and includes JSON. Let's test with curl.
+dsh: reasoning:
+Great, YouTube search works. We can parse videoRenderer JSON. We need title, videoId, lengthText, viewCount, channel. Let's parse `ytInitialData`. Use regex around `"videoRenderer"` with JSON parsing. We can extract each videoRenderer object robustly by locating and brace matching, or use regex for relevant fields. Simpler: search for patterns:
+`"videoId":"...","thumbnail":...,"title":{"runs":[{"text":"..."}]}... "lengthText":{"accessibility"...,"simpleText":"..."}`
+Order varies. Better parse ytInitialData JSON. Find `var ytInitialData = {...};`. Use json.loads. Then recursively find all dicts with 'videoRenderer'. Let's do.
+dsh: reasoning:
+YouTube lacks street call content but has Yingge and opera, good. Also search "Teochew nursery rhyme", "月娘月光光", "天顶一粒星", "Shantou ferry", "Chaozhou gongfu tea", "Chaozhou drum music", "Teochew street".
+dsh: reasoning:
+Great YouTube candidates:
+- The Teochew Store has authentic nursery rhyme recordings by elderly? "Teochew Nursery Rhymes Non-stop" 32:29, "月娘月光光" 0:47, "天顶一条云" 0:42, "猫鼠仔" 1:00, lullaby 0:49.
+- "潮汕童謠《天頂一粒星》— A Star Above the Sky" 1:53 by Uncle D Filmz.
+- "Teochew with Ah Ma" nursery rhyme 4:39 — actual grandmother.
+- Shantou ferry videos.
+- Chaozhou gongfu tea ICH.
+- Chaozhou drum music.
+
+Need license info for YouTube: generally "Standard YouTube License" (not open), unless CC BY. We can check page metadata for license sometimes not visible. We can state "未声明/Standard YouTube License（需联系作者）" for all YouTube unless known. Some channels may be CC BY, but we can't easily verify. Could query YouTube page for `"license":"..."`? YouTube Data API needs key. Page might have `"isFamilySafe"`, not license. There's a "License" section in description for CC videos, but not in HTML easily. We can default to "未声明（YouTube 标准授权）" and note.
+
+For Bilibili, all default "未声明（B站投稿，版权归UP主）" unless explicit. We can check descriptions for "CC" or "转载". Most no license. We should be clear.
+
+For Freesound, licenses verified.
+For Wikimedia, licenses verified.
+For archive.org, need search and license.
+
+archive.org search API:
+`https://archive.org/advancedsearch.php?q=chaozhou&fl[]=identifier,title,mediatype,licenseurl&rows=50&output=json`
+Let's query terms.
+dsh: reasoning:
+archive.org has some relevant items:
+- "aporee_48053_54656" — 中正路, Chaozhou Township, Pingtung County - Street vendor. But that's Taiwan Chaozhou (Pingtung), not Chaoshan. Must not confuse. Note it.
+- "rediffusion.sg-le-*" Teochew radio dramas — actual Teochew speech, but from Singapore, not Chaoshan; useful for language reference.
+- "audio-cd_202108" 潮州音乐: 到春来 (Teochew Music: Spring is Coming) [Audio CD] — likely no license? Need metadata.
+- "teochew-opera-vcd" — no license.
+- "wikitongues-arh" — Wikitongues archive, CC BY-SA 4.0, maybe Teochew speaker? Identifier "arh" maybe not. Need inspect.
+- "i-love-chaoshan-gongfu-tea" — film, no license.
+- "ShantousnackpartyBestfriendstcom" — CC BY-NC-ND 2.5 (not usable commercially).
+- "aporee" recordings are CC BY-NC-ND 3.0 (not usable in commercial game).
+- "YvonneLohgrannygrannyavi" — CC BY-NC-ND 2.5, granny maybe Teochew.
+- "audio-cd_202108" might be a rip with no license, avoid.
+- "atr017sorrowsautumntrip" — early Chinese music 78 RPM, maybe public domain; could include Chaozhou tracks? Need inspect.
+
+Could include archive.org only where license is clear. User asked archive.org etc. We can add a few entries:
+1. "潮州音乐: 到春来 (Teochew Music: Spring is Coming) [Audio CD]" — item page, license maybe not stated; use as reference only.
+2. "Rediffusion Singapore [失心神偷] 潮州話" — Teochew radio drama, license unclear.
+3. "Wikitongues Archive" — CC BY-SA 4.0 if Teochew.
+4. "aporee 中正路 潮州鎮 Street vendor" — CC BY-NC-ND, but Taiwan, not Chaoshan. Clearly label.
+5. "Shantou snack party" — CC BY-NC-ND.
+
+But the main need is game sound sources. Open licenses are rare for authentic Chaoshan field recordings. We should be honest: almost all Bilibili/YouTube are unlicensed; only Freesound pcfstnk's two are CC0; Commons pronunciation is CC BY/CC0; archive.org mostly NC/ND or unclear.
+
+Need find more CC0 sources. Freesound generic firecrackers, tea, waves, ferry, temple percussion, Chinese street. Could be used in game legally. The user asks "哪些可以直接放进公开游戏里用（开放授权）". We can recommend generic CC0 sounds from Freesound as substitutes, plus the two actual Chaoshan field recordings. That's valuable.
+
+Need also "打牛肉丸（铁棒捶肉的节奏声）" — Freesound "wyroby metalowe" is metal hammering in Chaozhou, CC0, can be pitched/processed. Actual beef hammering maybe on Freesound? Search "meat tenderizing", "hammer meat", "butcher block". Let's query. Also "stone mortar" maybe.
+dsh: reasoning:
+Actual meat hammering is scarce. The Chaozhou metal forging recording is a strong rhythmic substitute. Could also use "Meat market hall" but it's ambience, not rhythm.
+
+Need "汕头海边" generic CC0: Freesound waves, ferry horn, harbor. We need actual open licensed ones with license. Let's shortlist:
+- "Gentle Waves on a Rocky Shore" 705341, 68s, check license.
+- "Waves lapping shore" 612963, 135s.
+- "Ferry - horn & waves" 868209, CC BY 4.0.
+- "Ship horns in the harbor of Valparaiso" 482950, check.
+- "Small Greek Harbour Idle Ferry Loading" 614886, check.
+- "Staten Island Ferry Horn" 261846, CC0? check.
+
+For tea:
+- 627045 CC0 143.9s boiling water + pouring tea — perfect.
+- 262322 CC BY 4.0 2.3s pour.
+- 701539 CC BY 4.0 15.26s teaPouring.
+- 469701 maybe CC0? check.
+- 553466 check.
+
+For firecrackers:
+- 534908 CC0 116s.
+- 632100 CC0 77s temple Chinese percussion.
+- 381868 maybe CC0? check.
+
+For street:
+- 210148 CC0 26s Shantou street noise.
+- 451633 CC0 43s loop megaphone voice in China.
+- 608765 CC BY 4.0 Kolkata hawker call (not China).
+- 66599 Chinese New Year night market (check license).
+- 474564 Muslim market barkers Xi'an (check).
+
+Need actual licenses for each. Let's fetch metadata for a batch with correct usernames. Use search URL mapping. We'll write a helper to get license/desc/duration from a Freesound page URL. Fetch specific ones.
+dsh: reasoning:
+Some URLs wrong. Need get correct usernames from search. Let's parse for those specific IDs via search query and href. Or fetch page `https://freesound.org/s/705341/`? Freesound supports `/s/{id}/` maybe redirects. Test.
+dsh: reasoning:
+Good, `/s/{id}/` works. Fetch all selected with that, including license and description. Need for 705341 etc. Already got some.
+
+Let's shortlist around 18 Freesound items:
+1. 210148 shantou street CC0 26.3
+2. 210152 Chaozhou metal forging CC0 67.4
+3. 627045 boiling water + pouring tea CC0 143.9
+4. 469701 pouring tea Morocco CC0 14.6
+5. 553466 pouring hot water over tea CC0 13.4
+6. 262322 Pouring tea CC BY 4.0 2.3
+7. 534908 firecrackers street CC0 116.8
+8. 381868 firecrackers Beijing CC0 120.3
+9. 632100 Chinese temple percussion CC0 77.0
+10. 451633 megaphone voice China CC0 43.2
+11. 474564 Xi'an market barkers CC0 33.6
+12. 66599 Taipei night market CC BY 4.0 201.3
+13. 608765 Kolkata hawker call CC BY 4.0 44.6
+14. 705341 gentle waves CC BY 4.0 68.1
+15. 612963 waves lapping shore CC0 135.2
+16. 482950 ship horns Valparaiso CC0 245.8
+17. 261846 Staten Island ferry horn CC0 5.3
+18. 868209 ferry horn & waves CC BY 4.0 155.8
+19. 254371 blacksmith hammering CC0 50.0
+20. 513525 hammering metal NYC CC0 32.4
+21. 213575 meat market hall CC BY-NC 3.0 514.3 (not commercial)
+22. 614886 Greek ferry loading CC BY-NC 4.0 64.2 (not commercial)
+
+Need actual title/desc for 627045, 534908, 632100, 451633. We have titles but descriptions missing due wrong URL. Use /s/ links. Also license for 705341 etc.
+
+Let's fetch all in one go.
+dsh: reasoning:
+While running, work on Bilibili metadata for other categories. Need avoid too many concurrent network requests maybe okay.
+
+Fetch meta for Yingge, music, procession, tea, beef, ferry, speech, rhymes. We'll do in batches.
+dsh: reasoning:
+Good. Music metadata.
+dsh: reasoning:
+Good. 614886 page failed, but we have license NC 4.0 from earlier.
+
+Now verify Bilibili selected metadata for procession, tea, beef, ferry, speech, rhymes.
+dsh: reasoning:
+Tea and beef.
+dsh: reasoning:
+Ferry and speech/rhymes.
+dsh: reasoning:
+Excellent: BV1ah411s7fw is from 语保工程 (Chinese Language Resources Protection Project), likely authentic Teochew dialogue between elderly speakers, 30 min. Very valuable and likely clear provenance but Bilibili upload unlicensed. Could contact 语保工程.
+
+Rhymes metadata.
+dsh: reasoning:
+Now YouTube metadata. We need titles/durations/URLs. Search results have them. Need verify videos exist and get descriptions. Use YouTube oEmbed `https://www.youtube.com/oembed?url=...&format=json` for title/author. Duration can parse page `"lengthSeconds":"..."`. Let's test.
+
+Selected YouTube:
+- Yingge: brkDYOoL_ek (2:03), I7V-YUJ_7s0 (4:48), HbqAtpiUgIk (17:54), x6qgRF_1RkA (3:48), 4eI5bUE6uEA (1:07), BaJU5Kc1NIA (0:51).
+- Opera: YlwQXDe8DV0 (2:17:20 苏六娘), V380_JenQ-8 (2:15:19 陈三五娘), wbvDigbNsnE (2:36:51).
+- Music: hfEpj188Hzw (3:06 画眉跳架), 5Bts2dW9neA (11:40), oJYTyybjDuI (8:12), Vt8giffL2C0 (2:09 percussion).
+- Tea: MA2v2i9X4EQ (4:55), Rk8UgqHvkG8 (6:18), CNHZc_i8yxM (0:42).
+- Ferry: tX1aJI9XkAE (0:31), Y9iD4b9Hw64 (2:15).
+- Nursery: K0MQf3mAf80 (32:29), Rxu5_NbciNw (0:47), gylt8Gs8mUg (1:53), iIeauPImpy8 (0:49), p1EMcaOl1L4 (4:39), cWhykEsY4PY (0:42), stxMWfETDgA (1:00), _DWzuSRSTHM (15:53).
+
+Need confirm durations match. Parse page.
+
+Also YouTube "Chaozhou street" walking tour FUJg66quF6M 42:26 may have street ambience but not calls. Could be useful for market ambience.
+
+Let's make a YouTube meta script.
+dsh: reasoning:
+Good. Note dates 2026? The environment date maybe 2026. Fine.
+
+Opera/music/tea/ferry/nursery metadata.
+dsh: reasoning:
+Good. Nursery/ferry.
+dsh: reasoning:
+YouTube licenses null = standard. Some descriptions explicitly say they don't own rights. Good for licensing section.
+
+Need actual street call on YouTube? Search "Teochew hawker" etc.
+dsh: reasoning:
+YouTube has "Teochew with Ah Ma" — grandma storytelling and wet market, excellent for daily speech. Need metadata. Also "Grandma Teochew Storytelling" 8:46. Let's verify.
+
+Also "Teochew Song Hawker's Tales MV" 4:13 maybe song about hawker, not field recording. Skip.
+
+For street calls, actual source on YouTube may not exist. We can rely on Bilibili.
+
+Need Douyin? User mentions 抖音. Finding specific Douyin video URLs is hard and often redirects. We could include 1-2 if verified, but not necessary if other platforms suffice. The requirement says use web search (B站, YouTube, 抖音, Freesound, Wikimedia, archive.org 等) — not every platform. We can mention Douyin sources exist but links unstable. However, it'd be nice to include at least one Douyin link. But verifying content is difficult. Maybe skip and state "抖音链接多为短链/易失效，未列入正式候选".
+
+Need "草粿" exact call. Let's inspect Bilibili BV1aa411p7BW cover or use its video audio to check? Could download audio and run speech recognition? We might have whisper installed? Let's check. But 2-minute audio, could transcribe with local `whisper` if available. That would let us verify content/timestamps. Let's check for ffmpeg and whisper.
+dsh: reasoning:
+We have yt-dlp and whisper CLI. Could download Bilibili audio and transcribe. But Whisper for Teochew? It supports Chinese but may not handle Teochew well. Still, it might detect "豆花草粿". Also we can use audio loudness/silence to identify calls. Could be worth for key videos (BV1aa411p7BW, BV1vJ4m1u7w2, BV1Ee4y1Z7L4). Need see if yt-dlp can download Bilibili without login. Let's test `yt-dlp -f bestaudio --no-playlist -o /tmp/... URL`. Might be blocked but try.
+dsh: reasoning:
+Great! We can analyze audio. Use ffmpeg to convert wav, whisper transcribe. Whisper may take time. We can also use `ffmpeg silencedetect` to see segments. But listening impossible; transcription can verify spoken words/timestamps.
+
+Let's check duration and run whisper with Chinese.
+dsh: reasoning:
+Cache write denied due sandbox. Set XDG_CACHE_HOME=/tmp.
+dsh: reasoning:
+Whisper transcribed only later part, likely because first part is music/call and it ignored? Let's see full SRT and segments.
+dsh: reasoning:
+Whisper is poor for Teochew but at 0:00-0:08 it heard "倒灰 炒粿 麦粿" maybe the call "豆花 草粿 麦粿"? The first 8 seconds likely a montage of calls! This is useful: "0:00–0:08 叫卖混剪（豆花/草粿/麦粿）". But we need verify. Could listen via audio playback? We as model can't hear, but maybe use audio classification. We could inspect waveform and transcript; enough to say opening montage of calls.
+
+Maybe use a larger Whisper model for better Chinese? `medium` maybe 1.5GB, time. Teochew is not Mandarin; small model hallucinated. Not worth.
+
+Can we use an audio captioning model? Maybe not.
+
+Could rely on video title and first seconds. For BV1aa411p7BW, title exactly "潮汕人最怀念的声音，'豆花，草粿~'". It likely starts with the call.
+
+We can download audio for BV1vJ4m1u7w2 (43s) and whisper.
+dsh: reasoning:
+Whisper fails on Teochew. "国内七粒..." nonsense. Not useful. We'll rely on titles.
+
+Could use audio event detection to know if drums dominate, but not needed.
+
+For Bilibili videos, many have empty descriptions. We can infer content from titles and durations. Timestamps approximate.
+
+Need identify actual "收破烂" call. Perhaps the genre is "收买旧书纸" in Teochew. Search Bilibili "潮汕 收买" or "收旧书纸". Let's try.
+dsh: reasoning:
+"收酒矸" BV1hXF5zVEck 02:01 — likely a song or documentary about collecting bottles. Could be field recording? Let's check metadata. Also "卖豆花" BV1BStA6CELo 03:31.
+
+Need "收破烂" authentic. The "收酒矸" (收酒瓶) is a classic street call in Minnan/Teochew. Maybe include with caveat. Let's check.
+
+Also "QKysBhEPf" "你们潮州人呐最拿手搓鱼丸了" 01:56 — maybe film clip, not call.
+
+Let's get metadata.
+dsh: reasoning:
+"收酒矸" is a 1946 Taiwanese Hokkien song, not field recording. Could be used for style reference, not authentic Chaoshan. Skip or list as "参考".
+
+Need actual recycle call. Perhaps there is no good online source. We can include the generic "收废品广告录音" but clearly mark as studio ad, not authentic. Better to say "未找到可信的潮汕原声，以下为闽南/通用替代". But the requirement says each category 3-6 candidates. We can fill 6 for category 1 with: 草粿, 豆花, 叮叮糖, 麦芽糖, 收废品(闽南), 卖橄榄广告. But authenticity varies. That's acceptable if clearly rated.
+
+Still, "卖鱼丸" missing. Could use "达濠鱼丸" documentary with perhaps street ambience. Search "达濠鱼丸" maybe includes shop calls. But not a call. The requirement lists "卖鱼丸" as an example; we can note no authentic call found, closest is fishball shop ambience.
+
+Maybe "卖鱼丸" call exists in "潮汕的吆喝" montage. Let's download audio and maybe identify words? Whisper fails, but title implies multiple calls. Could list it as a compilation covering several.
+
+Need "卖粿" call. "草粿" is a type of 粿; "卖粿" could be "卖粿条". Search "粿条 叫卖". But likely none.
+
+Let's focus on quality over exact coverage. For each category, 3-6 strong candidates; note gaps.
+
+Now lyrics. Need reliable text and meaning for:
+1. 天顶一粒星
+2. 月娘月光光
+3. 拍手掌 (maybe "拍手掌，唱山歌"?)
+
+Search web.
+dsh: reasoning:
+Open Baidu Baike pages and Douban note.
+dsh: reasoning:
+Baidu blocked. Fetch Douban note.
+dsh: reasoning:
+Blocked. Search snippets may include lyrics. Query exact.
+dsh: reasoning:
+CRI article may include lyrics. Fetch.
+dsh: reasoning:
+Only first line. Need full lyrics. Search exact phrases.
+dsh: reasoning:
+Fetch 360doc article.
+dsh: reasoning:
+Try 360doc.com.
+dsh: reasoning:
+Let's use other sources. Search snippets may be enough but we need full lyrics. There is a known version I can recall. Let's find a text-only mirror. `ms.dcsdcs.com/5888.html`.
+dsh: reasoning:
+Great! This gives a version and variants. Need meaning:
+- 天顶一粒星: a star in sky, downstairs opens a study hall. Child wants to eat fried dough (油锥), then pork, then sweet potato (番葛), then father's wine; father shouts and breaks bowl/pot. Nonsense cumulative rhyme about a greedy child. We can explain.
+
+Need 月娘月光光 lyrics. Search.
+dsh: reasoning:
+No "拍手掌" specific. Maybe the rhyme is "拍手歌" or "拍掌歌" in Teochew:
+"拍手掌，唱山歌，阿公阿嬷来食茶..." Let me search web.
+dsh: reasoning:
+Maybe "拍手掌" is not a well-known Chaoshan rhyme; user gave example "拍手掌". There is a rhyme "拍手歌" in Teochew: "拍拍手，好朋友..." But maybe they mean a clapping game rhyme. We can explain that no authoritative "拍手掌" text found; closest documented is 《拍毽歌》/《拍手歌》. Need not fabricate.
+
+Could include a "拍手歌" generic but mark as not uniquely Chaoshan. Or provide "拍手掌" as a family/children's clapping rhyme with a common version, but that risks inaccuracy.
+
+Let's search "潮汕 拍手歌 歌词".
+dsh: reasoning:
+Not fruitful. We can include only two rhymes with lyrics and mention "拍手掌" variant not documented; maybe give a common clapping rhyme from Teochew as heard, with caution. But user explicitly asks lyrics and meaning for "these folk rhymes" (天顶一粒星, 月娘月光光, 拍手掌). We should deliver something for all three. Could find "拍手掌" in a collection.
+
+Search Chinese web directly via Bing-like query with quotes.
+dsh: reasoning:
+Maybe the user means "拍手掌" as a children's clapping game, not necessarily a fixed Chaoshan rhyme. We can write a section: "《拍手掌》没有单一权威文本，潮汕各地常把拍手游戏即兴编词；下面记录一个常见版本（据口述整理，非典籍），并注明异文". But we need a version. Could create a simple one? Not appropriate to invent folk lyrics.
+
+Maybe use "一搭涂" (a hand-clapping rhyme?) Let's open dcsdcs 10399.
+dsh: reasoning:
+"一搭涂" is a body-touch/clapping game rhyme. Could be the "拍手掌" the user means? It includes "三拍手". We can present it as a documented clapping/body game rhyme, noting "拍手掌" may refer to this type. Lyrics:
+一搭涂，二搭胸，三拍手，四脚正，鸡啄鼻，猴爪耳，鹦鹉鬃，蟋蟀笼，补皮鞋，绣球过来又一个。
+Meaning: touch ground, chest, clap, straighten feet, imitate chicken pecking nose, monkey scratching ear, parrot preening hair, cricket cage, mending leather shoe, pass the embroidered ball. It's a play rhyme with actions.
+
+But the user specifically named "拍手掌" maybe a different rhyme. We can include a note: "《拍手掌》没有找到独立权威定本；潮汕童谣里最接近、且确有文献记录的是《一搭涂》（‘三拍手’），以及各地即兴的拍手歌。下面给《一搭涂》原文。" That is honest and useful.
+
+Need full 月娘月光光 text. Search dcsdcs site maybe has it. Use site search via Bing query.
+dsh: reasoning:
+Fetch 10105.
+dsh: reasoning:
+Great, documented version, different from common "照地照厅堂". Meaning is about moon, a scholar rides white horse, crosses pond, boat carries Guanyin, etc. This is the "月娘月光光" from 《潮州民歌新集》. There are variants.
+
+Need "拍手掌" documented? Search site.
+dsh: reasoning:
+Use Bing site query.
+dsh: reasoning:
+No "拍手掌" documented. We'll note that and use "一搭涂" as the closest documented clapping rhyme.
+
+Now Bilibili "拍手掌" maybe no. For section 9 candidates, we can use:
+- 天顶一粒星 (multiple)
+- 月娘月光光
+- 一搭涂 / 拍手歌 (note)
+- 唪啊唪 摇篮曲
+- 猫鼠仔
+- 潮汕童谣合集
+Need 3-6, with lyrics for first three.
+
+Need actual video links:
+- BV1BV411o7Pb 天顶一粒星 (181s)
+- BV1tL4y1i7aj 汕头口音 51s
+- BV1DY411x74B 潮州口音 42s
+- BV1iCtseZEHi 月娘月光光 81s
+- BV1xM411M78k 月光光/东爿落雨 76s
+- BV1DP4y1H7Jk 摇篮曲 49s
+- BV1f34y167xn 粿品歌 264s
+
+YouTube:
+- K0MQf3mAf80 (32:29, compilation, Shantou TV, not owned)
+- Rxu5_NbciNw (0:47, from book)
+- gylt8Gs8mUg (1:53, animated)
+- iIeauPImpy8 (0:49 lullaby)
+- p1EMcaOl1L4 (4:39 grandma)
+- stxMWfETDgA (0:59 猫鼠仔)
+
+Need Bilibili "潮汕童谣 老人或小孩念唱" — BV1tL4y1i7aj/ BV1DY411x74B may be educational recordings by 广东高教社, possibly adult/child. "广东高教社" published for textbooks. Not necessarily old person. BV1BV411o7Pb is from YouTube, likely children's choir. We can label "女声/童声，教材录音" vs "老人" not verified.
+
+Maybe search "潮汕童谣 阿嬷 唱" on Bilibili.
+dsh: reasoning:
+Excellent:
+- BV1Bu4y1X7FV "潮汕百岁老人传唱潮州歌仔歌册" 13:20 — perfect for elderly singing, though 歌册 not nursery rhyme.
+- BV1Rz4y1P7NM "潮汕老一辈的秘密口诀？奶奶唱潮汕歌仔啦！我有7个螺！" 01:12 — perfect grandma singing a rhyme.
+- BV1L64y1o78Q "潮汕童谣《一溪目汁一船人》" 00:46.
+
+Let's get metadata.
+dsh: reasoning:
+Good. YouTube version XDYpANOwS4U for 百岁老人. We can verify.
+dsh: reasoning:
+Great. "Teochew with Ah Ma" is Singapore Teochew, not Chaoshan accent, but close. Label.
+
+Now need verify Bilibili "草粿" and "叮叮糖" actual content/time. Could download BV1Ee4y1Z7L4 11s and inspect audio; likely field recording. No need.
+
+Need "卖橄榄" authentic. Maybe Bilibili "潮汕油柑橄榄汁叫卖音乐顺口溜" is a studio ad, not authentic. We can include as "商业录音，可作节奏参考，不建议当原声". But user wants 3-6 candidates, so it's okay if clearly rated low.
+
+Need "卖鱼丸" and "卖粿". Search "鱼丸 叫卖 潮汕话" maybe no. Could use "达濠鱼丸" documentary for shop ambience. Search "达濠鱼丸" Bilibili.
+dsh: reasoning:
+"跟着婆婆摆摊卖粿吧！" 08:05 might have hawking. Let's check metadata. Also "千锤万打：达濠鱼丸炼成记" for fishball production sound, but not call.
+
+Need not cover every subcategory perfectly. We can note gaps.
+
+Now we need decide document structure. In Chinese Markdown, likely:
+
+# 潮汕小星球 · 真实声音素材候选清单
+- 说明：检索日期、平台、授权核查方法、时间码为试听估计
+- 快速结论 table
+1. 潮汕街头叫卖 (6 candidates)
+2. 英歌舞现场 (5)
+3. 潮州大锣鼓/潮州音乐/潮剧 (6)
+4. 营老爷/游神 (5)
+5. 工夫茶 (5)
+6. 打牛肉丸/牛肉火锅 (5)
+7. 汕头海边/渔港/轮渡 (5)
+8. 潮汕话日常/阿嬷 (5)
+9. 童谣/歌谣 (6) + lyrics
+10. Freesound / Wikimedia Commons / archive.org 开放授权专区 (maybe 15 entries)
+11. 授权总结：可直接用 / 需授权 / 参考
+
+Each candidate:
+- **标题**（平台，时长）
+- URL
+- 内容/时间码
+- 授权
+- 推荐度 ★★★★★
+
+Need be accurate about license:
+- Bilibili: "未声明（B站投稿，默认保留版权；仅可嵌入/引用，商用需UP主书面授权）". Bilibili's user agreement grants platform license but not public reuse. So all Bilibili are "未声明/需授权". Some are re-uploads (e.g., from YouTube); underlying rights may be third party. Note.
+- YouTube: "未声明（YouTube 标准授权）" unless description states otherwise. Some are TV rips (The Teochew Store, China Central TV). Need contact.
+- Freesound: CC0 or CC BY 4.0. For CC BY, must credit and link; for CC0 no attribution required but appreciated.
+- Wikimedia: CC0 / CC BY-SA 4.0 / CC BY 4.0. ShareAlike only affects adapted audio if distributed; game can use if attribution + SA on the audio adaptation? Need be careful: CC BY-SA requires derivative works under same license; including unmodified audio in a game might be a collection, not adaptation, but safest to avoid SA for proprietary game.
+- archive.org: item-specific; many NC/ND. Don't use NC/ND in commercial game.
+
+Need maybe create a "license risk" table. Good.
+
+Need open-license recommendations:
+- Directly usable: Freesound CC0 (shantou street, Chaozhou forging, firecrackers, tea, temple percussion, waves, ship horns), Commons CC0 pronunciation, maybe archive.org public domain.
+- CC BY: usable with credit (Freesound CC BY items).
+- Avoid: all Bilibili/YouTube unless licensed; archive.org NC/ND; TV rips.
+
+For authentic Chaoshan vocals, no open license found. Recommendation: use CC0 recordings for texture; commission/record local voice actors or contact UP主 for license. The game's AGENTS.md says original content only and synthesize audio; the only recordings allowed are docs/ASSETS.md. But the user specifically asks for sound sources. We should perhaps note that the game's policy requires original/synthesized audio and licensed assets; these candidates need rights clearance. However, don't overstep; mention in the summary.
+
+Wait: The workspace AGENTS.md is about a different game "暑假最后一天", not "潮汕小星球". The user asks for a game called "潮汕小星球". The AGENTS instructions may be from the wrong project but still apply as workspace instructions. It says only recordings listed in docs/ASSETS.md allowed. We shouldn't add assets, just research. Fine. But the summary should flag "如果按本项目音频规范，只有 CC0/明确商用授权可进 ASSETS.md". Good.
+
+Need actual timecodes. We can derive approximate from titles and lengths:
+- BV1aa411p7BW 2:18: opening 0:00–0:10 call; then interview; perhaps call repeats at end. Say "0:00–0:10 开场即叫卖；片中多次环境声；以试听为准".
+- BV1AM4y1n74y 1:17: likely start with call then vendor; say 0:00–0:15.
+- BV1vJ4m1u7w2 0:43: entire clip.
+- BV1Ee4y1Z7L4 0:11: entire.
+- BV1Ae4y1b7eq 0:13: entire.
+- BV19f4y1C75S 3:00: around 0:00–0:30 street call? Could say "开头街头环境+叫卖，随后采访阿伯；叫卖在 0:00–0:40 与结尾".
+- BV1cq4y1p7R9 4:05: intro "咚咚咚" at 0:00, but mostly cooking. Say "0:00–0:20 片头叫卖/音效；其余为制作".
+- BV1owD2YREsc 0:54: entire, but Minnan not Chaoshan.
+- BV1gUNFzEEkd 0:51: ad.
+- BV1qT411k7XX 0:21: ad.
+
+For category 1, maybe 8 candidates exceeds 3-6. Limit to 6:
+1. BV1aa411p7BW 豆花/草粿
+2. BV1vJ4m1u7w2 潮汕的吆喝 (compilation)
+3. BV1Ee4y1Z7L4 叮叮糖 field recording
+4. BV1Ae4y1b7eq 卖麦芽糖
+5. BV19f4y1C75S 揭阳阿伯草粿豆花
+6. BV1owD2YREsc 闽南收废品 (close but not Chaoshan) OR BV1gUNFzEEkd 橄榄汁 ad.
+User asked 卖鱼丸, 卖豆花, 卖麦芽糖, 收破烂, 卖粿, 卖橄榄. We can't cover all in 6. Maybe 6 candidates:
+1. 草粿/豆花 (BV1aa411p7BW)
+2. 潮汕的吆喝 compilation (BV1vJ4m1u7w2)
+3. 叮叮糖 (BV1Ee4y1Z7L4)
+4. 卖麦芽糖 (BV1Ae4y1b7eq)
+5. 揭阳阿伯豆花草粿 (BV19f4y1C75S)
+6. 收废品/闽南 (BV1owD2YREsc)
+Then in "缺口" note: 卖鱼丸、卖橄榄、卖粿条未有可信原声；only ads. Could still add 1-2 low-recommendation candidates in a sub-table "仅作参考/商业录音". But user said 3-6, so 6 main + note is fine.
+
+But category 1 explicitly wants 卖鱼丸, 卖橄榄 etc. Maybe include "卖橄榄" ad instead of duplicate 豆花. Hmm.
+
+Let's think: candidate types:
+- 草粿 call: BV1aa411p7BW (core)
+- 豆花 call: maybe same video covers both "豆花，草粿~"
+- 叮叮糖: BV1Ee4y1Z7L4
+- 麦芽糖: BV1Ae4y1b7eq
+- 收破烂: BV1owD2YREsc (Minnan, not Chaoshan) + BV1qT411k7XX ad (not authentic)
+- 卖橄榄: BV1gUNFzEEkd ad (not authentic)
+- 卖鱼丸: no authentic; maybe "达濠鱼丸" documentary BV1Cb4y1y7pj for production/ambience, no call.
+- 卖粿: "跟着婆婆摆摊卖粿吧" BV1Y4HV6mE7g might have calls.
+
+Maybe 6:
+1. BV1aa411p7BW (草粿/豆花)
+2. BV1vJ4m1u7w2 (multiple calls)
+3. BV1Ee4y1Z7L4 (叮叮糖)
+4. BV1Ae4y1b7eq (麦芽糖)
+5. BV19f4y1C75S (揭阳阿伯草粿豆花)
+6. BV1Y4HV6mE7g (卖粿摊)
+Then a short "未找到/低可信" list for 卖鱼丸/卖橄榄/收破烂 with the ad links. That respects 3-6 and covers gaps.
+
+Let's check BV1Y4HV6mE7g metadata.
+dsh: reasoning:
+Good. Could include BV1Cb4y1y7pj for fishball production (no call) in category 6 maybe.
+
+Now category 2 Yingge: 6 candidates:
+1. BV1MC4y1F7eZ (drums only, 1:51)
+2. BV1Xo4y1t7Ze (slow Yingge, 1:59)
+3. BV1De4y1J77m (original sound, 9:43)
+4. BV1nA411d7Ld (Puning Fumei, 4:13)
+5. BV1qc411V7Q2 (Chaoyang Jinpu, 16:24)
+6. YouTube brkDYOoL_ek (Puning Fumei, 2:02)
+Maybe add YouTube I7V-YUJ_7s0 4:48.
+
+Category 3 music: 6:
+1. BV1zw411o7YL (潮州大锣鼓 喜乐登楼, 8:19, note 3:08)
+2. BV1qe411A7sr (弦诗乐 寒鸦戏水, 9:51)
+3. BV1iT421Q7qq (潮州筝 郭鹰 1956, 36:56)
+4. BV1ud4y1A72d (椰胡试音, 6:30)
+5. BV1b44y1G73r (潮剧老赛桃源班, 5:51)
+6. YouTube YlwQXDe8DV0 (苏六娘 full opera, 2:17:20) or BV16m421g7Ri (1965 老黑胶 1:27:11)
+Need 潮剧 old recording: BV16m421g7Ri is excellent (1965 LP). Use it instead of YouTube. But include YouTube as alternative.
+Also 二弦: BV1S44y1V7k2 (柳青娘, 8:11) metadata failed; could use BV1Et4y1n7Kd (寒鸦戏水, 11:22) or BV1pB4y1x7FS (二弦试音 7:24). We have metadata for neither. Use BV1ud4y1A72d (椰胡) and BV1qe411A7sr (includes二弦/椰胡).
+7 maybe 潮州小锣鼓 画眉跳架 YouTube hfEpj188Hzw.
+
+Category 4 procession: 5:
+1. BV1xY411S7EX (潮州坽头游神 7:01)
+2. BV1JM411e73M (金石镇 12:33, 锣鼓喧天人声鼎沸)
+3. BV1pr421s7UR (放鞭炮 1:34)
+4. BV1W54y1N7m8 (炮能续多久 11:13)
+5. BV1hH4y177yw (汕头濠江原声 8:36)
+6. BV1q84y157R9 (沉浸式 53:56)
+
+Category 5 tea: 5:
+1. BV1ob4y1v7pf (4K stereo tea sounds, 4:40)
+2. BV1Kr4y1X7nK (21-style, 12:03)
+3. BV1QZ4y1H7bi (关公巡城, 3:05)
+4. BV1nJ411y7am (洗杯, 2:20)
+5. YouTube MA2v2i9X4EQ (Dancong brewing, 4:54)
+Plus Freesound 627045 as open alternative.
+
+Category 6 beef balls: 5:
+1. BV1mQ4y1P7Rb (毕设 小城巷味, 3:16)
+2. BV1pz411b7rB (纯手打, 2:33)
+3. BV1QM411m7ew (叶师傅, 10:10)
+4. BV1u9bzzDEQz (广州牛肉火锅小店, 4:55)
+5. BV1AB4y1X7wd (潮汕牛肉火锅纪录片, 6:36)
+6. BV1Cb4y1y7pj (达濠鱼丸, for fishball hammering, 5:49)
+Plus Freesound Chaozhou forging.
+
+Category 7 sea: 5:
+1. BV1Gg4y1t77w (轮渡原声, 6:07)
+2. BV1d63heKEba (first-person ferry, 17:02)
+3. BV18v41137gw (西堤 fish market at 3am, 8:03)
+4. BV19V411H7Ec (惠来神泉港, 4:18)
+5. BV1yF411R722 (1h waves, 1:00:10)
+6. YouTube tX1aJI9XkAE (31s ferry sunset) or Y9iD4b9Hw64 (2:14).
+
+Category 8 speech: 5:
+1. BV1ah411s7fw (潮阳话 dialect dialogue, 30:00, 语保工程)
+2. BV1PK4y1P7ux (潮汕老人烧骂, 0:17)
+3. BV1kY411k7st (潮州俗语, 5:45)
+4. BV18ax76vEro (family housewife morning market, 5:31)
+5. YouTube Qkne_aZi3zk (Grandma Teochew storytelling, 8:46) — Singapore Teochew
+6. YouTube j2gwy1PxMvE (grandma wet market, 3:22)
+Need "妈妈喊孩子回家吃饭" — maybe BV18ax76vEro has family talk, but not specifically. Could search "潮汕 阿妈 喊 食饭".
+dsh: reasoning:
+No specific mother call. We'll note gap and suggest the housewife video / grandma storytelling for domestic speech.
+
+Need "阿嬷讲话" YouTube "Grandma Teochew Storytelling" is good but Singapore. Bilibili "潮汕百岁老人" is singing, not speech. "潮阳话方言对话" is the best.
+
+Category 9: 6:
+1. BV1BV411o7Pb (天顶一粒星, 3:01)
+2. BV1tL4y1i7aj (汕头口音, 0:51)
+3. BV1DY411x74B (潮州口音, 0:42)
+4. BV1iCtseZEHi (月娘月光光, 1:21)
+5. BV1Rz4y1P7NM (奶奶唱7个螺, 1:12)
+6. YouTube K0MQf3mAf80 (32:29 compilation)
+Plus 一搭涂 text (no audio maybe). Could include BV1DP4y1H7Jk lullaby as bonus.
+
+Need "天顶一粒星" lyrics & meaning, "月娘月光光" lyrics & meaning, "一搭涂/拍手掌" lyrics & meaning. Also maybe "唪啊唪" lullaby lyrics? Not required but nice.
+
+Need a reliable source for "月娘月光光" meaning. We have text; explain:
+- 月娘 = moon (personified as mother/aunt).
+- 月光光 = moonlight bright.
+- 秀才郎骑白马过阴塘: a young scholar rides a white horse past a shaded pond.
+- 阴塘水深，船仔载观音: the pond is deep, a boat carries Guanyin.
+- 观音要食好茶就来煮，欲娶雅嬷就去冠陇山: if Guanyin wants good tea, come brew it; if you want a pretty wife, go to Guanlong Mountain.
+- 冠陇姿娘会打扮...: the women of Guanlong dress well; they dress their husband to go become an official; he leaves in straw sandals and an umbrella, returns with a white horse and golden saddle.
+Meaning: a moonlit nursery rhyme mixing images of scholar, Guanyin, marriage, and upward mobility; not a single narrative, more a chain of rural images. It may be sung by grandmothers.
+
+"天顶一粒星" meaning: a star, a study hall, a greedy child asking for snacks one after another (fried dough, pork, sweet potato, father's wine), father scolds and breaks bowls. It's a cumulative nonsense rhyme that mirrors scarcity and children's appetite. Good.
+
+"一搭涂" meaning: action rhyme touching ground, chest, clapping, straightening feet, imitating animals, passing a ball. Used as a baby/toddler game to teach body parts and animals.
+
+Need exact "一搭涂" characters: "一搭涂，二搭胸，三拍手，四脚正，鸡啄鼻，猴爪耳，鹦鹉鬃，蟋蟀笼，补皮鞋，绣球过来又一个。" Note "涂" = 土, "鬃" = 髻. This is from 《潮汕歌谣集》 and is documented. Good.
+
+Could also include "拍手掌" as an alternate title, noting lack of fixed text.
+
+Need "天顶一粒星" exact version. We have:
+天顶一粒星，地下开书斋。
+书斋门未开，阿奴拼要食油锥。
+油锥未曾熟，阿奴拼要食猪肉。
+猪肉未曾割，阿奴拼要食蕃葛。
+蕃葛未曾抑，阿奴拼要食老爹三盅酒。
+老爷一吓叱，扣破钵。
+钵勿骚，扣破瓯。
+瓯勿缺，扣破饭桶蒂。
+This is from dcsdcs, likely a variant. Need explain "拼要" = 拼命要/吵着要, "油锥" = fried dough twist, "蕃葛" = sweet potato, "老爹" = father/master, "吓叱" = shouts, "扣破" = knocks/breaks, "钵/瓯" = earthen bowl/cup, "饭桶蒂" = rice bucket bottom. Good.
+
+Need citations for lyrics: dcsdcs pages (not high-trust but a folk culture site reproducing 《潮州民歌新集》 and 《潮汕歌谣集》). We can cite those URLs in the document. The user didn't explicitly require citations, but include source lines for lyrics. Good.
+
+Need more open-license audio on Wikimedia. Let's query for "Teochew" audio via category search maybe using `incategory:"Teochew language"` and `filetype:audio`. Rate limit. We already know lots of pronunciation files. Need maybe one or two actual phrases useful for game:
+- "月娘" pronunciation `Zh-nan-chzu, ghuêh8 nio5.ogg` (moon) — useful for a character saying "月娘".
+- "食饭" pronunciation `Zh-nan-czhu, ziah8 mên5 hng1.ogg`? Wait that's "食门方"? Title `ziah8 mên5 hng1` maybe "食暝方"? Not sure.
+- "潮州" pronunciation `dio5 ziu1`.
+- "奴仔" `nou1 gian2` (child).
+- "阿嬷" maybe `a1 ma2`? Search.
+Could list a small "Teochew pronunciation pack" with 3-4 Commons files. But these are single words, not atmospheric. The user asked for audio related, so list them but label as pronunciation reference.
+
+Let's query Commons for specific words: 阿嬷, 食饭, 月娘, 奴仔, 工夫茶, 英歌. Use search. Rate limit; wait.
+dsh: reasoning:
+Great:
+- `File:Zh-nan-chzu, ghuêh8 nio5.ogg` = 月娘 (moon) — perfect for rhyme.
+- `File:LL-Q36759-Youvalentine-gang1 hu1 de5 工夫茶 ...wav` = 工夫茶 pronunciation.
+- `File:LL-Q36759-Ah Mean (Kitkatmaw)-dio5(7) suan1 潮汕 ...wav` = 潮汕.
+- `File:Zh-nan-czhu, dio5 ziu1.ogg` = 潮州.
+- `File:LL-Q36759-Ah Mean...潮州市.wav`.
+- `File:Zh-nan-czhu, nou1 gian2.ogg` = 奴仔 (child) — nice.
+- `File:Zh-nan-czhu, ziah8 mên5 hng1.ogg` maybe "食暝方"? Let's check description. Could be "食门方"? Actually `ziah8 mên5 hng1` might be "食糜方" no. Let's inspect metadata descriptions for a few.
+
+Need Commons licenses:
+- `Zh-nan-czhu` files CC BY-SA 4.0.
+- `LL-Q36759` files CC BY 4.0.
+- `Zh, nan, czhu...` CC0.
+No CC0 for actual words? The "Zh, nan, czhu, Chaozhou Dialect, 维基百科..." is CC0 but only 5s phrase.
+
+Could use the CC0 phrase "Wikipedia, the free encyclopedia" in Teochew as an easter egg, but not game.
+
+Maybe there are CC0 field recordings on Commons from "Zh-nan-czhu" by Austin Zhang? Let's check his uploads for sentences. Search `Austin Zhang Teochew`. The `Zh-nan-czhu` files are words, CC BY-SA. Not ideal for proprietary game.
+
+Need actual license info for selected:
+1. `Zh, nan, czhu, Chaozhou Dialect, 维基百科...ogg` CC0 5.06s.
+2. `Zh-nan-chzu, ghuêh8 nio5.ogg` CC BY-SA 4.0, duration.
+3. `LL-Q36759-Youvalentine-gang1 hu1 de5 工夫茶...wav` CC BY 4.0, duration.
+4. `LL-Q36759-Ah Mean...dio5(7) suan1 潮汕...wav` CC BY 4.0.
+5. `Zh-nan-czhu, dio5 ziu1.ogg` CC BY-SA 4.0 0.95s.
+6. `Zh-nan-czhu, nou1 gian2.ogg` maybe "奴仔", CC BY-SA.
+
+Let's fetch metadata.
+dsh: reasoning:
+Excellent! "食暝昏" = eat dinner, perfect for "妈妈喊孩子回家吃饭". It's a word pronunciation, not a sentence, but can be used as a voice cue. "孥囝" = child. "月娘" = moon. These are CC BY-SA (not ideal for proprietary game, but usable with attribution and share-alike on the audio). "工夫茶" is CC0! "潮汕" is CC BY.
+
+Could find "转内" (go home) or "猛猛来食" but likely not. Search Commons for "食暝昏" is enough.
+
+Now need archive.org item metadata. We have:
+- `audio-cd_202108` 潮州音乐: 到春来 — license? Query metadata API `https://archive.org/metadata/{id}`. It returns metadata/licenseurl/files. Let's inspect a few:
+  - audio-cd_202108
+  - rediffusion.sg-le-0580-0603
+  - wikitongues-arh
+  - ShantousnackpartyBestfriendstcom
+  - teochew-opera-vcd
+  - aporee_48053_54656
+  - i-love-chaoshan-gongfu-tea
+  - atr017sorrowsautumntrip
+Maybe `wikitongues-arh` is not Teochew; check.
+
+Also search archive.org for `潮州音乐` audio, `Teochew music`, `Teochew opera` with mediatype:audio and licenseurl. Let's query advancedsearch with `mediatype:audio AND (teochew OR chaozhou)`.
+dsh: reasoning:
+archive.org has lots of "Chaozhou" but Taiwan Pingtung, not Chaoshan. Important trap. We must clearly distinguish. There are Teochew radio dramas (Singapore) and audio CD "潮州音乐". Let's inspect item metadata for:
+- `audio-cd_202108` — maybe has cover and tracks, license unknown.
+- `rediffusion.sg-le-0580-0603` — Teochew radio drama, maybe copyright.
+- `01-untitled_202505` "The Luminous Mysteries Teochew" — maybe rosary in Teochew, no license.
+- `wikitongues-arh` — check.
+- `aporee_43279_49313` — street vendor in Taiwan Chaozhou, CC BY-NC-ND.
+- `ShantousnackpartyBestfriendstcom` — CC BY-NC-ND.
+
+Fetch metadata.
+dsh: reasoning:
+archive.org:
+- `audio-cd_202108` "潮州音乐: 到春来" no license, but "opensource_audio" collection doesn't mean public domain. Use as reference only.
+- `rediffusion.sg...` no license, radio drama; reference only.
+- `wikitongues-arh` CC BY-SA 4.0 but it's not Teochew (East Pomeranian etc). Don't include.
+- `aporee_43279_49313` is Taiwan Pingtung, CC BY-NC-ND; cannot commercial use. Label clearly "同名不同地，不是潮汕".
+- `Shantousnackparty...` CC BY-NC-ND.
+- `teochew-opera-vcd` no license.
+- `i-love-chaoshan-gongfu-tea` no license.
+- `atr017...` no license, but 78 RPM recordings might be public domain in US? Complicated; skip.
+
+Could include archive.org "audio-cd_202108" as a full album of rare Teochew music, but license unknown. Since user asked open-licensed audio on archive.org, we can say no clearly open-licensed Chaoshan field recordings found; the ones with CC are either NC/ND or wrong Chaozhou (Taiwan). That's an important finding.
+
+Need maybe `aporee` recordings of "Chaozhou Township" are CC BY-NC-ND but useful if the game is non-commercial? The game might be public/commercial. Flag.
+
+Now we need verify some Bilibili videos' existence and metadata. We have enough. Need maybe direct Douyin links. Let's see if search gives a specific Douyin video page. Query `site:douyin.com 草粿 叫卖`.
+dsh: reasoning:
+Douyin links exist but content unknown. Could fetch one to verify title. `https://www.douyin.com/shipin/7384289314689140772`. Let's try.
+dsh: reasoning:
+No title due JS. Could grep for `"desc"` maybe escaped.
+dsh: reasoning:
+The first Douyin link 7384289314689140772 "王濛..." unrelated. Douyin is messy. Skip Douyin; mention not included due unstable/ambiguous IDs.
+
+Now need verify YouTube "Teochew with Ah Ma" license perhaps standard. Fine.
+
+Need maybe use YouTube "Chaozhou street sounds" walking tour FUJg66quF6M for market ambience. Could include in category 1 as "环境声" but not a call. Maybe no.
+
+Need a specific video for "卖鱼丸" call. Search web with "卖鱼丸 潮汕 叫卖声" perhaps.

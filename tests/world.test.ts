@@ -11,7 +11,7 @@ import { createWorld } from '../src/world/index.ts';
 const PLAYER_HEIGHT = 1.155;
 const PLAYER_RADIUS = PLAYER_HEIGHT * 0.2;
 const EVENTS: WorldEvent[] = [
-  'pole:taken', 'pole:returned', 'xiaopang:awake', 'car:found', 'shuttle:down',
+  'pole:taken', 'pole:returned', 'ahao:awake', 'car:found', 'shuttle:down',
   'rope:up', 'rope:down', 'seek:start', 'seek:end',
 ];
 

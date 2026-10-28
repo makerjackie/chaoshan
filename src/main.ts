@@ -40,7 +40,7 @@ import type { Minigame } from './play/minigames';
 import type { Voice } from './audio';
 import { DEFAULT_WARDROBE, WARDROBE_SAVE_KEY, parseWardrobeSave, serializeWardrobe, type WardrobeState } from './character/outfit';
 
-const PHOTO_KEY = 'shujia:photo:v1';
+const PHOTO_KEY = 'chaoshan:photo:v1';
 const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 function localizePage() {

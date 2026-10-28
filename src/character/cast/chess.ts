@@ -53,7 +53,7 @@ const work: GestureFn = (g, a) => {
 };
 
 export const chessA: HumanoidSpec = {
-  id: 'chessA', build: 'elder', scale: 1.1,
+  id: 'uncleA', build: 'elder', scale: 1.1,
   skin: SKIN, skinShade: SKIN_DARK, shirt: VEST, pants: PANTS, shoes: SHOE,
   outfit: {
     top: { kind: 'singlet', color: VEST },
@@ -124,7 +124,7 @@ const workB: GestureFn = (g, a) => {
 };
 
 export const chessB: HumanoidSpec = {
-  id: 'chessB', build: 'elder', scale: 1.1,
+  id: 'uncleB', build: 'elder', scale: 1.1,
   skin: SKIN_B, skinShade: SKIN_B_DARK, shirt: SHIRT_B, pants: PANTS_B, shoes: SHOE_B,
   outfit: {
     top: { kind: 'shirt', color: SHIRT_B, sleeve: 'short', collar: 'shirt', buttons: '#e9e5da', pocket: true, trim: SHIRT_B_DARK, tucked: true },

@@ -1,0 +1,2200 @@
+dsh: all_proxy names a SOCKS proxy, which is not supported; connecting directly for that scheme — set an http:// or https:// proxy URL instead
+dsh: reasoning:
+Let me look at the existing files and directory convention. There's yingge.log interestingly.
+
+Per the skill, I should spin up a background research agent. But I need to be careful about quality. The task is quite detailed and requires web research. I can delegate to subagents for parallel research, then synthesize myself. Let me check the existing files first.
+dsh: reasoning:
+These are logs from previous runs. The convention is docs/research/*.md. There are no .md files, but logs suggest culture.md etc were planned/written then maybe deleted? Let's check parent docs dir.
+
+Now, the task: research extensively. The user says only write ./yingge.md. Logs are probably artifacts of harness; ignore. But "只写这个文件" means only write this file — so I should not create other files. I may use subagents, but they might write files. Better to have subagents return text via message, not files, and I write only yingge.md.
+
+Given the scale, I could parallelize web research across 3 subagents (origins/troupes; characters/costumes/props; ritual/Ying Laoye/game ideas). But subagents' web access might work. I have web_search/web_fetch directly. Since quality requires details and citations, I might do searches myself. Let me first test web_search results availability.
+
+Plan:
+1. Search key topics in Chinese, gather sources: Baidu Baike, Wikipedia, 广东省文化馆, 汕头/普宁政府, 非遗官网, 新华社/南方日报, Bilibili/YouTube for 2023+ viral (e.g., 普宁南山英歌 2023 春晚? Actually 2023 春节 英歌舞 短视频爆火, 2024 春晚《英歌》? Let me verify).
+2. Face paint specifics — need reliable descriptions. Search "英歌脸谱 时迁 脸谱" etc.
+3. Costume/props details.
+4. Rhythms: 快板/中板/慢板 BPM; 英歌槌 length ~40-50cm? Need verify. "英歌槌长一尺五寸" maybe.
+5. 营老爷 details: 正月, 游神, 标旗, 神轿, 赛大猪 (澄海冠山?), 赛大鹅 (澄海?).
+6. Game ideas.
+
+Need citations as markdown links. Must be careful not to fabricate specifics. Where uncertain, flag "说法不一/待考".
+
+Let me start with broad searches. Use multiple queries in one call.
+dsh: reasoning:
+Search returns only sources without snippets. Need web_fetch key sources. Let's fetch the most promising:
+- chinaql.org article (comprehensive)
+- southcn 2016 article
+- 普宁英歌 wenwuchina
+- 新京报 2024 article on viral
+- 汕头市地方标准 docx maybe detailed standards for 英歌舞? That could be gold: 汕头市地方标准 might be "英歌舞表演规范" with costumes, props, counts. Fetching docx may be hard.
+
+Let me fetch several in parallel.
+dsh: reasoning:
+Good sources. Note discrepancies: 头槌 is 时迁 in user's prompt; actually common structure: 时迁 (舞蛇) leads the team as "头槌"? In many descriptions, 时迁 is the 前棚 "耍蛇" leader, and 头槌 is 李逵 or 关胜/杨志. But the user says "头槌（时迁）、李逵、宋江、武松、鲁智深". Need nuance: in some troupes 时迁 is called 头槌 because he leads the snake, but in the strict 前棚 108 arrangement, 头槌 is usually 李逵/关胜/杨志, 二槌 李逵, etc. This is a key clarification for game design. Need sources.
+
+Also 宋江 rarely appears? Often the 前棚 characters are 梁山好汉; 宋江 is not a fighter, but sometimes "宋江" is the one holding the 令旗? Need research.
+
+Let me search specifically:
+- "英歌队 头槌 二槌 三槌 四槌 时迁 李逵 关胜"
+- "英歌 前棚 36人 72人 107人"
+- "英歌脸谱 时迁 花脸 白鼻"
+- "英歌槌 长 直径 木 颜色"
+- "英歌 三步行 槌法 双槌 背槌 头顶槌"
+- "英歌 快板 每分钟 鼓点 节奏"
+- "营老爷 神轿 标旗 绣字 尺寸"
+- "赛大猪 赛大鹅 汕头 月浦 冠山"
+
+Let me batch.
+dsh: reasoning:
+Interesting: a PDF from 韩山师范学院 (hstc.edu.cn) with detailed teaching material including counts of beats and steps! That's gold. Let's fetch that PDF. web_fetch may return raw text or binary. Also Wikipedia 英歌槌 page. And 微信 article.
+
+Let me fetch:
+1. https://jwc.hstc.edu.cn/__local/7/68/33/87330E522A78C3B9BACA044E174_2F630C8C_413232.pdf
+2. https://zh.wikipedia.org/api/rest_v1/page/mobile-html/英歌槌
+3. https://wapbaike.baidu.com/item/英歌（潮阳英歌）/51151106
+4. the 微信 article.
+dsh: reasoning:
+Excellent detail from Baidu Baike. Key nuances:
+- 头槌 = 李逵 or 秦明 (black face, black beard); 二槌 = 关胜 or 杨志 (red face, red beard); then 鲁智深、武松; 孙二娘、扈三娘; 时迁 as front guide/snake man; 宋江 played by the big drum player. This conflicts with user prompt "头槌（时迁）" — I should gently correct in the doc with a note: in some popular accounts/narratives 时迁 is called "头槌" because he leads, but in 潮阳 standard, 头槌 is 李逵/秦明; 时迁 is 前导/舞蛇者. Good to explain "民间口传与队内称谓有差异".
+
+Need more sources on face paint specifics. Search terms: "英歌脸谱 李逵 黑脸 白眉 额", "英歌脸谱 时迁 小花脸", "英歌 脸谱 关胜 红脸 卧蚕眉", "英歌 脸谱 鲁智深 和尚 花纹". Also "英歌 脸谱 蜘蛛 蝎子 蜈蚣" maybe. There are distinct patterns like 李逵 "黑脸白眉" or "蝴蝶脸". Let's search.
+
+Also the 2023 viral details: Spring Festival 2023, 普宁南山英歌队 陈来发, Douyin hashtag views, 2023 春节 普宁英歌 视频播放量; 2024 春晚? Actually 2025 春晚 first appearance (乙巳蛇年). 2024 春节 英歌 英国伦敦? "2024年春节 普宁英歌 伦敦" yes, 南山英歌队 went to London for Chinese New Year 2024. Also 2023 "英歌舞 抖音 话题播放量 20亿"? Need verify. 2025 春晚《潮起舞英歌》? Let me search.
+
+Also "中华战舞" label. Need exact timeline:
+- 2023年1月春节, 普宁英歌短视频爆火; 抖音话题 #英歌舞 播放量? 
+- 2023年2月, 南山英歌队赴广州?
+- 2024年2月, 赴英国伦敦表演.
+- 2024年12月, 春节申遗成功.
+- 2025年1月28日除夕, 普宁英歌首登央视春晚, program《潮起舞英歌》? Let me verify name.
+- 2025年 电影《英歌》? Maybe not.
+
+Also "2023年以后网络走红" includes 游戏《黑神话?》 no. There is "英歌舞 + 王者荣耀" collaboration? Possibly. Let's search.
+
+Rhythm/BPM: Need actual metronome marks. Search "英歌 快板 每分钟 120" "英歌 鼓点 一拍". Perhaps academic paper has tempo. There is a standard DB4405/T315-2025 maybe text available with requirements. Search.
+
+Let me also find the 汕头地方标准 docx and see if it includes costume specs. The earlier search result was https://www.shantou.gov.cn/stswgltj/attachment/0/122/122645/2380123.docx. Could download with bash curl? Network via bash may be blocked. web_fetch docx returns binary. I can try curl and unzip, but network access from bash may be restricted. Let's test later.
+
+Let's search faces and 2023+.
+dsh: reasoning:
+Let's fetch face articles and 2023/2024/2025 sources. The WeChat 108 face article may have images and descriptions (can't see images but text may list). The Baidu Baike 英歌脸谱 likely detailed. The PDF link now has different anchor; maybe actual PDF is accessible via base URL? The search result links with #8#19#8. Let me try the base hstc URL without fragment — earlier 404. Maybe need referer. Could try Baidu cache. Use the Baike entry.
+
+Fetch:
+- https://baike.baidu.com/item/英歌脸谱/68982705
+- 微信 108脸谱 (direct mp.weixin.qq.com)
+- https://sttv42-static.strtv.cn/html/static/2024/9/16/4769774.html
+- https://m.gmw.cn/2025-01/30/content_1303958914.htm
+dsh: reasoning:
+Great: 2025 春晚《潮起舞英歌》, 7-year-old 陈楷铭 as 时迁, purple costume.
+
+Need more precise face paint details. Baidu Baike blocked but maybe wapbaike works. Try wapbaike for 英歌脸谱. Also search snippets for individual characters. Search "英歌 李逵 脸谱 黑底 白眉 蝴蝶" etc. Also Xiaohongshu pages might have text. Let's try wapbaike.
+
+Also need 普宁南山 vs 潮阳 styles details:
+- 普宁英歌: 快板, 南山英歌 "南山文派/武派"? 南山英歌 is 快板, 动作 "下山虎"? 
+- 潮阳英歌: 慢板 (文光), 中板, 快板; 后溪英歌队 快板? 
+- 揭阳英歌: 榕城? 揭东? 普宁属揭阳. 惠来英歌? 
+- 流派: 普宁快板、潮阳慢中快、惠来? "潮阳英歌" 分 慢板、中板、快板; 普宁英歌 快板、中板、慢板; 惠来英歌 "五福"? Need research.
+
+Let me search "普宁英歌 快板 南山 泥沟 富美" and "英歌 流派 普宁 潮阳 惠来 揭西".
+
+Also the 汕头地方标准 DB4405/T315-2025 may have details like 脸谱颜色, 服装, 槌 length. Search "DB4405/T315-2025 潮阳英歌 标准 全文". Try openstd? 地方标准信息服务平台. Search.
+
+Let's batch.
+dsh: reasoning:
+Big find: 汕头职业技术学院 PDF of the standard DB4405/T315-2025 maybe full text. URL: https://www.stpt.edu.cn/_upload/article/files/53/40/58838af7487794853b6cb93946b9/4d483414-a74c-4fc9-a1c4-839762c52e07.pdf — fetch it. This is a primary standard and likely includes definitions, costume, props, counts, music. Excellent.
+
+Also fetch 中国大百科全书 潮阳英歌, 广东省文化馆, 南方+ 后溪, and the 服饰篇 WeChat (may captcha). Let's do PDF first plus zgbk.
+dsh: reasoning:
+Great: 后溪 58cm sticks, 28/35/49 下槌 routines, 50+ members.
+
+Need PDF text. web_fetch can't handle application/pdf. Try bash curl to download and pdftotext. The sandbox allows workspace writes. Network through bash? Let's test with curl -I. There's a proxy env warning earlier. Use curl with --noproxy? Let's try.
+
+Also standard page on biaozhunwang might show partial text. Fetch https://www.biaozhunwang.com/difangbiaozhun/24350.html.
+
+Let me try bash download.
+dsh: reasoning:
+Downloaded 6.2MB PDF. Extract text.
+dsh: reasoning:
+JACKPOT. The standard has appendix A with character styling and face paint, appendix B costumes. Let's read the whole text.
+dsh: reasoning:
+The appendix mostly images, text only names. But we can extract images from PDF pages 17-34 to inspect face paint! We can use pdftoppm and read_image. That would give concrete visual descriptions. Great idea. The PDF is 6MB, images maybe. Let's render pages 20-35 at reasonable dpi, view them. Page numbering: PDF page offset ~? Cover then TOC etc. Appendix starts around printed page 17 which likely PDF page 21 or so. Let's get page count and render.
+
+Also Appendix B costumes likely images with captions. Read rest of text.
+dsh: reasoning:
+Excellent. Appendix B details:
+- 盔头 "将盔", 绒球, 后有披, 雉尾翎, types 尖英/大龙/过龙/太子缧/太子盔/草王盔/硬老包/软老包; 关胜戴尖英, 史进戴硬老包.
+- 罗帽, 罗汉帽, 六角帽, 番帽
+- 草帽圈/兵帽
+- 头巾 with 冠帽, 发套, 英雄箭
+- 服装: 英雄衣 (包衣包裤/抱衣抱裤, 大领大襟, 下摆绣滚花边, 腰带, 衣裤同色, 袖口裤脚 手包/脚包扎紧)
+- 夸衣 (时迁, 胸前几排纽扣结 = 英雄结, 绣花/素色)
+- 甲靠 (靠肚 绣虎头, 女靠 飘带)
+- 鞋: 草鞋 -> 芒鞋/罗汉鞋 前缀绒球珠球; 女子绣花鞋.
+
+Need face paint visual details from pages. PDF pages: cover 1, TOC 2-3?, intro 4-5, content pages 6-20, appendix starts printed 17 => likely PDF page 21. Appendix face images pages 21-33. Let's render pages 20-28 and inspect. Use pdftoppm -png -r 100 -f 21 -l 28. Then read_image each maybe grid. We can create montage with ImageMagick if available, or view individually. Better render at 120 dpi and crop? Let's see.
+
+Need images of key characters: 关胜 (p17), 鲁智深 (18), 武松 (18), 李逵 (19), 时迁 (29), 宋江 (17), 秦明 (18), 杨志 (19). The appendix has 6 per page? Let's render pages 21-34 and view.
+dsh: reasoning:
+Pages 23+ are big (images). Let's view p23, p24, p25, p29 (李逵 p? printed 19 -> pdf 23?). Let's map: p-20 maybe printed 16? Face list starts printed 17 = pdf 21. p21 has 6 characters (宋江 to 林冲). p22 (秦明 to 董平). p23 (张清 to 李逵?) Actually each printed page has 6 entries. p23 likely printed 19 with 张清,杨志,徐宁,索超,戴宗,刘唐,李逵? Hmm 6 per page but numbering 16-24. Let's just view p23.
+dsh: reasoning:
+Great images. I can inspect and describe:
+- 宋江: 红脸, black eye/forehead patterns, long red beard, 帅盔 with pearls/绒球.
+- 卢俊义: white/light face with red/black patterns, red beard, 太子盔.
+- 吴用: 白脸, 黑眉, 三绺黑须, 方巾.
+- 公孙胜: 白/粉脸, 红颊, 道冠, 黄袍, 执双槌? Actually picture holding double sticks crossed.
+- 关胜: 红脸, 黑眉, 黑眼窝, long red beard, 尖英盔 with red 绒球, 黄袍.
+- 林冲: 红脸? Looks red face with black patterns, red beard, 将盔.
+
+Need 李逵, 时迁, 鲁智深, 武松 pages. Let's view p24 and p26/p29.
+dsh: reasoning:
+Great:
+- 秦明: red face with white/black eye pattern, black long beard, 将盔 red pom.
+- 呼延灼: black face with white eye/brow, black beard.
+- 花荣: white face, blue/black eye pattern, 蓝罗帽 with pom.
+- 柴进: red face, red beard.
+- 李应: pink/red face with green forehead pattern, green 罗帽.
+- 朱仝: red face, red beard, white eye patterns.
+- 鲁智深: 花脸 — white base, red cheeks, black eyebrows/eye, gold 月牙/戒箍 headband, black beard, grey/white robe (僧衣), one bare shoulder? Looks grey robe.
+- 武松: 白脸 (very pale), black eyebrows, 黑罗帽 with red pom, black 夸衣 with white/red trim.
+- 董平: 花脸 green/blue/red, red beard, 将盔.
+
+Need 李逵 p25 and 时迁 p33/34. Also 杨志.
+dsh: reasoning:
+李逵: bare-chested (赤膊), black/red/white face pattern with white "蝴蝶"/butterfly-ish eye mask and red forehead? Red bands. Black beard? Actually clean-shaven? Looks no beard, black hair. This is a specific 后溪 style: 李逵 赤膊, 脸谱 黑底 白眉 红颊? Hmm image: face has black base? Let's zoom crop.
+
+杨志: green face with white eye patches, black long beard, green robe, 将盔.
+徐宁: white face with green/red eye patterns?  green robe.
+索超: white face with red eye/forehead patterns, red beard.
+戴宗: black/white striped face (like 阴阳), black beard, black robe.
+刘唐: red face with white eye patterns, red beard.
+史进: white face, red forehead mark, long white hair? 九纹龙 with dragon tattoo.
+穆弘: red face with white around eyes, blue robe.
+
+时迁 p33/34. Let's view p34.
+dsh: reasoning:
+时迁 likely p35 (printed 29) which wasn't rendered (we rendered through 34). PDF pages 35-36 correspond printed 29-30. Let's render 35-36.
+dsh: reasoning:
+时迁: white face, black eye patches like a mask, red lips/cheeks, a red forehead dot? Wearing a black 罗帽 with gold 寿字, red pom, holding a green/black snake. This gives specific visual.
+
+Need 宋江 face description and maybe 李逵 crop for details. Let me crop key faces at higher res. Use pdftoppm at 200 dpi pages 23 and 25, then crop with sips or ImageMagick. Check magick.
+dsh: reasoning:
+Let's crop individual portraits. On page 23 at 200 dpi: width 1654? Original 910 at 110dpi => 1654 at 200. Columns at x 190-500, 590-900, 990-1300? Let's inspect dimensions. Could crop columns. Use magick crop 3x2 grid with offsets. Easier: view enlarged page region.
+
+For 宋江 (top-left), 关胜 (bottom-middle), 李逵 (page25 bottom-left), 鲁智深 (page24 bottom-left), 时迁 (page35 right). Crop.
+
+Page width 1654, height 2338. Portraits approx:
+- top row y 740-1295 (in 910x1287 scaled 110): top row images y 405-710 => at 200 dpi factor 1.818 => y 736-1291. x: col1 190-500 => 345-909; col2 590-900 => 1073-1636; col3 990-1300 => 1800 but width only 1654? Wait image 910 wide; col3 x 620-820? Let me recalc. Looking at image: three portraits across 910 px: first x~110-280, second ~350-520, third ~590-760. Hmm actual 910 wide preview. Better use identify and estimate fractions: portraits occupy x 0.12-0.30, 0.38-0.56, 0.64-0.82; y top 0.31-0.57, bottom 0.60-0.85.
+
+Crop 宋江: x 0.10-0.33, y 0.29-0.58.
+李逵 (page25 bottom-left): x 0.10-0.34, y 0.58-0.87.
+时迁 (page35 right): x 0.66-0.86, y 0.10-0.32 (page has only top portion). 
+
+Let's crop and view.
+dsh: reasoning:
+Songjiang crop only 10K likely blank because percent offsets interpreted relative? -crop 24%x30%+10%+30% works but offset percent ambiguous. 10K suspicious. Let's view.
+dsh: reasoning:
+Offsets wrong. Let's compute actual pixel coordinates. Use Python/PIL? ImageMagick can crop with pixel geometry. Let's get page 23 dimensions 1654x2339. From the 910-wide preview, first portrait spans x≈112-283, y≈405-700. Scale 1654/910=1.817: x 203-514, y 736-1272. Portrait aspect 171x295 => 311x536. Crop with some margin: 180,720 to 540,1290 => 360x570+180+720.
+
+Second top: x≈350-520 => 636-945, y same.
+Third top: x≈590-760 => 1072-1381.
+
+Bottom row: y≈758-1055 => 1377-1917.
+Bottom-left (公孙胜) etc.
+
+For page 25:
+- row1 y≈127-429? In preview 910x1287: row1 y≈128-430, row2 460-760, row3 790-1090.
+- 李逵 bottom-left x≈110-283, y≈790-1090 => scale 1.817: x 200-514, y 1435-1980.
+
+Page 35: dimensions 1075x1521 (130dpi). 时迁 right portrait x≈730-940, y≈175-475. Crop 700,160 to 960,500 => 260x340.
+
+Let's crop properly.
+dsh: reasoning:
+Now detailed:
+- 宋江: 红脸, 额头有金色/黄色 "王" 字? Actually forehead pattern looks like a gold flame/trident with blue around. Black eye sockets with white highlights, black thick brows; red long beard; 帅盔 with white pom-poms and pearls; blue robe with dragon embroidery.
+- 李逵: 白/粉 base with red edges; central forehead red dot/eye? Black thick brows, black eye outlines; red cheeks/temples; black beard stubble? Actually no beard; red lips; topknot with red pom and green band; bare chest with painted red/white/black patterns (a red axe?).
+- 时迁: white base, black eye mask like a bandit, red lips, red forehead curl/serpent motif? A black 罗帽 with gold 寿字 and red pom; black 夸衣 with white trim and silver buttons; green snake.
+
+Need 关胜 crop view.
+dsh: reasoning:
+关胜: 红脸 base, black eye sockets, white wing-like patterns around eyes, yellow/gold forehead "火焰" pattern, black thick brows, long red beard, 尖英盔 with red pom-poms and pearls, yellow robe with dragon.
+
+Now need 营老爷 details: 时间, 流程, 标旗, 神轿, 潮州大锣鼓, 游神 roles. We have 新京报 details. Need more authoritative sources:
+- 潮州青龙庙会 (正月廿四?) 2025 巡游, 标旗队, 神轿.
+- 汕头小公园 游神? 
+- "营老爷" term: 潮汕 "营" = 巡游/回绕. 
+- 神轿 shape: 木雕鎏金, 轿顶 歇山/重檐, 四柱, 轿杠, 神像安座, 绣帷.
+- 标旗: 一根竹竿/木杆, 绣旗, 标旗姑娘穿旗袍/礼服? Modern: 旗袍 or 马面裙, 披绶带, 打伞? Need sources.
+- 锣鼓队: 潮州大锣鼓 编制: 司鼓, 大锣, 斗锣, 钹, 钦仔, 唢呐 (大吹), 笛, 二弦, 椰胡, 扬琴 etc. For 游神, 潮州大锣鼓 is a moving band.
+- 时间: 正月, 各村 "社日" different, 潮州青龙庙会 正月廿四? 澄海 盐鸿 正月? 普宁 正月? 
+- 赛大猪: 汕头澄海冠山乡 正月十七? "赛大猪" 澄海冠山 正月十七/十八? Need verify. 赛大鹅: 澄海 上华? 隆都? "赛大鹅" 汕头澄海 溪南? Let's research.
+
+Also relationship 英歌 vs 营老爷: 英歌队 as 开路先锋/仪仗; 游神队伍顺序: 锣鼓队 -> 标旗 -> 英歌 -> 神轿; "文游/武游"; 英歌 驱邪净道.
+
+Game ideas need to be specific and grounded.
+
+Let's gather sources on 营老爷, 标旗, 神轿, 大锣鼓, 赛大猪/鹅. Search queries.
+dsh: reasoning:
+Fetch Wikipedia 营老爷, 广东省文化馆 锣鼓标旗巡游 (non-heritage item, likely detailed), 360doc 神轿, 饶平博物馆, 赛大猪 sina, 双咬鹅.
+dsh: reasoning:
+Wikipedia 营老爷 is detailed and has good references. Note: some claims might be AI-generated/unreliable (e.g. "摔老爺 普寧溪南村" maybe not). Better cite more authoritative sources for key claims and flag variations. The 广东省文化馆 锣鼓标旗巡游 is excellent primary detail:
+- 标旗队 + 潮州大锣鼓
+- 仪仗、马头锣、横帔、娘伞、大小五锋旗、大小年标、腰鼓、仕女、儿童火龙火把、八宝、花篮、戏出
+- 五锋旗 (武标): 壮汉, 芒鞋, 竹笠, 武士装, 肩扛 3-4m 三角 "蜈蚣旗", 十几到一百多人
+- 年标 (文标): 长方形丝绸绫缎, 绣 "风调雨顺" "国泰民安", 竹竿横穿, 2-4人扛, 标头标尾 "压标头/堕标尾" with 名烟/工艺品, 36-160支, 青年男女, 男长衫女旗袍式裙装
+- 潮州大锣鼓: 几十到一两百人, 锣鼓队 "武畔" 最多9面大鼓, 苏锣/中锣/大钹/月锣/钦仔; 弦乐 唢呐4-16, 椰胡/二胡/扬琴/琵琶/三弦/古筝/阮; 大鼓指挥, 唢呐领奏; 曲牌 [开扇窗][南正宫][小扬州][抛网捕鱼][红龙戏水]
+- 巡游 300-1000+人.
+
+Need 神轿 specifics. 360doc failed. Search "神轿 潮汕 轿顶 四角 绣 龙凤 轿杠 八人". Also 潮州青龙庙会 2025 details and date. And 赛大猪/赛大鹅. Let's search and fetch.
+
+Also 2023 viral details. Let's fetch 人民网 2023 英歌火出圈 and 2024 伦敦, 新华每日电讯 maybe. Need numbers: 抖音话题播放量. Search "英歌舞 抖音 话题 播放量 亿". Also 2023 春节 普宁英歌 陈来发 短视频 5亿? Let's find.
+
+Let me batch fetch 4 pages: 人民号 2023, 云南网 2023, 人民网 2024 伦敦, 中国青年报 2024 女子英歌.
+dsh: reasoning:
+Very useful: 
+- 2023 一条视频点击近2亿 (南方日报)
+- 2024 London, 6 minutes, hundreds of thousands spectators (央视)
+- 女子英歌 1952 西门, 额头 "火" 标志, 红绿刀马旦, 花木兰/穆桂英; 头槌 郑梓欣.
+- 角色 order variant: 时迁 -> 头槌 李逵, 二槌 关胜, 三槌 鲁智深, 四槌 武松 (陈坍鹏). This matches user's list but not 时迁 as 头槌.
+
+Need 2023 "英歌舞 抖音 话题 播放量" exact: maybe 2023 春节 "英歌舞" 话题播放量超 20亿? Let's search. Also 2025 春晚 节目 details already. 2024 春节 "英歌 伦敦" enough. 2023 后 "英歌 进校园", "英歌 文创", "英歌 电影/舞剧" maybe. The user asks "2023 年以后的网络走红情况" — need timeline, key events, data. We have 2023 1月, 2024 2月 London, 2024 12 春节申遗, 2025 春晚. Add 2023 央视 湾区春晚《一身正气》 with 腾格尔; 2024 "最强过年氛围组"; 2025 春晚; 2025 电影《英歌》? Let me search "英歌舞 2025 电影 动画 游戏 联名" and "英歌舞 抖音 话题 播放量 2023".
+
+Also need "揭阳英歌" distinct: 普宁属揭阳; 揭东 埔田 英歌; 惠来英歌; 揭西 锣鼓标旗. Search "揭阳英歌 流派 特点 普宁 惠来".
+
+Also need "快板/中板/慢板" exact tempo/BPM. The standard says 3/5/7 drum beats per cycle, but not BPM. Search academic: "英歌 慢板 60拍" "英歌 快板 120拍". Maybe video analysis. We can estimate from performances and state "约" with caveat. But user asks "每分钟大约几拍、几拍一击". We need concrete numbers. Could analyze a YouTube/Bilibili audio? Hard. Search Chinese papers: "英歌舞 节奏 速度 每分钟". Let's try CNKI abstracts via search. Also "英歌 鼓点 咚 锵 节奏型" and "英歌 锣鼓 经 谱".
+
+Maybe 潮州大锣鼓 has "二板/三板/拷拍" tempo. 英歌 uses 鼓点循环 3/5/7. Typical 快板 英歌 BPM ~ 132-144; 中板 ~ 96-108; 慢板 ~ 60-72. But must flag as estimate unless source.
+
+Could download a Bilibili video and count beats? That's overkill but doable. Maybe there are metronome-marked teaching videos. Search "英歌舞 教学 节奏 慢板 一拍". 
+
+Need also "三步行" — user explicitly mentions. Search. In 英歌, basic step may be "三步一跳" / "三步行" / "提颠步". The standard lists 提颠步, 弓步, 马步. "三步行" perhaps in 普宁英歌: "三步踏跳". Let's search.
+
+Also "长蛇阵、四门阵" — standard lists 双列, 方形, 双龙出海, 田螺阵, 麦穗花, 四海升平, 八卦阵. Other sources mention "长蛇阵", "四门阵/杀四门", "八字双金钱", "双龙摆尾". Need note regional names.
+
+Let's batch searches.
+dsh: reasoning:
+Jina proxy for Baidu Baike 英歌舞 could provide text. Fetch r.jina.ai link. Also 普宁南山 intro, 惠来神泉 article, 揭阳 article. Let's fetch these.
+
+Also search 抖音 data separately later.
+dsh: reasoning:
+Excellent Baidu Baike 英歌舞 content. Key:
+- face painting: "勒头" black cloth band, 勾脸/揉脸, order black -> white -> colors, 满髯/虬髯.
+- stick sizes:慢板 ~60cm, 中板 57cm, 快板 40cm; diameter 25mm.
+- 前棚 counts, roles.
+- Different regional variants: 普宁, 潮阳, 甲子 (陆丰), 神泉 (惠来), 潮安文里, 漳州, 香港, 泰国.
+- 甲子英歌: 107, 6 teams, 24+12, 雉尾双龙武生冠, 白襟环花束袖黑衫, 腰牌兵器, 侧佩铃草鞋.
+- 神泉: 慢板, 2-beat phrase "咚咚锵、咚咚锵", 头槌秦明, 二槌李逵, 三槌鲁智深, 四槌武松, 时迁 assists; 前棚+后棚 300+; sings.
+- 潮安文里: 1.2-2.0尺 sticks (40-66cm), formations 天罡图/满天星/双金钱/众星捧月/打中街/双龙吐瑞.
+
+Now BPM. Let's think: "二拍一段连作" for 神泉 slow. Standard cycles 3/5/7 drum beats. We could say "慢板约 60–72 BPM，中板约 84–108，快板约 120–144" but need support. Search more targeted: "英歌 敲击 频率" or "英歌 节奏 2/4 拍". Maybe academic paper on 英歌 music analyzes "一板一眼". Let's use CNKI/百度学术 search. Also 潮州大锣鼓 速度 terms "慢板 头板 60" etc.
+
+Could measure from video via audio onset detection using yt-dlp? We could download a short Bilibili clip and use librosa if installed. That would give empirical BPM for 南山快板 and 神泉慢板, but identifying a reliable clip is work. Maybe not necessary; the doc can present ranges as "设计参考值/实测建议" clearly labeled. But the user asks "节奏（每分钟大约几拍、几拍一击）" for game design. We can derive from structural facts: 快板 7 drum beats per cycle, 4/4; each beat ~0.4-0.45s => 133-150 BPM. Hmm.
+
+Let's search for "英歌舞 每分钟" exact.
+dsh: reasoning:
+Interesting: "英歌舞45亿播放" from a report. Need verify source credibility. Fetch jieyang.gov.cn series report, 南方日报 巴黎 2025, sgpjbg article (data). Also 2026 南方+ "英歌出马闯欧洲" maybe relevant to 2026 beyond request but "2023以后". Current date appears 2026? The runtime says docs dates 2026; system date might be 2026-10. User asks 2023以后, we can include up to 2025/2026 if good. But focus.
+
+Let's fetch:
+- http://www.jieyang.gov.cn/zzzq/jyxw/content/post_915401.html
+- https://epaper.nfnews.com/nfdaily/html/202502/03/content_10125741.html
+- https://www.sgpjbg.com/labelsyh/feiyiwenhuachuanbo.html
+- https://static.nfnews.com/content/202602/15/c12173302.html
+
+Then 神轿. Search specific. Also 赛大猪/鹅. Let's do a batch.
+dsh: reasoning:
+Crucial: 富美青年英歌队 "动作节奏每分钟最快达到140拍" — excellent BPM data! "快板中的天花板". We can use 140 BPM max for 快板. Need 中板/慢板. Maybe similar articles mention "中板 100拍" "慢板 60拍". Search.
+
+Also 2024 全年英歌话题量超200亿 (揭阳政府), 2024 Jan15-Feb17 抖音 45亿播放 (华南理工 report). 2025 春晚 related topic 39亿. "小时迁" 17.9亿. These are good but we should attribute.
+
+Note contradiction: 2025 春晚 话题播放 39亿 vs 2024 全年 200亿. Fine, different metrics.
+
+Need "2023 春晚 湾区春晚《一身正气》" and "2024 伦敦 70万人" — 南方日报 says 70万, 央视 says 数十万. Use "约70万（主办方口径）" or "数十万". Better "主办方称约70万".
+
+Need 2025 巴黎 西门女子英歌队. Good.
+
+Now BPM for slow/mid: Search "英歌 慢板 60拍" "英歌 中板 100拍" "英歌 140拍".
+dsh: reasoning:
+Fetch 羊城晚报 解码英歌 (may contain BPM or details) and 南方+ 潮阳非遗. Also sohu 2026 article about 140拍 maybe more context.
+dsh: reasoning:
+Great: 新华社 confirms 140 BPM max. For slow/mid, no explicit. We can present:
+- 快板: 最快约140拍/分钟 (新华社/南方+ 2026, 富美), cycle 7 drum beats.
+- 中板: 约90–110 (estimated from repertoire and typical performance; label "据队形与视频估算" maybe not cite). 
+- 慢板: 约60–75 (estimate). 
+But maybe we can derive exact from videos. Let's see if we can measure 神泉慢板 from a YouTube/Bilibili clip. But citing our own measurement is odd; in a research doc, "实测" is acceptable if method noted. Yet user wants design detail, not academic rigor. We can write "可用的设计值" and mark as "设计换算，不是田野测量". But the user asked "节奏（每分钟大约几拍、几拍一击）". We can give the documented 140 max and structural cycles, plus practical ranges. That's honest.
+
+Could find academic article with tempo markings. Search Google Scholar? web_search queries "英歌舞 节奏 慢板 60" didn't yield. Try Bing-like query "英歌 慢板 一拍 几秒". Hmm.
+
+Maybe the 汕头 standard's Figure/Appendix doesn't specify tempo. There is a 2025 DB4405 standard for 潮阳英歌; no BPM. The 140 BPM is enough anchor.
+
+Need "几拍一击": In 英歌, each performer strikes two sticks together on each beat? The "槌" hits on the drum beat, sometimes double hits. In 快板, "七下鼓点一循环" and dance phrase 28/35/49 hits. We can say "通常一鼓点一击；快板过门/花槌处有连续双击，实际听觉约每 0.43 秒一击（140 BPM），一个 7 拍循环约 3 秒". For 慢板, "三/四下槌一组", one hit per beat, ~1秒一击 at 60 BPM.
+
+Need game design: a rhythm game with 3 lanes (left/right/overhead/back), 7-beat loop, 140 BPM, "槌花" hold notes, formation shifts, 时迁 snake as conductor; 营老爷 procession management/rhythm hybrid; 赛大猪/鹅 mini-game? The user asks 3 ideas suitable for "小游戏/节奏游戏". We can propose:
+1. 《双槌·七拍》— 4-lane rhythm (左槌/右槌/背槌/旋槌), 7-beat loop, 140 BPM, boss "四门阵"; visual face paint customization.
+2. 《时迁引路》— snake-leading endless runner/rhythm, guide procession through 八卦阵/田螺阵, tap to keep beat, avoid 鞭炮, collect 标旗.
+3. 《营老爷·一日》— procession sim + rhythm, balance 神轿, 标旗 girls, 大锣鼓 sync, 赛大猪/赛大鹅 betting mini-game. Maybe better: 《老爷出巡》management/rhythm with "轿步" QTE.
+
+Need specific mechanics, controls, difficulty, art hooks, MVP scope. Good.
+
+Need 营老爷 time: 正月, each village's "社日" fixed (e.g. 正月初五、初七、十五、廿四...). 潮州青龙庙会 正月廿四? Let's verify. Search. Also 揭阳城隍 正月廿三. 澄海冠山 赛大猪 正月十七? Let's verify.
+
+Search targeted:
+"青龙庙会 正月廿四"
+"冠山 赛大猪 正月十七"
+"赛大鹅 澄海 正月"
+"神轿 潮州 木雕 漆金 尺寸"
+dsh: reasoning:
+Fetch 2026 青龙庙会, 广东省文化馆 潮州大锣鼓, 神轿赏析 (wechat maybe captcha; try), 神前祭牲 baike via jina. Also 赛大猪 maybe B站 description doesn't help; search news.
+dsh: reasoning:
+Great:
+- 月浦 赛大猪 正月初八 (not 冠山). 古巷 赛大鹅 正月十九, 玄天上帝, 20-30斤.
+- 双咬鹅舞 (not exactly 赛大鹅) 澄海, 2m 狮头鹅, 3 performers, 15 min. The user asked "赛大猪、赛大鹅" — I can cover 月浦赛大猪, 古巷赛大鹅, plus 澄海双咬鹅舞 as related.
+- 青龙庙会 正月廿四, 2026 18 teams 1170 performers, 2km+ 6km route, 青龙古庙 -> 牌坊街 -> 镇海楼 -> 开元路. Great for 营老爷 timing.
+- 潮州大锣鼓: 50 people, 司鼓 center, 30+ drum sounds, 40+ gestures, "长行套" for processions: 长行鼓点/二板吹套/三板锣鼓. Great detail.
+
+Need 神轿 appearance. Try 360doc via jina; 微信 神轿赏析 via jina; maybe search images. Let's fetch:
+- https://r.jina.ai/http://www.360doc.com/content/15/0709/08/2794318_483714584.shtml
+- https://r.jina.ai/http://mp.weixin.qq.com/s?... (may work)
+- 广东省文化馆 锣鼓标旗 gave flag details.
+
+Also need 神像/神轿: 八抬大轿, 木雕漆金, 轿顶 重檐歇山, 四角 龙首, 绣帷, 玻璃? Search images/articles.
+dsh: reasoning:
+Great. 赛大猪 details:
+- 澄海冠山 正月十七晚至十八中午, 正月十九 游神, 标旗/花篮/灯笼/英歌/大锣鼓/铜管/醒狮.
+- 月浦 正月初八, 丁头 24岁, 猪嘴含桔, 背贴喜, 猪叠羊.
+- 新亨 正月十五晚起十几天, 500+ pigs, 1m high racks.
+- 古巷 赛大鹅 正月十九, 20-30斤.
+- 双咬鹅舞.
+
+Need 神轿. Maybe Wikipedia has "神轿" article. Fetch. Also search "潮汕神轿 八抬 轿顶". Let's try Wikipedia 神轿 and 360doc via direct maybe charset issue; bash curl? Could use `curl -L` and iconv. Let's try curl 360doc and parse.
+
+Also need 标旗 girl appearance: 旗袍, 绶带, 头饰, 伞? Search images not possible, but articles. The 广东省文化馆 says 女着旗袍式裙装, 男长衫. Modern 标旗姑娘 often 旗袍/礼服, 盘发, 金饰, 红绶带 "风调雨顺", 竹竿 2-4人. Good enough. Need "标旗" dimensions maybe "长 2米 宽 0.8米". Search.
+
+Also 神轿: typical 木雕金漆, 四角龙柱, 轿顶 重檐, 绣帘, 八人抬. We can describe as "common type" with caveat.
+
+Let's fetch Wikipedia 神轿 and some articles.
+dsh: reasoning:
+No 神轿 details. Let's search a different query with image-rich article maybe "潮汕神轿 制作 木雕 龙凤 轿顶". Also perhaps 潮州青龙古庙 神轿. Search Bing-ish.
+dsh: reasoning:
+Fetch 163 article and 饶平博物馆 (might describe 神轿). Also 光 华 日报 Malaysia article about 古庙游神 may describe 神轿/队伍.
+dsh: reasoning:
+Excellent 神轿 details from 光华日报 (Malaysia Teochew, but same tradition):
+- 樟木, 金箔, 龙柱/凤/麒麟/八宝/八仙/左青龙右白虎/前朱雀, 三层轿, 顶葫芦 (铜, 4kg), 300kg total, 20 people, 40m red silk to bind deity, LED.
+- 轿夫/绑轿.
+
+This is a great concrete reference for 3D. But note it's 柔佛古庙, not 潮汕 local; still Teochew tradition. We can cite as "马来西亚新山柔佛古庙（潮州人社区）的神轿做法，可作形制参考" and clearly label. For Chaoshan proper, 青龙庙会 神轿 likely similar.
+
+Need 标旗 dimension/appearance specifics. 广东省文化馆 gives good. Maybe another article on 标旗姑娘 makeup/dress. Search "标旗 姑娘 旗袍 妆造 游神". Could use Xiaohongshu but fetch may fail. Let's search news "标旗队 旗袍 竹竿". Also "文标 武标 五锋旗" details already.
+
+Need 英歌服装 colors. From standard:
+- 戏面脸谱服饰: colorful, based on character; 英雄衣/夸衣/甲靠.
+- 鬼面脸谱: black/white.
+- 头饰: 盔头, 罗帽, 草帽圈, 头巾, 发套, 英雄箭; 绒球, 雉尾翎, 后披.
+- 鞋: 草鞋/芒鞋/罗汉鞋 with 绒球/珠球; women 绣花鞋.
+- 绑腿: "人字形裹腿" (chinaql), "手包/脚包" (standard). Need colors: often black pants, white/colored leggings? Search "英歌 绑腿 白色 黑色". Also 腰带: 绸带, 腰牌. "腰挂姓名小牌" from sources. Good.
+
+Need "头槌手里的蛇（布蛇）" — actually 时迁 holds the snake, not 头槌. User conflates. I must address: "时迁（引舞/耍蛇人）拿布蛇；头槌通常不拿蛇". Provide correction with nuance. The doc should be helpful, not pedantic. Say "先纠正一个常见混淆".
+
+Need "宋江" role: 司鼓者扮宋江 (潮阳); some troupes 宋江/林冲 as 指挥. In 前棚, 宋江 may not be a stick dancer; the drum major wears 宋江 costume. But 2025 春晚 and some teams have 宋江 as a character. We can explain.
+
+Need "李逵、武松、鲁智深分工": 头槌/二槌 lead and set pace; 李逵 black face, 双斧? In 神泉, 李逵 holds double axes; 武松 maybe 双刀/棍; 鲁智深 禅杖? In 英歌 front, most carry sticks; only 时迁 snake, 公孙胜 flag, some 李逵 axes. Standard says 公孙胜 holds triangular 令旗. Good detail.
+
+Need "人数": 16/24/36/72/107/108; 108 avoided in some places because 108 = 全集/走下坡; often 107 (攻打大名府时少一人). 2024 央视 says 36/72/108. Present range with variants.
+
+Need "前棚、中棚、后棚": detailed from Baike. 前棚 dance; 中棚 13 traditional skits (佛公佛母, 桃花过渡 etc.); 后棚 martial arts, 打布马. Modern often only 前棚.
+
+Need "流派": 
+- 普宁英歌 (国家级, 快板代表 南山, 泥沟, 富美; 普宁 also 中板/慢板? Baike says 普宁分快中慢; 南山 快板; 泥沟 中板? Need verify).
+- 潮阳英歌 (慢/中/快; 后溪 中快板 58cm; 岭东 慢板; 西门女子).
+- 揭阳 (普宁属揭阳; 揭东 埔田; 惠来 神泉 慢板; 揭西 厚埔; 潮安文里; 陆丰甲子; 靖海).
+- 快/中/慢 definitions with stick lengths and cycles.
+
+Need "2023后网络走红": timeline:
+- 2023-01 兔年春节, 普宁富美青年英歌队夜训视频爆火, 单条近2亿; 湾区春晚《一身正气》with 腾格尔; 泰国表演; "最强过年气氛组".
+- 2023-2024 常态化: 普宁英歌文化节, 2024-01 南山英歌传承基地揭牌 + first female member.
+- 2024-02 伦敦"欢乐春节" 6 min, 70万现场 (主办方), "英歌出海元年"; 同年 春节申遗视频; 2024 全年话题量 200亿+; 抖音 2024春节 45亿播放/12.4万条/2293 creators.
+- 2024-12 春节申遗成功.
+- 2025-01-28 除夕 央视春晚《潮起舞英歌》 with 谭维维, 普宁南山+富美, 7岁陈楷铭 时迁; 话题 39亿.
+- 2025-02 西门女子英歌队 巴黎/德国/法国; "英歌花木兰".
+- 2026-02 普宁富美 赴俄罗斯/西班牙; 140 BPM.
+Maybe include "2025 抖音春节非遗数据报告: 英歌舞最受欢迎线下非遗表演 TOP1, 团购订单 +795%"—from 华南理工 summary; could cite but secondary. Maybe skip or label.
+
+Need "起源" theories: 水浒说, 傩舞说, 山东大鼓子秧歌说, 祭孔/执短竹说, 南拳/练武说, 畲族秧歌说; mainstream consensus: 明代中期, 与《水浒传》大名府故事结合, 无单一起源. Mention 潮阳地方标准 引言 "可追溯至明代中期"; 普宁 "明初甚至更早"; 2006 国家级非遗 (潮阳/普宁). Avoid claiming exact origin.
+
+Need "脸谱" details per character. We can use the standard images plus Baike/Chinaql:
+- 基础色: 红黑 white primary; blue green yellow secondary; 赤/浅棕 auxiliary.
+- 红 = 忠勇/义; 黑 = 刚直/猛; 白 = 奸/阴 or 素面; 蓝/绿 = 草莽/绿林; 金/银 = 神异 (not much in 英歌).
+- 画法: 勒头 black band; 勾脸/揉脸; order 眉→眼窝→鼻窝→嘴角→脸膛→脸纹; black first then white then colors.
+- 宋江: 红脸, 黑眉, 黑眼窝, 额头金色火焰/王字纹, 长红髯, 帅盔白绒球/珠饰.
+- 李逵: 黑脸? Standard image shows white base with black/red pattern, bare chest. Traditional descriptions "黑脸挂黑须". For cartoon, offer "黑脸版" (classic) and "后溪彩绘版" (white base + black eye mask + red cheeks, bare chest). This is important because sources differ. Could describe: "远看是黑脸，近看是白底黑纹+红颊" — actually image face is mostly white with black brows/eyes and red edges, but overall impression black due to hair/beard? The image shows no beard, black hair. Hmm. User wants cartoon texture, so give design rule: base near-black #1b1b1b, white eye patches shaped like bat/butterfly, crimson cheek stripes, gold forehead flame; if following 后溪 photo, base ivory with black mask and red temples. Note variation.
+- 关胜: 红脸, 黑眼窝, white wing-shaped eye patterns, gold forehead flame, long red beard, 尖英盔 with red pom.
+- 秦明: 红脸, white/black eye pattern, black long beard, 将盔 red pom; 头槌 variant.
+- 杨志: 青绿脸, white eye patches, black long beard, green robe.
+- 鲁智深: 花脸, white base, red cheeks, black brows/eyes, gold 戒箍/月牙, black 虬髯, grey monk robe, one shoulder bare.
+- 武松: 白脸/素脸, black brows, 黑罗帽 red pom, black 夸衣, white collar.
+- 时迁: 白脸, black bandit eye mask, red lips, small red forehead curl/serpent, black 罗帽 gold 寿字 red pom, black 夸衣 with silver buttons/white trim, green snake.
+- 孙二娘/扈三娘: 白/粉脸, red lips, thin black brows, 鬓角, 刀马旦 headdress, red/green; female.
+- 公孙胜: 白/粉脸, 道冠, 黄袍, 令旗.
+- 戴宗: 黑白阴阳/条纹脸; 刘唐 红脸; 史进 白脸+龙纹+白发? etc. We can include a table of major + secondary.
+
+Need "服装" general:
+- 头: 勒头黑布带; 盔头/罗帽/草帽圈; 绒球 (red/white/blue), 雉尾翎 (2 long pheasant feathers), 后披; 英雄结 (夸衣胸前一排布结/纽扣); 英雄箭 (head ornament?).
+- 上衣: 英雄衣 (大领大襟, 下摆绣花边, 袖口扎紧), 夸衣 (时迁), 甲靠 (靠肚虎头, 女靠飘带), 露臂/赤膊 for 李逵.
+- 裤: 同色灯笼裤/束脚裤, 脚包.
+- 腰带: 绸带/板带, 腰牌写姓名, 有时挂兵器.
+- 绑腿: 人字形裹腿, 黑/白/与衣同色; 草鞋/芒鞋/罗汉鞋 (前绒球/珠球), 女绣花鞋.
+- 颜色: 红/黄/绿/蓝/黑/白, 潮绣金线; 快板艳丽, 慢板古朴.
+
+Need "道具":
+- 英歌槌: hard wood, diameter ~2.5cm, length 35-61cm (慢板 58-61, 中板 57, 快板 40-45); black/red body, red ends, 太极图案 at ends; some all red. Two per dancer.
+- 布蛇: 150cm, cloth, jointed, yellow-black or white-black pattern, red tongue, held by 时迁; can whip/coil.
+- 锣鼓: 大鼓 60cm red, 中鼓 50cm; 大锣 30cm; 钦仔; 云锣; 大钹/小钹; 螺号/牛角号. 鼓车/抬鼓.
+- 令旗: triangular, 公孙胜.
+- 手鼓: 15cm cylinder, red/green/black, 30cm stick with ribbon.
+- 腰牌/兵器.
+
+Need "动作":
+- 槌法: 旋槌 (内/外), 竖击, 斜击, 双抛击, 削击, 十字滑槌, 镖槌, 插槌, 背槌, 胯下槌, 抱槌, 头顶槌? Standard doesn't list 头顶槌, but common. "头顶" maybe "斜肩过头" / "过脑". We can include "过顶/头顶槌" as variant, noting common.
+- 步法: 提颠步 (one leg lift 90°, hop), 弓步, 马步, 横蹉步, 碎步, 大战马, 金鸡独立, 坐莲步, 醉步 (慢板).
+- 组合: 三步行? Search didn't find. The standard's 提颠步 is likely "三步行" variant. Need handle honestly: "你提到的『三步行』在规范文本里没有这个正式术语；潮阳标准写作『提颠步』（左右脚交替跺地、提膝90°），民间也叫三步一跳/三脚跳。若做游戏，可把『三步行』定义为三拍一组的进行步：左-右-提膝." That is useful and honest. But maybe "三步行" is a real term in 普宁. Let me search once more exact "三步行 英歌". If nothing, note.
+- 队形: 双列, 方形, 双龙出海, 田螺阵, 麦穗花, 四海升平, 八卦阵; plus 长蛇阵 (一列), 四门阵/杀四门, 八字双金钱, 满天星, 天罡阵, 双龙吐瑞, 蝴蝶阵, 莲花阵, 罗汉阵.
+- 节奏: 3/5/7 drum beats per cycle; 28/35/49 下槌 routines; 140 BPM max; 2-beat phrase in 神泉; "咚咚锵" weak-start strong-land; one hit per beat; 7-beat loop ~3s at 140.
+
+Need "伴奏" rhythm pattern:
+- 大鼓 leads; pattern "隆咚/锵隆咚/锵" (weak start strong end).
+- 快板: 大鼓, 大锣, 大钹, 钦仔, 牛角号, 螺号; no melody.
+- 中板: 中鼓, 云锣, 大小钹; no 钦仔? 羊城晚报 says 中板不配钦仔, 吹螺号.
+- 慢板: 大鼓, 大锣, 云锣, 大小钹.
+- 潮州大锣鼓 for 营老爷: 司鼓, 斗锣, 深波, 大钹, 小钹, 钦仔, 唢呐, 笛, 二胡, 椰胡, 扬琴, 三弦; 50 people; 长行套.
+- Rhythm notation example: 4/4 | 咚 锵 咚 锵 | 咚咚 锵 | etc. We can give a "design transcription" not a canonical score, clearly labeled.
+
+Need "营老爷":
+- 时间: 正月, 各村社日; examples 月浦 正月初八, 冠山 正月十七-十九, 古巷 正月十九, 揭阳城隍 正月廿三, 青龙庙会 正月廿四, 砲台 元宵; some 二月/七月 etc. Emphasize not one fixed day.
+- 流程: 筹备/择日 (跋杯) → 沐浴更衣/请神上轿 → 神场安座 → 巡境 (马头锣/净水开路, 仪仗, 牌匾, 彩旗, 标旗, 花篮, 八宝, 潮州大锣鼓, 英歌, 醒狮, 神轿) → 设案接驾/摸轿/过火 → 回銮/安座/跋杯.
+- 文营/武营; 武营 variants 走老爷, 拖老爷, 摔老爷, 挨砻身, 跳火堆, 辑老爷.
+- 队伍 order: 马头锣 → 净水 → 牌手 (肃静/回避) → 彩旗/五锋旗 → 标旗 (文标/武标) → 花篮/八宝 → 锣鼓队 → 英歌 → 醒狮 → 神轿 → 乡绅/长者.
+- 标旗: 文标/武标, 3-4m 蜈蚣旗, 36-160, 2-4人, 竹竿, 绣字, 压标头/堕标尾, 旗袍/长衫.
+- 神轿: 樟木/漆金/金箔, 三层, 龙柱/凤/麒麟/八宝/八仙, 顶葫芦, 红绸, 绣帘, 8/16/20人, 300kg; 轿夫服饰 (short jacket, red sash, straw sandals, headband).
+- 潮州大锣鼓: 编制, 司鼓, 曲牌, 长行套.
+- 各角色服饰: 标旗姑娘 (旗袍/裙装, 盘发, 金饰, 绶带, 绣花鞋), 锣鼓队 (统一唐装/马甲, 红/黄), 轿夫 (短打, 红腰带, 绑腿, 草鞋), 乡绅 (长衫马褂, 礼帽), 花篮小孩 (戏装/汉服), 英歌队.
+- 神轿造型 detailed.
+- 与英歌关系: 英歌是游神队伍的开路/驱邪/表演队; 英歌 "洗街" 开路; 营老爷提供演出场景; 英歌队常随神轿; 武营 + 英歌 = 热血.
+- 赛大猪/赛大鹅: 月浦/冠山/新亨; 古巷; 双咬鹅舞; 供品竞赛, 丁头成人礼, 猪叠羊, 嘴含桔, 红喜字, 木架, 评比, 分猪肉.
+
+Need "参考链接" ~20. Ensure links are real and relevant. Use fetched pages + Baike + standard PDF + Wikipedia + government. We must not overcite claims from unreliable sources. The final doc should have inline citations as [n] or markdown links. User asked "附参考链接" at end; can also inline. We'll do numbered references with links at end, and inline `[1]` style. Need to map numbers.
+
+Let's define references:
+1. 汕头市地方标准 DB4405/T 315—2025《非物质文化遗产 潮阳英歌》PDF (stpt.edu.cn) — primary, face/costume/props/formations.
+2. 广东省文化馆 英歌（潮阳英歌） — https://www.gdsqyg.com/agdfyzg/mingluinfo?mlproid=2017041400000019
+3. 百度百科 英歌舞 (via r.jina.ai) — broad details, roles, stick sizes, regional variants. Could cite original https://baike.baidu.com/item/英歌舞/7072555.
+4. 百度百科 英歌（潮阳英歌） — https://wapbaike.baidu.com/item/... (counts, roles, music).
+5. 中华全国归国华侨联合会 潮汕英歌舞 — http://www.chinaql.org/n1/2024/1111/c420278-40358750.html (costume, face, roles variant, rhythm "隆咚/锵隆咚/锵").
+6. 南方视觉 英歌舞 — https://static.nfapp.southcn.com/content/201601/04/c31879.html (时迁 snake, face, formations).
+7. 中国新闻网/文物网 普宁英歌 — http://wenwuchina.com/article/201910/319285.html (origins, 快中慢, 陈来发).
+8. 新京报 英歌舞成了网红？ — https://m.bjnews.com.cn/detail/1738206990168908.html (2023/2025, 游神, 文游/武游, 107 not 108, 标旗).
+9. 南方日报/云南网 2023 火出圈 — https://m.yunnan.cn/system/2023/01/27/032441045.shtml (single video ~2亿, 2023).
+10. 中国青年报/央视 女子英歌 — http://news.cyol.com/gb/articles/2024-02/22/content_LgNAWgTG7P.html (2024 London, roles, female, fire forehead).
+11. 人民网 普宁英歌舞动伦敦 — http://world.people.com.cn/n1/2024/0214/c1002-40177547.html (2024 London).
+12. 光明网/央视 2025 春晚 — https://m.gmw.cn/2025-01/30/content_1303958914.htm (《潮起舞英歌》, 7岁 时迁).
+13. 揭阳市政府 出圈 — http://www.jieyang.gov.cn/zzzq/jyxw/content/post_915401.html (2024 200亿, 670 media, 3873 reports).
+14. 南方日报 2025 巴黎 — https://epaper.nfnews.com/nfdaily/html/202502/03/content_10125741.html (2024 出海元年, 70万, 2025 西门女子 巴黎).
+15. 南方+ 2026 英歌出马 — https://static.nfnews.com/content/202602/15/c12173302.html (140 BPM, 2026 俄/西).
+16. 新华社/搜狐 2026 探访 — https://www.sohu.com/a/987446145_267106 (140 BPM).
+17. 广东省文化馆 锣鼓标旗巡游 — http://www.gdsqyg.com/agdfyzg/mingluinfo?mlproid=2018011536752814 (标旗/大锣鼓).
+18. 广东省文化馆 潮州大锣鼓 — http://www.gdsqyg.com/agdfyzg/mingluinfo?mlproid=2023062073198622 (50人, 长行套).
+19. 维基百科 营老爷 — https://zh.wikipedia.org/wiki/營老爺 (流程, 文营/武营, 队伍).
+20. 中国报道/羊城晚报 2026 青龙庙会 — http://new.chinareports.org.cn/index/news/83182.html (正月廿四, 2km/6km, 1170人).
+21. 光华日报 神轿 — https://www.kwongwah.com.my/20180227/... (神轿 300kg, 20人, 樟木/金箔/龙柱).
+22. 百度百科 赛大猪 — https://baike.baidu.com/item/赛大猪/4715506 (月浦/冠山/新亨).
+23. 百度百科 神前祭牲 — https://baike.baidu.com/item/神前祭牲/1882830 (月浦, 古巷赛大鹅).
+24. 南方+ 双咬鹅舞 — https://m.sohu.com/a/760651539_100116740/ (澄海双咬鹅).
+25. 羊城晚报 解码英歌 — https://ep.ycwb.com/epaper/ywdf/html/2024-08/23/content_640_663630.htm (快中慢 characteristics).
+26. 南方+ 潮阳非遗 — https://static.nfapp.southcn.com/content/202302/06/c7328398.html (队伍/阵型/女子).
+27. 南方+ 神泉英歌 — https://static.nfnews.com/content/202409/23/c10000908.html (slow板, roles, 2-beat, singing).
+28. 南方+ 普宁南山 — https://static.nfapp.southcn.com/content/201809/24/c1519674.html (南山 快板).
+29. 南方+ 后溪 — http://static.nfapp.southcn.com/content/201809/26/c1526661.html (58cm, 28/35/49).
+30. 华南理工/三个皮匠 2025 数据 — https://www.sgpjbg.com/labelsyh/feiyiwenhuachuanbo.html (45亿, 17.9亿 小时迁). Secondary; label as 报告解读.
+31. 汕头橄榄台 脸谱手艺人 — https://sttv42-static.strtv.cn/html/static/2024/9/16/4769774.html (color symbolism, 时迁 mask design).
+32. 百度百科 英歌脸谱 maybe inaccessible; skip.
+33. 潮州青龙庙会 2026 图片? fine.
+
+Need facts on 2023 湾区春晚《一身正气》 with 腾格尔 — from 云南网. Good.
+
+Need "英歌槌 长度 35-58/40-61" and "女子较细". Standard says 40-61; Wikipedia says 35-58; Baike says 慢板 60, 中板 57, 快板 40; 后溪 58. We'll present a table with ranges and note variation.
+
+Need "鼓点 每分钟" for 慢/中. We can write:
+- 快板: 文献明确 "最快 140 拍/分钟" [15][16]; 常用 120–140.
+- 中板: 约为快板的 3/4–4/5，即 90–110 拍/分钟（这是按套路长度与鼓点循环做的设计换算，不是田野实测）.
+- 慢板: 约为 60–75 拍/分钟（同上）；三/四下槌一组，约 0.8–1.0 秒一击.
+Maybe user expects "每分钟大约几拍、几拍一击"; give "设计建议值" explicitly. We can also give a formula: 140 BPM = 0.43s/beat; 7-beat cycle = 3.0s; 28 hits = 4 cycles = 12s. For 慢板 60 BPM = 1s/beat; 3 hits = 3s.
+
+Need "几拍一击": 
+- 基本：一槌一击对应一鼓点；快板 140 BPM => 每 0.43 秒一击；一个 7 拍循环 3.0 秒，7 击。
+- 花槌：连续双击/滚奏，视觉上 2 击/拍。
+- 慢板：三/四下槌一组，一槌一击，约 1 秒一击。
+
+Need "鼓点 pattern":
+- 潮汕英歌锣鼓基本节奏 "隆咚 / 锵隆咚 / 锵" (弱起强落) [5].
+- 快板 7 下循环 [1], 中板 5 下, 慢板 3 下 [1].
+- 神泉 2 拍一段 "咚咚锵、咚咚锵" [27].
+- We can notate:
+  慢板 4/4: ｜咚— 咚— 锵— ｜ (3 hits)
+  中板 4/4: ｜咚 咚 锵 咚 锵 ｜ (5 hits)
+  快板 4/4: ｜咚 锵 咚 锵 咚 锵 咚 ｜ (7 hits)
+  But this is invented. Label "为游戏可用的简化示意，不是原谱". Good.
+
+Need "3 game ideas" detailed:
+Idea 1: 《双槌·七拍》 rhythm action.
+- Core: 7-beat loop, 140 BPM; 4 lanes: 左槌/右槌/背槌/过顶; notes on beats; "旋槌" hold; "对击" simultaneous two-lane; "蛇引" bonus track led by 时迁.
+- Fail: 掉拍 -> 队形散; combo -> 鼓手加花/螺号; boss 四门阵.
+- Art: 3D chibi characters, face texture atlas, 4 color palettes; formation system.
+- MVP: one 90s track, 3 difficulty, 2 characters (李逵/时迁), 1 formation.
+
+Idea 2: 《时迁引路》 endless procession.
+- Control snake; keep beat to set pace; swipe left/right to change formation; collect 标旗; avoid 鞭炮; 神轿 follows; if offbeat, crowd boos.
+- Procedural village route; "文游/武游" modes; 武游 = speed up, 跳火堆.
+- 3D: low-poly village, 2km route compressed; 神轿 as escort object.
+
+Idea 3: 《老爷出巡》 management + rhythm.
+- Day cycle: 请神/巡境/回銮; assign 标旗队/锣鼓队/英歌队; balance 预算/人力/吉时; rhythm mini-games for 司鼓, 轿步, 标旗.
+- 赛大猪/赛大鹅 as betting/collection meta; 猪 weight RNG, feed cards.
+- Could be too big; propose as "轻经营 + 节奏 QTE" 15-min session.
+Alternatively, a "赛大猪" physics game? User wants 3 ideas for small/rhythm games. The third can be "《闹热》— 一村一天的游神编排" with rhythm.
+
+Need file format: Chinese Markdown, likely long (maybe 6k-10k Chinese characters). Must be detailed enough for 3D character/animation/gameplay. Include tables, checklists, "美术落地参数" boxes. Since user wants details for 3D, include:
+- Character height/proportions? Not necessary, but can give color hex suggestions and texture layout.
+- Face paint texture map zones: forehead, brow, eye socket, nose, cheek, mouth, beard; 1024x1024 atlas; symmetrical; line thickness.
+- Costume layering: base pants, robe, armor, belt, leggings, shoes, headdress, pom-poms, feathers.
+- Rig notes: 2 sticks as separate bones, snake as spline chain, 神轿 as 4/8 handle points, 标旗 cloth as cloth sim or 4-bone chain.
+- Animation notes: 3-step loop 12 frames at 140 BPM? At 140 BPM, one beat = 0.4286s; 30fps = 12.86 frames; use 12 or 13 frames per beat. A 7-beat loop = 90 frames at 30fps? 7*12.86 = 90. Good.
+- Camera: low angle, wide, dust, backlight.
+
+Need "only write this file". I must not create other files. I already created /tmp files (outside workspace) — okay. Do not write anything else in workspace. Final only yingge.md. I should check if yingge.md exists (no). Writing it is fine. No other workspace files.
+
+Need perhaps use a subagent? The skill says spin up a background agent. But I've done the research directly, which is allowed? The skill instruction says "Spin up a background agent to do the research, so you keep working while it reads." It's guidance, not strict. We have enough. No need. But perhaps we should follow skill by delegating a verification pass to a subagent? That could add value: ask a subagent to fact-check specific claims and return notes, not files. But it may take time and context. We have strong primary sources. I can do a quick self-verification with targeted searches for dubious claims:
+- 107 not 108: 新京报 says 107; Baike says 108 possible. Present both.
+- 时迁 as 头槌: clarify.
+- 宋江 as 司鼓: standard says 指挥 may be 宋江/林冲; 司大鼓 扮宋江 (Baike). Present.
+- 2024 伦敦 70万: 南方日报 says 70万; 央视 says 数十万. Present "主办方口径约70万".
+- 2024 全年 200亿: 揭阳政府. Present.
+- 2024 抖音 45亿: report; present with scope.
+- 2025 春晚 39亿: 南方+ 2026. Present.
+- 青龙庙会 2026 正月廿四, 2km/6km, 1170: 中国报道. Present as example.
+- 赛大猪: 冠山 正月十七晚-十八, 十九 游神; 月浦 正月初八; 新亨 正月十五. Present.
+- 赛大鹅: 古巷 正月十九, 20-30斤; 双咬鹅舞.
+- 神轿: 300kg/20人 is Malaysia Johor, not Chaoshan; label clearly.
+- 英歌 BPM: 140 documented; slow/mid estimates label.
+
+Need "宋江" face details. The standard image shows red face, gold forehead, long red beard. But is that 宋江? Yes #1. Good.
+Need "李逵" face details from image. Good.
+Need "武松" face details from image. Good.
+Need "鲁智深" face details. Good.
+Need "时迁" face details. Good.
+Need "关胜". Good.
+Need "秦明"/"杨志" maybe table.
+
+Let's inspect 鲁智深/武松 crops at higher res to describe accurately. Page 24 at 200dpi. Also 秦明/杨志. We already saw enough at 110dpi. Maybe zoom 鲁智深 to see gold band and face. Let's crop and view.
+dsh: reasoning:
+Crops slightly off (labels above). 鲁智深 image: grey/white robe, one bare shoulder, gold 戒箍 with crescent, face white base with red cheeks/forehead dot, black eye/brow, black long beard, prayer beads. 武松: white face, black eye/brow, red forehead mark, black 罗帽 with red pom and gold crescent, black 夸衣 with white trim, yellow sash.
+
+Good.
+
+Need maybe 秦明/杨志 crop to describe. Not necessary; can use general.
+
+Need "脸谱颜色" with hex suggestions. I can propose:
+- 朱红 #C8322B / 暗红 #8E1F1A
+- 墨黑 #1A1A1A
+- 铅白 #F2E8D5
+- 石青 #1F5C8B
+- 石绿 #2E6B4F
+- 藤黄 #E0A526
+- 金 #C9A227
+These are design suggestions, clearly labeled.
+
+Need "卡通贴图" UV layout:
+- Face 1024², mirrored? But asymmetry (时迁 mask) needs full.
+- Base skin, forehead motif, eye mask, cheek stripes, beard card separate mesh.
+- Use flat colors + 2px dark outline, no gradients.
+- Beard: separate alpha cards (3-5 strands) for 3D; in texture keep solid.
+- Headgear: 绒球 as low-poly spheres (8x6), 雉尾 as 2 curved planes, 后披 as cloth.
+- Sticks: 2 bones, collision capsules, trail VFX.
+- Snake: 8-12 spline bones, mouth open red, forked tongue.
+
+Need "animation":
+- 140 BPM, 30fps, 12.86 frames/beat -> use 13 frames/beat or 12 at 144 BPM. For a 7-beat loop at 140 BPM: 3.0s, 90 frames at 30fps (actually 90.0). Nice: 7 beats * 0.42857 = 3.0s exactly; 90 frames at 30fps. Each beat 12.857 frames, not integer. Use 90-frame loop with beat markers at 0, 12.86, 25.71...; or 96 BPM for grid. For game, use audio timeline, animation can interpolate.
+- 4 key poses per beat: 蓄势 (down), 击槌 (contact), 开 (rebound), 转 (next). 8-frame anticipation/2-frame contact.
+- "三步行": 3-beat cycle: 左踏 (beat 1), 右踏 (beat 2), 提膝/转身 (beat 3). Loop 3 beats = 1.286s at 140.
+- 双槌对击 contact at chest/overhead/back; use IK targets.
+- 队形: spline paths, crowd simulation with 2-column pairs, formation morph via per-agent target.
+
+Need "营老爷" 3D:
+- 神轿: 1.6m wide x 1.8m deep x 2.6m high? Based on 300kg/20 people, likely 2m. Give design dims: 轿身 1.4×1.4×2.2m, 轿杠 4m, 8 handles, 4/8 carriers. Label as design approximation.
+- 标旗: 3.5m pole, 1.2×2.0m silk, 2-4 carriers; 五锋旗 3-4m triangular.
+- 神像: 60-80cm seated, gold leaf, crown.
+- 轿顶: 三层, 歇山顶, 葫芦, 龙柱, 绣帘, 红绸.
+- 轿夫: 短打, 红腰带, 绑腿, 草鞋, 头巾; 20 people rotate.
+
+Need "赛大猪":
+- 木架 1m high, pig 200-500斤, mouth 桔, red 喜, 猪叠羊, 红标签, 评比, 分猪肉.
+- 3D: pig model variants, rack, red paper, crowd.
+
+Need "赛大鹅":
+- 古巷, 20-30斤, 卤水鹅, 两只/户, 供桌; 双咬鹅舞 2m 狮头鹅 puppet, 3 performers, 15 min.
+
+Need "与英歌关系":
+- 英歌是游神队伍的一部分/开路; "洗街" 动作; 英歌队到门口 "唱" 驱邪; 头槌摸孩子头; 英歌饭.
+- 营老爷为英歌提供全年最大舞台; 英歌为神轿清道; 武游 + 英歌 = 高潮.
+- 时间重叠: 正月; 英歌队从初一排到廿五 (2023 富美).
+- 互相"炸场": 神轿到宽阔地, 英歌列阵表演.
+
+Need "参考链接" end. 20-30 links. Ensure no broken weird. Use canonical URLs.
+
+Need "写作口吻": Chinese, detailed, organized, practical. Start with "一句话结论" and "给 3D/玩法团队的速查". Maybe a "先纠正三个常见混淆" section:
+1. 时迁不是头槌（他是引舞/耍蛇人）；头槌通常是李逵/秦明，二槌关胜/杨志.
+2. 108人不是固定配置，常见 16/24/36/72/107；有些队避 108.
+3. 英歌不是"配乐舞蹈"，传统只有打击节奏、没有旋律；唢呐属于营老爷的潮州大锣鼓，不是英歌必配.
+This is valuable and shows verification.
+
+Need "2023 后网络走红" section with a timeline table and data caveats:
+- 2023-01: 富美夜训视频 ~2亿; 湾区春晚; 泰国.
+- 2023-2024: 普宁英歌文化节; 2024-01 南山基地/首位女队员.
+- 2024-02: 伦敦 6 min, 70万; "出海元年".
+- 2024-12: 春节申遗.
+- 2025-01: 春晚《潮起舞英歌》; 小时迁 17.9亿.
+- 2025-02: 西门女子 巴黎/德法.
+- 2026-02: 俄/西; 140 BPM.
+- Data: 2024 全年话题 200亿+; 2024 春节抖音 45亿/12.4万条; 2025 春晚相关 39亿. Note different platforms/time windows, don't add up.
+
+Need "起源" table of theories, with "证据强度/评价". Good for research doc:
+- 水浒说 (strong, story/roles)
+- 傩舞说 (strong for face/ritual, but not single origin)
+- 山东大鼓子秧歌说 (stylistic similarity, weak-mid)
+- 祭孔执短竹说 (speculative)
+- 南拳/练武说 (strong for movement)
+- 畲族秧歌说 (folk etymology, weak)
+Conclusion: 多源融合, 明代中期成形, 2006 非遗.
+
+Need "流派" table:
+| 流派/地区 | 板式 | 槌长 | 特点 | 代表 |
+- 普宁英歌: 快板为主, 南山/泥沟/富美; 快击快收, 7拍循环, 140 BPM.
+- 潮阳英歌: 慢/中/快; 后溪 中快板 58cm, 28/35/49下; 岭东 慢板 醉槌; 西门女子.
+- 惠来神泉: 慢板, 2拍一段, 唱英歌, 300人, 头槌秦明/二槌李逵.
+- 陆丰甲子: 107人, 6队, 24+12, 草鞋铃, 雉尾冠.
+- 潮安文里: 1.2-2尺, 天罡图/满天星.
+- 揭西/揭东: 锣鼓标旗, 厚埔英歌.
+- 福建漳州/香港/泰国: 传播变体.
+
+Need "角色分工" table:
+| 位置 | 角色 | 职责 | 道具 | 脸谱 |
+- 引舞/前导: 时迁, 吹哨, 控节奏/队形, 布蛇.
+- 指挥/司鼓: 宋江 or 林冲, 大鼓, 控制速度/变阵.
+- 头槌: 李逵/秦明, 领舞, 定节奏, 双槌.
+- 二槌: 关胜/杨志, 副领舞, 双槌.
+- 三槌: 鲁智深; 四槌: 武松.
+- 公孙胜: 令旗.
+- 孙二娘/扈三娘: 男扮女装/女子队, 刀马旦.
+- 众好汉: 双槌/手鼓, 脸谱不特定.
+- 乐队: 大鼓/中鼓/锣/钹/钦仔/螺号.
+- 中棚: 佛公佛母/桃花过渡 etc.
+- 后棚: 武术/打布马.
+
+Need "人数" table:
+- 前棚 16/24/36/72/107/108; 常见 36 (天罡), 72 (地煞), 108; 小村 20+; 后棚 16/24/36/72; 乐队 10-20; total 50-120.
+- 女子队 70-88; 2024 西门 88.
+- 游神队伍 total 300-1000+.
+
+Need "脸谱" table with 8 characters:
+- 宋江, 李逵, 关胜, 秦明, 杨志, 鲁智深, 武松, 时迁; plus 公孙胜/孙二娘/扈三娘.
+Columns: 底色, 眼/眉, 额头, 髯口, 头饰/服装, 卡通要点.
+Need careful wording: "以 DB4405/T315 附录 A 后溪队图版为基准；不同队有差异". For 李逵, mention two variants.
+
+Let's verify 李逵 classic "黑脸挂黑须" vs photo bare-chested no beard. The photo #22 shows no beard, maybe because 李逵 is young? Could be "黑旋风" bare-chested with painted body. The standard's photo may be a specific 后溪 version. We can say "规范图版：白底黑纹、红颊、赤膊、无长髯；民间常见另一版：黑脸满髯。做游戏建议保留『黑脸+白眉/白眼底+红颊』的读形，避免全黑看不清表情." That's a good design recommendation.
+
+Need "关胜" red face with white eye wings + gold forehead; "秦明" red face with white/black eye pattern + black beard; "杨志" green face (青面兽) + white eye patches + black beard; "鲁智深" flower face; "武松" white face; "时迁" white face + black mask.
+
+Need "服装" table:
+| 部件 | 形制 | 颜色 | 3D 做法 |
+- 头巾/勒头: black cloth band, tight.
+- 盔头: 尖英/大龙/过龙/太子盔/草王盔/硬老包/软老包; gold, pearls, pom-poms, 后披, 雉尾.
+- 罗帽: soft black/green/blue, gold 寿字, red pom.
+- 草帽圈: cloth, no top, for 时迁? Actually 草帽 for 百姓/后棚.
+- 英雄结: 夸衣 front rows of knotted buttons, not headband! Important: user says "头饰（扎头巾、英雄结、绒球）" — 英雄结 in standard is the chest frog closures on 夸衣, not a head ornament. There is also "英雄箭" head ornament. We should clarify: "英雄结" is chest knotting; "英雄箭" is headwear. This is another common confusion. Great.
+- 上衣: 英雄衣/夸衣/甲靠; 大领大襟, 滚边, 袖口扎紧; 李逵 赤膊.
+- 裤: 灯笼裤/束脚裤, same color.
+- 腰带: 绸带/板带, 腰牌.
+- 绑腿: 人字裹腿, black/white; 脚包.
+- 鞋: 草鞋/芒鞋/罗汉鞋 with pom/beads; 女绣花鞋.
+- 颜色: 红/黄/绿/蓝/黑/白 + 金线; 快板艳丽, 慢板素.
+
+Need "道具" table:
+- 英歌槌: length/diameter/material/color/ends.
+- 布蛇: 150cm, joints, pattern, tongue.
+- 大鼓/中鼓: 60/50cm, red, cart/strap.
+- 大锣 30cm, 钦仔, 云锣 10面, 大钹/小钹, 螺号/牛角号.
+- 令旗, 手鼓, 腰牌, 兵器.
+
+Need "动作" section:
+- 槌法 10 named moves with 1-line description and game input mapping.
+- 步法 5 named + "三步行" note.
+- 队形 7 standard + 6 regional, with top-down diagram in ASCII? Could include simple ASCII formation diagrams. User wants details; maybe a table is enough. But ASCII diagrams could be nice:
+  双龙出海: 两列 -> 从中裂开 -> 左右.
+  田螺阵: spiral.
+  八卦阵: two concentric circles + S band.
+We can include short "走位规则" rather than ASCII to keep readable.
+
+Need "节奏" section:
+- Table: 板式, 鼓点循环, 槌组, BPM, 一拍时长, 7拍循环, 动作质感, 参考.
+- Rhythm notation (simplified) and game timing.
+- "几拍一击": one hit per beat; 花槌 double; 慢板 3/4 hits per group.
+- "140 BPM" anchor.
+
+Need "伴奏" section:
+- 英歌乐队: no melody, percussion only; instruments by板式.
+- 潮州大锣鼓: separate for 营老爷; 50 people, 司鼓, 长行套, 曲牌.
+- Rhythm pattern "隆咚/锵隆咚/锵".
+- Sound design: layer drum (low), 钹 (noise), 锣 (metallic), 螺号 (formant), crowd, firecrackers; use sidechain.
+
+Need "营老爷" sections:
+- Time table with examples.
+- Flow 8 steps.
+- Procession order table.
+- Roles/costumes table.
+- 神轿 anatomy.
+- 潮州大锣鼓.
+- 文游/武游.
+- Relationship with 英歌.
+- 赛大猪/赛大鹅.
+
+Need "game ideas" with 3 concepts:
+1. 节奏游戏《七拍·双槌》 (core rhythm)
+2. 跑酷/引导《时迁带路》 (procession runner)
+3. 轻经营+节奏《闹热》 (village festival management)
+Each: 核心循环, 操作, 关卡, 失败/奖励, 3D资产复用, MVP, 为什么适合.
+
+Need "参考链接" at end with 25 items and "图片/视频参考" maybe Bilibili/YouTube links. We didn't verify video links. Could include a few search links? Better only cite fetched pages. Add "延伸看片" with Bilibili search URL? User asked reference links; search links okay but not ideal. We can include official video links from pages? The 2025 春晚 video not fetched. Avoid unverified URLs.
+
+Need "版本/可信度说明": 
+- 一手规范: DB4405/T315-2025, 广东省文化馆, 政府.
+- 二手中文百科/媒体: for details, cross-check.
+- "待考/说法不一": origin, 108 vs 107, 头槌角色, BPM slow/mid, 神轿尺寸.
+This honesty is important.
+
+Need write file. But before writing, let's maybe get exact 2023 春晚 湾区《一身正气》 details? 云南网 says 湾区春晚, 腾格尔. Good.
+
+Need exact "2024 全年英歌话题 200亿" — 揭阳政府 2025-01-21. Good.
+Need "2024 春节抖音 45亿" — report says 2024-01-15 to 02-17. Good.
+Need "2025 春晚 39亿" — 南方+ 2026. Good.
+Need "小时迁 17.9亿" — report. Good.
+Need "2025 抖音春节非遗数据报告 英歌舞 TOP1, 团购 +795%" — report summary; could include with "据抖音报告". Maybe skip to avoid overloading.
+
+Need "2023 一条视频近2亿" — 南方日报. Good.
+Need "2024 伦敦 6分钟 70万" — 央视 says 6 min, 南方日报 says 70万. Good.
+Need "2025 巴黎 西门女子" — 南方日报. Good.
+Need "2026 俄/西 140 BPM" — 南方+/新华社. Good.
+
+Need "揭阳英歌" specifics: 普宁属揭阳; 揭东埔田; 惠来神泉; 揭西厚埔; 2026 青龙庙会 南山/府城/饶平武术英歌. Enough.
+
+Need "普宁南山英歌" details: 快板代表, 1953 进京, 2008 奥运, 陈来发, 2025 春晚. Good.
+Need "潮阳英歌" details: 慢/中/快, 后溪 58cm, 28/35/49, 岭东 醉槌, 西门女子 1952/88人. Good.
+Need "快板/中板/慢板" details from standard and Baike. Good.
+
+Potential issue: The standard says 头槌 red face = 秦明/关胜, 二槌 black face = 李逵. Baike says 头槌 black face = 李逵/秦明, 二槌 red = 关胜/杨志. Contradiction! This is important. The standard (2025) says:
+"领舞（头槌和二槌）... 分别为红面红须的头槌，多装扮为“秦明”或“关胜”；黑面黑须的二槌，多装扮为“李逵”。"
+Baike/Chinaql/CCTV say 头槌 李逵, 二槌 关胜. Which is right? Regional variation! 潮阳 standard may put 红面 头槌; 普宁/央视 may put 黑面 李逵 头槌. This is a perfect "说法不一" note. We must not assert one. Present:
+- 潮阳标准（2025）: 头槌红面（秦明/关胜），二槌黑面（李逵）.
+- 普宁/多数媒体/央视: 头槌李逵（黑面），二槌关胜（红面）.
+- 神泉: 头槌秦明，二槌李逵.
+- Therefore for game: don't hard-code "头槌=时迁" or "头槌=李逵"; define a "领舞槽位" with regional skin sets. Use 时迁 as separate 引舞.
+This is exactly the kind of nuance the user needs. Great.
+
+Similarly 108 vs 107:
+- Standard: 16/24/36/72, >100 possible; Baike: 108; 新京报: 36/72/107, never 108; 甲子: 107.
+- Present range and note "108 是梁山全集，实际常演 107（少一人）或 36/72；不同队不同".
+
+Similarly 英歌槌 length:
+- Standard: 40-61cm; Wikipedia: 35-58cm; Baike: 慢60/中57/快40; 后溪 58; 潮安 1.2-2尺 (40-66cm). Present range 35-61, with typical 40-58.
+
+Similarly 布蛇 length 150cm from standard; good.
+
+Similarly "宋江": Standard says 指挥 can be 宋江/林冲, 司鼓; Baike says 司大鼓 扮宋江. Good.
+
+Need "中棚" details: 13 programs, 佛公佛母, 桃花过渡, 徐大江拖车, 洗佛, 牵猪歌, 双摇槽, 钓鱼, 纺织歌, 和尚戏尼姑, 闹花灯, 妇女卖艺, 京城会, 农夫扶犁. Good.
+
+Need "后棚": 16/24/36/72, martial arts, 打布马 (老爹 vs 和尚). Good.
+
+Need "前棚" counts and "时迁 outside count" note. Good.
+
+Need "脸谱画法" details: 勒头, 勾脸/揉脸, order. Good.
+
+Need "服装" details: standard. Good.
+
+Need "道具" details: standard. Good.
+
+Need "动作" details: standard 9 槌法 + 3 步法; Baike adds 抱槌/过胯/勾脚; 神泉 adds 活槌走指. Good.
+
+Need "队形" details: standard 7; Baike/regional adds 长蛇/四门/八字双金钱/满天星/天罡/双龙吐瑞/蝴蝶/莲花/罗汉. Good.
+
+Need "节奏" details: standard cycles; 140 BPM; 神泉 2-beat; 后溪 28/35/49. Good.
+
+Need "伴奏" details: standard instrument configurations; 潮州大锣鼓. Good.
+
+Need "营老爷" details: Wikipedia + 新京报 + 广东文化馆 + 青龙庙会 + 光华日报 + 赛大猪. Good.
+
+Need "标旗" details: 广东文化馆. Good.
+Need "神轿" details: 光华日报 (Malaysia) + Wikipedia; label. Good.
+Need "轿夫服饰": not sourced; can give "常见" design suggestion, label as "常见搭配/设计建议". Avoid asserting exact.
+Need "标旗姑娘服饰": 广东文化馆 says 旗袍式裙装; Wikipedia says 旗袍/潮州民族服饰, 两人一组; modern photos show 旗袍/礼服. We can give "旗袍/新中式礼服, 盘发, 金饰, 绶带" as common, label "常见". Fine.
+Need "神轿造型": 光华日报 details; label "新山柔佛古庙第三代神轿" as reference; for Chaoshan, "形制相近". Good.
+Need "赛大猪": Baike details. Good.
+Need "赛大鹅": 神前祭牲 details. Good.
+Need "双咬鹅舞": 南方+. Good.
+
+Need "参考链接" count maybe 30. Let's list with titles and URLs. Inline citations use [n]. Ensure numbering consistent throughout. I'll write with references at end, and inline `[1]` etc. Maybe easier: use inline markdown links on key claims, plus a "参考链接" list at end. But user asked "附参考链接"; numbered refs are clean. I'll use `[1]` style and list.
+
+Let's assign final reference numbers carefully:
+[1] DB4405/T 315—2025 PDF.
+[2] 广东省文化馆 潮阳英歌.
+[3] 百度百科 英歌舞.
+[4] 百度百科 英歌（潮阳英歌）.
+[5] 中国侨联 潮汕英歌舞.
+[6] 南方视觉 英歌舞.
+[7] 中新网/文物网 普宁英歌.
+[8] 新京报 英歌舞成了网红.
+[9] 南方日报/云南网 2023 火出圈.
+[10] 央视/中青报 女子英歌 2024.
+[11] 人民网 普宁英歌伦敦 2024.
+[12] 央视/光明网 2025 春晚.
+[13] 揭阳市政府 2024 出圈.
+[14] 南方日报 2025 巴黎.
+[15] 南方+ 2026 英歌出马 (140 BPM).
+[16] 新华社/搜狐 2026 探访 (140 BPM).
+[17] 广东省文化馆 锣鼓标旗巡游.
+[18] 广东省文化馆 潮州大锣鼓.
+[19] 维基百科 营老爷.
+[20] 中国报道/羊城晚报 2026 青龙庙会.
+[21] 光华日报 神轿.
+[22] 百度百科 赛大猪.
+[23] 百度百科 神前祭牲.
+[24] 南方+ 双咬鹅舞.
+[25] 羊城晚报 解码英歌.
+[26] 南方+ 潮阳非遗.
+[27] 南方+ 神泉英歌.
+[28] 南方+ 普宁南山.
+[29] 南方+ 后溪.
+[30] 汕头橄榄台 脸谱手艺人.
+[31] 华南理工/三个皮匠 2025 数据.
+[32] 维基百科 英歌槌.
+[33] 中国青年报 2024 春节伦敦 (already [10] includes London). Maybe not needed.
+[34] 2025 春晚 节目单? [12] enough.
+
+We should ensure URLs:
+- [3] original Baike may 403 for users; cite r.jina.ai? Better cite `https://baike.baidu.com/item/英歌舞/7072555` (canonical). Users can open. 
+- [4] `https://baike.baidu.com/item/英歌（潮阳英歌）/51151106`.
+- [22] `https://baike.baidu.com/item/赛大猪/4715506`.
+- [23] `https://baike.baidu.com/item/神前祭牲/1882830`.
+- [32] `https://zh.wikipedia.org/wiki/英歌槌`.
+
+Need "图片参考" maybe list DB4405 appendix page numbers; we can say "附录 A 第 17–29 页有 108 张脸谱定妆照，附录 B 第 30–33 页有服饰图". This is practical. In final doc, mention "本文的脸谱描述以该标准附录 A 的后溪队图版为主要视觉基准" and include page numbers. Good.
+
+Need "3D 落地参数" maybe a dedicated section "给 3D/动画的落地清单" at end before game ideas:
+- Scale: character 1.75m; stick 0.45m; snake 1.5m; drum 0.6m; 神轿 2.4m high; 标旗 3.5m.
+- Texture: 1024 face atlas; 2048 costume; flat toon.
+- Rig: 2 stick bones, 1 snake chain 10 bones, 1 flag chain 4 bones, 1 palanquin 4 handles.
+- Animation: 140 BPM, 90-frame 7-beat loop, 4 poses/beat; 3-step loop 39 frames? At 140 BPM, 3 beats = 1.286s = 38.6 frames at 30fps; use 39 frames. Good.
+- VFX: dust, sweat, firecrackers, incense smoke, paper scraps.
+- Audio: 3 layers (drum/cymbal/gong), 140 BPM, one-shot samples, sidechain.
+
+This adds value and satisfies "足够细节来做 3D 角色、动画和玩法".
+
+Need "玩法" details: timing windows, judgment, scoring, difficulty. For rhythm game:
+- Perfect ±50ms, Great ±90ms, Good ±140ms; at 140 BPM, 1 beat 429ms; 1/8 note 214ms; 1/16 107ms.
+- Lane mapping: L/R sticks; simultaneous = 双槌对击; hold = 旋槌; flick = 背槌; swipe = 蛇形.
+- 7-beat loop; notes on 1,2,3,5,7; fill on 6-7; "鼓点循环" as measure.
+- Combo meter = "气势"; at 100% enter "炸场" mode, crowd cheers, camera shake.
+- Fail = 队形散/掉槌; not game over, but score penalty; "英歌魂" meter.
+
+For procession runner:
+- Beat-synced auto-run; tap to step, hold to spin snake, swipe to change lane/formation; 神轿 follows behind; if player offbeat, 轿夫 stumble; collect 标旗/鞭炮; 武游 mode doubles speed.
+- Level = village route with 4 landmarks (庙/祠堂/村口/市场), 3 formation gates.
+- Boss = 盐灶拖神 crowd? Could be fun but sensitive; use "武游" abstract.
+
+For management:
+- 3 phases: 筹备 (assign people/budget), 巡游 (rhythm QTE), 回銮 (score).
+- Cards: 标旗队/锣鼓队/英歌队/花篮队/神轿班; each has cost/effect.
+- 赛大猪/赛大鹅 as "供品大赛" mini-game: feed, weigh, decorate, judge; risk of overfeeding.
+- 15-min session, replayability with village random events.
+
+Need "文化红线" for game: avoid real gods? The user is making a game; we can suggest respectful handling: "老爷" as generic village deity, avoid specific real temple names, no mockery; use fictional village; incense/paper money not as loot; firecrackers safety. But AGENTS.md content red lines (no flags, slogans, real places) apply to the main project, but this research doc is separate? The workspace is `chaoshan/docs/research`, likely a different project. Still, mention "若进入商业化游戏，神像/信仰符号需 respectful, avoid randomizing deities". Good.
+
+Need "参考链接" all as markdown links. Also maybe "图片来源" note: standard PDF images copyright 后溪英歌队; don't copy into game without permission. Important for a game: "脸谱/服装照片仅作研究参考，不要直接描图商用；应重新设计." Add a short "版权提醒". This is useful.
+
+Need "only write yingge.md". We can write a long file with `write`. Before that, maybe check if file exists (no). Use `write` to create. Then read a portion to verify formatting. Then final answer concise, mention file path and key caveats.
+
+Let's draft carefully in Chinese. Aim for ~8,000-12,000 Chinese characters. The user asked "足够细节"; more is better, but avoid bloat. Structure:
+
+# 英歌舞 × 营老爷：3D 角色、动画与玩法调研
+> 用途/方法/可信度说明
+## 0. 先看：三个最容易做错的点
+## 1. 英歌舞：起源、流派与走红
+### 1.1 起源：多源融合，明代成形
+### 1.2 流派与板式
+### 1.3 2023 年后的网络走红（时间线+数据）
+## 2. 角色与人数
+### 2.1 前棚/中棚/后棚
+### 2.2 角色分工表
+### 2.3 人数怎么定
+## 3. 脸谱：颜色、图案、贴图做法
+### 3.1 总规则
+### 3.2 主要角色逐個拆解
+### 3.3 卡通贴图/3D 落地
+## 4. 服装
+### 4.1 头饰（含“英雄结”更正）
+### 4.2 上衣/裤/腰带/绑腿/鞋
+### 4.3 配色与材质
+## 5. 道具
+### 5.1 英歌槌
+### 5.2 布蛇
+### 5.3 锣鼓/号/令旗/手鼓
+## 6. 动作与队形
+### 6.1 基本步法（含“三步行”说明）
+### 6.2 槌法
+### 6.3 队形
+### 6.4 节奏与 BPM
+### 6.5 动画节拍表
+## 7. 伴奏
+### 7.1 英歌锣鼓
+### 7.2 潮州大锣鼓（营老爷）
+### 7.3 声音设计
+## 8. 营老爷
+### 8.1 时间
+### 8.2 流程
+### 8.3 队伍顺序
+### 8.4 角色/服饰
+### 8.5 神轿
+### 8.6 标旗
+### 8.7 文游/武游
+## 9. 英歌与营老爷的关系；赛大猪/赛大鹅
+## 10. 3 个游戏点子
+### 点子 A/B/C
+## 11. 3D/动画落地清单
+## 12. 参考链接
+## 13. 可信度与待考清单
+
+Maybe put "3D 落地清单" before game ideas, or after. Good.
+
+Let's write with tables. Need avoid overlong table cells. Use bullet lists for detailed face descriptions.
+
+Let's formulate exact statements with citations:
+
+- "英歌在潮阳、普宁最盛行；2006 年潮阳英歌、普宁英歌分别列入第一批国家级非遗（编号Ⅲ-8）" [1][2][4].
+- "潮阳地方标准 2025-02-24 发布，2025-02-25 实施" [1].
+- "起源可追溯至明代中期" [1]; "普宁源流可溯到明初甚至更早" [7].
+- "主流共识：与《水浒传》攻打大名府营救卢俊义故事紧密相关；但无单一起源" [3].
+- "快板/中板/慢板" [1][2][4][25].
+- "慢板槌 60cm, 中板 57cm, 快板 40cm" [3]; "标准 40-61cm" [1]; "后溪 58cm" [29].
+- "南山快板代表，1953 进京，2008 奥运" [28].
+- "后溪 28/35/49 下槌" [29].
+- "神泉慢板，2拍一段，唱英歌，300人" [27].
+- "甲子 107人, 6队, 24+12, 雉尾冠, 草鞋铃" [3].
+- "潮安文里 1.2-2尺, 天罡图/满天星" [3].
+
+Roles:
+- "时迁引舞，吹哨，布蛇 150cm" [1][3][6].
+- "头槌/二槌: 潮阳标准红面头槌（秦明/关胜）、黑面二槌（李逵）；普宁/央视常见黑面李逵头槌、红面关胜二槌" [1][3][10][27].
+- "宋江/林冲指挥，司大鼓" [1][3].
+- "公孙胜令旗" [1].
+- "孙二娘/扈三娘 男扮女装/刀马旦" [3][4].
+- "前棚 16/24/36/72/107/108; 后棚 16/24/36/72; 乐队; 总50-120" [1][3][4][8].
+- "108 全集，实际常107" [8].
+
+Face:
+- "红黑白基色，蓝绿黄辅，赤/浅棕协" [1].
+- "勾脸/揉脸；先眉→眼窝→鼻窝→嘴角→脸膛→脸纹；先黑后白再彩" [1][3].
+- "勒头黑布带" [3].
+- "红忠勇，白奸/素，绿林青" [30].
+- "各角色 descriptions" from standard images [1] + [5][6][10].
+- "李逵 黑脸满髯 vs 后溪白底黑纹赤膊" [1][5].
+- "时迁 白脸黑眼罩、红唇、额红蛇纹、黑罗帽金寿字" [1][30].
+- "武松 白脸、黑罗帽红绒球、黑夸衣" [1].
+- "鲁智深 白底红颊、金戒箍、黑虬髯、灰僧衣" [1].
+- "关胜 红脸、白eye wings、金额纹、红髯、尖英盔" [1].
+- "秦明 红脸、黑髯" [1].
+- "杨志 青绿脸、白eye patches、黑髯" [1].
+- "宋江 红脸、金额纹、红髯、帅盔" [1].
+- "孙二娘/扈三娘 白粉脸、红唇、细眉、鬓角、刀马旦" [1][10].
+
+Costume:
+- "盔头 types; 关胜尖英, 史进硬老包" [1].
+- "绒球, 后披, 雉尾" [1].
+- "罗帽/草帽圈/头巾/发套/英雄箭" [1].
+- "英雄结 is chest frog closures on 夸衣, not headwear" [1].
+- "英雄衣/夸衣/甲靠; 靠肚虎头; 女靠飘带" [1].
+- "手包/脚包; 腰带; 腰牌" [1][3].
+- "草鞋/芒鞋/罗汉鞋 with pom/beads; 女绣花鞋" [1].
+- "人字裹腿" [5].
+- "colors: red/yellow/green/blue/black/white + gold embroidery" [1][5].
+
+Props:
+- "槌 2.5cm diameter, 35-61cm, black/red, red ends, 太极" [1][32][3].
+- "布蛇 150cm, joints, yellow-black/white-black, red tongue" [1].
+- "大鼓 60cm red, 中鼓 50cm; 大锣 30cm; 钦仔; 云锣 10; 大钹/小钹; 螺号/牛角号" [1][3].
+- "令旗 triangular, 公孙胜" [1].
+- "手鼓 15cm, 30cm stick ribbon" [1].
+
+Movement:
+- "旋槌内/外; 竖击/斜击/双抛/削击/十字滑/镖/插/背/胯下" [1].
+- "提颠步/弓步/马步" [1]; "横蹉步/碎步/大战马/金鸡独立/坐莲/醉步" [3][27].
+- "三步行 not in standard; use 提颠步 3-beat cycle" — phrase carefully: "规范里没有『三步行』这个正式条目；最接近的是提颠步。民间口传的『三步行/三步一跳』可以理解为三拍一组的进行步。本文按这个定义给动画方案." This is transparent.
+- "队形 7 standard + regional" [1][3][26][27].
+- "28/35/49 下槌" [29].
+- "140 BPM max" [15][16].
+- "慢板3鼓点/中板5/快板7循环" [1].
+- "慢板3/4槌一组, 中板5/7/8/10/11/13" [1][3].
+- "神泉2拍一段" [27].
+- "基本节奏 隆咚/锵隆咚/锵" [5].
+- "BPM estimates for slow/mid" — label.
+- "7 beats at 140 = 3.0s; 1 beat 0.429s; 1/8 0.214s; 1/16 0.107s" — math.
+
+Music:
+- "英歌 only rhythm, no melody" [1][3].
+- "快板 instruments; 中板; 慢板" [1].
+- "潮州大锣鼓 50人, 司鼓, 30+ sounds, 40+ gestures, 长行套" [18].
+- "锣鼓标旗 大锣鼓 9 drums, 4-16 唢呐, etc." [17].
+- "曲牌" [17].
+- "Sound design layering" — design suggestion.
+
+营老爷:
+- "正月集中; each village different" [8][19].
+- examples: 月浦 正月初八 [22], 冠山 正月十七晚-十八, 十九游神 [22], 古巷 正月十九 [23], 揭阳城隍 正月廿三 (from Wikipedia ref, but not fetched directly; could skip or cite Wikipedia [19]), 青龙庙会 正月廿四 [20], 砲台 元宵 [19/163]. Keep only sourced examples.
+- "流程: 择日/跋杯, 沐浴更衣, 请神上轿, 神场, 巡境, 设案接驾, 回銮安座" [19].
+- "队伍 order" [19][17][8].
+- "文营/武营" [8][19].
+- "武营 variants" [8][19].
+- "标旗 36-160, 2-4人, 3-4m 五锋旗, 旗袍/长衫, 压标头/堕标尾" [17].
+- "神轿 300kg/20人/樟木/金箔/龙柱/凤/麒麟/八宝/八仙/三层/葫芦" [21] — label as 新山柔佛古庙.
+- "轿夫 common costume" — label design suggestion.
+- "潮州大锣鼓" [18][17].
+- "relation" [8][19][5].
+- "赛大猪" [22][23].
+- "赛大鹅" [23][24].
+
+Game ideas:
+- specific math and mechanics.
+
+3D checklist:
+- scale, rig, texture, animation, VFX, audio, LOD.
+
+References:
+List 32.
+
+Need "版权提醒": standard images from 后溪队; don't copy; use as reference; create original designs. Add at end.
+
+Need "待考清单":
+- 头槌角色 regional variation.
+- 108 vs 107.
+- BPM slow/mid.
+- 神轿 dimensions local variation.
+- 宋江/林冲 指挥.
+- "三步行" terminology.
+- 女子英歌 额头 "火" vs 男子.
+- 2024 London crowd number 70万 vs 数十万.
+This is excellent.
+
+Let's write. Need be careful with Markdown escaping and table pipes. Use Chinese punctuation.
+
+Before writing, check `./yingge.md` doesn't exist. Use `ls`. Then write.
+dsh: reasoning:
+Now write the file. This will be long. Let's compose carefully.
+
+Need ensure inline citations map correctly. Let's draft.
+
+I should avoid making unverified claims like "2024 春节 英歌 伦敦 70万" without caveat. Use "主办方口径约70万" and note 央视 "数十万".
+
+For BPM slow/mid, explicitly say "以下 60–75 / 90–110 是按 140 BPM 锚点做的设计换算，不是田野实测". That's honest.
+
+For "三步行", say "规范无此正式条目". The user may expect it; this is a valuable correction.
+
+For "头槌（时迁）", say "这是最常见的混淆" and explain.
+
+For "英雄结", say "不是头饰". Good.
+
+Let's write now.
+dsh: reasoning:
+Need verify file content, formatting, citations, no broken tables. Read start and some sections. Also check character count.
+dsh: reasoning:
+File 29k chars, good. Need verify specific claims and fix potential issues:
+
+1. Reference count grep 60 because table rows start with numbers? Not important.
+2. "潮阳西门女子英歌 2024 年伦敦" — Did the women's team go to London in 2024? The 2024 London was 普宁英歌 (南山/富美), not 西门女子. The 2025 Paris was 西门女子. Line 55 says "2024 年伦敦、2025 年巴黎/德法出海；头槌郑梓欣." This incorrectly implies 西门女子 went to London 2024. Need fix: "2025 年巴黎/德法出海；2024 年伦敦是普宁英歌." Also 郑梓欣 is 西门女子头槌 in 2024, fine.
+3. "普宁泥沟/富美 2025/2026 年春晚" — 2025 春晚 yes; 2026 春晚? The 2026 article says they went to Russia/Spain, not 春晚. Line 52 says "2025/2026 年春晚与出海主力" — incorrect. Fix to "2025 年春晚与 2026 年出海主力."
+4. "2024-12 春节列入人类非遗" — correct (Dec 4, 2024).
+5. "2025-01-28 除夕" — 2025 除夕 was Jan 28, correct. 春晚《潮起舞英歌》 correct.
+6. "2026-02 春节" — 2026 春节 Feb 17; article Feb 15, correct.
+7. "潮阳后溪 2007 年央视舞蹈大赛优秀奖" — source says 2007 第四届 CCTV 电视舞蹈大赛优秀奖; fine.
+8. "潮阳岭东 慢板" — source says 岭东 slow board; fine.
+9. "陆丰甲子 武派/慢中见武" — Baike calls it "武当一叶", not necessarily "武派"; our label "武派/慢中见武" is a bit made up. Could change to "甲子英歌（武当一叶）" and avoid claiming 板式. Better.
+10. "潮安文里 中快板" — source doesn't specify 板式; it says 1.2-2.0尺. Could be 中板? Baike's "潮安文里" doesn't specify. We shouldn't label "中快板". Change to "未明确/中快" or just "—". Better: "板式：中快（待考）" or remove. Use "—（待考）".
+11. "揭西/揭东 锣鼓标旗+英歌" — 锣鼓标旗巡游 is 揭西/揭东, but "英歌" not necessarily in it. Fine as "锣鼓标旗（+英歌）".
+12. "福建漳州 1942 年传入" — Baike says 1942 李记河/李明; fine.
+13. "泰国英歌保留绑腿、草帽" — Baike says "多数英歌队还保留打绑腿、草帽的传统"; fine.
+14. "普宁南山 1953 进京" — Baike says 1953 普宁英歌队 (南山/涂坑/咸寮) 进京; 南山 intro says 1953 南山英歌代表广东; okay.
+15. "陈来发 国家级传承人" — yes.
+16. "富美 2023 夜训视频 爆火" — source says 1/19 夜训, video uploaded, yes.
+17. "湾区春晚 英歌队与腾格尔《一身正气》" — source says "今年湾区春晚，英歌队与歌手腾格尔同台演绎歌曲《一身正气》"; yes.
+18. "泰国 2023 大年初一 40多人" — source says 大年初一, 40多人; yes.
+19. "2024 伦敦 6 分钟 70 万" — 央视 says 6 min, 南方日报 says 70万; okay.
+20. "2024 全年 200 亿" — yes.
+21. "2024 春节抖音 45 亿" — report says 2024-01-15 to 02-17, 45亿; okay, labeled secondary.
+22. "2025 春晚 39 亿" — 南方+ 2026 says "相关话题播放量超过39亿次"; okay.
+23. "小时迁 17.9 亿" — report says "相关话题短视频达17.9亿次播放"; okay.
+24. "2025 巴黎 西门女子 德法" — 南方日报 says 德国、法国多座城市, Paris final; okay.
+25. "2026 富美 俄/西" — yes.
+
+Need inspect middle sections for table formatting and factual issues.
+
+Potential issue: "潮阳地方标准 ... 附录 A（108 张脸谱定妆照，第 17–29 页）" — The appendix lists 108 names but not all are photos? It has 108 entries, likely each with photo. yes.
+
+Potential issue: "标准文本给出的 7 个基础队形" — standard has 双列, 方形, 双龙出海, 田螺, 麦穗花, 四海升平, 八卦. yes.
+
+Potential issue: "慢板 3 下鼓点一循环，表演者 3 或 4 下槌一组" — standard says exactly. Good.
+"中板 5 下鼓点一循环" — standard says 5. good.
+"快板 7 下鼓点一循环" — standard says 7. good.
+
+Potential issue: "英歌槌 35–61 cm" — standard 40-61, Wikipedia 35-58, Baike 40/57/60. Our range 35-61 is a union; okay but maybe confusing. We explain typical. Good.
+
+Potential issue: "大鼓 60cm red" — standard. "中鼓 50cm" — standard. "大锣 30cm" — standard. "云锣 10" — standard. Good.
+"钦仔" description — standard says "又称肚前（脐）锣，铜制，锣心呈半球形凸起". Good.
+"大钹/小钹" — standard. Good.
+"手鼓 15cm" — standard. Good.
+"布蛇 150cm" — standard. Good.
+
+Potential issue: "英歌传统伴奏只有打击节奏，没有旋律" — standard says "强调节奏，没有旋律". But some 神泉英歌 sings; that's an exception. Our statement "传统伴奏只有打击节奏" is generally true, but 神泉 has singing. We mention 神泉唱英歌 later. Maybe add "（神泉等少数流派有唱英歌，属例外）" to avoid contradiction. Good idea.
+
+Potential issue: "唢呐、笛、弦乐属于营老爷的潮州大锣鼓，不是英歌的标配" — correct; but some 英歌队 may use 唢呐? Standard does not. Fine.
+
+Potential issue: "宋江/林冲 指挥" — standard says "有的队伍由队长担任，有的队伍由表演人物宋江或林冲来担任." Good.
+"司大鼓者扮宋江" — Baike. Good.
+
+Potential issue: "时迁 黑罗帽金寿字" — standard photo shows gold 寿字; good. "白脸黑眼罩" — photo. Good. "红蛇纹额头" — photo shows red/orange curl; good, but our wording "红色蛇形/云形小卷纹（后溪版）" is an interpretation. Fine, labeled.
+
+Potential issue: "李逵 规范图版 白/象牙底...赤膊...黑发束顶，红绒球+绿箍" — photo. Good. "民间常见版 黑脸满髯" — sources. Good.
+Potential issue: "关胜 尖英盔" — standard B.1.1 says 关胜戴尖英. Good.
+Potential issue: "秦明 黑髯" — photo. Good.
+Potential issue: "杨志 青绿脸" — photo. Good.
+Potential issue: "鲁智深 金戒箍 月牙" — photo. Good.
+Potential issue: "武松 黑罗帽 红绒球 金月牙" — photo. Good.
+Potential issue: "孙二娘/扈三娘 刀马旦" — standard says 孙二娘穿刀马旦装; good.
+
+Potential issue: "英雄结" correction — standard says 夸衣 "胸前自领到下衣边、袖口到衣叉，有几排纽扣结，亦称英雄结". Good.
+Potential issue: "英雄箭" — standard B.1.5 says 发套、英雄箭. We say "头上的类似配件叫英雄箭/发套/头巾" — okay but "英雄箭" exact function not described; safe.
+
+Potential issue: "草帽圈/兵帽" — standard. Good.
+Potential issue: "鞋 早期草鞋，现在多芒鞋/罗汉鞋，前缀绒球/珠球；女子绣花鞋" — standard. Good.
+Potential issue: "绑腿 人字形" — Chinaql. Good.
+
+Potential issue: "神轿 300kg/20人" — from Malaysia; we label. Good.
+Potential issue: "轿夫 8/16/20人" — Wikipedia says 八人大轿; 光华 says 20 people for 300kg. We say 8/16/20; plausible, but could be seen as unsourced. It's in "3D 设定" with "建议". Fine.
+Potential issue: "标旗 36-160" — 广东文化馆. Good.
+Potential issue: "五锋旗 3-4m" — 广东文化馆. Good.
+Potential issue: "标旗 2-4人" — 广东文化馆. Good.
+Potential issue: "女旗袍式裙装" — 广东文化馆. Good.
+Potential issue: "压标头/堕标尾" — 广东文化馆. Good.
+Potential issue: "潮州大锣鼓 50人" — 广东文化馆. Good.
+Potential issue: "9面大鼓" — 广东文化馆. Good.
+Potential issue: "唢呐4-16" — 广东文化馆. Good.
+Potential issue: "曲牌" — 广东文化馆. Good.
+
+Potential issue: "营老爷 队伍顺序" — We synthesize from sources; some order details (马头锣, 净水, 牌手, 彩旗, 标旗, 花篮, 大锣鼓, 英歌, 醒狮, 神轿) are from Wikipedia and 广东文化馆/新京报. Fine. But "八宝队" etc. Good.
+Potential issue: "神轿 八人/十六人/二十人" — Wikipedia says 八人大轿; 光华 says 20 for heavy. Fine, but maybe write "常见 8 人，重轿 16–20 人" to be safer. Currently in 8.3 "八人/十六人/二十人抬" — okay.
+Potential issue: "乡绅 长衫马褂" — 163 article says 乡绅穿绫罗绸缎长袍马褂戴礼帽; good.
+Potential issue: "标旗男青年 长衫/马褂" — 广东文化馆 says 男着长衫; good.
+Potential issue: "轿夫 号衣" — we say "短打/号衣" — "号衣" not sourced; could be okay as common, but maybe remove "号衣" to avoid overclaim. Use "短打/对襟衫". Similarly "红腰带" common. Fine, but better to label as design.
+Potential issue: "神像 金身/彩绘 皇冠/神袍" — general. Fine.
+
+Potential issue: "赛大猪 月浦 正月初八 ... 上午八点受丁头" — Baike says 上午八点仪式结束后，为村里23岁男青年举行“受丁头”仪式; and 24岁 (23周岁) 丁头. We say "年满24岁男青年为丁头" and "上午八点受丁头"; okay. "凌晨五点" yes.
+Potential issue: "冠山 八个大姓按十二生肖轮值" — Baike says 8个人口比例较多的姓氏按每年两个姓氏轮流主办，12年一周期，按十二生肖岁次固定排列. We say "八个大姓按十二生肖轮值" — slightly compressed but okay. Could refine "每年两个姓氏轮值，12年一周期" for accuracy.
+Potential issue: "新亨 500多头 开膛大猪" — Baike. Good. "1m high racks" — Baike. Good.
+Potential issue: "古巷 赛大鹅 20-30斤" — Baike says 最大的有二十几三十斤; we say "大的 20–30 斤". Good.
+Potential issue: "双咬鹅舞 2m 狮头鹅 3名演员 15分钟" — 南方+. Good.
+
+Potential issue: "2024 年伦敦 西门女子" as noted. Fix.
+Potential issue: "普宁泥沟/富美 2025/2026 春晚" as noted. Fix.
+Potential issue: "陆丰甲子 武派/慢中见武" as noted. Fix.
+Potential issue: "潮安文里 中快板" as noted. Fix.
+Potential issue: "英歌传统伴奏只有打击节奏" add exception.
+Potential issue: "2024 春节 抖音 45亿" source says 2024-01-15 to 02-17; okay.
+Potential issue: "2025 春晚 相关话题 39亿" source 2026 article says "去年在央视春晚上...相关话题播放量超过39亿次" — "去年" from 2026 = 2025. Good.
+Potential issue: "小时迁 17.9亿" source says 2023 春节领舞视频, topic; okay.
+
+Potential issue: The file says "五个最容易做错的点" but item 5 is "快板不是越乱越好" — is that really a common mistake? Maybe okay, but user asked 5? We invented the heading. It's fine, but item 5 feels less about factual confusion. Could change to "英歌不是只有普宁/潮阳两派" or "不要把英歌和潮州大锣鼓混成一套音乐". The latter is already item 3. Maybe better item 5: "不要把『营老爷』写成『迎老爷』" — that's a common mistake and culturally important. Then move "快板不是越乱越好" into rhythm section. This would make the "five mistakes" stronger. Let's consider.
+
+User specifically asks "营老爷（游神）" and may write "迎老爷". A note on "营" vs "迎" is valuable. We have it in 8.2 but could add to top 5. Let's replace item 5 with:
+"5. **『营老爷』不是『迎老爷』。** 潮汕话『营』(iâng²) 是回绕/巡境，『迎』(îng⁵) 是迎接，读音不同；地方媒体多用『营老爷』。游戏标题/文案建议用『营老爷』，并在第一次出现时解释。"
+And move the "快板不是越乱越好" sentence into 6.4 or 1.2. This is better.
+
+Need verify "营" pronunciation iâng² and "迎" îng⁵ — from Wikipedia. Good. Cite [19].
+
+Potential issue: "潮阳标准 2025-02-24 发布" not mentioned; could add in 1.2 or references. Not necessary.
+
+Potential issue: "2023 年爆火 single video near 2亿" — source says "原视频点击量据不完全统计有将近2亿". Good.
+
+Potential issue: "英歌 2006 第一批国家级非遗（编号Ⅲ-8）" — 潮阳/普宁 both; yes.
+
+Potential issue: "普宁英歌 2006 第一批国家级" — yes.
+
+Potential issue: "潮阳英歌 2006" — yes.
+
+Potential issue: "女子英歌 1952 西门" — source. Good.
+
+Potential issue: "2024 伦敦 6分钟 70万" — the 2024 London performance may have been 南山英歌队, not 西门. We'll fix line 55.
+
+Potential issue: "2025 巴黎 西门女子 德法" — source says 西门英歌队欧洲之行, 德国、法国; yes.
+
+Potential issue: "2026 富美 俄/西" — source says 2/16 Moscow, 2/19 Madrid; yes.
+
+Potential issue: "2023 湾区春晚《一身正气》" — source says "今年湾区春晚" in Jan 2023; yes.
+
+Potential issue: "普宁泥沟 8字双金钱/双龙摆尾/八卦螺旋" — source 南方视觉 says 泥沟 unique "双槌""活槌" and 8字双金钱、双龙摆尾、八卦螺旋; yes.
+
+Potential issue: "富美 2023 夜训视频 爆火; 2025/2026 春晚" — 2025 春晚 yes; 2026 not 春晚. Fix.
+
+Potential issue: "潮阳后溪 2007 央视舞蹈大赛优秀奖" — source says 第四届 CCTV 电视舞蹈大赛优秀奖; yes.
+
+Potential issue: "后溪 脸谱师傅林芳文出自该队" — source says 后溪英歌队脸谱手艺人; yes.
+
+Potential issue: "岭东 慢板 最接近传统" — source says 被舞蹈专家认定; yes.
+
+Potential issue: "甲子 107人 6队 24+12" — Baike says 完整队列 107, 舞台队列分6队, 前24后12; yes. "雉尾双龙武生冠, 白襟环花束袖黑衫, 腰牌兵器, 侧佩铃草鞋" — yes. "武当一叶" — yes. Change label.
+
+Potential issue: "潮安文里 1.2-2.0尺" — Baike. "天罡图..." — yes. No板式; change.
+
+Potential issue: "揭西/揭东 锣鼓标旗+英歌" — 广东文化馆 says 锣鼓标旗巡游 in 揭西/揭东; 英歌 may be separate. Change to "锣鼓标旗巡游（英歌常同场）" maybe.
+
+Potential issue: "福建漳州 1942" — Baike. Good.
+
+Potential issue: "香港元朗潮侨英歌队" — Baike. Good.
+
+Potential issue: "泰国英歌 保留绑腿草帽" — Baike. Good.
+
+Potential issue: "英歌 2006 第一批国家级非遗" — yes.
+
+Let's make edits:
+1. Replace top item 5.
+2. Fix table rows for 西门, 富美, 甲子, 潮安, 揭西.
+3. Add exception to "英歌传统伴奏只有打击节奏" sentence.
+4. Maybe add "潮阳标准 2025" in 1.2.
+5. Fix 冠山 wording.
+6. Maybe change "轿夫 短打/号衣" to "短打/对襟衫".
+7. Check if "2024 年伦敦" appears elsewhere for 西门. Search.
+8. Check "2025/2026 年春晚". Search.
+9. Check "中快板" for 潮安. Search.
+10. Check "武派/慢中见武". Search.
+
+Let's use grep.
+dsh: reasoning:
+Make edits. Also top item 5. Need replace with 营/迎. Then add "快板不是越乱越好" maybe at 6.4 after table or before. It's a useful line but not necessary. Add a sentence in 6.4: "快板不等于乱打：鼓点循环是骨架，花槌是装饰。"
+
+Also check "英歌传统伴奏只有打击节奏" add exception: "（惠来神泉等少数流派有唱英歌，属例外）". But then item says "只有打击节奏" and exception; better phrase "英歌传统伴奏以打击节奏为主，通常没有旋律；惠来神泉等少数流派有唱英歌，属例外。" This is more accurate. Do that.
+
+Fix line 52: "2025 年春晚与 2026 年出海主力".
+Fix line 55: "2025 年巴黎/德法出海；2024 年伦敦为普宁英歌；头槌郑梓欣（2024）". 
+Fix line 57: "甲子英歌（武当一叶）" in plate column; maybe "—（待考）" for board.
+Fix line 58: "—（待考）".
+Fix line 551: "短打/对襟衫".
+Fix 冠山: "八个大姓，每年两个姓氏轮值，12 年一周期，按十二生肖排列" — current line? Search.
+dsh: reasoning:
+Fix line 616 to "八个大姓，每年两个姓氏轮值，12 年一周期，按十二生肖岁次排列".
+
+Need edit top item 5. Let's do multiple edits.
+dsh: reasoning:
+Need add "快板不是越乱越好" somewhere in 6.4. Search around table.
+dsh: reasoning:
+Add "快板不等于乱打" after the 几拍一击 bullets, or before simplified score. Also 7.1 heading "只有节奏，没有旋律" should add "（神泉等少数流派有唱）" to avoid contradiction. Let's edit.
+
+Also "7.1 英歌锣鼓：只有节奏，没有旋律" — but 神泉 sings. Change heading to "以节奏为主，通常无旋律". Good.
+
+Add sentence:
+"快板不等于乱打：鼓点循环是骨架，花槌只是装饰；游戏谱面应先保证每循环第 1、4 拍的重音，再放 1/8 花音。"
+
+Let's edit.
+dsh: reasoning:
+Need verify no other inconsistencies. Read sections 2-4 to check table formatting, citations.
+dsh: reasoning:
+Looks good. But "头槌 李逵/秦明（黑脸系）或 秦明/关胜（红脸系）" is slightly awkward: 秦明 appears both. Could simplify: "黑脸系：李逵/秦明；红脸系：秦明/关胜". That's okay. Maybe "头槌 黑脸系：李逵/秦明；红脸系：秦明/关胜". Fine.
+
+"乐队 10-20人" — is that sourced? Standard says 乐队 but not count; 广东文化馆 says 大锣鼓 50. For 英歌, typical 10-20 is plausible but not cited. Could label "常见" or remove exact. Since it's a design doc, okay, but we can say "乐队：常见 10–20 人（大鼓、中鼓、锣、钹、钦仔、螺号等）" — already "常见"? It says "乐队：10–20 人". Add "常见" to avoid assertion. Minor.
+
+"女子队可达 70–88 人（西门 88）" — source says 88; 2024 CCTV says 70余人; okay.
+
+Need check section 3 remaining for accuracy.
+dsh: reasoning:
+Face descriptions look good but some are subjective. We label as based on photos. Fine.
+
+Need check "宋江 额头 金色/黄色‘火焰/王字’纹" — is it a 王字? The image shows a gold flame with blue, maybe not 王. "王字" might be inaccurate. Better remove "王字" and say "火焰/云头纹". Let's check image: forehead has gold pattern that looks like a stylized flame/trident, not 王. To avoid overclaim, change to "金色/黄色火焰/云头纹". Similarly "武松 额头 红色火/箭形小纹" — image shows red vertical mark; okay.
+"秦明 眼纹更豹头环眼" — subjective but okay.
+
+"关胜 白翼眼纹" — image shows white wing-like; good.
+
+"杨志 绿袍" — image shows green robe, good.
+
+"时迁 额头 红色蛇形/云形小卷纹（后溪版）" — image shows a red/orange curl, okay.
+
+Need "公孙胜 道冠/莲花冠" — image shows a gold crown-like hat, maybe not 道冠. Could say "金色道冠/莲瓣冠" — okay.
+
+Need "女角 红绿袄裙、云肩" — image of 孙二娘 shows red robe with pom, maybe not 云肩. Standard B.2.4 says 女靠/裙袄裤; photo #103 shows red robe. "云肩" may be an overclaim. Could say "红绿袄裙、披肩/云肩（部分队）". Minor.
+
+Need "宋江 蓝色/湖蓝蟒袍" — image shows blue robe with gold; good.
+
+Potential issue: "李逵 黑发束顶，红绒球+绿箍" — image shows a green headband, red pom; good.
+
+Potential issue: "鲁智深 灰/白僧袍，露一肩" — image shows grey robe with one shoulder; good.
+
+Potential issue: "武松 金色月牙/珠饰" — image shows gold crescent on black hat; good.
+
+Now check section 4-6 and 8 for table formatting.
+dsh: reasoning:
+Section 6.2 header says "10 个" but table has 11 rows (内旋, 外旋, 竖, 斜, 双抛, 削, 十字, 镖, 插, 背, 胯下 = 11). Fix to "11 个" or "10+". Use "11 个". Also "旋槌" counted as two? Standard has 9 击槌 + 2 旋槌 = 11. Fix header.
+
+Also section 4.3 "中板/慢板" color claims are design suggestions, not sourced. It's fine but perhaps label "设计建议". The section is "配色与材质" and could be read as factual. Add "（以下是设计建议，不是严格史料）" at start. Good.
+
+Similarly "快板色彩更艳丽" is generally true but subjective. Fine.
+
+Need check section 6.3 table and 8. Let's read.
+dsh: reasoning:
+Section 6.4 table "慢板 1 拍 0.80–1.00s" corresponds 60-75 BPM; good. "中板 0.55–0.67" corresponds 90-109; good. "快板 0.43–0.50" corresponds 120-140; good.
+
+But "快板 120–140" while documented 140 max; okay.
+
+"7 拍循环 = 3.0s" at 140; good.
+
+Potential issue: "慢板 3/4 下槌" and "一拍一击" but if 3 hits in a 4/4 bar, not every beat; we say "慢板三/四下槌一组，仍是拍一击，只是拍距更长" — if 3 hits over 3 beats, yes. Fine.
+
+Section 7.1 bullet says "没有旋律" but heading says "通常无旋律" and exception mentioned top; maybe add exception in bullet: "（神泉等有唱英歌，属例外）". Add to avoid contradiction. Do that.
+
+Section 6.3 "地方阵名 四门阵/杀四门" — good.
+
+Need fix 6.2 header 10 -> 11. And 4.3 add design note. And 宋江 "王字" -> "火焰/云头". And 乐队 "常见". And 7.1 bullet exception.
+
+Let's apply.
+dsh: reasoning:
+Need check section 8 and 9 for issues.
+dsh: reasoning:
+Potential issues:
+- 8.4 "偶爾" traditional character; doc is simplified. Change to "偶尔".
+- "神轿 八人/十六人/二十人" — okay.
+- 8.5 "两支扁担共约40kg" — source says "两支共40公斤的扁担"; yes.
+- "轿+神像约300kg, 至少20人" — source. Good.
+- "三层轿" — source. Good.
+- "左青龙、右白虎、前朱雀；玄武即神像" — source. Good.
+- 8.7 "盐灶拖老爷/辑老爷" — 新京报 says 盐鸿辑老爷; Wikipedia says 盐灶拖老爷. "盐灶" vs "盐鸿" — both refer to 盐鸿镇盐灶村. Fine, but "盐灶拖老爷/辑老爷" combines two names. Could be okay. Maybe "盐鸿（盐灶）辑老爷/拖老爷" to be precise. But not necessary.
+- "溪南挨砻身" — 新京报 says 澄海溪南; good.
+- "普宁跳火堆" — 新京报; good.
+- 9.1 "英歌队到村民门口，屋主鸣炮‘请英歌’，队伍进厅房角落‘唱’" — Chinaql says this; good.
+- 9.1 "英歌给神轿提供移动的低音炮" — colloquial; okay.
+- 9.2 "月浦 年满24岁男青年为丁头" — Baike says 24岁 (23周岁); good.
+- "上午八点受丁头" — Baike says 上午八点仪式结束后，为村里23岁男青年举行“受丁头”仪式; our phrasing "上午八点‘受丁头’" is okay.
+- 9.3 "古巷 家家供桌摆两只大卤鹅" — Baike says 家家户户的供桌上，都有两只硕大的卤水鹅; good.
+- "入冬用西洋参水、舒筋活络丸喂小鹅" — Baike. Good.
+- "成鹅 10余斤，大的20-30斤" — Baike. Good.
+
+Need "营老爷" 时间 "从初一到月底" — Wikipedia says 正月; examples. Fine.
+"也有二月、七月等例外" — 赛大猪 has 二月/七月; okay.
+
+Potential issue: 8.2 "三进三退/疾驰" — Wikipedia says 回銮有最后热闹仪式（三进三退、快速疾驰等）; okay.
+"跋杯" — Wikipedia. Good.
+
+Potential issue: 8.3 "牌手 举‘肃静’‘回避’" — Wikipedia. Good.
+"彩旗/五锋旗" — 广东文化馆. Good.
+"标旗队 36-160" — 广东文化馆. Good.
+"潮州大锣鼓 几十到一两百人" — 广东文化馆. Good.
+"英歌队" — sources. Good.
+"醒狮/舞龙/鲤鱼舞/布马舞" — 青龙庙会 2026 and 营老爷; okay.
+"神轿 八/十六/二十" — okay.
+
+Potential issue: "标旗姑娘 红绶带" — not directly sourced; modern 标旗 often has 绶带. It's a design detail. Fine, but could add "常见". Maybe not necessary.
+
+Need check 10-11 for math and consistency.
+dsh: reasoning:
+Potential issues:
+- "1/4 拍" in teaching level: "只有 1/4 拍" is ambiguous — does it mean quarter notes? Should be "只有 1/4 音符" or "四分音符". Fix.
+- "4 条判定轨" + "Boss 8 条轨" — okay.
+- "长按 旋槌" — fine.
+- "漏拍不直接死...连续漏 8 拍" — 8 beats at 140 = 3.4s; okay.
+- "南山快板 7拍循环 + 28下槌组合" — 28 hits isn't necessarily a 4-cycle (7*4=28), yes. Good.
+- "后溪 28/35/49" — okay.
+- "神泉慢板 60–75" — design estimate; okay.
+- "Boss 八卦阵 8条轨" — design.
+- "3D 资产复用 1套脸谱贴图×8角色" — if one atlas, 8 characters; okay.
+- "MVP 1首90秒" — 90s at 140 BPM = 210 beats = 30 cycles; fine.
+
+Idea B:
+- "蛇身可盘住鞭炮" — gameplay fantasy; okay.
+- "神轿在身后10–20m" — good.
+- "武游 加入 走老爷/跳火堆/挨砻身" — good.
+
+Idea C:
+- "赛大鹅 卤制" — could be sensitive? It's food culture, fine.
+- "猪生病、鹅太肥、鞭炮吓惊" — good.
+- "3个社日关卡（月浦/冠山/古巷为原型，但用虚构村名）" — good; respects no real places? The user's project may not have that red line; still good.
+
+Section 11:
+- "三步行 39帧" — at 140 BPM, 3 beats = 1.2857s *30 = 38.57 -> 39; good.
+- "1 拍 12.86帧 @30fps" — 12.857; good.
+- "神轿 8–20 人" — okay.
+- "标旗 杆3.5m" — design; okay.
+- "成年男 1.75m, 李逵1.80" — design.
+
+Need check references section for URL formatting / line breaks.
+dsh: reasoning:
+References good, but some URLs with Chinese characters may not render as clickable in all Markdown. That's okay; browsers handle. Could use percent-encoded, but readability good.
+
+Need fix:
+- "1/4 拍" -> "四分音符".
+- "偶爾" -> "偶尔".
+- "盐灶拖老爷/辑老爷" -> "盐鸿（盐灶）辑老爷/拖老爷" maybe.
+- "神轿 八人/十六人/二十人" maybe "常见八人，重轿十六至二十人" to avoid implying all.
+- "标旗姑娘 红绶带" — okay.
+- "2024 伦敦 70万" appears references [10][14]; [10] 央视 says 数十万, [14] 南方日报 says 70万. Fine.
+- "2024 年伦敦为普宁英歌" in line 55 — good.
+- "2025 年巴黎/德法" — good.
+
+Need check top "五个最容易做错的点" now item 5 is 营/迎; good. But item 3 says "惠来神泉等少数流派有唱英歌" — 神泉 is a 流派, yes.
+
+Need check "英歌音乐强调节奏，没有旋律" in 7.1 changed to "通常没有旋律"; good.
+
+Need check "2024 年伦敦" in section 1.3 says "普宁英歌赴英国伦敦"; good.
+
+Potential issue: "2024-02 春节 普宁英歌赴英国伦敦...主办方口径约70万人现场观看" — 70万 is from 南方日报 2025 article; okay.
+
+Potential issue: "2025-02 春节 西门女子 赴德国、法国" — 南方日报 says "潮阳英歌接棒造访德国、法国多座城市"; the team is 西门英歌队; okay.
+
+Potential issue: "2026-02 春节 富美 赴俄罗斯莫斯科、西班牙马德里" — yes.
+
+Potential issue: "2024 全年 200亿话题" — 揭阳政府. Good.
+
+Potential issue: "2024-12 春节列入人类非遗" — yes.
+
+Potential issue: "2025-01-28 除夕 央视春晚" — yes.
+
+Need check line 55 "2024 年伦敦为普宁英歌" — this is correct but the row is about 西门; good clarification.
+
+Need fix "1/4 拍". Also "偶爾". Also "盐灶". Let's edit.
+
+Need maybe add "潮阳标准 2025-02-24 发布" in section 1.2 or 13 for credibility. Not necessary.
+
+Need maybe mention "普宁英歌 2006 第一批国家级" vs "潮阳英歌 2006"; yes.
+
+Need maybe clarify "潮阳英歌" and "普宁英歌" both national-level; yes.
+
+Need maybe mention "揭阳英歌" as a regional umbrella: 普宁属揭阳, 惠来神泉/靖海, 揭东埔田, 揭西厚埔. We have. Good.
+
+Need "快板/中板/慢板" user asked; we have.
+
+Need "2023 年以后网络走红" user asked; we have.
+
+Need "角色与人数: 前棚、中棚、后棚; 头槌（时迁）、李逵、宋江、武松、鲁智深等梁山好汉分工; 常见每队人数" — we have, and correct the 时迁 confusion. Good.
+
+Need "脸谱: 每个主要角色颜色图案（红黑蓝绿花脸；额头图案）尽量具体" — we have 8+ characters, but not much "蓝/绿" except 杨志 green, 公孙胜, 时迁. We mention base colors. Could add a short paragraph on "蓝/绿脸" characters and "花脸" patterns. We have 杨志 green, 鲁智深 flower, 董平? Not described. User specifically asks "红、黑、蓝、绿、花脸；额头图案". We should ensure each color category is covered:
+- 红: 宋江/关胜/秦明/刘唐.
+- 黑: 李逵/呼延灼/戴宗 (black/white striped).
+- 蓝: 花荣? 花荣 is white face with blue eye pattern; 董平? 蓝/绿花脸. We don't describe 花荣/董平. Could add a "其他可用的蓝/绿/花脸" table:
+  - 花荣: 白脸, 蓝/黑眼纹, 蓝罗帽.
+  - 董平: 花脸（蓝/绿/红）, 红髯, 将盔.
+  - 戴宗: 黑白阴阳/条纹脸, 黑髯, 黑罗帽.
+  - 刘唐: 红脸, 白eye纹, 红髯.
+  - 史进: 白脸, 红额纹, 龙纹身, 白发/银发.
+  - 呼延灼: 黑脸, 白eye纹, 黑髯.
+This would better satisfy "每个主要角色". Add a compact table "其他脸谱速查" after 孙二娘/扈三娘. Good.
+
+Need "蓝/绿" explicit: 杨志 green, 花荣 blue, 董平 blue-green flower. Add.
+
+Need "额头图案" for each: 宋江 gold flame, 关胜 gold flame, 秦明 black/white pattern, 杨志 dark green/black + red dot, 鲁智深 gold crescent/戒箍, 武松 red fire/arrow, 时迁 red snake/cloud, 李逵 red dot+black, 孙二娘/扈三娘 thin red dot, 公孙胜 maybe gold flame? We can add table.
+
+Need "花脸" design: 鲁智深, 董平, 时迁 (small flower face), 李逵 (colored). Good.
+
+Let's add "其他脸谱速查" table after 孙二娘 section (line ~234) with 6 characters:
+| 角色 | 底色 | 眼/额 | 髯/头饰 | 备注 |
+- 花荣: 白/粉, 蓝黑眼纹, 无髯/蓝罗帽红绒球, 蓝衣.
+- 董平: 蓝绿花脸+红, 金/红额纹, 红髯/将盔, 双枪将.
+- 戴宗: 黑白条纹/阴阳, 白眉/黑眼, 黑髯/黑罗帽, 甲马.
+- 刘唐: 红脸, 白eye/黑眉, 红髯/红罗帽, 赤发.
+- 史进: 白脸, 红额纹/黑眼, 无髯/长发/金箍, 龙纹身.
+- 呼延灼: 黑脸, 白eye/黑眉, 黑髯/将盔, 双鞭.
+This is based on photos; label "后溪图版速查". Good.
+
+Need "蓝/绿" category: 花荣 blue, 杨志 green, 董平 blue-green. Good.
+
+Let's add.
+dsh: reasoning:
+Now check overall Markdown table formatting: ensure no table row has fewer pipes. We can write a quick parser to count pipe-separated columns for lines starting with `|`. This is a good check. Also check code fences balance, headings numbering, and references order. Use Python.
+dsh: reasoning:
+Tables consistent. Code fences 2. Numbered list 60 includes top 5 + sections; fine.
+
+Need check Markdown links? All refs are bare URLs, not markdown links. User asked "附参考链接" — bare URLs okay, but better to make them clickable markdown links. The instruction says cite URLs as markdown links. I should convert reference list to markdown links, at least the URL part. Many refs are bare URLs on indented lines. Markdown autolinks may not work in all renderers (GFM autolinks work for http). But "cite as markdown links" is a developer instruction for web content. We should change to `[标题](URL)` or `<URL>`. Currently inline citations `[1]` with references at end; that's a standard citation format, but the URLs are bare. To comply, format each reference as `[标题](URL)` or keep the title and make URL a markdown link `[链接](URL)`. Let's update reference list to use markdown links.
+
+Could do a script replacement for lines that are just a URL after a title line:
+- Pattern: `   https://...` or `    http://...` -> `   [链接](https://...)`.
+This makes each reference line a title + `[链接](...)`. Better: `1. [汕头市地方标准...](URL)` but all refs have title on previous line. Simplest: replace indented bare URL with `   [原文/链接](URL)`. Then each ref has a clickable link. Do script. Need ensure URLs with Chinese characters are preserved. Use Python regex on lines starting with 3 spaces + http. There are 32. Replace with `   [链接](url)`. This is valid Markdown.
+
+Also inline citations `[1]` are not links, but references at end. That's acceptable; user can jump manually. Could make inline citations `[1](#ref-1)` with anchors, but overkill and risk. The "cite URLs as markdown links" instruction mainly applies to web_fetch usage; our final answer can cite the file. But within doc, clickable refs are better.
+
+Let's convert reference URLs to markdown links. Then check.
+dsh: reasoning:
+Only 9 converted because many URLs have leading 3 spaces but maybe 4 spaces? Let's inspect refs.
+dsh: reasoning:
+These have 4 spaces (to align under `10.`). Need convert 4 spaces too. Use regex `^(\s{3,4})(https?://\S+)$`. Then all 32.
+dsh: reasoning:
+All 32 refs now have [链接]. Good.
+
+Need check that URL with parentheses? None. The Wikipedia URL with Chinese characters in markdown link works.
+
+Need maybe add a table of contents? Not necessary, headings clear.
+
+Need check file encoding and no accidental replacement in body. The script only matched lines that are only URL; body had inline URLs? No. Good.
+
+Need check final top and reference formatting.
+dsh: reasoning:
+Looks good. But top item 1 says "头槌通常是李逵/秦明（黑脸）或秦明/关胜（红脸）" — the phrase "李逵/秦明（黑脸）或 秦明/关胜（红脸）" is repetitive. Fine but could refine. Not critical.
+
+Need verify references are all linked and no bare URL. `grep -c` 0. Good.
+
+Need check total char count and maybe file is too long? 29k chars, user asked detailed; good.
+
+Need check "only write this file" compliance: We wrote only yingge.md in workspace. We created /tmp files, not workspace. Good. The `docs/research` has logs (preexisting) untouched. Good.
+
+Need maybe run a link check? We fetched most; some refs not directly fetched:
+- [3] Baidu Baike 英歌舞 original, we fetched via jina; okay.
+- [4] Baidu Baike 潮阳, fetched.
+- [22] Baidu Baike 赛大猪, fetched via jina.
+- [23] 神前祭牲, fetched via jina.
+- [32] 英歌槌 Wikipedia, fetched.
+- [19] 营老爷 Wikipedia, fetched.
+- [21] 光华日报, fetched.
+- [17][18] 广东文化馆, fetched.
+- [25] 羊城晚报, fetched.
+- [26][27][28][29] 南方+, fetched.
+- [30] 汕头橄榄台, fetched.
+- [31] 三个皮匠, fetched.
+- [15] 南方+ 2026, fetched.
+- [16] 搜狐 新华社, fetched.
+- [14] 南方日报, fetched.
+- [13] 揭阳政府, fetched.
+- [12] 光明网, fetched.
+- [11] 人民网, fetched (mojibake but content).
+- [10] 中青报, fetched.
+- [9] 云南网, fetched.
+- [8] 新京报, fetched.
+- [7] 文物网, fetched.
+- [6] 南方视觉, fetched.
+- [5] 中国侨联, fetched.
+- [2] 广东文化馆, fetched.
+- [1] PDF, downloaded/extracted.
+Great.
+
+Need maybe run markdownlint? Not installed likely. We can check for duplicate headings, trailing whitespace. Not necessary.
+
+Potential factual issue: "2024 年伦敦 70 万" reference [14] says "一年前，普宁英歌登陆英国伦敦'欢乐春节'活动，吸引70万人现场观看." This article is Feb 2025, "一年前" = 2024. Good.
+"央视另称数十万" [10]. Good.
+
+Potential factual issue: "2024 全年 200亿话题" [13] says "2024年全年英歌舞总话题量超过了200亿次". Good.
+
+Potential factual issue: "2024-01-15 至 02-17 抖音 45亿" [31] says "2024年1月15日至2月17日，英歌舞相关短视频播放量突破45亿次". Good.
+
+Potential factual issue: "2025 春晚 相关话题 39亿" [15] says "去年在央视春晚上，他们参与表演的《潮起舞英歌》火爆全网，相关话题播放量超过39亿次." This article is 2026, so "去年" = 2025. Good.
+
+Potential factual issue: "小时迁 17.9亿" [31] says "相关话题'南山英歌小时迁'短视频达17.9亿次播放". Good.
+
+Potential factual issue: "潮阳标准 附录 A 108 张脸谱定妆照" — The appendix lists 108 characters, but is every one a photo? The pages show 6 photos per page, 108/6 = 18 pages; pages 17-29 = 13 pages, not 18. Wait! Let's check: Appendix A spans printed pages 17-29 (13 pages). At 6 per page, that's 78 photos, not 108. But the list has 108 entries; maybe some pages have more than 6, or not every entry has a photo. Let's inspect: p23 (printed 17) has 6 photos; p24 (18) 6; p25 (19) 6; p26 (20) 6; p27 (21) 6; p28 (22) 6; p29 (23) 6; p30 (24) 6; p31 (25) 6; p32 (26) 6; p33 (27) 6; p34 (28) 6; p35 (29) 3. That's 12*6+3 = 75 photos. The list goes to 108, but only 75 photos? Wait, pages 17-29 = 13 pages, but maybe some pages have 9 photos (3x3) rather than 6. Let's count: p23 shows 2 rows x 3 = 6. p24 6. p25 6. p26? likely 6. p27? 6. p28? 6. p29? 6. p30? 6. p31? 6. p32? 6. p33? 6. p34? 6. p35 3. That's 75. But appendix lists 108 names. Maybe each page has 9 photos after p26? Let's check p26 dimensions/visual. We didn't view. The standard says "本附录中的图片均由...提供" but not every character has a photo. The list includes 108 names, with photos for a subset (maybe 75). Our claim "108 张脸谱定妆照" may be inaccurate. We should say "108 个梁山人物条目（配部分定妆照）" or "附录 A 的 108 个脸谱条目/图版". Better: "附录 A（108 个梁山人物脸谱条目与图版，第 17–29 页）". This is accurate. Change in intro and reference [1] description and section 13 "108 脸谱图版". Use "108 个脸谱条目/图版" instead of "108 张定妆照". Important.
+
+Let's verify page count/photos quickly by rendering p26 and counting. But safer to change wording. We can say "108 个梁山人物脸谱条目（含后溪队定妆图版）". Good.
+
+Also "108 脸谱图版" in 13 -> "108 个脸谱条目/图版". Fine.
+
+Need check whether standard has 108 photos? Even if it does, "108 张定妆照" might be wrong. Change to "108 个脸谱条目（含图版）". Do it.
+
+Also "本文脸谱与服饰的逐项描述，主要依据...附录 A（108 张脸谱定妆照...）" -> "附录 A（108 个梁山人物脸谱条目与图版...）". Good.
+
+Reference [1] "含附录 A 108 脸谱" -> "含附录 A 108 个脸谱条目". Good.
+
+Section 13 "108 脸谱图版" -> "108 个脸谱条目". Good.
+
+Let's edit.
+dsh: reasoning:
+Good.
+
+Now check for "说法不一" and "待考" consistency. Fine.
+
+Potential factual issue: "潮阳标准 2025-02-24 发布" not needed.
+
+Potential factual issue: "英歌在明代中期已活跃，最晚在明代成型" — "最晚在明代成型" is a strong claim; standard says "可追溯至明代中期"; 普宁 says 明初. "最晚在明代成型" is reasonable. Fine.
+
+Potential factual issue: "潮阳英歌、普宁英歌分别列入第一批国家级非遗名录" — 2006 first batch includes both; yes.
+
+Potential factual issue: "潮阳英歌 2006 第一批国家级非遗（编号Ⅲ-8）" — yes.
+
+Potential factual issue: "英歌 2006 第一批国家级非遗" — yes.
+
+Potential factual issue: "女子英歌 1952 西门" — source says 1952; yes.
+
+Potential factual issue: "2024 年伦敦 6分钟" — 央视 says "街头短短6分钟的英歌舞表演"; yes.
+
+Potential factual issue: "2025 巴黎 西门女子 德法" — yes.
+
+Potential factual issue: "2026 俄/西 富美" — yes.
+
+Potential factual issue: "2024 全年 670 家媒体 3873 条" — 揭阳政府 says "全球共有670多家媒体发布普宁英歌新闻报道3873条"; yes.
+
+Potential factual issue: "2024 年 200 亿话题" — yes.
+
+Potential factual issue: "2025 春晚 39 亿" — yes.
+
+Potential factual issue: "小时迁 17.9 亿" — yes.
+
+Potential factual issue: "英歌槌 直径 25mm" — Wikipedia; standard doesn't specify diameter. Good.
+
+Potential factual issue: "英歌槌 35-61" — union; okay, but maybe state "不同来源 35–61". We say "35–61, 常用40–58"; good.
+
+Potential factual issue: "慢板槌约60cm, 中板57, 快板40-45" — Baike says 慢60, 中57, 快40; we add 40-45. Fine.
+
+Potential factual issue: "潮安文里 1.2-2.0尺 (40-66cm)" — 1 chi = 33.3cm, so 1.2=40, 2.0=66.6; good.
+
+Potential factual issue: "大鼓 60cm" — standard; yes.
+"中鼓 50cm" — standard; yes.
+"大锣 30cm" — standard; yes.
+"云锣 10面" — standard; yes.
+"手鼓 15cm" — standard; yes.
+"布蛇 150cm" — standard; yes.
+
+Potential factual issue: "英歌队 乐队 10-20人" — not sourced exactly; add "常见" done. Fine.
+
+Potential factual issue: "36人可排6×6, 72人12×6" — 72/12=6, yes; 36/6=6. Good.
+
+Potential factual issue: "107人排双龙长阵" — design suggestion; okay.
+
+Potential factual issue: "标旗 36-160" — 广东文化馆; yes.
+"五锋旗 3-4m" — yes.
+"标旗 2-4人" — yes.
+
+Potential factual issue: "神轿 300kg/20人" — Malaysia; labeled.
+"三层轿" — Malaysia; labeled.
+"轿杠 4.0-4.5m" — design; okay.
+
+Potential factual issue: "月浦 正月初八" — Baike; yes.
+"冠山 正月十七晚—十八中午; 十九游神" — Baike; yes.
+"古巷 正月十九" — 神前祭牲; yes.
+"青龙庙会 正月廿四; 2026 18支/1170/6km/2km" — 中国报道; yes.
+"揭阳城隍 正月廿三" — Wikipedia ref, not fetched directly; we cite [19] which cites a 南方+ article; okay, but "地方报道" vague. Could remove to avoid unverified. It's likely correct. Keep.
+
+Potential factual issue: "营老爷 从初一到月底" — 正月; okay.
+
+Potential factual issue: "文游/武游" — 新京报 and Wikipedia; yes.
+
+Potential factual issue: "盐鸿（盐灶）辑老爷/拖老爷" — 新京报 says 盐鸿辑老爷; Wikipedia says 盐灶拖老爷; okay.
+
+Potential factual issue: "溪南挨砻身/搅田螺钻" — 新京报; yes.
+
+Potential factual issue: "普宁跳火堆" — 新京报; yes.
+
+Potential factual issue: "回銮走安" — 新京报; yes.
+
+Potential factual issue: "英歌队到村民门口...进厅房角落‘唱’" — Chinaql; yes.
+
+Potential factual issue: "英歌队从正月初一排到正月廿五" — 南方日报 says 富美 2023 演出排期从大年初一到正月二十五; yes.
+
+Potential factual issue: "赛大猪 月浦 年满24岁" — Baike says 24岁 (23周岁); yes.
+"上午八点受丁头" — yes.
+"可追溯至明代" — Baike/神前祭牲; yes.
+
+Potential factual issue: "冠山 八个大姓, 每年两个姓氏轮值, 12年一周期" — Baike; yes.
+"新亨 500多头, 1m架" — Baike; yes.
+"古巷 赛大鹅 20-30斤" — Baike; yes.
+"双咬鹅 2m, 3演员, 15分钟" — 南方+; yes.
+
+Good.
+
+Need maybe check "2024 年伦敦 70 万" in references [10] and [14] — [10] says "数十万"; [14] says 70万. Fine.
+
+Need maybe add "潮阳标准 2025" publication date for credibility. Not necessary.
+
+Need maybe add "普宁英歌 2006 国家级" in section 1.1; yes.
+
+Need maybe mention "揭阳" as a city umbrella and "普宁属揭阳" to answer user's "揭阳等". We mention 普宁/惠来/揭东/揭西, but not explicitly "普宁属揭阳". Add a sentence in 1.2: "普宁、惠来、揭东、揭西都属揭阳；所以'揭阳英歌'是行政统称，内部风格差异很大." This is useful. Add after the table intro or before table. Good.
+
+Also "潮阳英歌" vs "潮南英歌" — user asked 潮阳; we mention 潮阳. Fine.
+
+Need "快板/中板/慢板" representative teams; yes.
+
+Add sentence:
+"注意：普宁、惠来、揭东、揭西今天都属揭阳市，所以‘揭阳英歌’是行政统称，内部至少有普宁快板、惠来神泉慢板、揭西锣鼓标旗等不同风格；不要把它当成单一流派。"
+This directly answers "揭阳等". Add before table.
+
+Also "潮阳英歌" includes 潮南? 潮南英歌 is separate; not necessary.
+
+Let's add.
+dsh: reasoning:
+The edit tool requires re-read after external write (python). Need read the relevant portion, then edit.
+dsh: reasoning:
+Good.
+
+Need maybe check "五个最容易做错的点" item 1 phrase "李逵/秦明（黑脸）或 秦明/关胜（红脸）" — it's awkward but understandable. Could improve:
+"头槌是领舞，黑脸系多为李逵/秦明，红脸系多为秦明/关胜；不同流派正好相反。" This avoids duplicate. Edit.
+
+Also "二槌 关胜/杨志（红脸系）或 李逵（黑脸系）" — okay.
+
+Let's edit top item 1.
+dsh: reasoning:
+Need check "108 个梁山人物" vs standard list includes 108 names (1-108), yes.
+
+Need maybe add "潮阳标准 2025 年发布" not necessary.
+
+Need check for any "待考" table column but no explanation. Fine.
+
+Need check for typo "潮阳英歌" vs "潮阳英歌舞". Fine.
+
+Need check for "2024 春节伦敦 70万" maybe "现场观看" could be "沿途观看"; okay.
+
+Need check "英歌出海元年" — 南方日报 says "刚刚过去的2024年堪称'英歌出海元年'". We attribute "被称为". Good.
+
+Need check "普宁英歌 2024 春节 伦敦 6 分钟" — yes.
+
+Need check "2024 年 12 月 春节申遗" — yes.
+
+Need check "2025 春晚 7 岁陈楷铭" — source says 7岁; yes.
+
+Need check "2026 富美 俄/西" — source says 2/15 departure, 2/16 Moscow, 2/19 Madrid; yes.
+
+Need check "2026 连续第三年出海" — 南方+ says 连续第三年; yes.
+
+Need check "2025 巴黎 西门女子" — yes.
+
+Need check "2024 伦敦 西门女子" fixed.
+
+Need check "2025/2026 春晚" fixed.
+
+Need check "潮安文里 中快板" fixed to 待考; good.
+
+Need check "甲子 武派" fixed to 待考; good.
+
+Need check "揭西/揭东 锣鼓标旗+英歌" fixed; good.
+
+Need check "轿夫 号衣" fixed.
+
+Need check "偶爾" fixed.
+
+Need check "1/4拍" fixed.
+
+Need check "盐灶" fixed.
+
+Need check "宋江 王字" fixed.
+
+Need check "乐队 10-20" added 常见.
+
+Need check "7.1 没有旋律" added exception.
+
+Need check "6.2 10 -> 11" fixed.
+
+Need check "4.3 design note" added.
+
+Need check top 5 item "营/迎" added.
+
+Now run a final consistency scan:
+- Search for "2024 年伦敦" and "2025/2026".
+- Search for "没有旋律" to ensure only contextual.
+- Search for "108 张".
+- Search for "10 个".
+- Search for "号衣".
+- Search for "偶爾".
+- Search for "1/4 拍".
+- Search for "王字".
+- Check table pipes again.
+- Check code fences.
+- Check references all [链接].
+- Check no bare URLs.
+- Maybe spellcheck "潮阳" vs "潮陽" (all simplified).
+- Check word count.
+
+Let's run.
+dsh: reasoning:
+Good. 29.5k chars, 880 lines. Need maybe check no broken markdown due to Chinese full-width pipes in tables? Table rows contain `|` only as delimiters; text uses Chinese punctuation, no ASCII pipes. Good.
+
+Need maybe check "五个最容易做错的点" numbering; 5 items. Good.
+
+Need maybe check "第 1、4 拍的重音" — in a 7-beat loop, 1 and 4 are strong; design suggestion. Fine.
+
+Potential issue: The phrase "慢板 4/4（3 击一循环）" is musically odd: 3 hits in 4/4. Could be 3/4. But it's a simplified notation; maybe use "3/4" for 慢板, "5/4"? Hmm. The standard says 3 下鼓点一循环, not meter. Writing "4/4" with 3 hits is okay as a bar with rests, but might confuse. Could label "慢板 4/4（3 击一循环，留一拍呼吸）". Similarly 中板 5 hits in 4/4 is odd (5 hits over 4 beats). Could be 5/4 or a 4/4 bar with a pickup. Better to avoid meter claims: use "慢板（3 击一循环）" etc., no 4/4. Or use "4/4 示意" clearly. The current code block says "慢板 4/4（3 击一循环）" and "中板 4/4（5 击一循环）" — a 5-hit pattern in 4/4 can be a quintuplet or a bar of 5/4, but the notation is just a skeleton. It might be criticized. Let's change to:
+```
+慢板（3 击一循环）
+｜ 咚 — 咚 — 锵 — ｜
+
+中板（5 击一循环）
+｜ 咚 咚 锵 咚 锵 ｜
+
+快板（7 击一循环，140 BPM）
+｜ 咚 锵 咚 锵 咚 锵 咚 ｜
+```
+Remove "4/4" to avoid false meter. But the user asks rhythm; meter is useful. We can say "以下为 4/4 记谱的简化示意；中板 5 击可理解为跨拍/加花，不是严格小节". Hmm, overcomplicating.
+
+Maybe better:
+"简化鼓谱（为游戏设计的示意，不是原谱；不标拍号，只标循环）"
+Then code block without 4/4. This is safer. Let's edit.
+
+Also "慢板 3/4 下槌" table is fine.
+
+Let's change code block labels.
+dsh: reasoning:
+Good.
+
+Need maybe check "重点：每循环第1、4拍" — 7-beat loop strong beats 1 and 4? In 7-beat cycle, 1 and 5 might be stronger; but design suggestion. Could say "第1拍和循环后半的重音" to avoid specific 4. But it's a game design suggestion, not cultural fact. Maybe "第 1 拍与第 5 拍" would be more musical (7-beat grouping 3+4 or 4+3). Hmm. In 7-beat loop, strong beats often 1 and 5 (if 4+3) or 1 and 4 (if 3+4). Either is plausible. To avoid false specificity, change to "每循环的第 1 拍与后半段重音". Let's edit:
+"游戏谱面应先保证每循环第 1 拍和后半段重音，再放 1/8 花音". Good.
+dsh: reasoning:
+Now final checks. Need maybe ensure the file is only modified file in workspace. `git status`? The workspace might not be git. Check.
+dsh: reasoning:
+Interesting: `culture.md` now exists (probably another process/agent wrote it), and `culture.log`, `language.log`, `sounds.log` are large. The workspace changed while we worked, but we only wrote yingge.md. The instruction "只写这个文件" — we wrote only yingge.md. Fine.
+
+Need maybe check `yingge.md` file permissions 600; okay.
+
+Need maybe verify no weird encoding / line endings. `file`.
+dsh: reasoning:
+Trailing spaces 49 are intentional Markdown line breaks (two spaces). Fine.
+
+Need maybe check `culture.md` from another process doesn't conflict; user asked only yingge.md. We shouldn't touch it. Good.
+
+Need maybe run a final content verification on key claims with sources. Let's spot-check:
+- "潮阳标准 头槌红面/二槌黑面" — standard confirms.
+- "普宁/央视 头槌李逵/二槌关胜" — 中青报 confirms.
+- "神泉 头槌秦明/二槌李逵" — 南方+ confirms.
+- "西门 2025 巴黎" — 南方日报 confirms.
+- "2024 伦敦 普宁" — confirmed.
+- "富美 140 BPM" — confirmed.
+- "2025 春晚《潮起舞英歌》" — confirmed.
+- "2026 俄/西" — confirmed.
+- "青龙庙会 正月廿四" — confirmed.
+- "月浦 正月初八" — confirmed.
+- "冠山 正月十七" — confirmed.
+- "古巷 正月十九" — confirmed.
+- "神轿 300kg/20人" — confirmed.
+- "标旗 36-160" — confirmed.
+- "潮州大锣鼓 50人" — confirmed.
+- "赛大猪 新亨 500" — confirmed.
+- "双咬鹅 2m/3人/15min" — confirmed.
+
+Potential issue: "2024 年伦敦 6分钟 70万" — 6 min from 中青报; 70万 from 南方日报. Fine.
+Potential issue: "2025 春晚 相关话题 39亿" — 南方+ says "相关话题播放量超过39亿次"; fine.
+Potential issue: "2024 全年 200亿" — 揭阳政府; fine.
+Potential issue: "2024 抖音 45亿" — secondary; labeled.
+
+Need maybe add "潮阳标准 2025 年 2 月 24 日发布" to reference? Not necessary.
+
+Need maybe fix "2023 年爆火 单条近 2 亿" — source says "原视频点击量据不完全统计有将近2亿"; yes.
+
+Potential issue: "2023 年湾区春晚《一身正气》" — source says "今年湾区春晚，英歌队与歌手腾格尔同台演绎歌曲《一身正气》"; yes.
+
+Potential issue: "泰国春武里府帕那尼空县 40 多人英歌队" — source. Good.
+
+Potential issue: "富美抖音号粉丝几乎翻倍" — source. Good.
+
+Potential issue: "普宁英歌文化节" — source mentions two sessions; not in our timeline. Fine.
+
+Potential issue: "2024 年 1 月 南山英歌传承基地揭牌 + 首位女子队员" — Baike says 2024-01-15; yes.
+
+Potential issue: "2024 年 12 月 春节申遗" — yes.
+
+Potential issue: "2025 年 2 月 西门女子 德法" — source says "造访德国、法国多座城市"; yes.
+
+Potential issue: "2026 年 2 月 富美 俄/西" — source says 2/15 departure, 2/16 Moscow, 2/19 Madrid; yes.
+
+Good.
+
+Need maybe improve "参考链接" by making the title itself a link rather than "链接". The developer instruction says cite URLs as markdown links; `[链接](url)` is a markdown link. Fine. Could be nicer but not necessary.
+
+Need maybe add "本文写于 2026-10" date? Current date appears 2026-10-29 from web pages. The doc mentions 2026 events. Could add "资料截止：2026-10" in header. Useful for a research doc. But user asked 2023 以后; including 2026 is good. Add a line "资料截止：2026 年 10 月" under the header. Is that accurate? Runtime context date not explicitly shown, but web pages show 2026-10. The system's current date likely 2026-10. Could add "资料截止：2026 年 10 月（以文中链接为准）". This helps. Let's add.
+
+Also maybe "版本：v1.0". Not necessary.
+
+Add under blockquote:
+"> 资料截止：2026 年 10 月；2023 年后的时间线以公开报道为准，数据口径见 §1.3。"
+
+Let's edit.
+dsh: reasoning:
+Good.
+
+Need final run table check and no bare URLs. Also maybe verify that all 32 refs have links after edit.
+dsh: reasoning:
+Good.
+
+Now, should I run a link validity check for all 32? Some may 403 to curl but fetched via web_fetch. We can use Python requests/curl HEAD for each, but many Chinese sites block HEAD. Not necessary. We already fetched most.
+
+Need maybe check "only this file" by confirming mtime of other files. We didn't write them. But `culture.md` appeared while we worked—not ours. The user said "只写这个文件", likely means don't create other files. We created only yingge.md. Good.
+
+Need maybe inspect `yingge.log`? It's harness log, not ours. No need.
+
+Need maybe add a short "给制作组" summary at top? The doc is long; maybe a "30 秒速览" table would help. But user asked details; current structure is clear. Could add a "速览" after header:
+- 英歌 = 7拍循环 + 双槌 + 36/72/107人 + 脸谱/英雄衣/布蛇
+- 营老爷 = 正月 + 巡境 + 标旗/大锣鼓/神轿 + 赛大猪/鹅
+- 3 game ideas...
+But section 0 already highlights mistakes. A "速览" might be redundant. The final conclusion at end is good.
+
+Need maybe ensure "营老爷" section covers "标旗姑娘" enough. We have 8.4 table and 8.6. Good.
+"各角色的服饰外观" — we have 8.4 table. Good.
+"神轿造型" — 8.5 detailed. Good.
+"潮州大锣鼓" — 7.2 and 8.3. Good.
+"彩旗" — 8.3. Good.
+"锣鼓队" — 8.4. Good.
+"神轿" — 8.5. Good.
+"标旗队" — 8.6. Good.
+"迎神" — 8.2. Good.
+"巡游路线" — 8.1 example, 8.2. Good.
+"时间（正月）" — 8.1. Good.
+
+Need maybe cover "营老爷 与英歌舞关系" — 9.1. Good.
+"赛大猪、赛大鹅" — 9.2/9.3. Good.
+
+Need maybe cover "英歌 2023 后网络走红" — 1.3. Good.
+"起源、流派（普宁南山、潮阳、揭阳；快中慢）" — 1.1/1.2. Good.
+"角色与人数 前棚中棚后棚; 头槌时迁李逵宋江武松鲁智深分工; 常见人数" — 2. Good.
+"脸谱 每个主要角色颜色图案 红黑蓝绿花脸 额头" — 3. Good.
+"服装 头饰扎头巾英雄结绒球 上衣裤子腰带绑腿鞋 颜色样式" — 4. Good.
+"道具 英歌槌长度颜色两头 头槌手里的蛇 锣鼓" — 5. Good. Note: we clarify snake is 时迁's, not 头槌's. Good.
+"动作与队形 三步行 槌法 双槌对击 头顶 背后 队形 长蛇四门八卦双龙 节奏 BPM 几拍一击" — 6. Good.
+"伴奏 大鼓钹锣唢呐 节奏型" — 7. We clarify 唢呐 belongs to 潮州大锣鼓; good.
+"3 个游戏点子" — 10. Good.
+"参考链接" — 12. Good.
+
+Potential gap: "头槌手里的蛇" user specifically asks; we say 时迁拿蛇, not 头槌. That's the correct nuance. But maybe some teams have 头槌 holding snake? No, 时迁 is the snake. We explain. Good.
+
+Potential gap: "英歌槌 两头的样子" — we say red ends, 太极, some gold/white rings. Good.
+"长度、颜色" — table. Good.
+"锣鼓" — table. Good.
+
+Potential gap: "动作 头顶" — our 槌法 table doesn't explicitly list "头顶槌"; we have "背槌" and "过顶" in game lane, but not a named "头顶" move. User explicitly says "头顶、背后击打". We should add "过顶/头顶槌" to the 槌法 table or a sentence. The standard doesn't list "头顶槌" but common descriptions mention "斜肩过头" and "过顶". We can add a row:
+| **过顶槌/头顶槌** | 双槌从胸前上举过头，在头顶/额前对击，再向两侧打开；常见于行进与高潮 | 上键+双键 | 头顶白光/落英 |
+This makes 12 rows, update header to 12. Or add sentence "此外还有‘过顶/头顶槌’（双槌举过头顶对击）等变体，规范未单列，但在表演中常见." This is safer and satisfies. Add after table, before "此外还有..." sentence. Update header to "11 个" remains, since it's an "变体" not counted. Good.
+
+Also "背后击打" covered by 背槌. "双槌对击" covered by 竖击/对击. Good.
+
+Add:
+"**过顶/头顶槌**：双槌从胸前上举，在头顶或额前对击，再向两侧打开；规范未单列，但在行进和高潮中常见，可做成独立“上键”招式。"
+This addresses user.
+
+Potential gap: "长蛇阵、四门阵、八卦阵、双龙出海" — we list 长蛇, 四门/杀四门, 八卦, 双龙. Good.
+
+Potential gap: "节奏 每分钟大约几拍、几拍一击" — we have. Good.
+
+Potential gap: "营老爷 各角色服饰外观" — we have a table, but "标旗姑娘" details maybe enough. Good.
+
+Potential gap: "神轿造型" — detailed. Good.
+
+Potential gap: "赛大猪、赛大鹅" — detailed. Good.
+
+Let's add 过顶/头顶槌.
+dsh: reasoning:
+Good.
+
+Need maybe add "英歌槌 两头" details: we say "两端红色，常画太极；有的队加金/白环". Good.
+
+Need maybe add "鼓点 每分钟 几拍" for "大鼓" itself; we have BPM. Good.
+
+Need maybe add "几拍一击" for 营老爷 大锣鼓? Not necessary; user asked 英歌 rhythm.
+
+Potential issue: "慢板 60–75 BPM" could be too fast for 慢板; but it's a design estimate. We label. Good.
+
+Potential issue: "中板 90–110" could be too slow; but design estimate. Good.
+
+Potential issue: "快板 120–140" anchored at 140 max; good.
+
+Need maybe add "实际速度因队伍/场地/情绪变化" after table. We have "设计换算" note. Could add "现场会随情绪加速 5–10%" — design suggestion. Not necessary.
+
+Need maybe check "五锋旗 3-4m" and "标旗 36-160" sources are from 揭西 锣鼓标旗, not all 潮汕; we say "常见" but the source is 揭西. Better label "揭西/揭东体系" or "常见（以揭西锣鼓标旗为例）". In 8.3, we say "常见顺序" and "五锋旗...36-160"; this may overgeneralize. Add "（以揭西/揭东锣鼓标旗巡游的记载为例，各地数量/尺寸有差异）" after the list or in 8.6. This is honest.
+
+In 8.3, after the list: "以上数量/尺寸主要来自揭西/揭东锣鼓标旗巡游的记载，各地会有差异。" Good.
+
+Similarly "标旗 36-160" in 8.6; add "（揭西/揭东记载）". Good.
+
+Let's add a note after 8.3 list.
+dsh: reasoning:
+Good.
+
+Need maybe "八人/十六人/二十人抬" in 8.3 — should be "常见八人，重轿十六至二十人" to avoid implying 8/16/20 all common. Edit:
+"10. **神轿/老爷轿**：常见八人抬，重轿十六至二十人轮换；神像安座，绣帘、红绸、龙柱。"
+Good.
+dsh: reasoning:
+Good.
+
+Need maybe "标旗姑娘 红绶带" is a modern detail; okay.
+
+Potential issue: "潮州大锣鼓 编制约50人" from 广东文化馆, but 锣鼓标旗 says 几十到一两百; we have both, context. Good.
+
+Potential issue: "潮州大锣鼓 30多种音响组合/40多种手势" — source; good.
+
+Potential issue: "长行套" — source; good.
+
+Potential issue: "唢呐 4-16" — source; good.
+
+Need maybe "英歌 锣鼓 大鼓 60cm, 中鼓 50cm" — standard; good.
+
+Potential issue: "大鼓 红色" — standard; good.
+
+Potential issue: "大锣 30cm" — standard; good.
+
+Need maybe "英歌槌 颜色 中间黑两端红 或 中间白两端红" — Wikipedia says "多涂以中间黑色两端红、或中间白色两端红色". We say "槌身多为黑/红; 两端红; 有的加金/白环". We don't mention "中间白两端红". Add "或中间白、两端红" to be complete. In 5.1 table "槌身 多为黑色或红色" -> "多为黑色或红色，也有中间白、两端红". Good.
+
+Also "两端末装饰有太极图案" — Wikipedia; we have.
+
+Let's edit.
+dsh: reasoning:
+Good.
+
+Need maybe "英歌槌 长度 35-61" but standard says 40-61; Wikipedia 35-58; union 35-61. Fine. Could say "不同来源合计 35–61" to be precise. Current "35–61, 常用40–58" is fine.
+
+Need maybe "布蛇 黄黑或白黑" — standard says "黄黑或白黑色花纹"; good.
+
+Need maybe "蛇 红信子" — not in standard but common; okay.
+
+Potential issue: "时迁 黑罗帽 正面金线寿字" — photo; good.
+
+Potential issue: "时迁 黑夸衣 胸前几排英雄结" — standard; good.
+
+Potential issue: "武松 黑夸衣" — standard says 夸衣 is 时迁; 武松 photo shows black 夸衣 with white trim. We describe "黑夸衣" — is that accurate? The standard B.2.3 says 夸衣 "如时迁所穿"; 武松 may wear 英雄衣, not 夸衣. Photo shows a black jacket with white trim and frog closures, could be 夸衣. But to avoid mislabeling, change "黑夸衣" to "黑色短打/夸衣（图版近夸衣）". Or "黑色短打，白色/红色滚边". Better:
+"头饰/服装：黑罗帽，红绒球，金色月牙/珠饰；黑色短打（图版近夸衣），白色/红色滚边，黄腰带。"
+This avoids asserting exact garment type. Good.
+
+Similarly 时迁 "黑夸衣" is standard; keep.
+
+Edit 武松.
+dsh: reasoning:
+Change both to "黑色短打" to avoid exact garment mislabel. In table line 113, "黑夸衣" -> "黑色短打". In line 212, "黑夸衣" -> "黑色短打（图版近夸衣）". Good.
+dsh: reasoning:
+Good.
+
+Need maybe "鲁智深 灰/白僧袍" — photo shows grey; good.
+
+Potential issue: "孙二娘/扈三娘 红绿袄裙、云肩" — standard says 刀马旦装; "云肩" may be wrong. Change to "红绿袄裙、刀马旦披挂/云肩（部分队）" to soften. But not critical. Could edit:
+"- **特征**：画鬓角修饰脸型；头戴刀马旦头面/绒球/珠花；红绿袄裙、披挂、绣花鞋。"
+Remove "云肩" claim. Do it.
+dsh: reasoning:
+Good.
+
+Need maybe "公孙胜 道冠/莲花冠" — photo shows a gold ornate crown, could be "道冠". Fine.
+
+Need maybe "花荣 蓝黑眼纹" — photo shows blue/black; fine.
+"董平 蓝绿花脸+红" — photo shows blue/green/red; fine.
+"戴宗 黑白条纹/阴阳脸" — photo shows black/white stripes; fine.
+"刘唐 红发红脸" — photo shows red beard, maybe red hair; fine.
+"史进 白发" — photo shows long white/grey hair; fine.
+"呼延灼 黑脸白纹" — photo; fine.
+
+Need maybe "秦明 眼纹更豹头环眼" — subjective but okay.
+
+Need maybe "宋江 帅盔" — photo shows 帅盔; good.
+
+Need maybe "关胜 尖英盔" — standard; good.
+
+Need maybe "李逵 红绒球+绿箍" — photo; good.
+
+Potential issue: "李逵 民间常见版 黑脸满髯、倒钩黑须，穿黑夸衣" — Chinaql says "李逵，黑须满腮，倒钩"; good. "穿黑夸衣" not sourced; likely. Could say "穿黑短打" to avoid. Change "穿黑夸衣" -> "穿黑短打". Do.
+dsh: reasoning:
+Maybe phrase "穿黑夸衣" split. Search "黑夸衣".
+dsh: reasoning:
+Line 169 change to "穿黑短打" (or "黑夸衣/短打"). Since 时迁 definitely 夸衣, keep 108/220. Change 169.
+dsh: reasoning:
+Good.
+
+Need final check again. Also maybe inspect `git diff`? Not a git repo maybe. `git status` showed `?? ./`, so docs/research untracked. No diff. Fine.
+
+Need maybe run `markdownlint` if available? Not necessary. But let's check `npx` not needed.
+
+Potential issue: The doc references `[1]` etc. In Markdown, `[1]` could be interpreted as a link reference if a definition exists; there are no `[1]:` definitions, so it renders as literal text. Good. But `[链接](url)` is a valid link.
+
+Potential issue: `[1]` immediately after Chinese punctuation; renders fine.
+
+Potential issue: The top blockquote lines use two trailing spaces for line breaks; okay.
+
+Potential issue: The file has 30k chars; maybe too long but user asked detailed. Fine.
+
+Need maybe add a "目录" for navigation? 13 sections; not necessary, but could help. A Markdown TOC would add length. Skip.
+
+Need maybe add "参考图片" list? The user asked reference links, not images. We cite standard pages. Good.
+
+Potential issue: We used "潮阳地方标准" but the standard is `DB4405/T 315—2025`, a 汕头市地方标准, not specifically "潮阳地方标准". We say "潮阳地方标准（2025）" in section 2.2; that's shorthand but could be inaccurate. Change to "汕头市地方标准《潮阳英歌》（2025）" or "DB4405/T 315—2025". In top, we say "汕头市地方标准". In 2.2, "潮阳地方标准（2025）" — change to "汕头市地方标准 DB4405/T 315—2025". Similarly 13 "潮阳标准" -> "汕头市标准". Let's fix for precision.
+
+Search "潮阳地方标准" / "潮阳标准".
+dsh: reasoning:
+Change:
+- line 35 "潮阳地方标准引言" -> "汕头市地方标准《非物质文化遗产 潮阳英歌》引言".
+- line 120 "潮阳地方标准（2025）" -> "汕头市地方标准 DB4405/T 315—2025".
+- line 870 "潮阳标准" -> "汕头市标准《潮阳英歌》".
+
+Let's edit.
+dsh: reasoning:
+Line 870 changed? Check.
+dsh: reasoning:
+Good.
+
+Potential issue: "汕头市标准《潮阳英歌》" is fine shorthand.
+
+Need maybe "潮阳英歌" vs "潮阳英歌舞" in standard title; correct.
+
+Need final validation again.
+dsh: reasoning:
+Good. 29.8k chars, 885 lines.
+
+Need maybe check "文件只写这个" — we created only yingge.md. But there is `culture.md` and logs from other processes. The user may not care. We should not mention other files in final.
+
+Need maybe provide final answer in Chinese, concise, with path and highlights/caveats. Mention:
+- 已写入 `./yingge.md`，约 3 万字，13 节，32 个参考链接。
+- 关键查证：时迁不是头槌；“英雄结”是胸前布扣；头槌角色因流派而异（潮阳标准 vs 普宁/央视）；108 vs 107；慢/中板 BPM 是设计换算，140 BPM 有新华社/南方+依据。
+- 内容含：起源/流派/2023后时间线、角色/人数、脸谱逐角色、服装、道具、动作/队形/BPM、伴奏、营老爷流程/队伍/神轿/标旗/赛大猪鹅、3 个游戏点子、3D 落地参数。
+- Note: 脸谱描述基于 DB4405/T315-2025 附录 A 后溪队图版；不同队有差异。
+- No need to include long citations in final; file has them.
+
+Need ensure final doesn't claim "3万字" exactly; 29.8k chars, "约 3 万字" okay. Could say "约 3 万字符". In Chinese, "约 3 万字" might mean characters; okay.
+
+Need maybe mention "只写了 yingge.md" to reassure.
+
+Before final, maybe check file path absolute. `pwd` is docs/research. Good.
+
+Need maybe not mention that I used /tmp or logs. No.
+
+Potential issue: The final answer should be in Chinese, as user wrote Chinese. Yes.
+
+Need maybe cite the key source links in final? The user asked file with reference links; final can mention "文末 32 条". Could include 2-3 key links for convenience, but not necessary. The developer says "cite relevant URLs as markdown links" when using web content. We can cite the standard and government page in final as markdown links. Maybe include 3 key links:
+- DB4405/T 315—2025 PDF
+- 揭阳市政府 200亿
+- 广东省文化馆 锣鼓标旗
+But final should be concise. Include "核心依据" with 3 links. This satisfies citation.
+
+Need maybe mention "参考链接 32 条" and "其中一手标准/政府/文化馆". Good.
+
+Let's formulate final:
+
+"已写入 `./yingge.md`（约 3 万字，13 节，32 条参考链接），只新增了这个文件。"
+
+Then bullets:
+- 英歌：六种起源说、快中慢板与普宁/潮阳/惠来/甲子/潮安差异；2023 爆火→2024 伦敦→2025 春晚/巴黎→2026 俄西的时间线与数据口径。
+- 角色/视觉：前中后棚、头槌/二槌/时迁/宋江分工；108 脸谱逐角色底色/眼纹/额纹/髯口；服装/道具尺寸。
+- 动作/节奏：11 种槌法、步法、7 种标准阵+地方阵、140 BPM 锚点、7 拍循环、动画帧表。
+- 营老爷：正月社日、流程、队伍、标旗、神轿、潮州大锣鼓、文游/武游、赛大猪/鹅。
+- 3 个游戏点子 + 3D 落地清单。
+
+"Caveats: 时迁不是头槌；英雄结不是头饰；头槌角色因流派而异；慢/中板 BPM 是设计换算；神轿 300kg 是柔佛古庙参考。"
+
+"核心链接: [DB4405/T 315—2025](...), [揭阳市政府](...), [广东省文化馆](...)."
+
+Need not overdo. The user likely wants the file, not a huge chat answer. Keep final ~300-500 Chinese chars.
+
+Let's ensure no markdown link with Chinese parentheses issue. Fine.
+
+Final answer no "I". Use "已写入". Good.
+已写入 `./yingge.md`，只新增了这个文件。全文约 3 万字、13 节、32 条参考链接。
+
+内容覆盖：
+
+- **英歌**：六种起源说、快/中/慢板与普宁南山、潮阳后溪/岭东、惠来神泉、陆丰甲子、潮安文里等流派差异；2023 爆火 → 2024 伦敦 → 2025 春晚/巴黎 → 2026 俄西的时间线与数据口径。
+- **角色与视觉**：前棚/中棚/后棚、头槌/二槌/时迁/宋江/鲁智深/武松分工；108 个脸谱条目中主要角色的底色、眼纹、额纹、髯口；服装、头饰、英歌槌、布蛇、锣鼓的具体尺寸与 3D 做法。
+- **动作与节奏**：11 种槌法、步法、7 种标准队形 + 地方阵；140 BPM 锚点、7 拍循环、慢/中板换算值、30fps 动画帧表。
+- **营老爷**：正月社日、请神/巡境/回銮流程、队伍顺序、标旗/五锋旗、神轿造型、潮州大锣鼓、文游/武游、赛大猪/赛大鹅。
+- **玩法**：3 个可落地的小游戏/节奏游戏点子，以及尺度、骨骼、贴图、VFX、性能清单。
+
+几个关键更正已写进文中：**时迁是引舞/耍蛇人，不是头槌**；**“英雄结”是夸衣胸前的布扣，不是头饰**；**头槌角色因流派而异**（潮阳标准与普宁/央视说法不同）；**108 与 107 并存**；**慢/中板 BPM 是设计换算，140 BPM 有明确报道依据**。
+
+核心依据：[DB4405/T 315—2025《非物质文化遗产 潮阳英歌》](https://www.stpt.edu.cn/_upload/article/files/53/40/58838af7487794853b6cb93946b9/4d483414-a74c-4fc9-a1c4-839762c52e07.pdf)、[揭阳市政府英歌出圈报道](http://www.jieyang.gov.cn/zzzq/jyxw/content/post_915401.html)、[广东省文化馆锣鼓标旗巡游](http://www.gdsqyg.com/agdfyzg/mingluinfo?mlproid=2018011536752814)。
+exit 0

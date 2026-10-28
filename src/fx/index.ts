@@ -31,7 +31,7 @@ export async function createEnvironmentFx(world: World): Promise<EnvironmentFx> 
   };
   const at = (lat: number, lon: number) => groundOf(dir(lat, lon));
   const anchors = world.anchors;
-  const tree = groundOf(anchors.spots.tree.position);
+  const tree = groundOf(anchors.spots.photo.position);
   const zones: ButterflyZone[] = [
     { name: 'vegetable plot', ground: at(-30, -12), count: 8, radius: 2.4, altitude: [0.4, 1.3] },
     { name: 'yard', ground: at(4, -2), count: 5, radius: 3.2, altitude: [0.6, 1.8] },
