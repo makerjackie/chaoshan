@@ -59,6 +59,8 @@ export interface StoryHost {
   costume?(on: boolean): void;
   /** A taste of something went into the handbook. */
   tasted?(food: FoodId): void;
+  /** Launch `count` firework shells over a ground point. */
+  fireworks?(at: Vector3, count: number): void;
   /** Two picture cards lying on the ground for the card game (null clears them). */
   cards(at: Vector3 | null): { flip(): void; shake(): void; reset(): void } | null;
 }
@@ -737,6 +739,7 @@ export class StoryDirector {
           this.world.event(`station:${id}` as 'station:st_temple', false);
           this.host.sound.cue('boom', center);
           this.after(0.4, () => this.host.sound.cue('firecracker', center));
+          this.host.fireworks?.(center, this.stationsDone >= PARADE.length ? 6 : 2);
           this.host.bubble(() => storyText('parade.cheer'), this.head(crew[0] ?? this.r('ahong')), 3, 'shout', 'parade-cheer');
           for (const resident of crew) resident.perform('cheer', 1.6);
           this.after(1.6, () => {
@@ -775,7 +778,7 @@ export class StoryDirector {
       this.host.shot(null);
       this.progress.flag('farewell');
       this.host.notice(() => storyText('notice.sticks'), 4);
-      this.host.sound.cue('firework', ahong.position);
+      this.host.fireworks?.(ahong.position, 5);
       this.gang.join('ahong', ahong);
       this.host.sound.setGang(this.gang.size);
       this.callIndex = 0;

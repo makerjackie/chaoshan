@@ -11,6 +11,7 @@ import { FollowCamera } from './camera';
 import { createResidents, updateResidents } from './residents';
 import { groundRadius } from './residents/ground';
 import { createEnvironmentFx } from './fx';
+import { createFireworks } from './fx/fireworks';
 import { GameUI, snapshotCanvas } from './ui';
 import { Bubbles, type BubbleStyle } from './ui/bubbles';
 import { composeEssay, savePostcard, STAMP_TEXT } from './ui/postcard';
@@ -94,7 +95,8 @@ async function boot() {
   ui.setLoadingProgress(45, () => gameText('loadingThread'));
   const sky = createPlanetSky();
   const fx = await createEnvironmentFx(world);
-  scene.add(world.group, sky.mesh, fx.group);
+  const fireworks = createFireworks();
+  scene.add(world.group, sky.mesh, fx.group, fireworks.points);
   world.group.updateMatrixWorld(true);
   let look: WardrobeState = { ...DEFAULT_WARDROBE };
   try { look = parseWardrobeSave(localStorage.getItem(WARDROBE_SAVE_KEY)) ?? look; } catch { /* storage blocked: default look */ }
@@ -221,6 +223,15 @@ async function boot() {
     },
     playerGesture(name, seconds) { gesture = name === 'none' ? null : { name, until: time + seconds }; },
     setCarrying(item) { carrying = item; },
+    fireworks(at, count) {
+      for (let i = 0; i < count; i++) setTimeout(() => {
+        const n = at.clone().normalize();
+        const side = new Vector3(n.y, -n.x, 0).normalize().multiplyScalar((Math.random() - 0.5) * 4).add(new Vector3(0, 0, (Math.random() - 0.5) * 3));
+        const ground = n.clone().add(side.multiplyScalar(1 / world.radius)).normalize().multiplyScalar(world.radius);
+        fireworks.launch(ground);
+        sound.cue('firework', ground, player.renderPosition, follow.forward, player.renderNormal);
+      }, i * 650 + Math.random() * 300);
+    },
     costume(on) {
       setCostume(player.character, on);
       for (const id of FRIENDS) { const resident = residents.get(id); if (resident) setCostume(resident.character, on); }
@@ -709,7 +720,7 @@ async function boot() {
   }
 
   let lastTime = performance.now();
-  let saveElapsed = 0, hudElapsed = 0;
+  let saveElapsed = 0, hudElapsed = 0, fireworkClock = 4;
   let frames = 0, frameSeconds = 0, fps = 0, lastEvidence = 0;
   const towardTarget = new Vector3();
   const noInput = { x: 0, y: 0, sprint: false, jump: false };
@@ -795,6 +806,12 @@ async function boot() {
         const reach = signal.name === 'bell' ? 12 : signal.name === 'boom' ? 9 : 5;
         if (signal.at.distanceTo(player.position) < reach) host.sound.cue(signal.name as 'boom' | 'bell' | 'arcade', signal.at);
       }
+      // fireworks over the village once the parade is over
+      fireworkClock -= dt;
+      if (fireworkClock <= 0 && (director.phase === 'calls' || director.phase === 'done' || director.phase === 'farewell') && !ui.blocked) {
+        fireworkClock = 2.2 + Math.random() * 3;
+        host.fireworks?.(player.position.clone().addScaledVector(follow.forward, 6 + Math.random() * 5), 1);
+      }
       const granny = residents.get('granny');
       sound.setRadio(granny && !ui.dialogueOpen ? Math.max(0, 1 - granny.position.distanceTo(player.position) / 4.5) * (day < 0.85 ? 1 : 0.3) : 0);
       saveElapsed += dt; if (saveElapsed >= 5) { saveElapsed = 0; savePose(); }
@@ -811,6 +828,7 @@ async function boot() {
     world.setTime(day);
 
     sky.update(time, phase !== 'title' ? player.renderNormal : undefined, player.renderForward);
+    fireworks.update(time);
     fx.update({ time, dt, playerPosition: phase !== 'title' ? player.renderPosition : undefined, playerNormal: phase !== 'title' ? player.renderNormal : undefined, playerSpeed: phase !== 'title' ? player.speed : 0, day });
     world.update(time, dt); ui.update(time);
     bubbles.update(camera, worldHost.clientWidth, worldHost.clientHeight);
