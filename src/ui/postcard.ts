@@ -85,7 +85,7 @@ function dateStamp(context: CanvasRenderingContext2D, text: string, right: numbe
   context.restore();
 }
 
-export const STAMP_TEXT = "'99 8 31";
+export const STAMP_TEXT = "'26 2 12";
 
 /** A 4:5 film print with white border and the date stamp. */
 export function composePrint(photo: PostcardPhoto, meta: PostcardMeta): HTMLCanvasElement {
@@ -118,114 +118,131 @@ export interface EssayContent {
   caption: string;
 }
 
-/** 《我的暑假》 written on 方格纸 (composition grid paper). */
+/** The ending letter, laid out like a 侨批 (an overseas-Chinese remittance letter): aged
+ * paper with red ruled columns written top to bottom, right to left (English runs in
+ * ruled lines instead), the group photo tucked in at the foot next to a red-strip
+ * envelope, a red 批 seal and a blessing in red brush. */
 export function composeEssay(content: EssayContent): HTMLCanvasElement {
   const W = ESSAY_WIDTH, H = ESSAY_HEIGHT;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const c = canvas.getContext('2d')!;
-  c.fillStyle = '#f6f1e2'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#f1e4c6'; c.fillRect(0, 0, W, H);
   const next = random(11);
-  for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(120, 100, 60, ${.015 + next() * .035})`; c.fillRect(next() * W, next() * H, 2, 2); }
-  // header band
-  c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.font = `800 76px ${HAND}`; c.fillText(content.title, W / 2, 130);
-  c.fillStyle = 'rgba(43, 42, 51, .65)'; c.font = `500 30px ${HAND}`; c.fillText(content.byline, W / 2, 182);
+  for (let i = 0; i < 3200; i++) { c.fillStyle = `rgba(120, 85, 40, ${.015 + next() * .04})`; c.fillRect(next() * W, next() * H, 2, 2); }
+  // foxing spots and a darker edge, like old paper
+  for (let i = 0; i < 14; i++) { c.fillStyle = `rgba(150, 100, 40, ${.04 + next() * .05})`; c.beginPath(); c.arc(next() * W, next() * H, 6 + next() * 22, 0, Math.PI * 2); c.fill(); }
+  const edge = c.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75);
+  edge.addColorStop(0, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(110, 70, 20, .22)');
+  c.fillStyle = edge; c.fillRect(0, 0, W, H);
 
-  // the photo, taped on, a little crooked
-  let top = 220;
-  if (content.photo) {
-    const pw = 600, ph = 360;
-    c.save();
-    c.translate(W / 2, top + ph / 2 + 20); c.rotate(-.025);
-    c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 16; c.shadowOffsetY = 6;
-    c.fillStyle = '#fbf8f0'; c.fillRect(-pw / 2 - 18, -ph / 2 - 18, pw + 36, ph + 70);
-    c.shadowBlur = 0; c.shadowOffsetY = 0;
-    cover(c, content.photo, -pw / 2, -ph / 2, pw, ph);
-    filmGrade(c, -pw / 2, -ph / 2, pw, ph, 5);
-    dateStamp(c, STAMP_TEXT, pw / 2 - 18, ph / 2 - 18, 30);
-    c.fillStyle = 'rgba(43, 42, 51, .7)'; c.font = `500 24px ${HAND}`; c.textAlign = 'center';
-    c.fillText(content.caption, 0, ph / 2 + 38);
-    for (const [x, y, a] of [[-pw / 2 + 10, -ph / 2 - 12, -.6], [pw / 2 - 10, -ph / 2 - 12, .6]] as const) {
-      c.save(); c.translate(x, y); c.rotate(a);
-      c.fillStyle = 'rgba(232, 214, 160, .85)'; c.fillRect(-60, -18, 120, 36);
-      c.restore();
+  const textTop = 120, textBottom = 1230;
+  const chinese = content.paragraphs.some(p => /[\u4e00-\u9fff]/.test(p));
+  if (chinese) {
+    // columns right to left; each paragraph starts a new column; the title is the first column, the byline the last
+    let cell = 52, rows = 0, columns: string[] = [];
+    for (; cell >= 30; cell -= 2) {
+      rows = Math.floor((textBottom - textTop) / cell);
+      columns = [content.title];
+      for (const paragraph of content.paragraphs) {
+        const chars = Array.from('　' + paragraph);
+        for (let i = 0; i < chars.length; i += rows) columns.push(chars.slice(i, i + rows).join(''));
+      }
+      columns.push(content.byline);
+      if (columns.length * cell * 1.32 <= W - 140) break;
     }
-    c.restore();
-    top += ph + 100;
-  }
-
-  const bottomLimit = H - 300;
-  if (!content.paragraphs.some(p => /[\u4e00-\u9fff]/.test(p))) {
-    // English: ruled notebook lines with word wrap
-    let size = 38, lines: string[] = [];
+    const pitch = cell * 1.32;
+    const right = W - 70;
+    // red ruled columns across the sheet
+    c.strokeStyle = 'rgba(200, 60, 45, .5)'; c.lineWidth = 2;
+    const count = Math.floor((W - 140) / pitch);
+    for (let k = 0; k <= count; k++) { const x = right - k * pitch; c.beginPath(); c.moveTo(x, textTop - 30); c.lineTo(x, textBottom + 20); c.stroke(); }
+    c.strokeRect(right - count * pitch, textTop - 30, count * pitch, textBottom - textTop + 50);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    columns.forEach((column, k) => {
+      const x = right - k * pitch - pitch / 2;
+      const title = k === 0, sign = k === columns.length - 1;
+      c.fillStyle = title ? '#8f2e24' : '#26242c';
+      c.font = `${title ? 800 : 500} ${Math.round(cell * (title ? 0.86 : 0.78))}px ${HAND}`;
+      const chars = Array.from(column);
+      const start = sign ? textBottom - chars.length * cell : textTop;
+      chars.forEach((ch, r) => {
+        const wobble = Math.sin(k * 7.1 + r * 3.3) * 1.6;
+        // punctuation sits in the top-right of its cell when written vertically
+        const punct = /[，。、；：！？]/.test(ch);
+        c.fillText(ch, x + (punct ? cell * 0.22 : wobble * .4), start + r * cell + cell / 2 + (punct ? -cell * 0.22 : wobble * .4));
+      });
+    });
+  } else {
+    // English: red-ruled lines, word-wrapped
+    let size = 40, lines: string[] = [];
     for (; size >= 24; size -= 2) {
       c.font = `500 ${size}px ${HAND}`;
       lines = [];
-      for (const paragraph of content.paragraphs) {
-        let line = '    ';
+      for (const paragraph of [content.title, ...content.paragraphs, content.byline]) {
+        let line = '';
         for (const word of paragraph.split(' ')) {
-          const next = line.trim() ? `${line} ${word}` : `${line}${word}`;
-          if (c.measureText(next).width > W - 160 && line.trim()) { lines.push(line); line = word; } else line = next;
+          const nextLine = line ? `${line} ${word}` : word;
+          if (c.measureText(nextLine).width > W - 180 && line) { lines.push(line); line = word; } else line = nextLine;
         }
         lines.push(line);
       }
-      if (top + lines.length * size * 1.55 <= bottomLimit) break;
+      if (lines.length * size * 1.6 <= textBottom - textTop) break;
     }
-    const step = size * 1.55;
-    c.strokeStyle = 'rgba(80, 120, 190, .3)'; c.lineWidth = 2;
-    for (let y = top + step; y < bottomLimit; y += step) { c.beginPath(); c.moveTo(70, y); c.lineTo(W - 70, y); c.stroke(); }
-    c.strokeStyle = 'rgba(210, 70, 60, .4)'; c.beginPath(); c.moveTo(110, top); c.lineTo(110, bottomLimit); c.stroke();
-    c.fillStyle = '#26324a'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    lines.forEach((line, r) => c.fillText(line, 80, top + (r + 1) * step - size * 0.28));
-  } else {
-  // the grid: one character per square cell; cells shrink until the essay fits
-  let cell = 54, cols = 0, lines: string[] = [], gap = 8;
-  for (; cell >= 34; cell -= 2) {
-    gap = Math.round(cell * 0.16);
-    cols = Math.floor((W - 140) / cell);
-    lines = [];
-    for (const paragraph of content.paragraphs) {
-      const chars = ['　', '　', ...Array.from(paragraph)];
-      for (let i = 0; i < chars.length; i += cols) lines.push(chars.slice(i, i + cols).join(''));
-    }
-    if (top + lines.length * (cell + gap) <= bottomLimit) break;
-  }
-  const left = (W - cols * cell) / 2;
-  const rows = Math.max(lines.length, Math.floor((bottomLimit - top) / (cell + gap)));
-  c.strokeStyle = 'rgba(200, 80, 70, .35)'; c.lineWidth = 2;
-  for (let r = 0; r < rows; r++) {
-    const y = top + r * (cell + gap);
-    for (let k = 0; k <= cols; k++) { c.beginPath(); c.moveTo(left + k * cell, y); c.lineTo(left + k * cell, y + cell); c.stroke(); }
-    c.beginPath(); c.moveTo(left, y); c.lineTo(left + cols * cell, y); c.moveTo(left, y + cell); c.lineTo(left + cols * cell, y + cell); c.stroke();
-  }
-  c.fillStyle = '#26324a'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = `500 ${Math.round(cell * 0.76)}px ${HAND}`;
-  lines.forEach((line, r) => {
-    const y = top + r * (cell + gap) + cell / 2 + 2;
-    Array.from(line).forEach((ch, k) => {
-      const wobble = Math.sin(r * 7.1 + k * 3.3) * 2;
-      c.fillText(ch, left + k * cell + cell / 2 + wobble * .4, y + wobble * .5);
+    const step = size * 1.6;
+    c.strokeStyle = 'rgba(200, 60, 45, .45)'; c.lineWidth = 2;
+    for (let y = textTop + step; y < textBottom + 10; y += step) { c.beginPath(); c.moveTo(80, y); c.lineTo(W - 80, y); c.stroke(); }
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    lines.forEach((line, r) => {
+      c.fillStyle = r === 0 ? '#8f2e24' : '#26242c';
+      c.font = `${r === 0 ? 800 : 500} ${size}px ${HAND}`;
+      c.fillText(line, 90, textTop + (r + 1) * step - size * 0.3);
     });
-  });
   }
 
-  // teacher's red pen
-  const bottom = H - 190;
+  // the group photo, tucked in at an angle
+  const foot = 1300;
+  if (content.photo) {
+    const pw = 560, ph = 336;
+    c.save();
+    c.translate(70 + pw / 2 + 20, foot + ph / 2 + 30); c.rotate(-.035);
+    c.shadowColor = 'rgba(60,40,10,.25)'; c.shadowBlur = 16; c.shadowOffsetY = 6;
+    c.fillStyle = '#fbf6ea'; c.fillRect(-pw / 2 - 16, -ph / 2 - 16, pw + 32, ph + 64);
+    c.shadowBlur = 0; c.shadowOffsetY = 0;
+    cover(c, content.photo, -pw / 2, -ph / 2, pw, ph);
+    filmGrade(c, -pw / 2, -ph / 2, pw, ph, 5);
+    dateStamp(c, STAMP_TEXT, pw / 2 - 18, ph / 2 - 18, 28);
+    c.fillStyle = 'rgba(43, 42, 51, .7)'; c.font = `500 24px ${HAND}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillText(content.caption, 0, ph / 2 + 36);
+    c.restore();
+  }
+  // the envelope: a long cream envelope with the red address strip (红条封)
   c.save();
-  c.translate(W - 330, bottom); c.rotate(-.05);
-  c.strokeStyle = RED; c.lineWidth = 6;
-  c.beginPath(); c.ellipse(0, 10, 92, 92, 0, 0, Math.PI * 2); c.stroke();
-  c.fillStyle = RED; c.font = `800 92px ${HAND}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText(content.read, 0, 12);
+  c.translate(W - 230, foot + 230); c.rotate(.06);
+  c.shadowColor = 'rgba(60,40,10,.25)'; c.shadowBlur = 14; c.shadowOffsetY = 5;
+  c.fillStyle = '#f7efdc'; c.fillRect(-110, -230, 220, 470);
+  c.shadowBlur = 0; c.shadowOffsetY = 0;
+  c.fillStyle = '#c8402f'; c.fillRect(-34, -210, 68, 430);
+  c.fillStyle = '#fff3d6'; c.font = `700 40px ${HAND}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  Array.from(content.title.replace(/^To /, '')).slice(0, 6).forEach((ch, i) => c.fillText(ch, 0, -150 + i * 56));
+  c.fillStyle = 'rgba(43,42,51,.75)'; c.font = `500 22px ${HAND}`;
+  Array.from('汕头 · 潮汕小星球').forEach((ch, i) => c.fillText(ch, -72, -170 + i * 30));
+  c.restore();
+  // the red 批 seal and the blessing
+  c.save();
+  c.translate(W - 470, H - 220); c.rotate(-.08);
+  c.fillStyle = 'rgba(200, 45, 35, .88)'; c.fillRect(-62, -62, 124, 124);
+  c.fillStyle = '#f1e4c6'; c.fillRect(-52, -52, 104, 104);
+  c.fillStyle = 'rgba(200, 45, 35, .9)'; c.font = `900 80px ${HAND}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(content.read, 0, 4);
   c.restore();
   c.fillStyle = RED; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  c.font = `600 38px ${HAND}`;
-  c.fillText(content.teacher, 70, bottom + 10, W - 520);
-  c.font = `600 34px ${HAND}`;
-  c.fillText(content.date, 70, bottom + 70);
+  c.font = `700 46px ${HAND}`;
+  c.fillText(content.teacher, 80, H - 200, W - 620);
+  c.font = `600 32px ${HAND}`;
+  c.fillText(content.date, 80, H - 140);
   c.fillStyle = 'rgba(43, 42, 51, .45)'; c.font = `500 24px ${SANS}`; c.textAlign = 'right';
-  c.fillText('暑假最后一天 · shujia.ynot.games', W - 60, H - 50);
+  c.fillText('潮汕小星球 · chaoshan.ynot.games', W - 60, H - 50);
   return canvas;
 }
 
