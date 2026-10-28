@@ -1,0 +1,224 @@
+import { DoubleSide, Group, Mesh, MeshBasicMaterial, Ray, SphereGeometry, Vector3 } from 'three';
+import { acceleratedRaycast, computeBoundsTree, type MeshBVH } from 'three-mesh-bvh';
+import {
+  dir, NPC_PLACEMENTS, PLANET_RADIUS, SEA_RADIUS, SPAWN, SPOT_HINTS, type FriendId, type NpcId, type SpotId,
+} from '../chapter/data';
+import type { SurfaceAnchor, World, WorldAnchors, WorldEvent } from '../contracts';
+import { createWaterMaterial } from '../art/water';
+import { toonShared } from '../art/toon';
+import { sphereTangent } from '../sphere';
+import { Builder, type Ctx } from './context';
+import { installDebugCamera } from './debug';
+import { Ground } from './ground';
+import { createWorldMaterials, GLOW } from './materials';
+import { buildTerrain, type PaintHook } from './terrainMesh';
+import { groundPoint, terrainHeight } from './terrain';
+import { buildHalos, resetHalos } from './halos';
+import { buildYard } from './yard';
+import { buildBlock } from './block';
+import { buildShop } from './shop';
+import { buildSchool } from './school';
+import { buildBoiler } from './boiler';
+import { buildRiver } from './river';
+import { buildDen } from './den';
+import { buildRail } from './rail';
+import { buildFactory } from './factory';
+import { buildCinema } from './cinema';
+import { buildStreet } from './street';
+import { buildHutong } from './hutong';
+import { buildFields } from './fields';
+import { buildRoads, buildWild } from './wild';
+import { buildSigns, resetSigns } from './signs';
+
+function setupBounds(mesh: Mesh): void {
+  mesh.geometry.computeBoundingBox();
+  mesh.geometry.computeBoundingSphere();
+  computeBoundsTree.call(mesh.geometry, { targetLeafSize: 8 });
+  mesh.raycast = acceleratedRaycast;
+}
+
+function hintAnchor(lat: number, lon: number, faceLat?: number, faceLon?: number, lift = 0): SurfaceAnchor {
+  const normal = dir(lat, lon);
+  const position = groundPoint(normal).addScaledVector(normal, lift);
+  const toward = faceLat === undefined ? new Vector3(0, 0, -1) : dir(faceLat, faceLon!).sub(normal);
+  return { position, normal, forward: sphereTangent(normal, toward) };
+}
+
+export { terrainHeight };
+
+const HOME_CHANNEL: Record<FriendId | 'player', number> = {
+  player: GLOW.homePlayer, ayuan: GLOW.homeAyuan, xiaopang: GLOW.homeXiaopang, daqiang: GLOW.homeDaqiang,
+  xiaobo: GLOW.homeXiaobo, amin: GLOW.homeAmin, niuniu: GLOW.homeNiuniu,
+};
+const WINDOW_WARM: [number, number, number] = [1.15, 0.8, 0.42];
+
+export async function createWorld(): Promise<World> {
+  const group = new Group();
+  group.name = 'SummerWorld';
+  resetHalos();
+  resetSigns();
+
+  const mats = createWorldMaterials();
+  const b = new Builder(11);
+  const ground = new Ground(b);
+  const paint: PaintHook[] = [];
+  const ctx: Ctx = { b, ground, mats, group, paint };
+
+  buildBlock(ctx);
+  buildYard(ctx);
+  buildShop(ctx);
+  buildSchool(ctx);
+  buildBoiler(ctx);
+  buildRail(ctx);
+  buildFactory(ctx);
+  buildCinema(ctx);
+  buildStreet(ctx);
+  buildHutong(ctx);
+  buildFields(ctx);
+  // roads register their lines before the river and den scatter trees and reeds
+  buildRoads(ctx);
+  buildRiver(ctx);
+  buildDen(ctx);
+  buildWild(ctx);
+  buildSigns(ctx);
+
+  // Night: every window and lamp warms up; friends' own windows are switched one by one.
+  const homeLevels = new Map<number, { level: number; target: number }>();
+  for (const channel of Object.values(HOME_CHANNEL)) homeLevels.set(channel, { level: 0, target: 0 });
+  let day = 0;
+  b.onTime(value => {
+    day = value;
+    const night = Math.min(1, Math.max(0, (value - 0.55) / 0.35));
+    mats.setGlow(GLOW.windows, WINDOW_WARM, night * 0.85);
+    mats.setGlow(GLOW.lamps, [1.25, 0.88, 0.5], Math.min(1, Math.max(0, (value - 0.62) / 0.2)) * 1.2);
+    mats.setGlow(GLOW.school, [1.0, 0.9, 0.6], night * 0.4);
+    mats.setGlow(GLOW.boiler, [1.3, 0.55, 0.2], 0.25 + night * 0.9);
+    mats.setGlow(GLOW.train, [1.2, 0.95, 0.6], 0.2 + night * 1.1);
+  });
+  b.onUpdate((time, dt) => {
+    for (const [channel, state] of homeLevels) {
+      if (state.level === state.target) continue;
+      state.level += Math.sign(state.target - state.level) * Math.min(Math.abs(state.target - state.level), dt * 0.9);
+      mats.setGlow(channel, WINDOW_WARM, state.level * 1.1);
+    }
+    const tvNight = Math.min(1, Math.max(0, (day - 0.45) / 0.3));
+    const flicker = 0.75 + 0.25 * Math.sin(time * 13.1) * Math.sin(time * 4.7 + 1.1);
+    mats.setGlow(GLOW.tv, [0.55, 0.75, 1.25], (0.15 + 0.75 * tvNight) * flicker);
+    mats.setGlow(GLOW.freezer, [0.75, 0.95, 1.2], 0.35);
+    mats.setGlow(GLOW.hint, [1.25, 1.0, 0.55], 0.35 + 0.3 * Math.sin(time * 3.2));
+  });
+
+  buildHalos(ctx);
+
+  // Terrain, chunked for culling; one full copy for collision.
+  const terrain = buildTerrain(36, paint);
+  // roads, yards and paving painted into one cube texture the terrain samples
+  mats.terrain.uniforms.uGroundPaint.value = ground.paint.bake();
+  for (const chunk of terrain.chunks) {
+    const mesh = new Mesh(chunk, mats.terrain);
+    mesh.name = 'Terrain';
+    group.add(mesh);
+  }
+  const water = new Mesh(new SphereGeometry(SEA_RADIUS, 72, 48), createWaterMaterial());
+  water.name = 'River';
+  group.add(water);
+
+  let triangles = 0;
+  /** Casters that only need shadows while their zone is near the sunlit side (see update). */
+  const casters: { mesh: Mesh; dir: Vector3 }[] = [];
+  /** Fine details that vanish into the ink at title-camera distance. */
+  const fineDetail: Mesh[] = [];
+  for (const zone of b.zones) {
+    for (const [collector, material, name] of [[zone.solid, mats.solid, 'Solid'], [zone.detail, mats.detail, 'Detail'], [zone.foliage, mats.foliage, 'Foliage'], [zone.small, mats.small, 'Small']] as const) {
+      const geometry = collector.build();
+      if (!geometry) continue;
+      const mesh = new Mesh(geometry, material);
+      mesh.name = `${name}:${zone.id}`;
+      group.add(mesh);
+      triangles += collector.triangles;
+      if (material === mats.solid || material === mats.foliage) casters.push({ mesh, dir: zone.dir });
+      else if (material === mats.small) fineDetail.push(mesh);
+    }
+  }
+
+  const spots = {} as Record<SpotId, SurfaceAnchor>;
+  for (const [id, hint] of Object.entries(SPOT_HINTS) as [SpotId, typeof SPOT_HINTS[SpotId]][]) spots[id] = b.spots[id] ?? hintAnchor(hint.lat, hint.lon);
+  const npcs = {} as Record<NpcId, SurfaceAnchor>;
+  for (const npc of NPC_PLACEMENTS) npcs[npc.id] = b.npcs[npc.id] ?? hintAnchor(npc.lat, npc.lon, npc.faceLat, npc.faceLon);
+  const anchors: WorldAnchors = {
+    spawn: b.spawn ?? hintAnchor(SPAWN.lat, SPAWN.lon, SPAWN.faceLat, SPAWN.faceLon),
+    spots, npcs, paths: b.paths,
+  };
+
+  // Collision: terrain + authored structures.
+  const collisionMaterial = new MeshBasicMaterial({ side: DoubleSide });
+  const terrainCollider = new Mesh(terrain.geometry, collisionMaterial);
+  terrainCollider.name = 'TerrainCollider';
+  terrainCollider.visible = false;
+  setupBounds(terrainCollider);
+  const obstacles: Mesh[] = [];
+  const structureGeometry = b.structures.build();
+  if (structureGeometry) {
+    const structures = new Mesh(structureGeometry, new MeshBasicMaterial());
+    structures.name = 'Structures';
+    structures.visible = false;
+    setupBounds(structures);
+    obstacles.push(structures);
+  }
+  const colliderMeshes = [terrainCollider, ...obstacles];
+
+  const ray = new Ray();
+  const bvh = terrain.geometry.boundsTree as MeshBVH;
+  const debugCamera = installDebugCamera(group);
+  const sun = new Vector3();
+  const viewDir = new Vector3();
+  let camera: { position: Vector3 } | undefined;
+  const firstTerrain = group.children.find(child => child.name === 'Terrain') as Mesh;
+  const baseHook = firstTerrain.onBeforeRender;
+  firstTerrain.onBeforeRender = function (r, sc, c, g, m, gr) { camera = c; baseHook.call(this, r, sc, c, g, m, gr); };
+  return {
+    group, radius: PLANET_RADIUS, groundMeshes: [terrainCollider], obstacleMeshes: obstacles, colliderMeshes,
+    spawnNormal: anchors.spawn.normal.clone(), anchors,
+    sampleRadius(normal) {
+      ray.set(new Vector3(0, 0, 0), normal.clone().normalize());
+      const hit = bvh.raycastFirst(ray, DoubleSide);
+      return hit ? hit.distance : terrainHeight(normal.clone().normalize());
+    },
+    isWater(point) { return point.length() < SEA_RADIUS + 0.05 && terrainHeight(point.clone().normalize()) < SEA_RADIUS; },
+    setView() {},
+    update(time, dt) {
+      for (const run of b.hooks.updaters) run(time, dt);
+      sun.copy(toonShared.uLightPosition.value).normalize();
+      if (camera) {
+        const far = camera.position.length() > 30;
+        for (const mesh of fineDetail) if (mesh.visible === far) mesh.visible = !far;
+      }
+      // From the follow camera only nearby zones can show their shadows; from far away
+      // (title) every sunlit zone casts.
+      const near = camera && camera.position.length() < 30;
+      if (near) viewDir.copy(camera!.position).normalize();
+      for (const caster of casters) {
+        const cast = caster.dir.dot(sun) > -0.05 && (!near || caster.dir.dot(viewDir) > 0.5);
+        if (caster.mesh.castShadow !== cast) caster.mesh.castShadow = cast;
+      }
+      debugCamera?.();
+    },
+    drainSignals() { return b.signals.splice(0); },
+    emitters: b.emitters,
+    event(id: WorldEvent, instant: boolean) { for (const run of b.hooks.events[id] ?? []) run(instant); },
+    setTime(value) { for (const run of b.hooks.time) run(value); },
+    setHomeLight(id, on) {
+      const state = homeLevels.get(HOME_CHANNEL[id]);
+      if (state) state.target = on ? 1 : 0;
+      for (const run of b.hooks.homes[id] ?? []) run(on);
+    },
+    stats() {
+      const out: Record<string, number> = {
+        colliders: colliderMeshes.length, staticTriangles: triangles, structureTriangles: b.structures.positions.length / 9,
+        terrainTriangles: terrain.geometry.getAttribute('position').count / 3,
+      };
+      for (const zone of b.zones) out[`tri:${zone.id}`] = zone.solid.triangles + zone.detail.triangles + zone.foliage.triangles + zone.small.triangles;
+      return out;
+    },
+  };
+}

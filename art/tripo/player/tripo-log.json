@@ -1,0 +1,51 @@
+[
+  {
+    "at": "2026-10-26T06:17:52.868Z",
+    "account": "1",
+    "request": "text-to-image",
+    "taskId": "e08beb69-dd3d-4018-95d1-25c4e81ef587",
+    "body": {
+      "model": "seedream_v5",
+      "prompt": "Full-body front view of one stylized 3D game character: a 10-year-old Chinese boy on a summer afternoon in the 1990s. Proportions about 5 heads tall, slim arms and legs, head slightly large. Black bowl-cut hair built from a few chunky rounded clumps. Loose oversized plain white cotton T-shirt with one wide mid-blue band across the chest, sleeves to the elbow. Baggy navy-blue shorts to the knee. Brown plastic sandals. Simple face: two small dark oval eyes, tiny mouth, no detailed nose. Standing in a relaxed A-pose, arms hanging about 30 degrees away from the body, legs slightly apart, fingers together. Smooth simple shapes, soft cloth volume with a few large folds, hand-crafted low-poly indie game art, flat matte colors, no texture noise. Orthographic front view, centered, plain white background, soft even lighting, no cast shadow. --no text, logo, backpack, props, patterns, realistic skin, multiple views",
+      "size": "2K",
+      "output_format": "png",
+      "watermark": false
+    }
+  },
+  {
+    "at": "2026-10-26T06:18:24.984Z",
+    "account": "1",
+    "taskId": "e08beb69-dd3d-4018-95d1-25c4e81ef587",
+    "type": "text_to_image",
+    "status": "success",
+    "credits": 5,
+    "output": [
+      "generated_image_url"
+    ]
+  },
+  {
+    "at": "2026-10-26T06:18:50.487Z",
+    "account": "1",
+    "request": "image-to-model",
+    "taskId": "9fdbbafa-15db-4cfe-a4b0-b2a0e7caba7d",
+    "body": {
+      "input": "e08beb69-dd3d-4018-95d1-25c4e81ef587",
+      "model": "v3.1-20260211",
+      "texture": false,
+      "pbr": false,
+      "face_limit": 30000
+    }
+  },
+  {
+    "at": "2026-10-26T06:19:45.917Z",
+    "account": "1",
+    "taskId": "9fdbbafa-15db-4cfe-a4b0-b2a0e7caba7d",
+    "type": "image_to_model",
+    "status": "success",
+    "credits": 20,
+    "output": [
+      "model_url",
+      "rendered_image_url"
+    ]
+  }
+]

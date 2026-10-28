@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.DS_Store
+.wrangler/
+.env
+.env.*
+!.env.example
+release/
+__pycache__/
+*.pyc
+.claude/worktrees/
+CLAUDE.local.md
