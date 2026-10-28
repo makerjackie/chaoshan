@@ -165,6 +165,9 @@ export function resolveCopy(copy: CopyResolver): string {
 
 /** Names of the wardrobe pieces (src/character/outfit.ts). */
 export const WARDROBE_NAMES: Record<string, { zh: string; en: string }> = {
+  hoodie: { zh: '浅色卫衣', en: 'Light hoodie' },
+  paddedRed: { zh: '红棉袄', en: 'Red padded jacket' },
+  jeans: { zh: '牛仔裤', en: 'Jeans' },
   bowl: { zh: '西瓜头', en: 'Bowl cut' },
   buzz: { zh: '小寸头', en: 'Buzz cut' },
   flat: { zh: '板寸', en: 'Flat top' },

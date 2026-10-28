@@ -1,5 +1,6 @@
+import { setCostume } from './character/costume';
 import './style.css';
-import { Scene, Color, WebGLRenderer, PerspectiveCamera, HemisphereLight, DirectionalLight, Vector3, Vector2, Group, Mesh, BoxGeometry, Quaternion, Raycaster } from 'three';
+import { Scene, Color, WebGLRenderer, PerspectiveCamera, HemisphereLight, DirectionalLight, Vector3, Vector2, Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, Quaternion, Raycaster } from 'three';
 import { createToonMaterial } from './art/toon';
 import { createWorld } from './world';
 import { loadPeople } from './character/people';
@@ -220,6 +221,10 @@ async function boot() {
     },
     playerGesture(name, seconds) { gesture = name === 'none' ? null : { name, until: time + seconds }; },
     setCarrying(item) { carrying = item; },
+    costume(on) {
+      setCostume(player.character, on);
+      for (const id of FRIENDS) { const resident = residents.get(id); if (resident) setCostume(resident.character, on); }
+    },
     ending: () => playEnding(),
     cards(at) {
       if (cardSet) { scene.remove(cardSet.group); cardSet = null; }
@@ -228,19 +233,21 @@ async function boot() {
       const group = new Group();
       group.position.copy(normal.clone().multiplyScalar(groundRadius(world, normal, at.length()) + 0.01));
       group.quaternion.copy(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), normal));
-      const make = (face: string, back: string, x: number) => {
-        const card = new Group();
-        const top = new Mesh(new BoxGeometry(0.2, 0.006, 0.27), createToonMaterial({ color: face }));
-        const bottom = new Mesh(new BoxGeometry(0.2, 0.006, 0.27), createToonMaterial({ color: back }));
-        top.position.y = 0.006; bottom.position.y = 0.0;
-        card.add(top, bottom);
-        card.position.set(x, 0.004, 0);
-        card.rotation.y = x * 0.6;
-        group.add(card);
-        return card;
-      };
-      const his = make('#ffe39a', '#3e6a8f', 0.12), mine = make('#f2a0a0', '#3e6a8f', -0.16);
-      mine.rotation.y = 0.5;
+      // the beef-ball counter: a round chopping block with a mound of beef, and the ball that bounces when it's done
+      const block = new Group();
+      const wood = new Mesh(new CylinderGeometry(0.2, 0.22, 0.18, 12), createToonMaterial({ color: '#a8743f' }));
+      wood.position.y = 0.09;
+      const meat = new Mesh(new SphereGeometry(0.13, 10, 6), createToonMaterial({ color: '#b5524a' }));
+      meat.scale.set(1, 0.45, 1); meat.position.y = 0.2;
+      block.add(wood, meat);
+      block.position.set(-0.16, 0, 0);
+      group.add(block);
+      const his = new Group();
+      const ball = new Mesh(new SphereGeometry(0.055, 10, 7), createToonMaterial({ color: '#8a6a58' }));
+      ball.position.y = 0.055;
+      his.add(ball);
+      his.position.set(0.16, 0.004, 0);
+      group.add(his);
       scene.add(group);
       cardSet = { group, his, flipT: -1, shakeT: -1, flipped: false };
       return {
