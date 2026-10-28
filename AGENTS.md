@@ -1,20 +1,24 @@
-# 暑假最后一天 · The Last Day of Summer — project instructions
+# 潮汕小星球 · Chaoshan Little Planet — project instructions
 
-Small-planet game about one 1990s Chinese factory-compound afternoon: run around a tiny planet,
-call your friends down from their windows, gather everyone before dark for one last game of hide
-and seek. Read `docs/DESIGN.md` first. Canonical ids, coordinates and copy live in `src/chapter/`.
+Small-planet game about parade day (营老爷) in a Teochew village: call the six members of the kids' yingge troupe
+out (each with a small Chaoshan problem), get your faces painted at the ancestral hall, dance at five parade stations,
+find Ahong by the red-headed junk, go home; the ending is a qiaopi-style letter. Read `docs/DESIGN.md` and
+`docs/PLAN.md` first; research in `docs/research/`. Canonical ids, coordinates and copy live in `src/chapter/`.
 
-The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell) comes from the
-author's own MIT game Yarn Planet (`../unspool`, read-only). The previous GPT-built version is kept
-only in git tags `legacy/gpt-sol-*`; do not restore its code, HY3D models or QA tooling.
+The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell) comes from the author's own games
+暑假最后一天 (`../shujia`) and Yarn Planet (`../unspool`), both read-only.
 
 ## Ground rules
-- Original content only. Build geometry in code (or the repo's own Blender scripts) from primitives and synthesize audio. The only
-  recordings allowed are the files listed in `docs/ASSETS.md` (CC0, or the author's own Shape of the World library with
-  its commercial rights profile). The player is a Tripo3D generation the user paid for (`art/tripo/`, `art/blender/hero.py`);
-  generate further heroes only when the user asks (they cost credits). Never add assets, code or data from other games. Third-party code needs an MIT-compatible license and an entry in `THIRD_PARTY_NOTICES.md`.
-- Content red lines (DESIGN §3): no flags, slogans, red scarves, uniforms, real brands, real places,
-  real events, real songs/cartoons.
+- Architecture is code: Chaoshan parts in `src/world/cskit.ts` (roofs with mosaic ridges, five-element gables, 下山虎,
+  四点金, 骑楼 bays, 牌坊, lanterns, couplets). Sculpted props are local Hunyuan3D generations (`art/hy3d/README.md`)
+  placed with `placeModel(ctx, name, kit, { height, collider, fallback })` — always give a procedural fallback.
+- Every shipped media file is listed in `docs/ASSETS.md` with its source. The field recordings in `public/audio/cs/` come
+  from Bilibili videos without a declared license (the owner asked for them): keep them short, attributed, and removable
+  (code must work when a clip is missing). The player is a Tripo3D generation the user paid for; generate further
+  heroes only when the user asks. Third-party code needs an MIT-compatible license and an entry in `THIRD_PARTY_NOTICES.md`.
+- Tone (DESIGN §3): gods' parades and ancestor halls are written with respect and humour, never as superstition;
+  the deity in the sedan is never shown or interactive. Village and people are fictional; Chaoshan places may be named.
+- Teochew lines in the story open with a chip `〔潮汕话·peng'im〕` (citation tones, from docs/research/language.md).
 - Use `createToonMaterial` (src/art/toon.ts) for every lit surface. The world is always colored
   (no paper/revival mechanic).
 - Planet center stays at (0,0,0); radial gravity depends on it. Land radius 14.
@@ -44,13 +48,14 @@ only in git tags `legacy/gpt-sol-*`; do not restore its code, HY3D models or QA 
   water depth); check `renderStats` in state. Static world < 240k triangles (tests enforce).
 - Planet overview (M/Tab/globe button): `src/overview/` (globe camera, arrivals, gating) + `src/ui/overview.ts`. Arrivals are
   picked per district with the real capsule (`npx tsx tests/tools/arrivals.ts` prints them); `__debug.arrive(id)` is visual-only.
-- World ambient sounds go through `b.signal(name, point)` (`boom`, `bell`, `arcade`); `GLOW.stove` has one driver (fields.ts).
+- World ambient sounds go through `b.signal(name, point)`; recorded loops are `b.emitter('clip', at, { clip })` (src/audio/clips.ts),
+  placed centrally in `src/world/sounds.ts` after every district has set its anchors.
 - Sounds that live at a place use `b.emitter(kind, at, opts)`: 'tune' (radio, loudspeaker…), 'cry' (a street call, scheduled by
   `src/chapter/soundscape.ts` with a bubble), or an ambient happening. Era content (tunes, calls, kids' names) is one swappable
   `SoundPack` in `src/audio/era.ts`; melodies must be original. `node scripts/sound-check.mjs --url <dev>` renders everything
   offline and fails on NaN, clipping or silence; it cannot tell you whether it sounds good — listen to `release/sound/*.wav`.
 
 ## Production
-- Cloudflare Worker `shujia`; `shujia.ynot.games` primary, `shujia.makerjackie.com` kept.
+- Cloudflare Worker `chaoshan`; `chaoshan.ynot.games`. GitHub: private `makerjackie/chaoshan`.
 - Deploy behind the local proxy: `npm run deploy` (unsets proxy env), then `npm run verify:online`.
 - Static-assets Worker keeps `html_handling: auto-trailing-slash`; missing assets must 404.
