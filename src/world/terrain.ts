@@ -75,7 +75,7 @@ export function seaDepthField(n: Vector3): number {
 }
 
 const HILLS: { lat: number; lon: number; sigma: number; amp: number }[] = [
-  { lat: 70, lon: -35, sigma: 13, amp: 2.6 },    // the tea mountain (Phoenix-mountain terraces)
+  { lat: 70, lon: -35, sigma: 13, amp: 2.3 },    // the tea mountain (Phoenix-mountain terraces)
   { lat: 82, lon: 60, sigma: 10, amp: 1.2 },     // its eastern shoulder
   { lat: 54, lon: 118, sigma: 7, amp: 1.0 },     // pagoda hill
   { lat: 40, lon: -120, sigma: 9, amp: 0.7 },
@@ -95,6 +95,8 @@ const FLATS: { lat: number; lon: number; r0: number; r1: number }[] = [
   { lat: 4, lon: 66, r0: 4.6, r1: 7.4 },       // arcade street, east half + corner building
   { lat: 8, lon: -58, r0: 6.0, r1: 9.0 },      // temple square, stage and banyan
   { lat: 50, lon: 115, r0: 3.0, r1: 5.0 },     // pagoda terrace
+  { lat: 63.5, lon: -19, r0: 1.6, r1: 2.8 },   // tea shed ledge
+  { lat: 70, lon: -35, r0: 1.0, r1: 2.2 },     // tea-mountain summit
   { lat: -21, lon: 156, r0: 3.4, r1: 5.4 },    // harbor quay
   { lat: 40, lon: -112, r0: 3.8, r1: 6.0 },    // overseas mansion
   { lat: 28, lon: 80, r0: 4.2, r1: 6.8 },      // archway street
