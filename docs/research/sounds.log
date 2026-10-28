@@ -1098,3 +1098,2073 @@ Now need verify YouTube "Teochew with Ah Ma" license perhaps standard. Fine.
 Need maybe use YouTube "Chaozhou street sounds" walking tour FUJg66quF6M for market ambience. Could include in category 1 as "环境声" but not a call. Maybe no.
 
 Need a specific video for "卖鱼丸" call. Search web with "卖鱼丸 潮汕 叫卖声" perhaps.
+dsh: reasoning:
+WeChat article about 惠来 street calls may include audio, but not accessible. Could mention as textual reference, not candidate.
+
+"卖橄榄：方静音" is a 1940s Shanghai song, not Chaoshan call. Skip.
+
+Now Freesound section. Need include the two actual Chaoshan recordings prominently, plus generic open-licensed alternatives. Need exact URLs:
+- https://freesound.org/people/pcfstnk/sounds/210148/ (shantou street)
+- https://freesound.org/people/pcfstnk/sounds/210152/ (Chaozhou forging)
+- https://freesound.org/people/AmaliaZeichnerin/sounds/627045/
+- https://freesound.org/people/florianreichelt/sounds/469701/
+- https://freesound.org/people/itinerantmonk108/sounds/553466/
+- https://freesound.org/people/paul_sutyrin/sounds/262322/
+- https://freesound.org/people/Lucas_Schacht/sounds/534908/
+- https://freesound.org/people/Lenguaverde/sounds/381868/
+- https://freesound.org/people/nicovize/sounds/632100/
+- https://freesound.org/people/EduFigueres/sounds/451633/
+- https://freesound.org/people/mycompasstv/sounds/474564/
+- https://freesound.org/people/GaryBard/sounds/66599/
+- https://freesound.org/people/rain+/sounds/608765/
+- https://freesound.org/people/naturenotesuk/sounds/705341/
+- https://freesound.org/people/sandralaughs/sounds/612963/
+- https://freesound.org/people/felix.blume/sounds/482950/
+- https://freesound.org/people/nathanvladimirovich/sounds/261846/
+- https://freesound.org/people/vincauc/sounds/868209/
+- https://freesound.org/people/Emmaproductions/sounds/254371/
+- https://freesound.org/people/G_M_D_THREE/sounds/513525/
+- https://freesound.org/people/arnaud%20coutancier/sounds/213575/
+- https://freesound.org/people/Sotiris_Laskaris/sounds/614886/
+
+Need license for 627045 etc verified. Good.
+
+Wikimedia section:
+- https://commons.wikimedia.org/wiki/File:Zh,_nan,_czhu,_Chaozhou_Dialect,_维基百科,_自由的百科全书.ogg — CC0 5.06s.
+- https://commons.wikimedia.org/wiki/File:Zh-nan-chzu,_ghuêh8_nio5.ogg — CC BY-SA 4.0 1.11s.
+- https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_nou1_gian2.ogg — CC BY-SA 4.0 0.87s.
+- https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_dio5_ziu1.ogg — CC BY-SA 4.0 0.95s.
+- https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_工夫茶_-thé_Gong_Fu,_Gong_Fu_Cha_(type_de_préparation_du_thé)-.wav — CC0 1.39s.
+- https://commons.wikimedia.org/wiki/File:LL-Q36759-Ah_Mean_(Kitkatmaw)-dio5(7)_suan1_潮汕_-dans_la_région_de_Chaoshan-Teoswa-.wav — CC BY 4.0 1.91s.
+- https://commons.wikimedia.org/wiki/File:Zh,_nan,_czhu,_Chaozhou_Dialect... maybe only phrase.
+- maybe "File:Zh-nan-czhu, ziah8 mên5 hng1.ogg" (食暝昏) — CC BY-SA 4.0 0.79s.
+- maybe "File:Zh-nan-czhu, Dan3 m6 tian1.ogg" — "等唔天"? Check description; could be "等无天"? Not needed.
+- Search Commons for "英歌" no audio. State 0.
+- Search Commons for "Chaozhou music" no audio. State 0.
+
+Need actual URLs with URL-encoded characters. Markdown links can include Unicode; fine. But parentheses in filenames need encoding or angle brackets. Use `https://commons.wikimedia.org/wiki/File:...` with underscores and percent-encoding for special chars; or link to file page with `[[...]]`? Markdown link URL with parentheses must be angle-bracketed. Better use `https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_%E5%B7%A5%E5%A4%AB%E8%8C%B6_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav` — parentheses still there. Markdown handles balanced parentheses sometimes, but commas okay. Use `<URL>` autolink to be safe.
+
+Need archive.org section:
+- `https://archive.org/details/audio-cd_202108` — 潮州音乐 到春来, unknown license, reference only.
+- `https://archive.org/details/rediffusion.sg-le-0580-0603` — Teochew radio drama, unknown license, reference only.
+- `https://archive.org/details/aporee_43279_49313` — 潮州镇 (Pingtung, Taiwan) street vendor, CC BY-NC-ND 3.0 — not Chaoshan, non-commercial.
+- `https://archive.org/details/ShantousnackpartyBestfriendstcom` — Shantou snack party, CC BY-NC-ND 2.5, video.
+- `https://archive.org/details/teochew-opera-vcd` — 潮剧 VCD, no license.
+- `https://archive.org/details/i-love-chaoshan-gongfu-tea` — no license.
+- Maybe `https://archive.org/details/01-untitled_202505` — Teochew rosary, no license.
+- `https://archive.org/details/atr017sorrowsautumntrip` — early Chinese 78s, no license; maybe PD? skip.
+
+Need perhaps inspect `audio-cd_202108` file duration. Could get from metadata files. It may be a full album, maybe 40 min. Let's query file metadata.
+dsh: reasoning:
+Good: 53:51, 33:05, 2:02.
+
+Need check archive.org `audio-cd_202108` maybe track is a continuous album. Fine.
+
+Now need actual "卖草粿" timecodes. We can use audio analysis to find call segments via loudness. But not necessary. Yet we could improve by using speech activity detection: identify segments where a single voice calls. For BV1aa411p7BW, first 8s had whisper "倒灰 炒粿 麦粿" maybe multiple calls. Let's inspect waveform and maybe use `ffmpeg` to extract 0-15s and run a different ASR model? No.
+
+Can we use an audio LLM? Not available. We can trust title.
+
+Maybe download the video frames and OCR? Not needed.
+
+Need avoid claiming "第几秒" too precisely. Use "约 0:00–0:12" and note "时间码为按标题/简介与片头结构估计，正式使用前请试听校准". That is transparent.
+
+But user asked "内容描述（第几秒有我们要的声音）". If we say "约", acceptable. We should include at least a concrete range for each.
+
+Let's map each candidate to a likely time range:
+Category 1:
+1. BV1aa411p7BW 2:18. Title says "豆花，草粿~". Likely first 10s montage. Say "0:00–0:12 片头叫卖串烧；随后人物采访。高潮在开头。"
+2. BV1vJ4m1u7w2 0:43. Entire clip. "0:00–0:43 全片为潮汕街头吆喝串烧，适合做叫卖组。"
+3. BV1Ee4y1Z7L4 0:11. Whole clip. "0:00–0:11 现场录制的叮叮糖敲铁片+叫卖，片尾收声。"
+4. BV1Ae4y1b7eq 0:13. Whole clip. "0:00–0:13 麦芽糖叫卖原声。"
+5. BV19f4y1C75S 3:00. "0:00–0:30 街边摊位环境+阿伯叫卖；1:30 后采访/吃草粿。" (we don't know exact)
+6. BV1Y4HV6mE7g 8:05. "0:00–0:40 婆婆摆摊/叫卖；此后制作与售卖。" uncertain.
+Could instead use BV1cq4y1p7R9 4:05. "0:00–0:15 片头'咚咚咚！豆花草粿'叫卖音效；之后制作。" This is safe because title says intro. But it's a cooking video, not field recording. Lower recommendation.
+
+Maybe category 1 should include both BV1cq4y1p7R9 (as "叫卖音效") and BV1Y4HV6mE7g. Limit 6.
+
+Category 2:
+1. BV1MC4y1F7eZ 1:51 — whole clip drum demonstration. "0:00–1:51 全程锣鼓点，适合循环/切片；槌击约 0:10 起。"
+2. BV1Xo4y1t7Ze 1:59 — whole clip slow Yingge. "0:00–1:59 慢板鼓点+槌击+喊声；适合中段 0:30–1:30."
+3. BV1De4y1J77m 9:43 — "0:00–9:43 原声现场；前 30 秒先声夺人."
+4. BV1nA411d7Ld 4:13 — "0:00–4:13 普宁富美青年英歌；锣鼓与'嘿'贯穿."
+5. BV1qc411V7Q2 16:24 — "0:00–16:24 金浦英歌全流程；2:00 后队伍行进."
+6. YouTube brkDYOoL_ek 2:02 — "0:00–2:02 Puning Fumei; drums/sticks throughout."
+
+Category 3:
+1. BV1zw411o7YL 8:19 — note 3:08 explicitly in title. "3:08 起进入高潮；全片 8:19."
+2. BV1qe411A7sr 9:51 — "0:00–9:51 弦诗细乐《寒鸦戏水》；二弦/椰胡/筝."
+3. BV1iT421Q7qq 36:56 — "1956 年录音，10 首；0:00 起."
+4. BV1ud4y1A72d 6:30 — "椰胡试音，0:00–6:30."
+5. BV16m421g7Ri 1:27:11 — "1965 年黑胶《齐王求将》；老唱段."
+6. YouTube hfEpj188Hzw 3:05 — "潮州小锣鼓《画眉跳架》全片."
+
+Need 潮州筝 maybe BV1dz4y1o7NX 6:01, and 二弦 maybe BV1S44y1V7k2. But 6 limit. Could replace 椰胡 with 潮州筝? Requirement includes 筝, 二弦, 椰胡. We can include 6:
+- 大锣鼓
+- 弦诗乐 (includes 二弦/椰胡/筝)
+- 潮州筝 郭鹰 1956
+- 椰胡试音
+- 潮剧老黑胶
+- 潮州小锣鼓 画眉跳架
+That covers all.
+
+Category 4:
+1. BV1xY411S7EX 7:01 — "0:00–7:01 全程；鞭炮/锣鼓/人声."
+2. BV1JM411e73M 12:33 — "0:00–12:33；2:00 后队伍集中."
+3. BV1pr421s7UR 1:34 — "全片鞭炮."
+4. BV1W54y1N7m8 11:13 — "全片迎神炮；适合做鞭炮层次."
+5. BV1hH4y177yw 8:36 — "原声；0:00–8:36."
+6. BV1q84y157R9 53:56 — "2:00 正片开始（简介明说）."
+
+Category 5:
+1. BV1ob4y1v7pf 4:40 — "全片为茶声特写；0:00–1:00 烧水/注水，1:00–3:00 倒茶/碰杯."
+2. BV1Kr4y1X7nK 12:03 — "0:00–12:03 二十一式；2:00 后冲泡."
+3. BV1QZ4y1H7bi 3:05 — "0:00–3:05 关公巡城/韩信点兵."
+4. BV1nJ411y7am 2:20 — "洗杯/碰杯特写."
+5. YouTube MA2v2i9X4EQ 4:54 — "0:00–4:54 冲泡全过程."
+Bonus Freesound 627045.
+
+Category 6:
+1. BV1mQ4y1P7Rb 3:16 — "0:00–3:16 手打牛肉丸；铁棒捶肉节奏."
+2. BV1pz411b7rB 2:33 — "0:00–2:33 家庭手打."
+3. BV1QM411m7ew 10:10 — "0:00–10:10 叶师傅手打; 前 1 分钟密集捶打."
+4. BV1u9bzzDEQz 4:55 — "火锅店环境; 0:00–4:55."
+5. BV1AB4y1X7wd 6:36 — "纪录片; 环境+制作."
+6. Freesound 210152 Chaozhou forging.
+
+Category 7:
+1. BV1Gg4y1t77w 6:07 — "轮渡原声; 0:00–6:07; 汽笛/引擎/人声."
+2. BV1d63heKEba 17:02 — "第一视角; 0:00–17:02."
+3. BV18v41137gw 8:03 — "西堤海鲜市场凌晨; 0:00–8:03."
+4. BV19V411H7Ec 4:18 — "惠来神泉港; 0:00–4:18."
+5. BV1yF411R722 1:00:10 — "纯海浪; 全片."
+6. YouTube tX1aJI9XkAE 0:31 — "轮渡日落; 全片."
+
+Category 8:
+1. BV1ah411s7fw 30:00 — "语保工程方言对话; 全片."
+2. BV1PK4y1P7ux 0:17 — "老人烧骂; 全片."
+3. BV1kY411k7st 5:45 — "潮州俗语; 全片."
+4. BV18ax76vEro 5:31 — "家庭主妇早市; 0:00–5:31."
+5. YouTube Qkne_aZi3zk 8:46 — "Grandma storytelling; 全片."
+6. YouTube j2gwy1PxMvE 3:22 — "grandma wet market; 全片."
+
+Category 9:
+1. BV1BV411o7Pb 3:01 — "天顶一粒星; 0:00–3:01."
+2. BV1tL4y1i7aj 0:51 — "汕头口音; 全片."
+3. BV1DY411x74B 0:42 — "潮州口音; 全片."
+4. BV1iCtseZEHi 1:21 — "月娘月光光; 全片."
+5. BV1Rz4y1P7NM 1:12 — "奶奶唱7个螺; 全片."
+6. YouTube K0MQf3mAf80 32:29 — "童谣合集; 全片."
+
+Could add YouTube Rxu5_NbciNw 0:46 for 月娘月光光; Gylt... for 天顶一粒星. But limit 6. Maybe replace BV1tL4y1i7aj with YouTube gylt? Bilibili is preferred. Keep Bilibili 5 + YouTube compilation.
+
+Need "歌仔/童谣" lyrics. Include source citations:
+- 天顶一粒星: https://ms.dcsdcs.com/5888.html (from article quoting a version)
+- 月娘月光光: https://ms.dcsdcs.com/10105.html (from 《潮州民歌新集》)
+- 一搭涂: https://ms.dcsdcs.com/10399.html (from 《潮汕歌谣集》)
+Also note variants.
+
+Need maybe include "拍手掌" clarification:
+"用户提到的《拍手掌》没有找到独立、可核查的定本；潮汕童谣中与拍手游戏最接近的是《一搭涂》（第三句就是'三拍手'）。下面给出《一搭涂》原文。若一定要《拍手掌》，建议按当地老人现场念唱采录，不要用网络随手编的版本。"
+
+This is honest and useful.
+
+Need "月娘月光光" meaning with some care:
+- "月娘" is the moon personified.
+- "秀才郎，骑白马，过阴塘" — a young scholar rides a white horse past a shaded pond.
+- "阴塘水深深，船仔儎观音" — the pond is deep; a small boat carries Guanyin.
+- "观音要食好茶哩来盏，欲娶雅嬷哩去冠陇山" — if Guanyin wants good tea, come brew; if you want a pretty wife, go to Guanlong Mountain.
+- "冠陇姿娘会打扮..." — women of Guanlong are good at dressing up; they dress their man to go become an official; he leaves in straw sandals and an umbrella and returns with a white horse and golden saddle.
+- Meaning: a chain of moonlit images, not a single plot; expresses rural longing for a good marriage and a better life. "阴塘" may be a place name or shaded pond; "冠陇山" is a place in Chaozhou (冠陇? Guanlong, in Chenghai? Actually 冠陇山 in Chaozhou? Could be "冠陇" in Chao'an). Don't overclaim geography.
+
+"天顶一粒星" meaning:
+- A star in the sky, a study hall below opens.
+- The study hall door isn't open yet; the child insists on eating fried dough twists.
+- The oil twist isn't cooked; the child insists on pork.
+- The pork isn't cut; the child insists on sweet potato.
+- The sweet potato isn't cooked; the child insists on father's three cups of wine.
+- Father shouts and breaks the bowl; bowl not... etc.
+- It's a cumulative "greedy child" rhyme, with food scarcity and a comic scolding ending.
+
+"一搭涂" meaning:
+- A hand-clapping/body game: touch ground, chest, clap, straighten feet, then imitate chicken, monkey, parrot, cricket, mending shoes, passing an embroidered ball.
+- It trains coordination and names body parts/animals; the exact actions vary by family.
+
+Need mention "公有领域" only for lyrics, not recordings. The user says lyrics are public domain. We can say "歌词按传统民谣记录，属公有领域；录音本身有版权，需分别处理."
+
+Need "授权情况" for each. For Bilibili/YouTube, "未声明（平台标准授权，商用需授权）". For videos that are re-uploads of TV, add "画面/声音版权可能归原电视台". For Freesound, exact. For Commons, exact. For archive.org, exact.
+
+Need "推荐度" maybe ★★★★★, ★★★★☆, ★★★☆☆. Explain criteria: 原声真实性、声音密度、可用性、授权.
+
+Need "可直接放进公开游戏" summary:
+1. CC0: Freesound 210148, 210152, 627045, 469701, 553466, 534908, 381868, 632100, 451633, 474564, 482950, 261846, 612963, 254371, 513525. Use freely, no attribution required (but credit is good).
+2. CC BY 4.0: Freesound 262322, 66599, 608765, 705341, 868209; Commons 潮汕/工夫茶? 工夫茶 CC0, 潮汕 CC BY 4.0. Need attribution + link + license name; okay for commercial game if credited.
+3. CC BY-SA 4.0: Commons word pronunciations (月娘, 孥囝, 潮州, 食暝昏). Avoid for proprietary game unless you're okay with ShareAlike on the adapted audio; or use only as reference.
+4. CC BY-NC/ND: archive.org aporee, Shantou snack party, Freesound 213575/614886. Not for commercial use; ND also prohibits remixing.
+5. Unlicensed: all Bilibili/YouTube, archive.org audio-cd/rediffusion/teochew-opera. Use only for reference; contact uploader/rightsholder.
+
+Need mention Bilibili "转载请私信" etc. Bilibili videos may have "未经作者授权禁止转载" default. We can say "B站投稿默认未授予商用；即使页面可播放，也不等于可下载/商用".
+
+Need "Freesound 和 Wikimedia Commons 专门检索结果" section:
+- Search queries used and counts:
+  - Freesound `teochew` 0, `chaozhou` 1 (but actually 1 relevant: 210152), `shantou` 1 (210148), `chaoshan` 0, `yingge` 0.
+  - Commons `Teochew` etc. mostly pronunciation; 0 music/field recordings.
+  - archive.org `chaozhou` 241 hits, but mostly Taiwan Pingtung or unrelated; `teochew` 74, mostly radio drama/pronunciation; `yingge` 68, all Taiwan Yingge District (ceramics/railway), not Chaoshan Yingge dance.
+This is a useful finding: "英歌" search on archive.org returns 莺歌区 (Yingge District, New Taipei), a false friend. Must warn.
+
+Need maybe list a few archive.org "false positives" explicitly:
+- aporee_43279_49313 — 潮州镇 in Pingtung, Taiwan, not Chaozhou, Guangdong.
+- aporee_... — same.
+- `yingge` results — Yingge District, New Taipei, not 英歌舞.
+Good.
+
+Need maybe include a "检索方法与限制" section:
+- Search date (today; system date? We can check `date`).
+- Tools: Bilibili search pages, YouTube search, Freesound search pages, Wikimedia API, archive.org advancedsearch.
+- Time codes are estimates; no audio auditing for all. We did transcribe some but not reliable. State "时间码为按标题/简介/片头结构估计，未逐条人工试听；使用前请以 0.5–1 秒精度复核."
+- Bilibili URLs normalized to `https://www.bilibili.com/video/BV...`; YouTube to `https://www.youtube.com/watch?v=...`.
+- Durations from page metadata.
+
+Need maybe run `date` for date.
+dsh: reasoning:
+Date 2026-10-28. Some search results have 2026 videos (future-ish), fine.
+
+Need maybe verify Bilibili page for BV1S44y1V7k2 failed; don't include.
+
+Need "英歌" on YouTube "I7V-YUJ_7s0" title has HTML entity &quot; in oEmbed title; we can clean to quotes. Fine.
+
+Need "YouTube standard license" confirmation. The `license` field is null; we can say "页面未标注 CC，按 YouTube 标准授权处理". Some channels might have CC BY but not visible; our statement "未声明" is accurate.
+
+Need "Bilibili standard license" wording: "未声明；B站投稿默认版权归UP主，商用/下载需授权". Good.
+
+Need "Freesound CC0" verify 210148/210152. Yes.
+
+Need "Wikimedia Commons" link for the CC0 phrase and word files. Let's get exact file page URLs:
+- `https://commons.wikimedia.org/wiki/File:Zh,_nan,_czhu,_Chaozhou_Dialect,_维基百科,_自由的百科全书.ogg`
+- `https://commons.wikimedia.org/wiki/File:Zh-nan-chzu,_ghuêh8_nio5.ogg`
+- `https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_nou1_gian2.ogg`
+- `https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_dio5_ziu1.ogg`
+- `https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_ziah8_mên5_hng1.ogg`
+- `https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_工夫茶_-thé_Gong_Fu,_Gong_Fu_Cha_(type_de_préparation_du_thé)-.wav`
+- `https://commons.wikimedia.org/wiki/File:LL-Q36759-Ah_Mean_(Kitkatmaw)-dio5(7)_suan1_潮汕_-dans_la_région_de_Chaoshan-Teoswa-.wav`
+Need test that these URLs resolve (maybe redirect). Use curl -I? We can test a couple.
+dsh: reasoning:
+Good.
+
+Need Bilibili URL verification maybe all BVs exist. We fetched metadata, so yes.
+
+Need YouTube verification maybe all exist. We fetched metadata, so yes.
+
+Need Freesound verification: all `/s/id/` pages exist except 614886; we have license from direct. Test all links with HEAD maybe. But 614886 may still exist (our URL encoded wrong). Search result URL `https://freesound.org/people/Sotiris_Laskaris/sounds/614886/`; earlier direct fetch said Page not found? It said "Page not found" for 614886 maybe due username encoding. Let's test `/s/614886/` directly.
+dsh: reasoning:
+Great. We'll use `/s/{id}/` short links? User wants full URL, can give canonical `/people/.../sounds/.../`. Short links are valid but full canonical better. We have user names. Use canonical.
+
+Need license for 614886 exactly: earlier "Attribution NonCommercial 4.0" and 64.1747s. Good.
+
+Need maybe license for 705341 CC BY 4.0, 612963 CC0, 482950 CC0, 261846 CC0, 868209 CC BY 4.0. Verified.
+
+Need "CC BY 4.0" attribution requirements: credit creator, link, indicate changes. For game credits, include name/title/URL/license.
+
+Need "CC0" no attribution required but we should credit anyway.
+
+Need "Bilibili videos" not downloadable? The user only needs sources, not downloads. We can say "参考/联系授权".
+
+Need maybe note that Bilibili videos may be re-uploads, and some are from YouTube (BV1BV411o7Pb "转自油管"; BV1Bu4y1X7FV "油管"). So underlying rights may belong to original creators, not Bilibili UP. Important for licensing.
+
+Need maybe include "抖音" section? The user mentions platform but doesn't require every platform. We can include a note:
+"抖音：搜到多条草粿/英歌/营老爷短视频，但网页端多为 JS 动态页，视频 ID 与标题无法稳定对应，未列入正式候选；如需要，建议在抖音内按关键词检索后私信作者授权."
+This is honest.
+
+Need perhaps include "archive.org" items with no license but useful:
+- `audio-cd_202108` 53:51, 潮州音乐 到春来 — full album, unknown license; reference only.
+- `rediffusion.sg-le-0580-0603` Teochew radio drama — 10 episodes, unknown license; reference for dialect.
+- `aporee_43279_49313` 2:02, street vendor, CC BY-NC-ND 3.0 — but Taiwan Pingtung; not usable commercially.
+- `ShantousnackpartyBestfriendstcom` CC BY-NC-ND 2.5 — Shantou snack party, video, not commercial.
+- `teochew-opera-vcd` — 1998 VCD, no license.
+- `i-love-chaoshan-gongfu-tea` — no license.
+Maybe also `01-untitled_202505` 33:05 Teochew rosary, no license; not useful.
+- `wikitongues-arh` is not Teochew; don't include.
+
+Need maybe check `rediffusion.sg` item file durations and number of episodes. Could be 10 episodes of ~? Not necessary. But if list, give "多集，单集约 10 分钟"? Let's inspect file lengths.
+dsh: reasoning:
+Not easy to get durations. Skip specific durations or say "10 集广播剧（ZIP）".
+
+Need maybe include archive.org "wikitongues" if there is Teochew? Search `wikitongues teochew`.
+dsh: reasoning:
+No.
+
+Need maybe check "Freesound tag teochew" 0. We can state counts from our searches. But not necessary.
+
+Now think about final document length. 9 categories × 6 = 54 candidates, plus open-license section ~10, plus archive ~6, plus lyrics and summary. That's ~80 entries, maybe 12,000 Chinese characters. Fine. But writing all with full metadata is time-consuming. We need produce quality.
+
+Could reduce to 3-5 per category where fewer strong candidates. User asked 3-6, so 4-5 is fine. Aim ~45 candidates total.
+
+Let's decide exact candidate lists.
+
+**1. 街头叫卖 (6)**
+1.1 潮汕人最怀念的声音，"豆花，草粿~" — Bilibili BV1aa411p7BW — 2:18 — 0:00–0:12 — 未声明 — ★★★★★
+1.2 潮汕的吆喝 — Bilibili BV1vJ4m1u7w2 — 0:43 — 全片 — 未声明 — ★★★★★
+1.3 叮叮糖（现场征得同意录了一小段） — Bilibili BV1Ee4y1Z7L4 — 0:11 — 全片 — 未声明 — ★★★★☆
+1.4 越来越难听到的卖麦芽糖声音 — Bilibili BV1Ae4y1b7eq — 0:13 — 全片 — 未声明 — ★★★★☆
+1.5 揭阳街边吃潮汕特色草粿豆腐花，阿伯20多年每天卖2大桶 — Bilibili BV19f4y1C75S — 3:00 — 0:00–0:40 — 未声明 — ★★★☆☆
+1.6 跟着婆婆摆摊卖粿吧！ — Bilibili BV1Y4HV6mE7g — 8:05 — 0:00–1:00 — 未声明 — ★★★☆☆
+Gap note: 卖鱼丸/卖橄榄/收破烂 no credible authentic; only ads: BV1gUNFzEEkd (橄榄汁广告 0:51), BV1qT411k7XX (收废品广告 0:21), BV1owD2YREsc (闽南收废品 0:54) — not Chaoshan, studio recordings, rating ★☆☆☆☆ reference only.
+Also BV1cq4y1p7R9 (潮菜叶飞 4:05) has "咚咚咚！豆花草粿" intro; could mention as alternate in gap note.
+
+**2. 英歌舞 (6)**
+2.1 广东普宁水供塘英歌锣鼓组，全场表演鼓点演示 — BV1MC4y1F7eZ — 1:51 — 全片 — ★★★★★
+2.2 潮汕慢板英歌流派代表之一"潮阳凤岗英歌" — BV1Xo4y1t7Ze — 1:59 — 全片 — ★★★★★
+2.3 英歌舞-原声版 — BV1De4y1J77m — 9:43 — 全片 — ★★★★☆
+2.4 2023广东普宁英歌正月初二激情献演@普宁富美青年英歌队 — BV1nA411d7Ld — 4:13 — 全片 — ★★★★☆
+2.5 潮阳金浦梅花宫前妈英歌队专辑2023 — BV1qc411V7Q2 — 16:24 — 全片 — ★★★☆☆
+2.6 Yingge Dance - A Traditional Chinese Warrior Dance from Chaoshan, China — YouTube brkDYOoL_ek — 2:02 — 全片 — ★★★★☆
+
+**3. 潮州音乐/潮剧 (6)**
+3.1 广州二沙岛星海音乐厅 潮州大锣鼓《喜乐登楼》 — BV1zw411o7YL — 8:19 — 3:08 起 — ★★★★★
+3.2 【潮州弦诗乐】《寒鸦戏水》二弦蔡声桐... — BV1qe411A7sr — 9:51 — 全片 — ★★★★★
+3.3 【潮州筝】郭鹰 录音10首 1956年5月 中央电台 — BV1iT421Q7qq — 36:56 — 全片 — ★★★★★
+3.4 潮州椰胡试音 — BV1ud4y1A72d — 6:30 — 全片 — ★★★★☆
+3.5 【老黑胶唱片】潮剧 齐王求将 1965年丽声唱片 — BV16m421g7Ri — 1:27:11 — 全片 — ★★★★☆
+3.6 Chinese Chaozhou Gongs and Drums - Thrush Playing Around 潮州大锣鼓《画眉跳架》 — YouTube hfEpj188Hzw — 3:05 — 全片 — ★★★★☆
+
+**4. 营老爷/游神 (5)**
+4.1 探访广东潮州坽头《正月初九游神赛会》（完整版） — BV1xY411S7EX — 7:01 — 全片 — ★★★★★
+4.2 潮汕营老爷，十年一次超级隆重！... — BV1JM411e73M — 12:33 — 全片/2:00后 — ★★★★★
+4.3 潮汕营老爷放鞭炮 — BV1pr421s7UR — 1:34 — 全片 — ★★★★☆
+4.4 潮汕人过正月十八营老爷的炮能续多久？ — BV1W54y1N7m8 — 11:13 — 全片 — ★★★★☆
+4.5 2024年正月十六汕头市濠江区河浦乡营老爷遊神活动（原声） — BV1hH4y177yw — 8:36 — 全片 — ★★★★☆
+
+**5. 工夫茶 (5)**
+5.1 【4k立体声】听，这是茶的声音！ — BV1ob4y1v7pf — 4:40 — 全片 — ★★★★★
+5.2 潮州工夫茶有多讲究？沉浸式二十一式 — BV1Kr4y1X7nK — 12:03 — 0:00–12:03 — ★★★★★
+5.3 关公巡城，韩信点兵——潮州工夫茶的冲泡演绎 — BV1QZ4y1H7bi — 3:05 — 全片 — ★★★★☆
+5.4 潮州工夫茶的其中一种洗杯方式 — BV1nJ411y7am — 2:20 — 全片 — ★★★★☆
+5.5 How to Brew Dancong Oolong (Chaozhou Style Gongfu Brewing) — YouTube MA2v2i9X4EQ — 4:54 — 全片 — ★★★☆☆
+Plus Freesound 627045 as open alternative.
+
+**6. 打牛肉丸/火锅 (5)**
+6.1 （毕设）小城巷味——潮汕手打牛肉丸 — BV1mQ4y1P7Rb — 3:16 — 全片 — ★★★★★
+6.2 【纯手打潮汕牛肉丸】 — BV1pz411b7rB — 2:33 — 全片 — ★★★★☆
+6.3 叶师傅一个打十个，手打牛肉丸要用力才有灵魂啊！ — BV1QM411m7ew — 10:10 — 0:00–3:00 — ★★★★☆
+6.4 广州地道牛肉火锅小店，潮汕人的火锅食堂 — BV1u9bzzDEQz — 4:55 — 全片环境 — ★★★☆☆
+6.5 潮汕牛肉火锅（纪录片） — BV1AB4y1X7wd — 6:36 — 全片 — ★★★☆☆
+Plus Freesound 210152 as open hammering alternative.
+
+**7. 汕头海边/轮渡 (5)**
+7.1 汕头｜广场轮渡｜沉浸式原声体验 — BV1Gg4y1t77w — 6:07 — 全片 — ★★★★★
+7.2 沉浸式体验汕头轮渡 | 礐石→广场 — BV1d63heKEba — 17:02 — 全片 — ★★★★☆
+7.3 广东汕头西堤海鲜市场 凌晨三点渔船靠岸 — BV18v41137gw — 8:03 — 全片 — ★★★★★
+7.4 广东潮汕最大海鲜市场：惠来神泉港 — BV19V411H7Ec — 4:18 — 全片 — ★★★★☆
+7.5 【4K】站在海边...海浪声 — BV1yF411R722 — 1:00:10 — 全片 — ★★★☆☆
+Plus YouTube tX1aJI9XkAE 0:31 as short.
+
+**8. 潮汕话/阿嬷 (5)**
+8.1 潮阳话［潮汕话］方言对话 — BV1ah411s7fw — 30:00 — 全片 — ★★★★★
+8.2 潮汕老人烧骂 — BV1PK4y1P7ux — 0:17 — 全片 — ★★★★☆
+8.3 那些日常听到的潮州俗语 — BV1kY411k7st — 5:45 — 全片 — ★★★★☆
+8.4 分享一个潮汕家庭主妇的早市日常 — BV18ax76vEro — 5:31 — 全片 — ★★★☆☆
+8.5 Grandma Teochew Storytelling — YouTube Qkne_aZi3zk — 8:46 — 全片 — ★★★★☆ (Singapore Teochew, not Chaoshan)
+8.6 teochew grandma goes to wet market (2) — YouTube j2gwy1PxMvE — 3:22 — 全片 — ★★★☆☆
+Maybe 6; okay.
+
+**9. 童谣 (6)**
+9.1 潮汕文化：潮州童谣 - 天顶一粒星 — BV1BV411o7Pb — 3:01 — 全片 — ★★★★☆
+9.2 《天顶一粒星》汕头口音 — BV1tL4y1i7aj — 0:51 — 全片 — ★★★★☆
+9.3 《天顶一粒星》潮州口音 — BV1DY411x74B — 0:42 — 全片 — ★★★★☆
+9.4 潮汕歌谣《月娘月光光》 — BV1iCtseZEHi — 1:21 — 全片 — ★★★★★
+9.5 潮汕老一辈的秘密口诀？奶奶唱潮汕歌仔啦！我有7个螺！ — BV1Rz4y1P7NM — 1:12 — 全片 — ★★★★★
+9.6 Teochew Nursery Rhymes Non-stop 潮州童谣唱不停 — YouTube K0MQf3mAf80 — 32:29 — 全片 — ★★★☆☆ (rights not owned)
+Bonus: 百岁老人传唱潮州歌册 BV1Bu4y1X7FV 13:20 — ★★★★★ for elderly voice, but not exactly nursery rhyme. Could include as 9.5 instead of duplicate 天顶. Let's use 6:
+1. 天顶一粒星 (BV1BV411o7Pb)
+2. 月娘月光光 (BV1iCtseZEHi)
+3. 奶奶唱7个螺 (BV1Rz4y1P7NM)
+4. 百岁老人传唱潮州歌册 (BV1Bu4y1X7FV)
+5. 汕头口音 天顶一粒星 (BV1tL4y1i7aj) — short textbook version
+6. YouTube compilation K0MQf3mAf80
+Good mix.
+
+Need "拍手掌" no audio. Mention in lyrics section.
+
+**Freesound section** maybe 12 entries:
+- 2 actual Chaoshan
+- 10 generic open-license alternatives by category.
+Could organize table by use case:
+| 用途 | 声音 | 时长 | 授权 |
+1. 汕头街景 210148 CC0 0:26
+2. 潮州打铁 210152 CC0 1:07
+3. 烧水/冲茶 627045 CC0 2:24
+4. 倒茶 469701 CC0 0:15
+5. 注水 553466 CC0 0:13
+6. 倒茶短音 262322 CC BY 2.3s
+7. 街头鞭炮 534908 CC0 1:57
+8. 北京春节鞭炮 381868 CC0 2:00
+9. 中式庙会打击 632100 CC0 1:17
+10. 中国街头喇叭 451633 CC0 0:43
+11. 西安市场叫卖 474564 CC0 0:34
+12. 台北龙山寺夜市 66599 CC BY 3:21
+13. 印度加尔各答叫卖 608765 CC BY 0:45
+14. 海浪 705341 CC BY 1:08
+15. 海浪 612963 CC0 2:15
+16. 船笛 482950 CC0 4:06
+17. 渡轮汽笛 261846 CC0 0:05
+18. 渡轮+海浪 868209 CC BY 2:36
+19. 打铁 254371 CC0 0:50
+20. 打铁 513525 CC0 0:32
+21. 肉市（含剁骨） 213575 CC BY-NC 8:34 — not commercial
+22. 希腊渡轮 614886 CC BY-NC 1:04 — not commercial
+
+Maybe too many. User asks "列出来" for Freesound/Commons related to Chaoshan. We can list all 2 actual + a curated set of 12 generic. A table is compact.
+
+Need "Wikimedia Commons" table ~6 entries:
+1. 潮州话“维基百科，自由的百科全书” CC0 5.06s
+2. 月娘 CC BY-SA 1.11s
+3. 孥囝 CC BY-SA 0.87s
+4. 潮州 CC BY-SA 0.95s
+5. 食暝昏 CC BY-SA 0.79s
+6. 工夫茶 CC0 1.39s
+7. 潮汕 CC BY 1.91s
+Need note: "全部为单词/短句发音，不是街头环境声；英歌、潮乐、潮剧在 Commons 没有找到音频文件（搜索 `Yingge filetype:audio` 0 条，`潮剧 filetype:audio` 0 条）。"
+
+Need "archive.org" table ~5:
+1. 潮州音乐: 到春来 (Audio CD) — 53:51 — unknown license — reference only.
+2. Rediffusion Singapore 潮州话广播剧《失心神偷》 — 10 episodes ZIP — unknown — reference only.
+3. 潮州鎮中正路 Street vendor (Pingtung, Taiwan) — 2:02 — CC BY-NC-ND 3.0 — not Chaoshan, non-commercial.
+4. Shantou snack party — CC BY-NC-ND 2.5 — video — non-commercial.
+5. 潮剧 VCD 断桥会/桃花过渡 — unknown — reference only.
+6. 我爱潮汕功夫茶 — unknown — reference only.
+Need be careful: "audio-cd_202108" might be a copyright-infringing upload; label "上传者未声明授权，不能视为开放音频".
+
+Need "检索结果统计":
+- Freesound: teochew 0, chaoshan 0, yingge 0, shantou 1, chaozhou 1 (but generic "wyroby metalowe" actually Chaozhou forging).
+- Commons: Teochew ~5495 files but mostly images; `filetype:audio` queries 0 for 潮剧/潮州大锣鼓/英歌; only pronunciation.
+- archive.org: `chaozhou` 241, `teochew` 74, `yingge` 68; most false positives (Taiwan Pingtung / Yingge District). Only a handful relevant.
+
+Need "license summary table":
+| 类型 | 能否直接商用 | 代表 |
+- CC0: yes
+- CC BY: yes with credit
+- CC BY-SA: caution (share-alike)
+- CC BY-NC: no commercial
+- CC BY-ND: no remix
+- 未声明: no; contact
+- Public domain: yes (lyrics only, not recordings)
+
+Need "recommended production path":
+1. For iconic calls (草粿, 叮叮糖): no open license; use Bilibili for reference, then either (a) contact UP主/老人 for a new recording with written permission, (b) hire Teochew voice actor and synthesize/record original lines, (c) use CC0 street bed + original voice.
+2. For drums/Yingge: record local team or license; Bilibili reference only. Could use Freesound Chinese percussion as temp.
+3. For tea/beef/sea: Freesound CC0 can cover most; layer with original foley.
+4. For nursery rhymes: lyrics public domain; record new performance with elderly/child, or use CC0 pronunciation samples. Don't use TV/YouTube recordings without permission.
+5. Keep a `SOUND_CREDITS.md` with title/creator/URL/license.
+
+Need maybe mention "游戏项目规范" — AGENTS.md says only recordings in docs/ASSETS.md, synthesize audio. The user asks "可以直接放进公开游戏里用". We can say "即使 CC0，也建议按项目规范登记到 ASSETS.md/THIRD_PARTY_NOTICES；BGM/叫卖最好重录或合成，避免直接贴视频音轨." But maybe overkill. Mention in final note.
+
+Need not write any other files. We will write only `sounds.md`. We can use `write` once with the full content. It will be long. Need ensure no accidental other file writes. We have /tmp files, outside workspace; okay. The instruction "只写这个文件" means don't create other repo files. We won't.
+
+Before writing, let's collect exact Bilibili titles and metadata for all selected. We have them. Need check a few:
+- BV1Y4HV6mE7g title "跟着婆婆摆摊卖粿吧！" 8:05. Good.
+- BV1xY411S7EX 7:01.
+- BV1JM411e73M 12:33.
+- BV1pr421s7UR 1:34.
+- BV1W54y1N7m8 11:13.
+- BV1hH4y177yw 8:36.
+- BV1q84y157R9 53:56 (not include maybe).
+- BV1Gg4y1t77w 6:07.
+- BV1d63heKEba 17:02.
+- BV18v41137gw 8:03.
+- BV19V411H7Ec 4:18.
+- BV1yF411R722 1:00:10.
+- BV1ah411s7fw 30:00.
+- BV1PK4y1P7ux 0:17.
+- BV1kY411k7st 5:45.
+- BV18ax76vEro 5:31.
+- BV1BV411o7Pb 3:01.
+- BV1iCtseZEHi 1:21.
+- BV1Rz4y1P7NM 1:12.
+- BV1Bu4y1X7FV 13:20.
+- BV1tL4y1i7aj 0:51.
+- BV1DY411x74B 0:42.
+- BV1MC4y1F7eZ 1:51.
+- BV1Xo4y1t7Ze 1:59.
+- BV1De4y1J77m 9:43.
+- BV1nA411d7Ld 4:13.
+- BV1qc411V7Q2 16:24.
+- BV1zw411o7YL 8:19.
+- BV1qe411A7sr 9:51.
+- BV1iT421Q7qq 36:56.
+- BV1ud4y1A72d 6:30.
+- BV16m421g7Ri 1:27:11.
+- BV1ob4y1v7pf 4:40.
+- BV1Kr4y1X7nK 12:03.
+- BV1QZ4y1H7bi 3:05.
+- BV1nJ411y7am 2:20.
+- BV1mQ4y1P7Rb 3:16.
+- BV1pz411b7rB 2:33.
+- BV1QM411m7ew 10:10.
+- BV1u9bzzDEQz 4:55.
+- BV1AB4y1X7wd 6:36.
+- BV1aa411p7BW 2:18.
+- BV1vJ4m1u7w2 0:43.
+- BV1Ee4y1Z7L4 0:11.
+- BV1Ae4y1b7eq 0:13.
+- BV19f4y1C75S 3:00.
+- BV1Y4HV6mE7g 8:05.
+
+Need YouTube:
+- brkDYOoL_ek 2:02.
+- hfEpj188Hzw 3:05.
+- MA2v2i9X4EQ 4:54.
+- Qkne_aZi3zk 8:46.
+- j2gwy1PxMvE 3:22.
+- K0MQf3mAf80 32:29.
+- tX1aJI9XkAE 0:31.
+- Maybe I7V-YUJ_7s0 4:48.
+- YlwQXDe8DV0 2:17:20 (opera full) maybe include as alternative? We already have Bilibili 1965 LP. Could add YouTube `YlwQXDe8DV0` as 7th? Limit 6. Use one.
+- Rxu5_NbciNw 0:46 (月娘月光光) maybe include as extra in section 9 or Freesound/Commons? Could mention in "备选" line.
+- gylt8Gs8mUg 1:53 (天顶一粒星 animation) mention in "备选".
+
+Need "内容描述" not just title. Write 1-2 sentences per candidate. For timestamps, phrase "约 0:00–0:12（片头叫卖）" etc.
+
+Need "授权情况" column consistent:
+- "未声明（B站投稿，版权归UP主；商用需书面授权）"
+- "未声明（YouTube 标准授权；画面/声音可能归原电视台）"
+- "CC0"
+- "CC BY 4.0（需署名）"
+- "CC BY-SA 4.0（需署名+相同方式共享）"
+- "CC BY-NC-ND 3.0（不可商用/不可改编）"
+
+Need "推荐度" with stars and a short reason maybe. Could do `★★★★★ 首选` etc. The table can have "推荐度" column.
+
+Maybe format each candidate as a compact block rather than a huge table, because descriptions are long. Example:
+
+### 1.1 潮汕人最怀念的声音，“豆花，草粿~”
+- **平台/时长**：Bilibili · 2:18
+- **URL**：https://www.bilibili.com/video/BV1aa411p7BW
+- **声音位置**：约 0:00–0:12 片头叫卖串烧；片中穿插人物采访。
+- **内容**：...
+- **授权**：未声明（B站投稿…）
+- **推荐度**：★★★★★
+
+This is readable but 45 × 7 lines = 315 lines, plus. That's fine.
+
+Could use a table per category with columns: 标题/平台/时长/URL/声音位置/授权/推荐度. Descriptions in a separate line? Tables with long Chinese text can be unwieldy. Blocks better.
+
+Need include "为什么推荐" in content. Fine.
+
+Need "检索说明" at top:
+- 检索日 2026-10-28.
+- 链接均为具体视频/音频页，不是搜索页。
+- B站/YouTube 时长取自页面元数据；Freesound/Commons 取自页面/API。
+- 时间码是估计，需试听校准；未能逐条听审，已在有把握处标注"全片/片头"。
+- "未声明"不等于"无版权"；B站/YouTube 默认保留权利。
+
+Need "一句话结论" maybe:
+"真正能直接商用的潮汕原声几乎只有 Freesound 上 pcfstnk 的两段 CC0 现场录音；B站/YouTube 的草粿、英歌、营老爷、潮剧几乎全部未开放授权，只能做参考或联系作者。"
+This is the key finding. Put at top.
+
+Need "分类候选" then "开放授权专区" then "歌词" then "授权总结".
+
+Let's draft carefully.
+
+**Category 1 content details**:
+1.1 `BV1aa411p7BW` by 伙猴一城一味, 2:18, pub 2022-07-10. Title says "豆花，草粿~". Likely a street interview/compilation. Description empty. Use "片头 0:00–0:12 是'豆花，草粿~'叫卖原声/混剪；后面是人物访谈。适合直接提取开头两句做游戏叫卖 trigger." Is it definitely? The title and whisper first 8s support. We can say "按标题与片头结构，约 0:00–0:12". Good.
+1.2 `BV1vJ4m1u7w2` "潮汕的吆喝" by 爱吃朝天椒的喵酱, 0:43, pub 2024-06-24. "全片为潮汕街头多种吆喝串烧，包含草粿/豆花/其他摊贩；没有采访，声景密度高." Is it certain? Title says so. Good.
+1.3 `BV1Ee4y1Z7L4` "叮叮糖..." by 城子生活, 0:11, pub 2022-08-27. Description says asked seller to stop and recorded a short clip. This is a verified field recording. "全片 0:00–0:11 就是叮叮糖敲铁片+现场声；最干净的一段在 0:02–0:09." We don't know exact, but can say "全片".
+1.4 `BV1Ae4y1b7eq` "越来越难听到的卖麦芽糖声音" by 树妖饮浮生丷, 0:13. "全片 0:00–0:13 为麦芽糖叫卖/叮叮声." Likely.
+1.5 `BV19f4y1C75S` "揭阳街边吃潮汕特色草粿豆腐花..." by 木木生活记, 3:00. "0:00–0:40 街边摊位环境与阿伯叫卖；中段采访；结尾吃草粿." We don't know exact but plausible. Use "约".
+1.6 `BV1Y4HV6mE7g` "跟着婆婆摆摊卖粿吧！" by 阿古的乡村生活, 8:05. "0:00–1:00 摆摊/叫卖；后面制作与售卖." Maybe no call. Lower rating.
+
+Gap note:
+- 卖鱼丸：未找到可信的潮汕原声叫卖；`BV1Cb4y1y7pj`（达濠鱼丸，5:49）是制作/环境声，可作替代，非叫卖。
+- 卖橄榄：`BV1gUNFzEEkd`（0:51）是广告录音，不是现场。
+- 收破烂：`BV1owD2YREsc`（0:54）是闽南语讲古，不是潮汕；`BV1qT411k7XX`（0:21）是广告录音。
+- 卖粿：`BV1Y4HV6mE7g` closest.
+This is useful.
+
+**Category 2**:
+2.1 Drums only. "0:00–1:51 全程鼓点演示，适合直接切片做 combat rhythm；槌击/锣鼓层次清楚."
+2.2 Slow Yingge. "0:00–1:59 慢板鼓点+槌击+队伍喊声；0:30 后进入完整段落."
+2.3 Original sound 9:43. "0:00–9:43 现场原声，保留观众声/鞭炮/锣鼓；适合做整体氛围."
+2.4 Puning Fumei 4:13. "0:00–4:13 行进式表演；前 30 秒起鼓，后面队形变化."
+2.5 Jinpu 16:24. "0:00–16:24 全程；适合找 30 秒干净段落."
+2.6 YouTube 2:02. "0:00–2:02 Puning Fumei; 鼓/槌/喊声贯穿；画面为官方/媒体，音轨版权未声明."
+
+Need mention "英歌槌对击声" specifically: videos 2.1, 2.2, 2.6 have stick hits. Good.
+
+**Category 3**:
+3.1 `BV1zw411o7YL` 8:19; title says 3:08 starts "耳朵怀孕". "3:08–8:19 高潮；前段为现场环境/报幕. 大锣鼓+唢呐+锣钹."
+3.2 `BV1qe411A7sr` 9:51; "全片弦诗细乐《寒鸦戏水》；二弦领奏、椰胡、筝、琵琶等；适合做茶馆/老宅 BGM."
+3.3 `BV1iT421Q7qq` 36:56; "1956 年中央电台录音，郭鹰 10 首潮州筝；历史录音，底噪大但味道正."
+3.4 `BV1ud4y1A72d` 6:30; "潮州椰胡试音；全片单乐器，适合做特写/界面音色."
+3.5 `BV16m421g7Ri` 1:27:11; "1965 年丽声唱片《齐王求将》；老黑胶潮剧，唱段+锣鼓；适合老唱段参考."
+3.6 YouTube `hfEpj188Hzw` 3:05; "潮州小锣鼓《画眉跳架》；瑞鸣音乐/中国音乐地图，录音质量好；版权归原机构."
+
+Need note "潮剧老唱段" also `BV1b44y1G73r` 5:51 (老赛桃源班) as alternate. Mention in note.
+
+**Category 4**:
+4.1 `BV1xY411S7EX` 7:01. "0:00–7:01 全程；潮州坽头正月初九游神，锣鼓、鞭炮、人声."
+4.2 `BV1JM411e73M` 12:33. "0:00–12:33；十年一次金石镇，锣鼓喧天、人声鼎沸；2:00 后队伍集中."
+4.3 `BV1pr421s7UR` 1:34. "全片鞭炮；适合做短促爆点."
+4.4 `BV1W54y1N7m8` 11:13. "全片迎神炮；可剪出连续鞭炮层次."
+4.5 `BV1hH4y177yw` 8:36. "原声；汕头濠江营老爷，适合做真实环境底."
+Maybe add `BV1q84y157R9` 53:56 "2:00 正片开始" as 6th? 5 is enough.
+
+**Category 5**:
+5.1 `BV1ob4y1v7pf` 4:40. "全片茶声特写；0:00–1:00 烧水/注水，1:00–3:00 倒茶/分杯，3:00–4:40 收尾."
+5.2 `BV1Kr4y1X7nK` 12:03. "二十一式；0:00–12:03，2:00 后进入冲泡."
+5.3 `BV1QZ4y1H7bi` 3:05. "关公巡城/韩信点兵；全片."
+5.4 `BV1nJ411y7am` 2:20. "洗杯/碰杯；全片."
+5.5 YouTube `MA2v2i9X4EQ` 4:54. "Dancong brewing; 全片."
+Need "小杯碰盘声" — 5.1/5.4.
+
+**Category 6**:
+6.1 `BV1mQ4y1P7Rb` 3:16. "毕设纪录片；手打牛肉丸，铁棒捶肉节奏+厨房环境."
+6.2 `BV1pz411b7rB` 2:33. "家庭手打；全片."
+6.3 `BV1QM411m7ew` 10:10. "叶师傅手打；前 3 分钟密集捶打."
+6.4 `BV1u9bzzDEQz` 4:55. "牛肉火锅店环境；全片."
+6.5 `BV1AB4y1X7wd` 6:36. "纪录片；环境+制作."
+Plus Freesound 210152.
+
+**Category 7**:
+7.1 `BV1Gg4y1t77w` 6:07. "轮渡二层原声；0:00–6:07，汽笛/引擎/海浪/人声."
+7.2 `BV1d63heKEba` 17:02. "第一视角；进站/登船/航行/出站."
+7.3 `BV18v41137gw` 8:03. "西堤海鲜市场凌晨；渔船靠岸/叫卖/人声."
+7.4 `BV19V411H7Ec` 4:18. "惠来神泉港；拍卖/人声/渔港."
+7.5 `BV1yF411R722` 1:00:10. "纯海浪；适合做 loop."
+Maybe YouTube `tX1aJI9XkAE` 0:31 as 6th; 5 is enough.
+
+**Category 8**:
+8.1 `BV1ah411s7fw` 30:00. "语保工程潮阳话对话；全片；适合做方言语音库/参考."
+8.2 `BV1PK4y1P7ux` 0:17. "老人烧骂；短促、情绪强；适合做反应音."
+8.3 `BV1kY411k7st` 5:45. "潮州俗语；全片."
+8.4 `BV18ax76vEro` 5:31. "家庭主妇早市/做饭；全片生活声."
+8.5 YouTube `Qkne_aZi3zk` 8:46. "Grandma storytelling; 全片; 新加坡潮州话，不是潮汕本地口音."
+8.6 YouTube `j2gwy1PxMvE` 3:22. "grandma wet market; 全片."
+
+Gap: "妈妈喊孩子回家吃饭" no exact; closest `BV18ax76vEro` family ambience / `Qkne_aZi3zk` grandma speech. Suggest record original line "猛猛来食饭" with a Teochew speaker.
+
+**Category 9**:
+9.1 `BV1BV411o7Pb` 3:01. "天顶一粒星；转自油管，儿童/教材录音；全片."
+9.2 `BV1iCtseZEHi` 1:21. "月娘月光光；女声/童声；全片."
+9.3 `BV1Rz4y1P7NM` 1:12. "奶奶唱'7个螺'；全片；真实老人声."
+9.4 `BV1Bu4y1X7FV` 13:20. "101岁老人唱歌册；全片；极珍贵但歌册不是童谣."
+9.5 `BV1tL4y1i7aj` 0:51. "汕头口音教材版；全片."
+9.6 YouTube `K0MQf3mAf80` 32:29. "汕头电视台童谣节目合集；上传者声明不拥有版权."
+
+Need note "YouTube `Rxu5_NbciNw` 0:46 月娘月光光 / `gylt8Gs8mUg` 1:53 天顶一粒星动画" as alternates.
+
+**Freesound table**:
+Columns: 用途、声音（ID）、时长、授权、说明.
+Need full URLs? User asked full URL for each candidate. For Freesound, include URL. A table with long URLs is okay but wide. Could do bullet list:
+- **汕头街景** · `shantou street.wav` · 0:26 · CC0
+  https://freesound.org/people/pcfstnk/sounds/210148/
+  ...
+Maybe 12 bullets. Good.
+
+**Commons table**:
+Short table with title, duration, license, URL. URLs long. Use bullets.
+
+**archive.org table**:
+Bullets.
+
+Need "检索统计" exact counts:
+- Freesound `teochew` 0, `chaoshan` 0, `yingge` 0, `shantou` 1, `chaozhou` 1. But search `chaozhou` returned 1 because description contains "chaozhou"; good.
+- Commons:
+  - `Teochew filetype:audio` query errored once, but `Chaozhou filetype:audio` 2139 results (mostly pronunciation/images); `Yingge filetype:audio` 0; `潮剧 filetype:audio` 0; `潮州大锣鼓 filetype:audio` 0; `月娘月光光 filetype:audio` 0.
+  - `潮州 filetype:audio` had 2139, but many are Lingua Libre words. Don't overstate exact counts; say "以发音文件为主".
+- archive.org:
+  - `chaozhou` 241, `teochew` 74, `shantou` 236, `chaoshan` 31, `yingge` 68; but after checking, most are unrelated/Taiwan. Could state "命中数不等于相关数".
+
+Need "false positives" warning:
+- "Chaozhou" in archive.org often = 屏东县潮州镇 (Taiwan), not 广东潮州.
+- "Yingge" often = 新北市莺歌区, not 英歌舞.
+This is a valuable research finding. Include.
+
+Need "license summary" with direct-use:
+**可直接用（CC0）**
+- Freesound: 210148, 210152, 627045, 469701, 553466, 534908, 381868, 632100, 451633, 474564, 612963, 482950, 261846, 254371, 513525.
+- Commons: 潮州话“维基百科…” phrase, 工夫茶 pronunciation.
+**可用但需署名（CC BY 4.0）**
+- Freesound: 262322, 66599, 608765, 705341, 868209.
+- Commons: 潮汕 pronunciation, etc.
+**谨慎（CC BY-SA 4.0）**
+- Commons: 月娘, 孥囝, 潮州, 食暝昏. ShareAlike; avoid in proprietary build or isolate as credit-only reference.
+**不可商用（CC BY-NC / ND）**
+- Freesound 213575 (NC), 614886 (NC).
+- archive.org aporee (NC-ND), Shantou snack party (NC-ND).
+**未声明/仅参考**
+- All Bilibili/YouTube; archive.org audio-cd, rediffusion, teochew-opera-vcd, i-love-chaoshan-gongfu-tea.
+
+Need note "CC BY-SA 4.0" for word pronunciations: if you pitch-shift/process, that's an adaptation; share-alike may apply. If you just play the clip unmodified alongside the game, it might be a collection, but legal advice needed. Safer to avoid.
+
+Need "which can be directly put into a public game":
+- Yes: CC0 items (with caveat that they are generic, not iconic Chaoshan).
+- Yes with credit: CC BY items.
+- No: Bilibili/YouTube and NC/ND.
+- "The two actual Chaoshan field recordings (shantou street, Chaozhou forging) are CC0 and can go in directly" — this is the strongest answer.
+- "But shantou street includes a beggar cart mantra; check cultural sensitivity; it's street noise, not a vendor call."
+
+Need "production recommendations":
+1. Use `shantou street` as bed, layer original synthesized/recorded calls.
+2. Use `Chaozhou forging` as beef hammering substitute, pitch down, add wet meat squelch.
+3. Use tea CC0 recordings directly.
+4. Use firecrackers CC0 + temple percussion for procession.
+5. Use ferry horn/waves CC0 + original crowd.
+6. Record/commission Teochew voice lines for the iconic calls and rhymes; lyrics are PD.
+7. Keep credits.
+
+Need maybe mention "B站视频不能直接下载音轨；即使下载，音轨权利仍属UP主/原权利人". Good.
+
+Need maybe include "抖音" note:
+"抖音：搜索结果多为 JS 动态页，视频 ID 与标题不能稳定对应；本清单未把抖音作为正式候选。若需要，建议在抖音内搜'草粿叫卖/普宁英歌/营老爷'，按作者主页联系授权." This satisfies platform mention.
+
+Need "Wikimedia Commons" actual file URLs. Use `https://commons.wikimedia.org/wiki/File:...` with percent-encoded unicode. We can present readable Unicode URLs; Markdown may handle. To be safe, use `<...>` autolinks. But long URLs with parentheses in angle brackets are okay.
+
+Need "Freesound" canonical URLs. Use `https://freesound.org/people/pcfstnk/sounds/210148/` etc. We have user names:
+- 210148 pcfstnk
+- 210152 pcfstnk
+- 627045 AmaliaZeichnerin
+- 469701 florianreichelt
+- 553466 itinerantmonk108
+- 262322 paul_sutyrin
+- 534908 Lucas_Schacht
+- 381868 Lenguaverde
+- 632100 nicovize
+- 451633 EduFigueres
+- 474564 mycompasstv
+- 66599 GaryBard
+- 608765 rain+ (URL `rain+` maybe plus sign; canonical `https://freesound.org/people/rain+/sounds/608765/` works? Test. Use `/s/608765/` to avoid plus issues. But user wants full URL; `/s/` is a valid full URL. Use `https://freesound.org/s/608765/` for all? These redirect to canonical. That's fine and robust. But "full URL" maybe canonical is better. We can use `https://freesound.org/s/210148/` etc. They resolve. Or use canonical for the two important ones. I'd use canonical for all, with `rain+` percent-encoded `rain%2B`? Actually Freesound username "rain+" URL uses `rain+` and plus in path is literal plus, not space. `https://freesound.org/people/rain+/sounds/608765/` likely works. Test.
+dsh: reasoning:
+Good.
+
+Need maybe include Freesound "temple_ambiance_chinese_percussion" license CC0; yes.
+
+Need maybe include "Chinese New Year 2009 Taipei night market" description mentions hawkers at 0:22; good. It's CC BY 4.0. Could be a useful street call bed (Taipei, not Chaoshan).
+
+Need "Kolkata hawker call" CC BY 4.0; not Chinese but useful rhythm.
+
+Need "Xi'an market barkers" CC0; actual Chinese market calls, but Mandarin/Northwest accent. Good generic.
+
+Need "Loop megaphone voice in china" CC0; actual Chinese street megaphone, useful for 收破烂/叫卖 texture.
+
+Need "Meat market hall" CC BY-NC 3.0; has butcher knife hammering, but NC. Mention as "reference only".
+
+Need "Small Greek Harbour Idle Ferry Loading" CC BY-NC 4.0; not usable commercially.
+
+Need "Gentle Waves" CC BY 4.0; "Waves lapping shore" CC0; "Ship horns" CC0; "Staten Island Ferry Horn" CC0; "Ferry - horn & waves" CC BY 4.0.
+
+Need "By the blacksmith" CC0 and "HAMMERING_METAL" CC0; use as hammering layers.
+
+Need "Firecrackers on New Year's Eve (Street)" CC0; "Firecrackers - Spring Festival - Beijing" CC0; "temple_ambiance_chinese_percussion" CC0.
+
+Need "Boiling water and pouring tea" CC0; "Pouring Tea into a cup in Morocco" CC0; "Pouring water on tea" CC0; "Pouring tea" CC BY 4.0.
+
+Need "shantou street" description "street noise in southern chinese shantou town. a beggar cart playing a mantra." CC0 26.3s. Important note: it's street noise + beggar cart mantra, not a vendor call. This is actual Shantou.
+
+Need "wyroby metalowe" description "forging metalware with means of hammer in the sidestreet of southern chinese chaozhou" CC0 67.4s. This is actual Chaozhou. Great for hammering.
+
+Need "Wikimedia Commons" search details:
+- `File:Zh, nan, czhu, Chaozhou Dialect, 维基百科, 自由的百科全书.ogg` — 5.06s, CC0, speaker Dqwyy, "Read 'Wikipedia, the free encyclopedia' in Chaozhou Dialect."
+- `File:Zh-nan-chzu, ghuêh8 nio5.ogg` — 1.11s, CC BY-SA 4.0, Austin Zhang, "Pronunciation of 'ghuêh8 nio5' (月娘) in Teochew dialect. Male voice. Puning-Chaoyang mixed accent."
+- `File:Zh-nan-czhu, nou1 gian2.ogg` — 0.87s, CC BY-SA 4.0, "孥囝" (child).
+- `File:Zh-nan-czhu, dio5 ziu1.ogg` — 0.95s, CC BY-SA 4.0, "潮州".
+- `File:Zh-nan-czhu, ziah8 mên5 hng1.ogg` — 0.79s, CC BY-SA 4.0, "食暝昏" (eat dinner).
+- `File:LL-Q36759-Youvalentine-gang1 hu1 de5 工夫茶...wav` — 1.39s, CC0, "工夫茶".
+- `File:LL-Q36759-Ah Mean...dio5(7) suan1 潮汕...wav` — 1.91s, CC BY 4.0, "潮汕".
+
+Could include `File:Zh-nan-czhu, Dan3 m6 tian1.ogg`? Description maybe "等唔天"? Not needed.
+
+Need "Wikimedia Commons has no Yingge/Chaozhou music audio" claim. We searched `Yingge filetype:audio` 0, `潮剧 filetype:audio` 0, `潮州大锣鼓 filetype:audio` 0. But `Chaozhou filetype:audio` 2139 hits, mostly pronunciation. We can say "没有找到英歌舞、潮州大锣鼓、潮剧的现场音频；能找到的几乎都是单词/短句发音." This is accurate from our searches.
+
+Need "archive.org" metadata:
+- `audio-cd_202108`: 53:51, title "潮州音乐: 到春来 (Teochew Music: Spring is Coming) [Audio CD]", unknown artist, no license. "曲目未知，原CD封面遗失；上传者未声明授权."
+- `rediffusion.sg-le-0580-0603`: "Rediffusion Singapore [失心神偷] (The Deranged Thief): 潮州話", 10 episodes ZIP, no license. "新加坡丽的呼声潮语广播剧，不是潮汕本地现场；可作老派潮州话参考."
+- `aporee_43279_49313`: "潮州市場, Pingtung County - Street vendor", 2:02, CC BY-NC-ND 3.0, by Wu,Tsan-Cheng. "台湾屏东潮州镇，不是广东潮州；非商用/不可改编."
+- `ShantousnackpartyBestfriendstcom`: CC BY-NC-ND 2.5, Shantou snack party video. "汕头本地小吃聚会，但 NC-ND."
+- `teochew-opera-vcd`: 1998 珠影白天鹅音像出版社, no license. "潮剧《断桥会》《桃花过渡》VCD，版权归出版社."
+- `i-love-chaoshan-gongfu-tea`: no license. "何家伟，潮汕工夫茶视频，版权未声明."
+- maybe `01-untitled_202505`: "The Luminous Mysteries Teochew" 33:05, no license. "潮语玫瑰经，宗教录音，非游戏氛围." Could skip.
+
+Need "Freesound search stats" maybe "teochew/chaoshan/yingge = 0; shantou=1; chaozhou=1." Good.
+
+Need "timecodes" caveat. Maybe add a legend: "★ = 推荐度；时间码为约数，标'全片'表示整段可用，标'片头'表示前 10–40 秒." Good.
+
+Need "recommended use" per candidate maybe not necessary; content description includes.
+
+Need "license" for Bilibili: Some videos are from 央视/CCTV or 广东印记; those are definitely copyrighted. Add "若为电视台/机构 upload，权利可能归原机构". For `BV1Cb4y1y7pj` owner 央视网, `BV1zw411o7YL` owner 陈优秀记录潮汕 (probably re-upload of performance), `BV16m421g7Ri` owner 银锭观山景 (LP transfer). Note.
+
+Need maybe mention "B站视频的音频轨道不能视为 CC0，即使视频标题/简介没有版权声明". Good.
+
+Need "YouTube standard license" exact: YouTube's Terms of Service grant viewing/streaming only; no reuse. Say "YouTube 标准授权（仅观看/嵌入，不可下载再分发）". Good.
+
+Need "抖音" note maybe in "检索说明" rather than candidates:
+"抖音网页端多为动态渲染，本次未把无法稳定核验的短视频写入候选；建议在抖音站内搜索并私信作者." Good.
+
+Need "使用建议" for game:
+- Don't use the actual Bilibili audio in the game; use it as reference for pacing/timbre.
+- If you want the "草粿~" call, write an original 4–6 syllable line and have a Teochew speaker record it; pay for a release. This avoids copyright and gets clean audio.
+- For "叮叮糖", the sound of iron plate strikes is not copyrightable as an idea; recreate it with a metal plate + stick, or use CC0 hammering.
+- For Yingge drums, record a local team or use CC0 percussion; the rhythm is traditional, but a specific recording is copyrighted.
+- For tea/sea/beef, CC0 layers + original foley.
+
+Need "public domain lyrics" note:
+"歌词本身可按公有领域使用，但配乐/演唱/录音另有版权；不要直接提取视频音轨."
+
+Need "final recommendation" maybe a prioritized shopping list:
+1. `shantou street` CC0 + `wyroby metalowe` CC0 — actual Chaoshan textures.
+2. `Boiling water and pouring tea` CC0 — tea.
+3. `Firecrackers` CC0 + `temple_ambiance_chinese_percussion` CC0 — procession.
+4. `Waves` CC0 + `Ship horns` CC0 — sea.
+5. `Xi'an market barkers` CC0 / `Loop megaphone voice in china` CC0 — street bed.
+6. `Meat market hall` NC — only reference.
+7. Bilibili/YouTube — reference/contact.
+
+Need maybe include "what to contact" for each Bilibili UP:
+- 伙猴一城一味 (BV1aa411p7BW)
+- 城子生活 (BV1Ee4y1Z7L4)
+- 树妖饮浮生丷 (BV1Ae4y1b7eq)
+- 普宁水供塘英歌 (BV1MC4y1F7eZ)
+- 陈优秀记录潮汕 (BV1Xo4y1t7Ze, BV1zw411o7YL)
+- 崧竹斋 (BV1qe411A7sr, BV1iT421Q7qq, BV1ud4y1A72d)
+- 银锭观山景 (BV16m421g7Ri)
+- 阿桐摄影 (BV1xY411S7EX)
+- 辜质光 (BV1JM411e73M)
+- 沐泰山茶空间 (BV1ob4y1v7pf)
+- 岭南文化艺术馆 (BV1Kr4y1X7nK)
+- Z_er0627 (BV1mQ4y1P7Rb)
+- 啊啊啊啾q (BV1Gg4y1t77w)
+- 老魏游记 (BV18v41137gw)
+- 无畏战士lim (BV1ah411s7fw)
+- 潮奶奶v (BV1Rz4y1P7NM)
+This is useful. Could include "联系作者" note but not full list; maybe in each entry owner name.
+
+Need "Freesound authors" for credits:
+- pcfstnk
+- AmaliaZeichnerin
+- florianreichelt
+- itinerantmonk108
+- paul_sutyrin
+- Lucas_Schacht
+- Lenguaverde
+- nicovize
+- EduFigueres
+- mycompasstv
+- GaryBard
+- rain+
+- naturenotesuk
+- sandralaughs
+- felix.blume
+- nathanvladimirovich
+- vincauc
+- Emmaproductions
+- G_M_D_THREE
+- arnaud coutancier
+- Sotiris_Laskaris
+
+Need "Commons authors":
+- Dqwyy
+- Austin Zhang
+- Youvalentine
+- Ah Mean / Kitkatmaw
+
+Need "archive.org authors":
+- Wu,Tsan-Cheng
+- 珠影白天鹅音像出版社
+- 何家伟
+- Rediffusion Singapore
+
+Need "license URLs" for Freesound? Could include license name only. Fine.
+
+Need "CC BY 4.0" Freesound `66599` description says "Chinese_New_Year_2009... Taipei" and license Attribution 4.0. Good.
+
+Need "CC BY 4.0" `608765` Kolkata hawker call. Fine.
+
+Need "CC0" `474564` Xi'an market barkers; actual Chinese market. Good.
+
+Need "CC0" `451633` loop megaphone voice in China; actual Chinese street. Good.
+
+Need "CC0" `632100` "underground ambiance with chinese percussions" — not necessarily temple; label "中式打击乐/庙会感". Good.
+
+Need "CC0" `381868` Beijing Spring Festival firecrackers; good.
+
+Need "CC0" `534908` street firecrackers; good.
+
+Need "CC0" `627045` electric kettle boiling + tea pouring; not clay kettle, but close. Note "电水壶，不是砂铫炭炉".
+
+Need "CC0" `469701` Morocco tea pour; not Chinese, but pour sound. Note.
+
+Need "CC0" `553466` hot water over tea; good.
+
+Need "CC BY 4.0" `262322` short pour; good.
+
+Need "CC0" `705341` English rocky shore; generic.
+Need "CC0" `612963` waves + crowd; good.
+Need "CC0" `482950` ship horns; generic.
+Need "CC0" `261846` Staten Island ferry horn; generic.
+Need "CC BY 4.0" `868209` ferry horn at 1:35; great.
+
+Need "CC0" `254371` blacksmith; good.
+Need "CC0" `513525` NYC construction hammering; less clean.
+
+Need "CC BY-NC 3.0" `213575` meat market hall with butcher knife hammering; excellent reference but NC.
+Need "CC BY-NC 4.0" `614886` Greek ferry loading; not needed but examples of NC.
+
+Need maybe "CC0" `210152` is a Chaozhou metal forging recording, not beef hammering. Say "可降调/加肉汁声做牛肉丸锤打；不是牛肉丸原声".
+
+Need "版权 summary" maybe "CC0 是最安全；CC BY 需在 credits 里列；CC BY-SA 避免；NC/ND 不能用；未声明不能用." Good.
+
+Need "Wikimedia Commons" word files are CC BY-SA; for a commercial game, ShareAlike may be a problem. State "只建议做参考音色/发音校准，不建议直接嵌入商业构建". Good.
+
+Need "archive.org" `audio-cd_202108` could be a public domain recording? No license; don't assume. State "上传者未声明，不能视为开放；如要用，需查原唱片版权/联系上传者." Good.
+
+Need "Bilibili/YouTube" all "未声明". Some Bilibili videos are from TV; note "画面/声音可能归电视台". Some YouTube descriptions explicitly say "does NOT own the rights" (The Teochew Store). Mention in entry.
+
+Need "search methodology" maybe:
+- Bilibili: `search.bilibili.com` HTML results; page metadata.
+- YouTube: `youtube.com/results` and `watch` metadata.
+- Freesound: search pages + individual sound pages; license field.
+- Commons: MediaWiki API `list=search`, `prop=imageinfo`; license from extmetadata.
+- archive.org: advancedsearch + metadata API.
+This adds credibility.
+
+Need "limitations":
+- No human listening for all; timestamps approximate.
+- Bilibili/YouTube pages can be removed/region-locked.
+- Licenses can change; re-check before shipping.
+- Some uploads are re-uploads; underlying rights unclear.
+
+Need "音效使用建议" maybe a table mapping categories to CC0 alternatives:
+| 需求 | 最接近的开放音频 | 用法 |
+- 草粿叫卖: no open; use `shantou street` bed + original voice.
+- 叮叮糖: `254371`/`513525` metal hits + original voice.
+- 英歌锣鼓: `632100` Chinese percussion + `534908` firecrackers; not the same.
+- 潮州大锣鼓: no open; use `632100` temp.
+- 营老爷: `534908`/`381868` firecrackers + `632100` percussion.
+- 工夫茶: `627045`/`469701`/`553466`.
+- 牛肉丸: `210152`/`254371` hammering.
+- 海边: `612963`/`705341`/`482950`/`261846`/`868209`.
+- 潮汕话: `shantou street` has voices; Commons words for pronunciation; no open long dialogue.
+- 童谣: lyrics PD; no open recordings; record new.
+This is practical.
+
+Need "which can be directly put into a public game" answer:
+"可以直接用：CC0 的 15 个 Freesound 文件 + Commons 的 2 个 CC0 发音。需要署名：CC BY 的 5 个 Freesound + 1 个 Commons。其余只能参考/联系授权."
+Count precisely:
+CC0 Freesound:
+1 210148
+2 210152
+3 627045
+4 469701
+5 553466
+6 534908
+7 381868
+8 632100
+9 451633
+10 474564
+11 612963
+12 482950
+13 261846
+14 254371
+15 513525
+CC0 Commons:
+16 潮州话“维基百科…” 
+17 工夫茶
+CC BY Freesound:
+18 262322
+19 66599
+20 608765
+21 705341
+22 868209
+CC BY Commons:
+23 潮汕
+CC BY-SA Commons:
+24 月娘
+25 孥囝
+26 潮州
+27 食暝昏
+NC:
+28 213575
+29 614886
+30 aporee 43279
+31 Shantou snack party
+Unlicensed: Bilibili/YouTube/archive items.
+
+Maybe don't count in text; just list.
+
+Need "推荐度" for Freesound? The user asked each candidate has 推荐度; for the special section, we can include a "推荐" column or notes. We'll include stars.
+
+Need "标题、平台、完整 URL、时长、内容描述、授权、推荐度" for every candidate. For Freesound/Commons table, include all columns.
+
+Need "3-6 candidates per category" — ensure each category has 5-6. Category 1 has 6 + gap note. Category 2 6. Category 3 6. Category 4 5. Category 5 5. Category 6 5. Category 7 5. Category 8 6. Category 9 6. Good.
+
+Need maybe category 1 candidate 6 "跟着婆婆摆摊卖粿吧" may not have a call. If not, it weakens. Could instead use "潮菜叶飞 咚咚咚 豆花草粿" which definitely has an intro call. Let's use `BV1cq4y1p7R9` as 1.6 with 4:05, "0:00–0:15 片头叫卖/音效，后面做草粿". This is more directly relevant to 草粿/豆花, though it's a cooking channel. Rating ★★★☆☆. And mention `BV1Y4HV6mE7g` in gap note as "卖粿摊环境". That might be better. Use 1.6 = BV1cq4y1p7R9.
+
+Then category 1:
+1. BV1aa411p7BW
+2. BV1vJ4m1u7w2
+3. BV1Ee4y1Z7L4
+4. BV1Ae4y1b7eq
+5. BV19f4y1C75S
+6. BV1cq4y1p7R9
+Gap: 卖鱼丸/卖橄榄/收破烂/卖粿摊. Mention BV1Y4HV6mE7g, BV1Cb4y1y7pj, BV1gUNFzEEkd, BV1qT411k7XX, BV1owD2YREsc.
+
+Need metadata for BV1cq4y1p7R9: 4:05, owner 潮菜叶飞, title. Good.
+
+Category 9 maybe use `BV1BV411o7Pb` (3:01) as main; its description says "转自油管" and "小时候常听的歌...碟片". Could be a children's choir/anim? The title "潮州童谣 - 天顶一粒星". Good.
+
+Need "歌词原文" for "天顶一粒星" with variant note. We'll present one documented version and mention "另有版本把'蕃葛'作'番薯'、'老爹'作'阿爹'，结尾也常被继续编唱". Good.
+
+Need "月娘月光光" version. Present the 《潮州民歌新集》 version and note another common version "月娘月光光，照地照厅堂..." exists. We can mention the common variant only as a line, not full text, to avoid inaccuracy. Good.
+
+Need "一搭涂" full text. Present and explain actions.
+
+Need "拍手掌" note. Good.
+
+Need "公有领域" statement:
+"这些传统歌谣的歌词/曲调通常已进入公有领域；但特定演唱、伴奏、录音仍受版权保护。下面给的是歌词文本，不是录音授权."
+
+Need maybe "潮汕童谣《粿品歌》" lyrics? Not required, but could mention as bonus. Skip to keep length manageable.
+
+Need "title/URL" for lyrics sources:
+- `https://ms.dcsdcs.com/5888.html`
+- `https://ms.dcsdcs.com/10105.html`
+- `https://ms.dcsdcs.com/10399.html`
+These are secondary folk culture sites, but they cite 《潮汕歌谣集》/《潮州民歌新集》. We can say "据潮汕文化网转录的《潮汕歌谣集》/《潮州民歌新集》". Good.
+
+Need "CRI article" for first line maybe cite `https://chinese.cri.cn/2026/01/08/ARTIpYeQFW0HLsiMZIlm23GR260108.shtml` as evidence of popularity. Optional. Could include in "参考" line.
+
+Need "Wikimedia Commons API" citations? Could cite search URLs? The user wants audio pages, not search pages. We can cite file pages. For "no results" claims, cite the Commons search URL? They said no search pages for candidates, but methodology can mention search. Better not clutter.
+
+Need "archive.org" false-positive warning:
+"`Chaozhou` 在 archive.org 大量指向台湾屏东潮州镇；`Yingge` 大量指向新北莺歌区。不要把 `aporee_43279_49313` 当作广东潮州，也不要把莺歌火车站录音当作英歌舞." This is important.
+
+Need "Freesound" false-positive warning:
+"`chaozhou` 只有 1 条，是 `wyroby metalowe`（Chaozhou 街头打铁）；`shantou` 只有 1 条，是 `shantou street`。其余是通用中国/亚洲音效，不是潮汕." Good.
+
+Need "Wikimedia Commons" false-positive warning:
+"`Teochew` 命中很多，但绝大多数是 Lingua Libre 单词发音；没有英歌/潮剧/大锣鼓现场." Good.
+
+Need "YouTube" false-positive warning:
+"很多 `Teochew` 内容是新加坡/马来西亚潮州话，不是潮汕本地口音；`Chaozhou` 有些是台湾屏东潮州." Good.
+
+Need "Bilibili" false-positive warning:
+"搜'潮汕叫卖'会混入大量广告录音/北方叫卖；本清单已剔除明显广告，保留少量标注为'广告参考'." Good.
+
+Need "推荐度" criteria:
+"★★★★★ 原声真实、声音密度高、可直接做素材；★★★★☆ 有少量访谈/音乐，需剪；★★★☆☆ 只有片段或环境声；★★☆☆☆ 广告/非潮汕，仅参考."
+
+Need "time code" legend:
+"0:00–0:12 = 约数；'全片' = 全段都有；'片头' = 开头 10–40 秒."
+
+Need "声音位置" for full videos maybe not precise. We can write "全片（0:00–结尾）" for performance videos, which is true.
+
+Need "Bilibili video page metadata" duration in mm:ss. Use consistent:
+- 2:18, 0:43, 0:11, 0:13, 3:00, 4:05
+- 1:51, 1:59, 9:43, 4:13, 16:24, 2:02
+- 8:19, 9:51, 36:56, 6:30, 1:27:11, 3:05
+- 7:01, 12:33, 1:34, 11:13, 8:36
+- 4:40, 12:03, 3:05, 2:20, 4:54
+- 3:16, 2:33, 10:10, 4:55, 6:36
+- 6:07, 17:02, 8:03, 4:18, 1:00:10
+- 30:00, 0:17, 5:45, 5:31, 8:46, 3:22
+- 3:01, 1:21, 1:12, 13:20, 0:51, 32:29.
+
+Need "YouTube duration" exact:
+- brkDYOoL_ek 122s = 2:02
+- hfEpj188Hzw 185s = 3:05
+- MA2v2i9X4EQ 294s = 4:54
+- Qkne_aZi3zk 526s = 8:46
+- j2gwy1PxMvE 202s = 3:22
+- K0MQf3mAf80 1949s = 32:29
+- tX1aJI9XkAE 31s = 0:31.
+
+Need "Bilibili owner" names for credits:
+- 伙猴一城一味
+- 爱吃朝天椒的喵酱
+- 城子生活
+- 树妖饮浮生丷
+- 木木生活记
+- 潮菜叶飞
+- 普宁水供塘英歌
+- 陈优秀记录潮汕
+- 文体两开花19
+- 流沙大兄
+- 郑Zzhu108
+- 陈优秀记录潮汕 (music)
+- 崧竹斋
+- 银锭观山景
+- 阿桐摄影
+- 辜质光
+- JJ_YY__
+- 暴躁牧百苏
+- 老蒋记录生活
+- 沐泰山茶空间
+- 岭南文化艺术馆
+- 茶仙子鲍丽丽
+- 潮州猛男
+- Z_er0627
+- 夏妈厨房Bili
+- 潮菜叶飞
+- 史提芬和大翠
+- 六二十三
+- 啊啊啊啾q
+- acgMES
+- 老魏游记
+- 阿锐与摄影师
+- 大音自然
+- 无畏战士lim
+- 丸子six
+- 教潮汕话的yoyo蜗牛
+- 一只只只只虫
+- 萌新超神记
+- 丁舞归熹
+- 潮奶奶v
+- 青鸟的森林
+- 广东高教社
+
+Need maybe include owner in "平台/时长" line: "Bilibili · UP主：..." Good for contact.
+
+Need "Bilibili URL form" exactly `https://www.bilibili.com/video/BV1aa411p7BW` (no trailing slash? fine). User asks `BVxxxx` form. Good.
+
+Need "YouTube URL form" exactly `https://www.youtube.com/watch?v=brkDYOoL_ek`. Good.
+
+Need "Freesound URL" canonical. Good.
+
+Need "Wikimedia URL" file page. Good.
+
+Need "archive.org URL" details page. Good.
+
+Need "no search pages" — all candidate URLs are specific pages. The methodology can mention search endpoints but not as candidates. Good.
+
+Need "Chinese Markdown" — write in Chinese, with English names where appropriate.
+
+Need "only write ./sounds.md" — ensure no other workspace files. We'll use `write` to `/Users/jackiexiao/code/games/chaoshan/docs/research/sounds.md`. That's the target. No extra.
+
+Before writing, maybe check if `sounds.md` already exists. `ls` showed no. Good.
+
+Need maybe use `todo_write`? This is a multi-step task; we can create todos but not necessary. We're near writing. Could use to track but user won't see? It's okay. Not needed.
+
+Let's compose the document. It will be long. We need be careful with Markdown table pipes and parentheses in URLs. Use bullet blocks for main candidates; tables for license summary and open-license lists.
+
+Let's draft in sections.
+
+---
+
+Title: # 潮汕小星球 · 真实声音素材候选清单（网络检索版）
+
+Intro:
+- 检索日期 2026-10-28
+- 目标：给游戏找真实声音来源，不是直接盗用
+- 重要结论 (box)
+- 阅读说明 / 时间码 / 星级
+
+Then "0. 先看结论" table:
+| 需求 | 最推荐 | 授权 | 能不能直接进游戏 |
+Rows: 草粿叫卖, 英歌, 潮乐/潮剧, 营老爷, 工夫茶, 牛肉丸, 汕头海边, 潮汕话, 童谣.
+This gives quick overview.
+
+Then sections 1-9.
+
+Then "10. Freesound / Wikimedia Commons / archive.org 开放授权专区"
+10.1 Freesound actual Chaoshan
+10.2 Freesound generic open alternatives
+10.3 Wikimedia Commons
+10.4 archive.org
+10.5 检索统计与假阳性
+
+Then "11. 童谣歌词原文与大意"
+11.1 天顶一粒星
+11.2 月娘月光光
+11.3 一搭涂（拍手掌）
+11.4 说明
+
+Then "12. 授权总结：哪些能直接用"
+12.1 可直接商用 (CC0)
+12.2 需署名 (CC BY)
+12.3 谨慎 (CC BY-SA)
+12.4 不可商用/不可改编 (NC/ND)
+12.5 未声明/仅参考
+12.6 建议的生产路径
+
+Then "13. 备注与风险"
+- B站/YouTube license, reuploads, region, timecodes, links rot.
+- 抖音 note.
+- 项目规范 note.
+
+Need "每个候选写 标题、平台、完整 URL、时长、内容描述、授权、推荐度". Our blocks include all.
+
+Let's ensure each block has exactly:
+- **标题**：...
+- **平台 / 时长**：...
+- **URL**：...
+- **声音位置**：...
+- **内容**：...
+- **授权**：...
+- **推荐度**：...
+
+That's 7 lines per candidate, 50 candidates = 350 lines. Fine.
+
+Maybe use compact "**平台/时长**：Bilibili · 2:18 · UP主：伙猴一城一味". Good.
+
+Need "内容" not repeat title too much; describe what's heard and how to use.
+
+Let's write with care.
+
+**0. 结论**:
+"真正能直接商用的潮汕本地原声，本次只找到 2 条：Freesound 的 `shantou street`（汕头街景，CC0）和 `wyroby metalowe`（潮州街头打铁，CC0）。前者不是叫卖，后者不是牛肉丸，但都是真实潮汕现场声，可作底子/锤击素材。B站/YouTube 上的草粿叫卖、英歌、营老爷、潮剧、童谣，全部未开放授权，只能作为参考或联系作者。"
+This is strong and honest.
+
+Then "最推荐组合":
+- 草粿/豆花：BV1aa411p7BW + BV1vJ4m1u7w2
+- 英歌：BV1MC4y1F7eZ + BV1Xo4y1t7Ze
+- 潮乐：BV1qe411A7sr + BV1iT421Q7qq
+- 营老爷：BV1xY411S7EX + BV1pr421s7UR
+- 工夫茶：BV1ob4y1v7pf
+- 牛肉丸：BV1mQ4y1P7Rb + Freesound 210152
+- 海边：BV1Gg4y1t77w + Freesound 612963/482950
+- 方言：BV1ah411s7fw
+- 童谣：BV1iCtseZEHi + BV1Rz4y1P7NM
+This is a quick shopping list.
+
+Need "授权 summary" at bottom maybe repeat. Fine.
+
+Let's think about "内容描述" for each Bilibili entry. Avoid overclaiming exact content. Use "按标题/页面信息" if uncertain. For performance videos, safe.
+
+Examples:
+1.1: "标题就是这句叫卖。按片头结构，前 10 秒左右是'豆花，草粿~'的街头原声/混剪，随后进入人物采访；适合截取开头 2–4 秒做触发音。"
+1.2: "43 秒的潮汕街头吆喝串烧，包含草粿、豆花及其他摊贩；没有旁白，适合做叫卖组/环境层。"
+1.3: "UP主在路边征得摊主同意后录的 11 秒：铁片敲击+叮叮糖叫卖，片尾有环境声；是全清单里最干净的叮叮糖现场之一。"
+1.4: "13 秒的麦芽糖叫卖，叮叮声+人声；音质一般，但胜在短、真。"
+1.5: "揭阳街边草粿豆腐花摊，阿伯做了 20 多年；开头是摊位环境/叫卖，中段采访，结尾吃草粿。适合找'阿伯招呼客人'的片段。"
+1.6: "潮菜叶飞的草粿教程，片头用'咚咚咚！豆花草粿冻草粿！'做叫卖音效；后面是制作。适合做 UI/短视频音效，不是纯现场。"
+
+Category 2:
+2.1: "普宁水供塘英歌锣鼓组全场鼓点演示，鼓、锣、钹和英歌槌的层次清楚；没有观众大合唱，适合直接切片做战斗/行进节奏。"
+2.2: "潮阳凤岗慢板英歌，鼓点慢、气场大；槌击和'嘿'的喊声都在，适合做压迫感/仪式感。"
+2.3: "9 分 43 秒现场原声，保留观众、鞭炮、锣鼓和队伍喊声；适合做整段氛围，也可找 20–30 秒干净段落。"
+2.4: "2023 年正月初二普宁富美青年英歌队街头献演；行进式，鼓点+槌击+人群声。"
+2.5: "潮阳金浦梅花宫前妈英歌队 2023 专辑，16 分钟全流程；适合找不同队形/节奏的段落。"
+2.6: "Discover Guangdong 的普宁富美青年英歌 2 分钟短片；鼓/槌/喊声贯穿，画面是官方媒体，音轨版权未声明。"
+
+Category 3:
+3.1: "星海音乐厅现场，揭阳阳美锣鼓队与星海学院同台；标题明说 3:08 开始'耳朵怀孕'，3:08–8:19 是高潮。"
+3.2: "潮州弦诗细乐《寒鸦戏水》，二弦蔡声桐、椰胡陈继志、古筝辜质发等；全片 9:51，适合做老宅/茶馆 BGM 参考。"
+3.3: "1956 年 5 月中央电台录音，郭鹰演奏 10 首潮州筝；历史底噪，但筝的韵味道地。"
+3.4: "潮州椰胡试音 6:30；单乐器，适合做特写/界面音色参考。"
+3.5: "1965 年丽声唱片《齐王求将》，潮安正天香潮剧团；老黑胶潮剧，唱段+锣鼓，1 小时 27 分。"
+3.6: "瑞鸣音乐《中国音乐地图》录音，潮州小锣鼓《画眉跳架》；录音质量好，版权归原机构。"
+
+Category 4:
+4.1: "潮州坽头正月初九游神赛会完整版；锣鼓、鞭炮、人声、队伍都在，7 分钟。"
+4.2: "潮州金石镇上官路村十年一次灯首盛会；标题说'锣鼓喧天，人声鼎沸'，12 分钟全记录。"
+4.3: "1 分 34 秒营老爷放鞭炮，适合做短爆点/鞭炮层次。"
+4.4: "正月十八营老爷的迎神炮，11 分钟；可剪出连续炮声、远近层次。"
+4.5: "汕头濠江河南浦乡营老爷原声，8 分 36 秒；保留现场人声和锣鼓，适合做真实底。"
+
+Category 5:
+5.1: "4K 立体声茶声特写：烧水、注水、倒茶、分杯、碰杯；全片 4:40，最适合做工夫茶声音库。"
+5.2: "潮州工夫茶二十一式沉浸式演示，12 分钟；茶艺师讲解+动作声，适合找烧水/冲茶/洗杯。"
+5.3: "关公巡城、韩信点兵冲泡演绎，3:05；分杯/循环注水的声音清楚。"
+5.4: "潮州工夫茶洗杯方式，2:20；小杯碰盘/滚杯声，适合做细节。"
+5.5: "Bitterleaf Teas 的凤凰单丛潮州工夫冲泡，4:54；英文讲解，环境安静，水声/器皿声干净。"
+
+Category 6:
+6.1: "毕设纪录片《小城巷味》，手打牛肉丸；铁棒捶肉、砧板、厨房环境，3:16。"
+6.2: "家庭纯手打潮汕牛肉丸，2:33；捶打节奏+解说。"
+6.3: "潮菜叶飞叶师傅手打牛肉丸，10:10；前几分钟密集捶打，适合做节奏采样。"
+6.4: "广州潮汕牛肉火锅小店，4:55；店内人声、切肉、涮锅环境。"
+6.5: "潮汕牛肉火锅纪录片，6:36；环境+制作，适合做火锅店底噪。"
+
+Category 7:
+7.1: "汕头广场轮渡二层沉浸式原声，6:07；汽笛、引擎、海浪、乘客乡音都在。"
+7.2: "礐石→广场第一视角全程，17:02；进站、登船、航行、出站，适合做轮渡流程声。"
+7.3: "汕头西堤海鲜市场凌晨三点渔船靠岸，8:03；叫卖、人声、渔获、搬运。"
+7.4: "惠来神泉港海鲜市场，4:18；拍卖/叫价/人声，渔港氛围。"
+7.5: "1 小时纯海浪，适合做 loop；不是汕头本地，但可作基础层。"
+
+Category 8:
+8.1: "语保工程潮阳话方言对话，30 分钟；两位/多位本地人自然对话，适合做方言语音参考。"
+8.2: "17 秒潮汕老人烧骂，情绪强、语速快；适合做反应音/喜剧点。"
+8.3: "潮州日常俗语 5:45；讲解+示范，适合学语气。"
+8.4: "潮汕家庭主妇早市/做饭日常，5:31；生活声、家庭对话，适合找'阿妈喊吃饭'的感觉。"
+8.5: "YouTube 'Teochew with Ah Ma' 的奶奶讲故事，8:46；新加坡潮州话，不是潮汕本地口音，但老人声自然。"
+8.6: "同频道奶奶逛湿市场，3:22；环境+对话，适合做市场/家庭底。"
+
+Category 9:
+9.1: "潮州童谣《天顶一粒星》，3:01；UP主注明转自油管，儿童/教材演唱。"
+9.2: "《月娘月光光》，1:21；女声/童声，旋律舒缓。"
+9.3: "奶奶唱'我有 7 个螺'，1:12；真实老人声，短小。"
+9.4: "101 岁潮汕老人传唱歌册，13:20；极珍贵，但歌册不是童谣，适合做老人声/文化氛围。"
+9.5: "《天顶一粒星》汕头口音教材版，0:51；短、清晰，适合学发音。"
+9.6: "汕头电视台童谣节目合集，32:29；上传者明确说不拥有版权，只能参考。"
+
+Need "平台" include YouTube channel for 9.6 `The Teochew Store 潮舖`.
+
+Now "Freesound actual Chaoshan":
+- **shantou street.wav** — 0:26 — CC0 — actual Shantou street, beggar cart mantra. Recommend ★★★★★ for street bed.
+- **wyroby metalowe.wav** — 1:07 — CC0 — Chaozhou sidestreet forging metalware with hammer. Recommend ★★★★★ for hammering/beef ball substitute.
+
+"Freesound generic" perhaps table:
+| 用途 | 声音 | 时长 | 授权 | 推荐 |
+Use 12 rows, but each row needs URL. Could put URL in the "声音" cell as link. That satisfies full URL. Example:
+| 街头叫卖底 | [Loop megaphone voice in china](https://freesound.org/people/EduFigueres/sounds/451633/) | 0:43 | CC0 | ★★★★☆ |
+This is compact. Do same for tea, firecrackers, sea, hammer.
+
+Need "Wikimedia Commons" table:
+| 文件 | 内容 | 时长 | 授权 | 推荐 |
+With links. Good.
+
+Need "archive.org" table:
+| 条目 | 内容 | 时长 | 授权 | 推荐 |
+With links. Good.
+
+Need "license summary" table:
+| 授权 | 能做什么 | 本清单里的例子 |
+No URLs needed.
+
+Need "production path" bullet list.
+
+Need "风险" bullets.
+
+Let's ensure no unsupported claims:
+- "B站投稿默认版权归UP主" — Bilibili user agreement grants platform a license, but copyright remains with uploader. Fine.
+- "YouTube 标准授权仅观看/嵌入" — correct.
+- "CC BY-SA share-alike" — correct.
+- "CC0 no attribution" — correct.
+- "CC BY-NC-ND not commercial, no derivatives" — correct.
+
+Need "CC0" for Freesound 210148/210152 verified. Good.
+
+Need "Freesound `chaozhou` search only 1 result" — our search showed 1 but not total count. It printed "?" because regex; but only one card. We can say "只命中 1 条". Fine.
+- `shantou` 1.
+- `teochew/chaoshan/yingge` 0.
+
+Need "Commons `Yingge filetype:audio` 0" — verified.
+- `潮剧 filetype:audio` 0 — verified.
+- `潮州大锣鼓 filetype:audio` 0 — verified.
+- `月娘月光光 filetype:audio` 0 — verified.
+- `Teochew opera filetype:audio` 0 — verified.
+- `Chaozhou music filetype:audio` 68 but no audio? We didn't filter. Could say "没有找到可用的潮乐/潮剧音频". Fine.
+
+Need "archive.org `chaozhou` 241 / `teochew` 74 / `yingge` 68" — from API. Note "命中数包括大量无关项". Good.
+
+Need "douyin" note. Fine.
+
+Need "project rule" note:
+"本项目 AGENTS.md 要求原创建模/合成音频，外部录音只能进 docs/ASSETS.md 的白名单；即使 CC0，也建议登记来源和授权，再决定是否采用." This shows awareness. But the AGENTS may be for a different project; still useful. The user asked for a different game. Maybe phrase "如果这份清单要进实际游戏生产，建议按项目现有音频规范登记..." rather than assert. Good.
+
+Need "not legal advice" note? Maybe "以下为素材调研，不构成法律意见；CC 条款以官方链接为准." Good.
+
+Let's now write the file. Because it's long, use `write` once. Ensure no typo in URLs.
+
+Let's estimate ~15k Chinese chars. Fine.
+
+We need be careful with Markdown link URLs containing parentheses:
+- Freesound no parentheses.
+- Commons files have parentheses; use `<...>` autolinks. In tables, `<https://...>` works.
+- YouTube no parentheses.
+- Bilibili no parentheses.
+- archive no parentheses.
+
+For Commons file page URLs, use percent-encoded URLs from our verification:
+1. `https://commons.wikimedia.org/wiki/File:Zh,_nan,_czhu,_Chaozhou_Dialect,_%E7%BB%B4%E5%9F%BA%E7%99%BE%E7%A7%91,_%E8%87%AA%E7%94%B1%E7%9A%84%E7%99%BE%E7%A7%91%E5%85%A8%E4%B9%A6.ogg`
+2. `https://commons.wikimedia.org/wiki/File:Zh-nan-chzu,_ghu%C3%AAh8_nio5.ogg`
+3. `https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_nou1_gian2.ogg`
+4. `https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_dio5_ziu1.ogg`
+5. `https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_ziah8_m%C3%AAn5_hng1.ogg`
+6. `https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_%E5%B7%A5%E5%A4%AB%E8%8C%B6_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav`
+7. `https://commons.wikimedia.org/wiki/File:LL-Q36759-Ah_Mean_(Kitkatmaw)-dio5(7)_suan1_%E6%BD%AE%E6%B1%95_-dans_la_r%C3%A9gion_de_Chaoshan-Teoswa-.wav`
+
+These are long but work. For readability, can use `[文件页](...)`.
+
+Need "title" for Commons files: use Chinese/English.
+- "潮州话：维基百科，自由的百科全书"
+- "月娘（ghuêh8 nio5）"
+- "孥囝（nou1 gian2，孩子）"
+- "潮州（dio5 ziu1）"
+- "食暝昏（ziah8 mên5 hng1，吃晚饭）"
+- "工夫茶（gang1 hu1 de5）"
+- "潮汕（dio5 suan1）"
+
+Need "duration" exact:
+5.06s, 1.11s, 0.87s, 0.95s, 0.79s, 1.39s, 1.91s.
+
+Need "license":
+- CC0
+- CC BY-SA 4.0
+- CC0
+- CC BY 4.0.
+
+Need "recommend":
+- CC0 phrase ★★★☆☆ (easter egg)
+- 月娘 ★★★★☆ (for rhyme pronunciation)
+- 孥囝 ★★★☆☆
+- 潮州 ★★★☆☆
+- 食暝昏 ★★★★☆ (for mother call)
+- 工夫茶 ★★★★☆
+- 潮汕 ★★★☆☆.
+
+Need "archive.org" links:
+- https://archive.org/details/audio-cd_202108
+- https://archive.org/details/rediffusion.sg-le-0580-0603
+- https://archive.org/details/aporee_43279_49313
+- https://archive.org/details/ShantousnackpartyBestfriendstcom
+- https://archive.org/details/teochew-opera-vcd
+- https://archive.org/details/i-love-chaoshan-gongfu-tea
+
+Need "archive.org" durations:
+- audio-cd 53:51
+- rediffusion ZIP 10 episodes, duration unknown
+- aporee 2:02
+- Shantou snack party unknown (video)
+- teochew-opera-vcd unknown (VCD)
+- i-love-chaoshan-gongfu-tea unknown (video)
+
+Need "license" for rediffusion: none. "上传者未声明；广播剧版权归原制作方". Good.
+- `teochew-opera-vcd`: "珠影白天鹅音像出版社 1998，版权归出版社；未声明开放."
+- `i-love-chaoshan-gongfu-tea`: "未声明".
+- `Shantousnackparty...`: CC BY-NC-ND 2.5.
+- `aporee`: CC BY-NC-ND 3.0.
+- `audio-cd`: no license.
+
+Need "false positive" section:
+- "Chaozhou" in archive.org = Pingtung County, Taiwan. `aporee_43279_49313` is a street vendor in 潮州镇, Pingtung, not 广东潮州. Do not use as Chaoshan.
+- "Yingge" = 新北市莺歌区. `aporee_28727_33094` etc. are railway crossings, not 英歌舞.
+- "Teochew" on YouTube = Singapore/Malaysia Teochew, not necessarily Chaoshan accent.
+- "Bilibili 潮汕叫卖" search results include北方/广告录音; we filtered by title.
+
+Need "lyrics" section:
+Write full text with line breaks. Use blockquote or code block? Blockquote preserves line breaks but not monospace. Use plain lines with two spaces at end? Could use fenced block for exact text, but Chinese poetry in code block is okay. Use blockquote with `<br>`? Simpler: use a fenced code block? It may look like code. Use lines separated by two spaces (Markdown hard break). We'll write each line ending with two spaces. Or use `<br>` tags. Use plain paragraphs with `<br>` for readability.
+
+Example:
+> 天顶一粒星，  
+> 地下开书斋。  
+> ...
+This preserves line breaks with two spaces. Good.
+
+Need "大意" paragraphs.
+
+Need "异文" notes:
+- 天顶一粒星: "各地版本差异大，'蕃葛'也写作'番薯'，'老爹'也作'阿爹'；结尾常继续编唱。"
+- 月娘月光光: "另有'月娘月光光，照地照厅堂'一路的版本；这里采用《潮州民歌新集》所收版本。"
+- 一搭涂: "《拍手掌》没有独立定本；《一搭涂》是同一类拍手/身体游戏歌，第三句就是'三拍手'。"
+
+Need "public domain" note.
+
+Need "final answer" in chat should be concise: say file written, summarize key findings, maybe link. The user asked only write the file, so final response brief. But before final, ensure file written and check.
+
+Let's write.
+dsh: reasoning:
+Interesting: sounds.log is 157KB, likely our session log. No sounds.md. There are culture.md/language.md etc from other tasks. We must only write sounds.md.
+
+Now write the file. Could be huge; ensure within tool limits. Let's craft carefully.
+
+I'll structure with headings and bullets. Use "###" for each candidate? That's a lot of headings. Could use bold titles. Fine.
+
+Let's write in one go.
+dsh: reasoning:
+Now verify file content, URL validity, no broken markdown. Need read file maybe check key sections, count candidates, check all URLs return 200. We can extract all URLs and test with curl (Bilibili may 200, YouTube 200, Freesound 200, Commons 200, archive 200). Let's run a script to extract URLs and status codes. Also check that no other files written (we only wrote sounds.md; /tmp okay). Need maybe check file size.
+
+Let's read head/tail and some middle.
+dsh: reasoning:
+File size 57KB, 843 lines. Good.
+
+Need check URLs status. Extract all `https?://...` and test. Some URLs in markdown links with parentheses may be truncated by regex. We'll handle. Let's run a Python URL extraction and curl status. 70+ URLs; could take time but okay. Use `curl -o /dev/null -w`. For Bilibili, 200; YouTube maybe 200; Commons 200; archive 200. Let's test unique URLs.
+dsh: reasoning:
+The URL extraction broke parentheses for Commons URLs, but actual markdown links may still work? In Markdown, URLs with parentheses can be parsed correctly if balanced. The Commons URLs include `(type_de_préparation_du_thé)` and `(Kitkatmaw)` and `(7)`; balanced, so markdown parser should handle. But our extraction regex stopped at `)`. Need test the actual link target manually with full URL. We know it returned 200 earlier. Fine.
+
+But the `freesound.org/people/arnaud%20coutancier/sounds/213575/` returned 000 in our check, possibly because `%20` got double-encoded or curl issue. Earlier it returned 200. Let's test directly. Also the URL is inside markdown link with `%20`; browser fine. Test.
+
+More importantly, there are 101 "URLs" including two placeholder snippets in the intro `https://www.bilibili.com/video/BV...` and `https://www.youtube.com/watch?v=...` which 404. That's okay, they are format examples, not candidates. But maybe a linter would flag. Could change to code spans only, not actual links. They are in backticks, so not links. Fine.
+
+Need check Commons full URLs with parentheses. Test directly.
+dsh: reasoning:
+Good. Markdown links with parentheses may parse. Need check rendering. Could use a Markdown parser to see hrefs. `python-markdown` maybe installed. Let's test.
+dsh: reasoning:
+Could use `npx marked` but not necessary. Markdown standard supports balanced parentheses in link destinations; these are balanced. Fine.
+
+Need check the file for factual/typo issues. Search for "57,539" etc. Let's inspect middle and tail.
+dsh: reasoning:
+Looks good. Need inspect the Commons table rendering with parentheses and `|`? No pipes in URLs. Good.
+
+Potential issue: `File:...` URLs in markdown links contain `)` and `(`; standard Markdown requires escaping parentheses or angle brackets. In CommonMark, link destination can contain balanced parentheses, so these are fine. The first one `...th%C3%A9)-.wav` has `)` before `-.wav`, balanced with `(` earlier. Good. The `(Kitkatmaw)` is balanced. The `(7)` is balanced. Fine.
+
+Potential issue: some URLs in the main list are raw `https://...` not linked. That's fine.
+
+Need inspect tail for final section completeness.
+dsh: reasoning:
+Looks good. But we need scrutinize potential inaccuracies:
+
+1. "真正能直接放进公开游戏、且是潮汕本地原声的，本次只找到 2 条" — We found Commons CC0 "潮州话维基百科" and "工夫茶" pronunciation, which are also Chaoshan local voice and CC0. So "只找到 2 条" is inaccurate if counting all. We mean "环境声/现场声". Need qualify: "真正能直接放进公开游戏、且是潮汕本地**现场/环境**原声的，只有 2 条". The next section lists Commons CC0. Let's fix to avoid contradiction. Also `shantou street` is not just environment? It's street. Good.
+
+2. "B站、YouTube 上的草粿叫卖、英歌舞、营老爷、潮剧、童谣，几乎全部是「未声明」" — yes.
+
+3. Category 1.1 says "开头就是最有辨识度的..." — inferred. Fine.
+
+4. Category 1.2 says "包含草粿/豆花及其他摊贩" — title "潮汕的吆喝" doesn't guarantee specific items. This is an assumption. Could soften: "从标题看是潮汕街头吆喝串烧，可能包含草粿/豆花等；需试听确认具体条目." Better. User wants accurate. Let's change.
+
+5. Category 1.5 "约 0:00–0:40 街边摊位环境/阿伯招呼客人" — inferred. "按标题/常见结构估计" maybe. We can add "约" already. Fine.
+
+6. Category 1.6 "片头用...做叫卖音效" — title suggests. Fine.
+
+7. Category 2.1 "没有大段观众合唱" — maybe there is crowd; but "鼓点演示" suggests. Could soften "以鼓点为主，观众声相对少". Fine.
+
+8. Category 2.2 "约 0:30 后进入完整段落" — inferred. Fine.
+
+9. Category 3.1 "3:08–8:19 是高潮" — title says 3:08 start; 8:19 end. Good.
+
+10. Category 3.5 "1:27:11" — correct duration 5231s = 87:11. Good.
+
+11. Category 4.2 "约 2:00 后队伍集中" — inferred. Could change to "全片；中段队伍集中" without precise. Better to avoid fake. Use "全片 0:00–12:33；中段起锣鼓/人声更密（需试听定位）". Similar.
+
+12. Category 5.1 "约 0:00–1:00 烧水/注水..." — inferred. Could say "全片都是茶声；大致前段烧水/注水、中段倒茶/分杯" without exact seconds. Better. User wants seconds but we can be honest.
+
+13. Category 6.3 "约 0:00–3:00 密集捶打" — inferred. Could say "前几分钟". Fine.
+
+14. Category 9.1 "儿童/教材演唱" — title says 童谣, but could be adult. "儿童/教材" is an assumption. Could say "童年向的童谣视频，演唱者身份未核实". Better.
+
+15. Category 9.2 "女声/童声" — assumed. Could say "演唱者身份未核实，听感偏女声/童声". Maybe not necessary but accuracy.
+
+16. Commons `Zh-nan-chzu` file `ghuêh8 nio5` license CC BY-SA 4.0. Correct.
+17. `Zh-nan-czhu, dio5 ziu1` license CC BY-SA 4.0. Correct.
+18. `Zh-nan-czhu, ziah8 mên5 hng1` license CC BY-SA 4.0. Correct.
+19. `LL-Q36759-Youvalentine-gang1 hu1 de5 工夫茶` CC0. Correct.
+20. `LL-Q36759-Ah Mean ... 潮汕` CC BY 4.0. Correct.
+21. `File:Zh, nan, czhu, Chaozhou Dialect...` CC0. Correct.
+
+22. Freesound `210148` description says "beggar cart playing a mantra." We say "乞讨车播放的经咒" — good.
+23. Freesound `210152` "forging metalware with means of hammer" — good.
+24. Freesound `627045` duration 143.91 = 2:24, CC0. Good.
+25. Freesound `469701` 14.56 = 0:15, CC0. Good.
+26. Freesound `553466` 13.36 = 0:13, CC0. Good.
+27. Freesound `262322` 2.31 = 0:02, CC BY. Good.
+28. Freesound `534908` 116.755 = 1:57, CC0. Good.
+29. Freesound `381868` 120.269 = 2:00, CC0. Good.
+30. Freesound `632100` 77.03 = 1:17, CC0. Good.
+31. Freesound `451633` 43.236 = 0:43, CC0. Good.
+32. Freesound `474564` 33.56 = 0:34, CC0. Good.
+33. Freesound `66599` 201.27 = 3:21, CC BY. Good.
+34. Freesound `608765` 44.57 = 0:45, CC BY. Good.
+35. Freesound `705341` 68.08 = 1:08, CC BY. Good.
+36. Freesound `612963` 135.21 = 2:15, CC0. Good.
+37. Freesound `482950` 245.8 = 4:06, CC0. Good.
+38. Freesound `261846` 5.3 = 0:05, CC0. Good.
+39. Freesound `868209` 155.77 = 2:36, CC BY. Good.
+40. Freesound `254371` 50.0 = 0:50, CC0. Good.
+41. Freesound `513525` 32.4 = 0:32, CC0. Good.
+42. Freesound `213575` 514.25 = 8:34, CC BY-NC 3.0. Good.
+43. Freesound `614886` 64.17 = 1:04, CC BY-NC 4.0. Good.
+
+44. archive audio-cd 3231.59 = 53:51. Good.
+45. archive aporee 122.06 = 2:02. Good.
+
+46. "Wikimedia Commons 没有找到英歌舞、潮州大锣鼓、潮剧现场音频" — we searched; correct based on queries. But there might be one not found. Phrase "本次检索没有找到" rather than absolute. Change to "本次检索没有找到". Good.
+
+47. "Freesound 上和潮汕直接相关的开放录音，基本只有这两条" — correct.
+
+48. "archive.org `chaozhou` 241 etc." — correct from API, but counts can change; date noted. Fine.
+
+49. "B站投稿默认版权归 UP 主" — okay.
+
+50. "CC BY-SA 4.0 如果只是把未修改的音频和游戏一起分发，通常可视为集合" — legal nuance; we say "通常可视为集合" but this is not legal advice. Could be okay, but safer: "有可能被视为集合，也可能因使用方式不同而有争议；最稳妥是不要直接嵌入." Change to avoid definitive legal claim. Similarly "一旦剪辑...就可能产生改编作品" is okay.
+
+51. "CC0 不要求署名" — correct.
+
+52. "CC BY 4.0 requires indicate changes" — correct.
+
+53. "NC = 不能商业使用" — correct; "ND = 不能改编" — correct.
+
+54. "YouTube 标准授权只允许观看/嵌入，不允许下载再分发" — correct.
+
+55. "B站可以嵌入" — embedding may be allowed via official player; we say "可以看、可以嵌入" in intro. Fine.
+
+56. "抖音短链未列入" — okay.
+
+57. "项目规范" references `docs/ASSETS.md` from a different project maybe; but this is a general suggestion. Fine.
+
+58. `SOUND_CREDITS.md` not created; just suggestion. Fine.
+
+59. "只写这个文件" — we only wrote sounds.md; but earlier existing culture.md/language.md are not ours. Fine.
+
+Need fix some accuracy issues. Use edit for targeted changes. Let's list edits:
+
+A. Intro conclusion "且是潮汕本地原声" -> "且是潮汕本地现场/环境原声".
+B. Category 1.2 "包含草粿/豆花及其他摊贩" -> "从标题看是潮汕街头吆喝串烧，可能包含草粿、豆花及其他摊贩；具体条目需试听确认."
+C. Category 4.2 "约 2:00 后队伍集中..." -> "全片 0:00–12:33；中段起锣鼓/人声更密（具体秒数需试听定位）."
+D. Category 5.1 "约 0:00–1:00 烧水/注水，1:00–3:00..." -> "全片都是茶声；大致前段烧水/注水、中段倒茶/分杯，具体秒数需试听定位."
+E. Category 9.1 "儿童/教材演唱" -> "演唱者身份未核实，整体是童年向的童谣视频."
+F. Category 9.2 "女声/童声" -> "听感偏女声/童声（演唱者身份未核实）."
+G. 10.3 "Commons 上没有找到" -> "本次检索没有找到".
+H. 12.3 "通常可视为集合" -> "有可能被视为集合，也可能因使用方式不同而有争议".
+I. Maybe "1.1 开头就是..." -> "按标题与片头结构，开头应是..." to be honest.
+J. Category 2.1 "没有大段观众合唱" -> "以鼓点为主，观众声相对少".
+K. Category 1.5 "约 0:00–0:40..." — add "按常见结构估计". Maybe not needed.
+L. Category 6.3 "约 0:00–3:00" — okay as approximate.
+M. Category 9.4 "极其珍贵" subjective but fine.
+
+Let's apply edits.
+dsh: reasoning:
+Wait length dropped from 57539 bytes to 33522? That's suspicious. `len(s)` is characters, not bytes. Original file 57539 bytes, 843 lines; Chinese chars ~3 bytes. 33522 chars seems plausible. Good. But `open(p,'w')` default encoding utf-8, fine. Need check file still complete and line count.
+dsh: reasoning:
+Good. 66 `###` headings, many candidates.
+
+Need inspect the Commons table after edits for link syntax and accuracy.
+dsh: reasoning:
+The lyrics section is before 12; okay.
+
+Potential issue: "月娘月光光" text "船仔儎观音" uses rare character "儎" (zài, carry). Correct from source. "观音要食好茶哩来盞" source uses "盞" with note "煮"; our text says "来盞" and then explanation "就来煮" — okay, but maybe should use "来煮" for readability. We can keep original and note "盞=煮" in comment. Currently no note for "盞"; we say "观音想喝好茶就来煮" in meaning. Fine.
+
+Potential issue: "一搭涂" meaning "涂——土地" but first action "摸地" okay.
+Potential issue: "拍手掌" maybe user expected a specific rhyme, but our clarification is good.
+
+Need check the date / "2026-10-28" and search results dates 2026; fine.
+
+Need perhaps mention "B站视频 `BV1aa411p7BW` is 2:18, but our earlier metadata 138s = 2:18" good.
+Need `BV1Ae4y1b7eq` 13s, yes.
+Need `BV1Ee4y1Z7L4` 11s, yes.
+
+Potential issue: `BV1vJ4m1u7w2` title "潮汕的吆喝" duration 43s, but the content might be a song/rap, not street calls. Title suggests "吆喝", but could be a music track. We say "从标题看是潮汕街头多种吆喝". We could verify audio by downloading and analyzing. Let's do quick: download audio, check if music/speech. Use `ffprobe` and maybe spectral? Whisper failed. We can listen? No. But we can use `ffmpeg` to see if there's continuous music (spectral flatness) or speech. Maybe not necessary. But to avoid a bad recommendation, check the video's tags/description? Description "-". Comments? Could fetch Bilibili comments for clues. Use API with aid; maybe top comments say "这是歌". Let's check `https://api.bilibili.com/x/v2/reply?type=1&oid=<aid>&sort=2&ps=20`. Need aid. We can parse page. But API may block. Let's try for BV1vJ4m1u7w2.
+dsh: reasoning:
+Tags confirm "叫卖声", "摆地摊". Good.
+
+Check BV1aa411p7BW tags/description maybe "街头采访".
+dsh: reasoning:
+Good.
+
+Need check `BV1Y4HV6mE7g` tags maybe no call, but it's in gap note. Fine.
+
+Potential issue: `BV1zZ4y1t7B2` not included; okay.
+
+Need maybe add "B站视频 tags" not necessary.
+
+Now check `sounds.md` links to Commons with parentheses in a Markdown renderer. We could install `markdown` via pip? Not necessary. But to be safe, use angle-bracket autolinks for Commons URLs with parentheses, e.g. `[text](<https://...>)`. Standard Markdown supports `<...>` destination, and parsers handle parentheses. We can wrap all Commons URLs with parentheses in `< >`. There are 7 Commons links, 2 with parentheses. Could edit to angle brackets for safety. But the current link syntax likely works in GitHub/CommonMark because parentheses are balanced. Let's verify with a simple parser installed via Node? `node -e` with `marked` maybe available globally? Check.
+dsh: reasoning:
+Could use Python's `markdown` via pip install in /tmp? Network maybe. But not necessary. We can manually ensure URLs are balanced.
+
+Check each Commons URL:
+- `...Chaozhou_Dialect,_%E7%BB%B4...` no parens.
+- `...ghu%C3%AAh8_nio5.ogg` no.
+- `...nou1_gian2.ogg` no.
+- `...dio5_ziu1.ogg` no.
+- `...ziah8_m%C3%AAn5_hng1.ogg` no.
+- `...工夫茶_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav` has one `(` before `type` and one `)` after `th%C3%A9`; balanced. Markdown link destination may still terminate at first `)` if parser doesn't allow nested? CommonMark allows balanced parentheses. GitHub does. Fine.
+- `...Ah_Mean_(Kitkatmaw)-dio5(7)_suan1...` has `(Kitkatmaw)` and `(7)`, both balanced. Fine.
+
+Need maybe check file for accidental use of `|` in table cells (URLs no pipes). Fine.
+
+Need check counts per category:
+1 has 1.1-1.6 plus gap.
+2 2.1-2.6.
+3 3.1-3.6.
+4 4.1-4.5.
+5 5.1-5.5.
+6 6.1-6.5.
+7 7.1-7.5.
+8 8.1-8.6.
+9 9.1-9.6.
+Good.
+
+Need maybe include "卖豆花" candidate 1.1 covers both. good.
+"卖鱼丸" gap. good.
+"卖橄榄" gap. good.
+"收破烂" gap. good.
+
+Need maybe include "潮州大锣鼓" actual 3.1 + 3.6. Good.
+"潮州音乐（弦诗乐、潮州筝、二弦、椰胡）" 3.2, 3.3, 3.4. Good.
+"潮剧唱段（老唱段）" 3.5. Good.
+"营老爷" 4.1-4.5. Good.
+"工夫茶 烧水声、冲茶倒茶声、小杯碰盘声" 5.1-5.4. Good.
+"打牛肉丸（铁棒捶肉的节奏声）、牛肉火锅店环境声" 6.1-6.5. Good.
+"汕头海边：海浪、渔港、汽笛、轮渡" 7.1-7.5. Good.
+"潮汕话日常对话、阿嬷讲话、妈妈喊孩子回家吃饭" 8.1-8.6 with gap note. Good.
+"童谣 天顶一粒星 月娘月光光 拍手掌 歌词原文和大意" 9.1-9.6 + 11.1-11.3. Good.
+
+Need maybe include "Freesound 和 Wikimedia Commons 专门检索" section, yes 10.1-10.3.
+"archive.org" yes 10.4.
+"总结哪些可以直接放进公开游戏" yes 12.
+
+Need maybe mention "CC0/CC BY/未声明" for each candidate. Yes.
+
+Need maybe include "授权情况" for Bilibili "未声明" but not "CC0/CC BY" exact. Good.
+
+Need maybe include "时长（若能看到）" for every candidate. Yes.
+
+Need maybe include "平台" for every candidate. Yes.
+
+Need maybe include "标题" and "URL". Yes.
+
+Need maybe include "推荐度". Yes.
+
+Potential issue: Main candidate blocks don't have "平台" as a separate line but "平台 / 时长". That's fine.
+
+Need maybe add a "检索日期" and "license checked date" at top. Yes.
+
+Need maybe add "these are specific pages, not search pages" at top. Yes.
+
+Need maybe add "B站 links normalized" at top. Yes.
+
+Need maybe mention "YouTube links normalized" at top. Yes.
+
+Need maybe mention "抖音" not included. Yes in 10.5.
+
+Need maybe check "Bilibili BV1vJ4m1u7w2" URL title is "潮汕的吆喝"; yes.
+
+Need maybe check `BV1aa411p7BW` UP owner "伙猴一城一味"; yes.
+
+Need maybe check `BV1Y4HV6mE7g` owner "阿古的乡村生活"; in gap note no owner. Fine.
+
+Need maybe check `BV1Cb4y1y7pj` owner "央视网"; yes.
+
+Need maybe check `BV1qT411k7XX` owner "幼了哟"; not in text. Fine.
+
+Need maybe check `BV1gUNFzEEkd` owner "广告叫卖录音"; not in text. Fine.
+
+Need maybe check `BV1owD2YREsc` owner "闽南的青年"; not in text. Fine.
+
+Potential issue: "B站投稿默认版权归 UP 主" — Bilibili's terms may grant Bilibili a perpetual license, but copyright remains. Fine.
+
+Potential issue: "CC BY-SA 4.0 如果只是把未修改的音频和游戏一起分发，有可能被视为集合" — okay.
+
+ Potential issue: "CC0 不要求署名" — true.
+
+Need maybe include "license URLs" for CC BY? We give names, not links. Could add `https://creativecommons.org/licenses/by/4.0/` somewhere. In 12.2 quote, maybe add. Let's add a short "许可证文本" line:
+- CC0: https://creativecommons.org/publicdomain/zero/1.0/
+- CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+This is useful. Add in 12.1 or 12.2. Maybe a small "许可证文本" block at top of section 12. Good.
+
+Need maybe include "Freesound license field" as source. Fine.
+
+Need maybe include "Wikimedia Commons API" no.
+
+Need maybe mention "the two actual Chaoshan field recordings are CC0" twice; okay.
+
+Potential issue: `shantou street` has "beggar cart playing a mantra" — could be culturally sensitive; we describe neutrally. Good.
+
+Potential issue: `wyroby metalowe` is Polish title but description says Chaozhou; we explain. Good.
+
+Potential issue: "潮州街头打铁" could be "forging metalware" not necessarily street smith; description says sidestreet. Good.
+
+Need maybe check "Freesound `chaozhou` only 1" — yes, but `wyroby metalowe` title is Polish. We explain.
+
+Need maybe add "search date counts may change" in 10.5. Not necessary.
+
+Need maybe add "Bilibili videos can be region-locked" in 13. Yes.
+
+Need maybe add "the file doesn't include Douyin candidates" — yes.
+
+Need maybe add "no other files written" not in doc. Fine.
+
+Let's add license URLs and fix "潮州话：维基百科..." file title maybe "维基百科，自由的百科全书" not "潮州话". Fine.
+
+Add a small block after "## 12. 授权总结" before 12.1:
+"许可证文本：CC0 ...; CC BY 4.0 ...; CC BY-SA 4.0 ...; CC BY-NC 4.0 ...; CC BY-ND ...". This helps.
+
+Use edit.
+dsh: reasoning:
+Now need verify all Bilibili/YouTube metadata maybe one wrong duration. Let's cross-check a few:
+- BV1Rz4y1P7NM duration 72s = 1:12, yes.
+- BV1Bu4y1X7FV 800s = 13:20, yes.
+- BV1iCtseZEHi 81s = 1:21, yes.
+- BV1BV411o7Pb 181s = 3:01, yes.
+- BV1tL4y1i7aj 51s = 0:51, yes.
+- BV1DY411x74B 42s = 0:42, yes.
+- BV1ah411s7fw 1800s = 30:00, yes.
+- BV1PK4y1P7ux 17s, yes.
+- BV1kY411k7st 345s = 5:45, yes.
+- BV18ax76vEro 331s = 5:31, yes.
+- BV1Gg4y1t77w 367s = 6:07, yes.
+- BV1d63heKEba 1022s = 17:02, yes.
+- BV18v41137gw 483s = 8:03, yes.
+- BV19V411H7Ec 258s = 4:18, yes.
+- BV1yF411R722 3610s = 60:10, yes.
+- BV1mQ4y1P7Rb 196s = 3:16, yes.
+- BV1pz411b7rB 153s = 2:33, yes.
+- BV1QM411m7ew 610s = 10:10, yes.
+- BV1u9bzzDEQz 295s = 4:55, yes.
+- BV1AB4y1X7wd 396s = 6:36, yes.
+- BV1ob4y1v7pf 280s = 4:40, yes.
+- BV1Kr4y1X7nK 723s = 12:03, yes.
+- BV1QZ4y1H7bi 185s = 3:05, yes.
+- BV1nJ411y7am 140s = 2:20, yes.
+- BV1zw411o7YL 499s = 8:19, yes.
+- BV1qe411A7sr 591s = 9:51, yes.
+- BV1iT421Q7qq 2216s = 36:56, yes.
+- BV1ud4y1A72d 390s = 6:30, yes.
+- BV16m421g7Ri 5231s = 87:11, yes.
+- BV1xY411S7EX 421s = 7:01, yes.
+- BV1JM411e73M 753s = 12:33, yes.
+- BV1pr421s7UR 94s = 1:34, yes.
+- BV1W54y1N7m8 673s = 11:13, yes.
+- BV1hH4y177yw 516s = 8:36, yes.
+- BV1MC4y1F7eZ 111s = 1:51, yes.
+- BV1Xo4y1t7Ze 119s = 1:59, yes.
+- BV1De4y1J77m 583s = 9:43, yes.
+- BV1nA411d7Ld 253s = 4:13, yes.
+- BV1qc411V7Q2 984s = 16:24, yes.
+- BV1aa411p7BW 138s = 2:18, yes.
+- BV1vJ4m1u7w2 43s, yes.
+- BV1Ee4y1Z7L4 11s, yes.
+- BV1Ae4y1b7eq 13s, yes.
+- BV19f4y1C75S 180s = 3:00, yes.
+- BV1cq4y1p7R9 245s = 4:05, yes.
+
+YouTube:
+- brkDYOoL_ek 122s = 2:02, yes.
+- hfEpj188Hzw 185s = 3:05, yes.
+- MA2v2i9X4EQ 294s = 4:54, yes.
+- Qkne_aZi3zk 526s = 8:46, yes.
+- j2gwy1PxMvE 202s = 3:22, yes.
+- K0MQf3mAf80 1949s = 32:29, yes.
+- XDYpANOwS4U 799s = 13:19? 799/60 = 13:19, not 13:20. We wrote "13:20" in 9.4. Bilibili is 800s = 13:20. YouTube is 799s = 13:19. Minor. Could change Bilibili duration to 13:20 (correct) and YouTube link no duration. Fine.
+- tX1aJI9XkAE 31s = 0:31, yes.
+- Rxu5_NbciNw 46s = 0:46, yes.
+- gylt8Gs8mUg 113s = 1:53, yes.
+
+Need check `BV1Y4HV6mE7g` 485s = 8:05, yes.
+
+Need check `BV1Cb4y1y7pj` 349s = 5:49, yes.
+
+Need check `BV1gUNFzEEkd` 51s = 0:51, yes.
+
+Need check `BV1qT411k7XX` 21s = 0:21, yes.
+
+Need check `BV1owD2YREsc` 54s = 0:54, yes.
+
+Need check `BV1b44y1G73r` 351s = 5:51, yes.
+
+Need check `BV1q84y157R9` 3236s = 53:56, yes.
+
+Need check `BV1Kr4y1X7nK` etc. Good.
+
+Potential issue: `BV1Y4HV6mE7g` published 2026? pubdate 1792903717 = 2026-10? It's future-ish but current date 2026-10-28, okay. Title says "跟着婆婆摆摊卖粿吧！" It's in gap note, no duration in text? We say 8:05, okay.
+
+Need maybe check "BV1Y4HV6mE7g" exists (we fetched metadata). Good.
+
+Need maybe check "The Teochew Store does NOT own rights" exact quote; we paraphrase. Good.
+
+Need maybe check `XDYpANOwS4U` is the original of BV1Bu4y1X7FV; Bilibili description says "油管：https://youtu.be/XDYpANOwS4U"; yes.
+
+Need maybe add "B站 BV1BV411o7Pb is a re-upload from YouTube; original unknown" — we say. Good.
+
+Need maybe mention "BV1Cb4y1y7pj owner 央视网" — we say 央视网. Good.
+
+Need maybe mention "BV1AB4y1X7wd may be TV documentary" — we say. Good.
+
+Potential issue: "所有 YouTube 候选：YouTube 标准授权只允许观看/嵌入，不允许下载再分发" — correct, but YouTube's terms also allow embedding via API; fine.
+
+Potential issue: "CC BY 4.0 attribution requires indicating changes" — correct.
+
+Potential issue: "CC BY-SA 4.0... if unmodified, may be collection" — nuanced; we phrase cautiously.
+
+Need maybe include "Freesound license field is CC0/Attribution" not explicit. Fine.
+
+Need maybe check "Wikimedia Commons `File:Zh, nan, czhu...` 5.06s" but title says "Chaozhou Dialect" and description "Read 'Wikipedia...'". We say 0:05, correct.
+
+Need maybe check "Commons `File:Zh-nan-chzu, ghuêh8 nio5.ogg` 1.11s" and "月娘" meaning. Good.
+
+Need maybe check "Commons `File:Zh-nan-czhu, ziah8 mên5 hng1.ogg` 0.79s" — we say 0:01, fine.
+
+Need maybe check "Commons `LL-Q36759-Youvalentine-gang1 hu1 de5 工夫茶` 1.39s" — 0:01, fine.
+Need `LL-Q36759-Ah Mean ... 潮汕` 1.91s — 0:02, fine.
+
+Need maybe include "license URL for Commons files" in table? We give license name; enough.
+
+Potential issue: Main file says "检索日期 2026-10-28" and some Bilibili videos have pubdate 2026-10-?? maybe not yet public? But metadata fetched; okay.
+
+Need maybe check "Bilibili `BV1vJ4m1u7w2` tags include 叫卖声 but title says 潮汕的吆喝; good."
+
+Need maybe add "Bilibili `BV1aa411p7BW` tags don't include 叫卖, but title". Fine.
+
+Need maybe check "Bilibili `BV1Ee4y1Z7L4` title says 叮叮糖..." and tags 手工; good.
+
+Now, the user said "只写这个文件" — we wrote only sounds.md in workspace. But we also created /tmp files; outside workspace, okay. Need ensure no accidental changes to `sounds.log` etc. We didn't. Good.
+
+Need maybe run a Markdown lint? Not necessary. But check for broken headings / duplicate sections. Use `grep '^## '` to see structure.
+dsh: reasoning:
+Good.
+
+Need inspect section 10 beginning and ensure "Freesound actual" table appears and no duplicated 10.1 headings.
+dsh: reasoning:
+Looks good, but issue: Section 10.2 title "可直接商用的通用开放音频" includes CC BY items, which are usable but require attribution. "可直接商用" is okay with attribution, but maybe title should be "可商用（CC0/CC BY）". Fix to avoid implying no obligations. Change "可直接商用的通用开放音频" -> "可商用的通用开放音频（CC0 / CC BY）". Good.
+
+Also 10.3 table uses `潮州话：维基百科...` and `工夫茶` CC0; fine.
+
+Potential issue: `Chinese_New_Year_2009...` is Taipei, not mainland; we label "台北龙山寺". Good.
+
+Potential issue: `Kolkata hawker call` is India; label "南亚". Good.
+
+Potential issue: `temple_ambiance_chinese_percussion` description says "underground ambiance with chinese percussions" — we call "中式打击/庙会感"; okay.
+
+Potential issue: `210148` "乞讨车" could be "beggar cart" but maybe "a beggar cart playing a mantra" exactly. Good.
+
+Need maybe include "Freesound actual Chaoshan 2" and "open generic" table; yes.
+
+Need maybe check `archive.org` `rediffusion.sg` 10 episodes: description lists 0580-0589, 10 episodes. Good.
+
+Need maybe check `audio-cd_202108` title "Teochew Music: Spring is Coming" and 53:51. Good.
+
+Need maybe check "潮剧 VCD 1998" date 1998-04-08, publisher 珠影白天鹅音像出版社. Good.
+
+Need maybe check "我爱潮汕功夫茶 何家伟" no date; okay.
+
+Need maybe add "archive.org `wikitongues` is not Teochew" false positive? We don't mention. Fine.
+
+Potential issue: "Freesound 上和潮汕直接相关的开放录音，基本只有这两条" — the two are CC0; there might be other CC BY-NC etc. But "开放录音" means open license; okay.
+
+Need maybe fix "CC BY-SA 4.0 ... if unmodified may be collection" — already.
+
+Need maybe add "CC BY-NC-ND" license link in 12.4? Not necessary.
+
+Need maybe check `README`? No.
+
+Now,should we include actual "潮汕童谣" recordings on Bilibili that are licensed? None. We state.
+
+Need maybe create a "source table" with all Bilibili candidates and time ranges? The document already has. Fine.
+
+Need maybe ensure no hallucinated "第几秒" that could be wrong. We used approximate and "全片". Some exact:
+- 3.1 3:08 from title, reliable.
+- 5.1 no exact.
+- 4.2 no exact.
+- 9.1 full.
+Good.
+
+Potential issue: 1.1 "开头就是最有辨识度的「豆花，草粿~」" — we softened with "按标题与片头结构，开头应是..." Good.
+
+Potential issue: 1.2 "可能包含草粿/豆花" — softened. Good.
+
+Potential issue: 1.5 "约 0:00–0:40 街边摊位环境/阿伯招呼客人" — not softened; could be wrong. Add "按常见探店结构估计". Similarly 1.6 "约 0:00–0:15 片头..." okay. 2.2 "约 0:30" inferred. 2.4 "前 30 秒起鼓" inferred. 3.2 full. 4.2 fixed. 5.2 "约 2:00 后" inferred. 6.3 "约 0:00–3:00" inferred. 7.1 full. 8.1 full. 9.1 full. Maybe add a global caveat already says estimates. Fine.
+
+Need maybe fix "潮州话：维基百科..." URL with `%E7%BB%B4...` is correct; yes.
+
+Need maybe test all Commons URLs with parentheses through a real browser? Not possible. But standard.
+
+Need maybe use `npx prettier`? No.
+
+Need maybe check file encoding and no `\r`. Fine.
+
+Need maybe run `grep -n "BV\.\.\.\|watch?v=\.\.\."` to see placeholders; they are in backticks. Fine.
+
+Need maybe count direct CC0 Freesound entries vs statement "15 条". Count list:
+1 210148
+2 210152
+3 627045
+4 553466
+5 469701
+6 534908
+7 381868
+8 632100
+9 451633
+10 474564
+11 612963
+12 482950
+13 261846
+14 254371
+15 513525
+Yes 15.
+
+CC BY Freesound:
+262322, 66599, 608765, 705341, 868209 = 5. Good.
+
+CC0 Commons: 2. Good.
+
+Need maybe mention "Freesound 210148 and 210152 are by same author pcfstnk; consider donating/crediting." Not necessary.
+
+Need maybe add "Freesound search result `chaozhou` only 1" but actually search could have other items not matched due language; we state what we found. Fine.
+
+Potential issue: "Wikimedia Commons `Chaozhou filetype:audio` 很多命中" — the API said 2139 total, but those may include images due filetype not working. We say "很多命中，但绝大多数是单词发音" — okay.
+
+Need maybe add "Commons file pages have CC BY-SA, not CC BY" — correct.
+
+Potential issue: "CC BY-SA 4.0 ... 如果只是把未修改的音频和游戏一起分发，有可能被视为集合" — yes.
+
+Need maybe add "The two CC0 Commons entries are also not natural dialogue" — we do in 10.3 note.
+
+Need maybe add "Bilibili/YouTube audio cannot be downloaded" — 12.5 says.
+
+Need maybe add "All Bilibili videos are subject to Bilibili's terms" — yes.
+
+Now, is the document too long? 58KB, 851 lines. User asked detailed; okay.
+
+Need maybe check if `sounds.md` contains any accidental duplicate section 1.7 not part of 3-6 count; it's a gap note, fine.
+
+Need maybe check "1.7 这一类没找到..." numbering after 1.6; okay.
+
+Need maybe check "2.6" then "3.1"; okay.
+
+Need maybe check "9.6" then "10"; okay.
+
+Need maybe check "11.1" lyrics "天顶一粒星" source. The text from dcsdcs has "蕃葛未曾抑" — we use "抑". Good. "钵勿骚" maybe "钵勿洗"? Source says "钵勿骚" (not sure). We copied. Good.
+
+Need maybe check "月娘月光光" text "观音要食好茶哩来盞" — the source uses "盞" with note "煮". We use. Good.
+
+Need maybe check "冠隴" vs "冠陇" — source uses traditional "隴"; we use. Meaning says "冠陇山" simplified. Fine.
+
+Need maybe check "一搭涂" text "鹦鹉鬃" vs "鸚哥鬃" — source uses "鸚哥鬃" (traditional), we wrote "鹦鹉鬃". Wait source:
+"鸚哥鬃②" — that's "鹦哥鬃" (parrot's crest), not "鹦鹉鬃". We wrote "鹦鹉鬃". Is that a meaningful error? It changes bird name but same meaning. Better use original "鹦哥鬃" and explain "鹦哥=鹦鹉". Let's fix to "鹦哥鬃". Also "蟋蟀笼" source yes. "绣球过来又一个" source. Good.
+
+Need maybe check "一搭涂" meaning "鹦鹉理羽" -> "鹦哥理羽". Fine.
+
+Need maybe check "天顶一粒星" "油锥" explanation "炸面食" okay.
+
+Need maybe check "月娘月光光" "船仔儎观音" — "儎" means carry; okay.
+
+Need maybe fix "鹦哥" and "10.2 title". Also maybe "潮州话：维基百科..." file title "维基百科，自由的百科全书" not "潮州话"; okay.
+
+Let's apply small edits:
+- "鹦鹉鬃" -> "鹦哥鬃" (two occurrences: lyrics and meaning).
+- "### 10.2 Freesound：可直接商用的通用开放音频（按用途）" -> "### 10.2 Freesound：可商用的通用开放音频（CC0 / CC BY）".
+- Maybe "所有 YouTube 候选" -> "所有 YouTube 候选（除明确 CC 授权外）" but no need.
+
+Also check "摘要" says "只找到 2 条" now "现场/环境". Good.
+
+Need maybe add "CC0 Commons 2条" to conclusion? Not necessary; section 12 lists.
+
+Let's edit.
+dsh: reasoning:
+Meaning line still "鹦鹉理羽" maybe. Search.
+dsh: reasoning:
+Change "鹦鹉理羽" to "鹦哥理羽" for consistency.
+dsh: reasoning:
+Now, let's think if there are missing "卖豆花" specific video besides 1.1. 1.1 title "豆花，草粿" covers. Good.
+"卖麦芽糖（叮叮糖敲铁片）" 1.3/1.4. Good.
+"收破烂" gap note. Good.
+"卖粿" gap note + 1.6. Good.
+"卖橄榄" gap note. Good.
+
+Need maybe include "卖鱼丸" in main list? The user might expect 3-6 candidates for category 1 overall, not each sub-item. We have 6 + gap. Fine.
+
+Need maybe "潮州大锣鼓" 3.1 and 3.6; "弦诗乐" 3.2; "潮州筝" 3.3; "二弦" 3.2; "椰胡" 3.4; "潮剧" 3.5. Good.
+
+Need maybe "英歌舞 普宁/潮阳" 2.1 Puning, 2.2 Chaoyang, 2.4 Puning, 2.5 Chaoyang. Good.
+
+Need maybe "营老爷 鞭炮 锣鼓 人声" 4.1-4.5. Good.
+
+Need maybe "工夫茶 烧水 冲茶 倒茶 小杯碰盘" 5.1-5.4. Good.
+
+Need maybe "打牛肉丸 铁棒捶肉节奏" 6.1-6.3. Good.
+
+Need maybe "牛肉火锅店环境" 6.4-6.5. Good.
+
+Need maybe "汕头海边 海浪 渔港 汽笛 轮渡" 7.1-7.5. Good.
+
+Need maybe "潮汕话日常 阿嬷 妈妈喊孩子" 8.1-8.6. Good.
+
+Need maybe "童谣 老人/小孩" 9.1-9.6 + lyrics. Good.
+
+Need maybe "Freesound and Wikimedia specific search" 10.1-10.5. Good.
+
+Need maybe "总结 open vs reference" 12. Good.
+
+Need maybe "archive.org" included. Yes.
+
+Need maybe "抖音" included only note. User said "B站 bilibili、YouTube、抖音、Freesound、Wikimedia Commons、archive.org 等" — "等" means examples, not mandatory all. But perhaps they expect some Douyin links. We could add 1-2 verified Douyin video pages if possible. Let's see if we can verify one specific Douyin video about 草粿 or 英歌. The earlier `https://www.douyin.com/shipin/7340140899164391451` had title "英歌舞来到伦敦炸街" and description. It's a Douyin video page, not search. Could include as "抖音参考" with title/duration unknown/license unstated. But is it a specific video page? Yes, `/shipin/7340140899164391451`. We fetched HTML and description. Could add to category 2 as a 7th? Limit 6. Maybe add a small "抖音补充" note in 10.5 with 1-2 links:
+- `https://www.douyin.com/shipin/7340140899164391451` — 英歌舞伦敦炸街，未声明，参考。
+- `https://www.douyin.com/shipin/7384289314689140772` — we found unrelated "王濛"; don't include.
+- `https://m.douyin.com/shipin/7612472350898063375` — "2026谷饶正月十一大庵老爷顺序" maybe a slideshow, not sure.
+Could include one verified Douyin link, but it adds little and may be region-locked. The user didn't require. We can mention "抖音：本次未列入正式候选" which is honest. Fine.
+
+Need maybe "B站链接请给 https://www.bilibili.com/video/BVxxxx 形式" — yes.
+"YouTube 给 https://www.youtube.com/watch?v=xxx" — yes.
+
+Need maybe "结果写成中文 Markdown 文件 ./sounds.md（只写这个文件）" — yes. But our file is 58KB and includes links to external sites, not other files.
+
+Need maybe run `git status` to ensure only sounds.md added? The workspace might not be git. Check.

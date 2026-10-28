@@ -286,8 +286,8 @@ export function tricycle(k: Kit): void {
 export function chestFreezer(k: Kit): void {
   k.s.box(1.1, 0.72, 0.62, 0, 0.36, 0, C.enamelWhite, { jitter: 0.01 });
   k.s.box(1.12, 0.06, 0.64, 0, 0.75, 0, '#dfe7ea', { jitter: 0 });
-  k.d.box(0.5, 0.02, 0.54, -0.26, 0.785, 0, '#bfe6ef', { glow: GLOW.freezer, jitter: 0 });
-  k.d.box(0.5, 0.02, 0.54, 0.26, 0.79, 0, '#a9dceb', { glow: GLOW.freezer, jitter: 0 });
+  k.d.box(0.5, 0.02, 0.54, -0.26, 0.785, 0, '#bfe6ef', { glow: GLOW.shopLights, jitter: 0 });
+  k.d.box(0.5, 0.02, 0.54, 0.26, 0.79, 0, '#a9dceb', { glow: GLOW.shopLights, jitter: 0 });
   k.d.box(0.7, 0.14, 0.012, 0, 0.5, 0.315, C.plasticBlue, { jitter: 0 });
   k.d.box(0.5, 0.05, 0.014, 0, 0.5, 0.318, C.enamelWhite, { jitter: 0 });
   k.c.box(1.1, 0.8, 0.62, 0, 0.4, 0);

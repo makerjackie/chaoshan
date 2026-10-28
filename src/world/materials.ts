@@ -9,9 +9,9 @@ export const GLOW = {
   none: 0,
   /** Windows of every home: warm at night. */
   windows: 1,
-  /** Street lamps and the shop's bare bulb. */
+  /** Lanterns, street lamps and bare bulbs. */
   lamps: 2,
-  /** One channel per friend's own window, lit when they get home. */
+  /** One channel per friend's own door lantern, lit when they get home. */
   homePlayer: 3,
   homeAhong: 4,
   homeAhao: 5,
@@ -21,22 +21,24 @@ export const GLOW = {
   homeArui: 9,
   /** TV glow flickering in a few windows. */
   tv: 10,
-  /** Shop freezer light / fridge. */
-  freezer: 11,
-  /** Train headlight + carriage windows. */
-  train: 12,
-  /** Story highlight (chalk circles, the bamboo pole, the toy car) pulses here. */
+  /** Shop interiors under the arcades (beef-ball shop, goose shop). */
+  shopLights: 11,
+  /** Parade lanterns strung along the route: dark until the parade starts. */
+  parade: 12,
+  /** Story highlight (chalk circles, the laundry pole, the goose) pulses here. */
   hint: 13,
-  boiler: 14,
-  school: 15,
-  /** Open-air cinema screen (flickers once the film starts). */
-  cinema: 16,
-  /** Arcade cabinets and the barber's pole lamp. */
-  arcade: 17,
-  /** Coal stoves and the popcorn fire. */
+  /** The pagoda's lamps at night. */
+  pagoda: 14,
+  /** Temple altar candles and the incense glow. */
+  temple: 15,
+  /** The opera stage lights (on once the parade starts). */
+  stage: 16,
+  /** Lighthouse lamp (pulses at night). */
+  lighthouse: 17,
+  /** Charcoal stoves (tea, oyster omelette) and the drying-room fire. */
   stove: 18,
-  /** Factory workshop lights. */
-  factory: 19,
+  /** Station lanterns: each parade station lights its own as it is played. */
+  station: 19,
 } as const;
 export const GLOW_CHANNELS = 24;
 

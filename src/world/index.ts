@@ -28,6 +28,7 @@ import { buildVillage } from './village';
 import { buildFields } from './fields';
 import { buildRoads, buildWild } from './wild';
 import { buildSigns, resetSigns } from './signs';
+import { loadModels, resetModels } from './models';
 
 function setupBounds(mesh: Mesh): void {
   mesh.geometry.computeBoundingBox();
@@ -53,9 +54,10 @@ const WINDOW_WARM: [number, number, number] = [1.15, 0.8, 0.42];
 
 export async function createWorld(): Promise<World> {
   const group = new Group();
-  group.name = 'SummerWorld';
+  group.name = 'ChaoshanWorld';
   resetHalos();
   resetSigns();
+  resetModels();
 
   const mats = createWorldMaterials();
   const b = new Builder(11);
@@ -84,14 +86,20 @@ export async function createWorld(): Promise<World> {
   const homeLevels = new Map<number, { level: number; target: number }>();
   for (const channel of Object.values(HOME_CHANNEL)) homeLevels.set(channel, { level: 0, target: 0 });
   let day = 0;
+  // the parade lanterns and the opera-stage lights stay dark until the parade starts
+  let parade = false;
+  b.onEvent('parade:start', () => { parade = true; });
   b.onTime(value => {
     day = value;
+    const dusk = Math.min(1, Math.max(0, (value - 0.5) / 0.3));
+    mats.setGlow(GLOW.parade, [1.3, 0.75, 0.4], parade ? 0.5 + dusk * 0.9 : 0);
+    mats.setGlow(GLOW.stage, [1.2, 0.95, 0.7], parade ? 0.6 + dusk * 0.7 : 0.1);
     const night = Math.min(1, Math.max(0, (value - 0.55) / 0.35));
     mats.setGlow(GLOW.windows, WINDOW_WARM, night * 0.85);
     mats.setGlow(GLOW.lamps, [1.25, 0.88, 0.5], Math.min(1, Math.max(0, (value - 0.62) / 0.2)) * 1.2);
-    mats.setGlow(GLOW.school, [1.0, 0.9, 0.6], night * 0.4);
-    mats.setGlow(GLOW.boiler, [1.3, 0.55, 0.2], 0.25 + night * 0.9);
-    mats.setGlow(GLOW.train, [1.2, 0.95, 0.6], 0.2 + night * 1.1);
+    mats.setGlow(GLOW.temple, [1.3, 0.75, 0.35], 0.3 + night * 0.9);
+    mats.setGlow(GLOW.pagoda, [1.25, 0.85, 0.45], night * 1.1);
+    mats.setGlow(GLOW.shopLights, [1.2, 0.9, 0.55], 0.25 + night * 0.8);
   });
   b.onUpdate((time, dt) => {
     for (const [channel, state] of homeLevels) {
@@ -102,11 +110,12 @@ export async function createWorld(): Promise<World> {
     const tvNight = Math.min(1, Math.max(0, (day - 0.45) / 0.3));
     const flicker = 0.75 + 0.25 * Math.sin(time * 13.1) * Math.sin(time * 4.7 + 1.1);
     mats.setGlow(GLOW.tv, [0.55, 0.75, 1.25], (0.15 + 0.75 * tvNight) * flicker);
-    mats.setGlow(GLOW.freezer, [0.75, 0.95, 1.2], 0.35);
+    mats.setGlow(GLOW.lighthouse, [1.4, 1.1, 0.6], Math.max(0, (day - 0.6) / 0.3) * (0.6 + 0.6 * Math.max(0, Math.sin(time * 1.6))));
     mats.setGlow(GLOW.hint, [1.25, 1.0, 0.55], 0.35 + 0.3 * Math.sin(time * 3.2));
   });
 
   buildHalos(ctx);
+  loadModels();
 
   // Terrain, chunked for culling; one full copy for collision.
   const terrain = buildTerrain(36, paint);
