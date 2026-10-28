@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { dir, SEA_RADIUS } from '../chapter/data';
 import type { Ctx, Kit } from './context';
-import { bush, flowerPatch, fruitTree, grassTuft, meadowPatch, planeTree, poplar, rockCluster, roundTree } from './foliage';
+import { bambooClump, bananaPlant, banyan, bush, flowerPatch, grassTuft, kapok, longan, meadowPatch, rockCluster, roundTree, tudiShrine } from './foliage';
 import { dirtColor } from './ground';
 import { smoothLine, sampleLine, walk } from './layout';
 import { C } from './palette';
@@ -11,8 +11,20 @@ import { utilityPole } from './props90';
 import { wire } from './strings';
 import { shade } from './kit';
 
-/** Village roads between the districts (lined with banyans' cousins, longan and
- * telegraph poles), vegetable plots, and the wild fields. */
+/** Village roads between the districts (lined with longan, banyan, kapok and bamboo,
+ * a few telegraph poles, little earth-god shrines at the corners), vegetable plots,
+ * and the southern countryside in between: banana, bamboo and fruit groves. */
+
+/** A roadside tree of the Chaoshan countryside. */
+function roadTree(ctx: Ctx, at: Vector3, r: () => number): void {
+  const k = ctx.b.kit(ctx.b.placeAt(at, r() * 6));
+  const roll = r();
+  if (roll < 0.42) longan(k, r, 1.0 + r() * 0.2);
+  else if (roll < 0.6) kapok(k, r, 0.95 + r() * 0.2);
+  else if (roll < 0.78) bambooClump(k, r, 0.85 + r() * 0.2, 5);
+  else if (roll < 0.9) banyan(k, r, { scale: 0.9 + r() * 0.15, roots: 8 });
+  else bananaPlant(k, r, 1);
+}
 
 export interface RoadSpec { name: string; points: [number, number][]; width: number; poplars?: boolean; poles?: boolean }
 
@@ -79,27 +91,27 @@ export function buildRoads(ctx: Ctx): void {
   for (const road of ROADS) {
     const line = sampleLine(smoothLine(road.points.map(([a, o]) => dir(a, o)), 8), 0.32);
     ground.ribbon(line, road.width, dirtColor, { lift: 0.02, style: { group: 'roads', layer: 0 } });
-    const every = road.poplars ? 6 : 9;
+    const every = road.poplars ? 11 : 12;
     for (let i = 3; i < line.length - 3; i += every) {
       const n = line[i], next = line[i + 1];
       const side = new Vector3().crossVectors(n, next.clone().sub(n)).normalize();
-      for (const sgn of road.poplars ? [-1, 1] : [1]) {
+      for (const sgn of road.poplars ? [Math.floor(i / every) % 2 ? -1 : 1] : [1]) {
         const at = walk(n, side.clone().multiplyScalar(sgn), road.width / 2 + 0.55);
         if (terrainHeight(at) < SEA_RADIUS + 0.3) continue;
                 if (!ground.isClear(at, 0.25)) continue;
-        if (road.poplars) poplar(b.kit(b.placeAt(at, r() * 6)), r, { scale: 1.2 + r() * 0.25, leaf: r() > 0.5 ? C.poplarLeaf : C.leafMid });
-        ground.clear(at, 0.4);
+        if (road.poplars) roadTree(ctx, at, r);
+        ground.clear(at, road.poplars ? 0.7 : 0.4);
       }
     }
     if (road.poles) {
       const tops: Vector3[] = [];
-      for (let i = 4; i < line.length - 2; i += 12) {
+      for (let i = 4; i < line.length - 2; i += 18) {
         const n = line[i], next = line[i + 1];
         const side = new Vector3().crossVectors(n, next.clone().sub(n)).normalize();
         const at = walk(n, side, -(road.width / 2 + 0.6));
         if (!ground.isClear(at, 0.2)) continue;
         const k = b.kit(b.placeAt(at, 0));
-        const h = utilityPole(k, 3.3, r() > 0.4);
+        const h = utilityPole(k, 3.3, false);
         tops.push(k.p(0, h, 0));
         ground.clear(at, 0.4);
       }
@@ -108,7 +120,16 @@ export function buildRoads(ctx: Ctx): void {
   }
 }
 
-/** 草垛: a round haystack with a little straw hat on top. */
+/** 荔枝: a lychee tree heavy with red fruit. */
+function lychee(k: Kit, r: () => number): void {
+  roundTree(k, r, { scale: 0.95, leaf: '#3f7040', leafAlt: '#5a8a4a', trunk: '#6a5040' });
+  for (let i = 0; i < 14; i++) {
+    const a = r() * Math.PI * 2, e = r() * 0.9 - 0.4;
+    k.f.ball(0.045, Math.cos(a) * Math.cos(e) * 0.72, 1.7 + Math.sin(e) * 0.32, Math.sin(a) * Math.cos(e) * 0.72, i % 3 ? '#c9433a' : '#a83030', { sway: 0.6, swayHeight: 2.4, detail: 0 });
+  }
+}
+
+/** 稻草垛: a round rice-straw stack with a little straw hat on top. */
 function haystack(k: Kit, r: () => number): void {
   const s = 0.8 + r() * 0.35;
   k.s.cyl(0.55 * s, 0.75 * s, 0, 0, 0, '#d9b965', { seg: 10, rTop: 0.5 * s, jitter: 0.03 });
@@ -136,15 +157,17 @@ function brokenWall(k: Kit, r: () => number): void {
   k.c.box(len, 0.7, 0.26, 0, 0.35, 0);
 }
 
-/** A line of poplars planted as a windbreak, starting at `start` along `heading`. */
-function poplarRow(ctx: Ctx, start: Vector3, heading: Vector3, count: number): void {
+/** A short line of bamboo clumps and banana plants (the hedge behind every village),
+ * starting at `start` along `heading`. */
+function bambooRow(ctx: Ctx, start: Vector3, heading: Vector3, count: number): void {
   const { b, ground } = ctx;
   const r = b.random;
   for (let i = 0; i < count; i++) {
-    const at = walk(start, heading, i * 0.95 + (r() - 0.5) * 0.15);
-    if (terrainHeight(at) < SEA_RADIUS + 0.4 || !ground.isClear(at, 0.35)) continue;
-    poplar(b.kit(b.placeAt(at, r() * 6)), r, { scale: 1.05 + r() * 0.2, leaf: r() > 0.5 ? C.poplarLeaf : C.leafMid });
-    ground.clear(at, 0.45);
+    const at = walk(start, heading, i * 1.0 + (r() - 0.5) * 0.2);
+    if (terrainHeight(at) < SEA_RADIUS + 0.4 || !ground.isClear(at, 0.45)) continue;
+    const k = b.kit(b.placeAt(at, r() * 6));
+    if (r() < 0.7) bambooClump(k, r, 0.9 + r() * 0.2, 6); else bananaPlant(k, r, 1.05);
+    ground.clear(at, 0.6);
   }
 }
 
@@ -155,36 +178,47 @@ export function buildWild(ctx: Ctx): void {
   vegetablePlot(ctx, dir(-28, 30), -0.2, 4, 1.8);
   vegetablePlot(ctx, dir(38, -14), 0.9, 6, 2.4);
   vegetablePlot(ctx, dir(-6, 128), 0.0, 5, 2.0);
-  // windbreak rows of poplars across the open land
-  scatterPlanet(ctx, 12, { margin: 1.2, minHeight: SEA_RADIUS + 0.5 }, (_k, n) => {
+  // bamboo hedges across the open land
+  scatterPlanet(ctx, 6, { margin: 1.2, minHeight: SEA_RADIUS + 0.5 }, (_k, n) => {
     const heading = new Vector3().randomDirection().projectOnPlane(n).normalize();
-    poplarRow(ctx, n, heading, 5 + Math.floor(r() * 4));
+    bambooRow(ctx, n, heading, 3 + Math.floor(r() * 3));
   });
-  // little orchards of jujube and apple trees
-  for (const [lat, lon, fruit] of [[30, 30, '#b8352e'], [-12, -100, '#d9473f'], [20, 150, '#b8352e'], [-48, -150, '#e0823a']] as const) {
+  // little groves of longan and lychee
+  for (const [lat, lon, fruit] of [[30, 30, '#b58a4f'], [-12, -100, '#c9433a'], [20, 150, '#b58a4f'], [-48, -150, '#c9433a']] as const) {
     const center = dir(lat, lon);
     const north = new Vector3(0, 1, 0).projectOnPlane(center).normalize();
     const east = new Vector3().crossVectors(north, center).normalize();
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
       const at = walk(walk(center, north, (i - 1) * 1.15), east, (j - 1) * 1.15 + (i % 2) * 0.3);
       if (terrainHeight(at) < SEA_RADIUS + 0.4 || !ctx.ground.isClear(at, 0.4)) continue;
-      fruitTree(ctx.b.kit(ctx.b.placeAt(at, r() * 6)), r, fruit);
+      const k = ctx.b.kit(ctx.b.placeAt(at, r() * 6));
+      if (fruit === '#b58a4f') longan(k, r, 0.9); else lychee(k, r);
       ctx.ground.clear(at, 0.5);
     }
   }
-  scatterPlanet(ctx, 38, { margin: 0.9, minHeight: SEA_RADIUS + 0.5 }, (k) => {
+  scatterPlanet(ctx, 22, { margin: 0.9, minHeight: SEA_RADIUS + 0.5 }, (k) => {
     const roll = r();
-    if (roll < 0.6) roundTree(k, r, { scale: 0.95, leaf: C.pagodaLeaf, leafAlt: C.pagodaLeafLight });
-    else if (roll < 0.85) roundTree(k, r, { scale: 0.85, leaf: '#7fb04f', leafAlt: '#9cc86a' });
-    else planeTree(k, r, { scale: 0.95 });
+    if (roll < 0.35) longan(k, r, 0.95);
+    else if (roll < 0.55) roundTree(k, r, { scale: 0.9, leaf: '#4f8048', leafAlt: '#6a9a58' });
+    else if (roll < 0.72) bananaPlant(k, r, 1.0);
+    else if (roll < 0.86) kapok(k, r, 0.9);
+    else banyan(k, r, { scale: 1.0, roots: 9 });
   });
-  scatterPlanet(ctx, 7, { margin: 1.0, minHeight: SEA_RADIUS + 0.5 }, k => haystack(k, r));
-  scatterPlanet(ctx, 5, { margin: 1.0, minHeight: SEA_RADIUS + 0.5 }, k => brokenWall(k, r));
+  // a few big village banyans out on their own, and earth-god shrines by the roads
+  scatterPlanet(ctx, 3, { margin: 2.2, minHeight: SEA_RADIUS + 0.5 }, k => banyan(k, r, { scale: 1.6, roots: 16 }));
+  for (const [lat, lon, yaw] of [[1, 22, 180], [3.5, -28, 180], [-24, 6, 90], [18, 75, 240], [-6, -150, 0], [46, 75, 180], [-56, 112, 300], [52, -20, 90]] as const) {
+    const n = dir(lat, lon);
+    if (terrainHeight(n) < SEA_RADIUS + 0.4 || !ctx.ground.isClear(n, 0.45)) continue;
+    tudiShrine(ctx.b.kit(ctx.b.place(lat, lon, yaw)));
+    ctx.ground.clear(n, 0.6);
+  }
+  scatterPlanet(ctx, 4, { margin: 1.0, minHeight: SEA_RADIUS + 0.5 }, k => haystack(k, r));
+  scatterPlanet(ctx, 2, { margin: 1.0, minHeight: SEA_RADIUS + 0.5 }, k => brokenWall(k, r));
   scatterPlanet(ctx, 60, { margin: 0.5, minHeight: SEA_RADIUS + 0.4 }, k => bush(k, r, { berries: r() > 0.85 ? C.red : null }));
   scatterPlanet(ctx, 60, { margin: 0.35, minHeight: SEA_RADIUS + 0.4 }, k => meadowPatch(k, r, 0.7));
   scatterPlanet(ctx, 30, { margin: 0.35, minHeight: SEA_RADIUS + 0.4 }, k => flowerPatch(k, r, 6, 0.4, ['#f6e27a', '#f3efe0', '#c9a0e0', '#f2a0a0']));
   scatterPlanet(ctx, 10, { margin: 0.6, minHeight: SEA_RADIUS + 0.3 }, k => rockCluster(k, r, 3 + Math.floor(r() * 3), 0.6, 0.35));
-  scatterPlanet(ctx, 1700, { margin: 0.1, minHeight: SEA_RADIUS + 0.26, attempts: 4 }, k => grassTuft(k, r, r() > 0.7 ? C.leafMid : C.leafLight));
+  scatterPlanet(ctx, 1400, { margin: 0.1, minHeight: SEA_RADIUS + 0.26, attempts: 4 }, k => grassTuft(k, r, r() > 0.7 ? C.leafMid : C.leafLight));
   // sunflowers along the vegetable plot by the river
   scatterDisc(ctx, dir(-26.5, -12), 1.6, 7, { margin: 0.1, minHeight: SEA_RADIUS + 0.3 }, k => {
     k.s.rod(0, 0, 0, 0, 1.2, 0, 0.02, '#6f9f4a', { seg: 4 });

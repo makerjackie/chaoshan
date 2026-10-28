@@ -299,3 +299,188 @@ export function meadowPatch(k: Kit, r: Rand, spread = 0.7): void {
     grassTuft(k.down(Math.cos(a) * d, Math.sin(a) * d), r);
   }
 }
+
+/* ------------------------------------------------ the Chaoshan south: banyan, longan, kapok, bamboo, banana */
+
+/** 榕树: the village banyan. A fat buttressed trunk that splits into heavy limbs, a wide
+ * low umbrella of dark clumps, and aerial roots hanging in curtains (a few reach the
+ * ground and thicken into props). `scale` 1 is a roadside banyan; 2 is a village tree. */
+export function banyan(k: Kit, r: Rand, o: TreeOptions & { roots?: number } = {}): number {
+  const s = (o.scale ?? 1) * range(r, 0.9, 1.08);
+  const bark = o.trunk ?? '#7d6a58', barkDark = shade(bark, -0.12);
+  const leaf = o.leaf ?? '#4f7a45', alt = o.leafAlt ?? '#678f52';
+  const forkY = 0.75 * s;
+  k.s.taper(0, -0.08, 0, 0, forkY, 0, 0.3 * s, 0.22 * s, bark, { seg: 8 });
+  // buttress roots spreading over the ground
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2 + r() * 0.5;
+    k.s.rod(0, 0.28 * s, 0, Math.cos(a) * 0.5 * s, -0.03, Math.sin(a) * 0.5 * s, 0.08 * s, barkDark, { seg: 4 });
+  }
+  // heavy limbs reaching out almost level
+  for (let i = 0; i < 4; i++) {
+    const a = i / 4 * Math.PI * 2 + r() * 0.7;
+    const reach = range(r, 0.9, 1.25) * s;
+    k.s.taper(0, forkY - 0.05, 0, Math.cos(a) * reach, forkY + range(r, 0.45, 0.7) * s, Math.sin(a) * reach, 0.14 * s, 0.06 * s, bark, { seg: 5 });
+  }
+  const cy = forkY + 0.95 * s;
+  const sway = { sway: 0.5, swayHeight: cy + 0.8 * s };
+  k.f.ball(1.05 * s, 0, cy, 0, shade(leaf, -0.12), { ...sway, detail: 1, scale: [1.35, 0.5, 1.35], rot: [0, r() * 3, 0] });
+  const n = 9;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2 + r() * 0.4, d = range(r, 0.85, 1.25) * s;
+    k.f.ball(range(r, 0.42, 0.56) * s, Math.cos(a) * d, cy + range(r, -0.15, 0.15) * s, Math.sin(a) * d, i % 2 ? leaf : alt, { ...sway, detail: 0, scale: [1.2, 0.68, 1.2], rot: [r(), r() * 3, 0] });
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = i / 4 * Math.PI * 2 + r();
+    k.f.ball(range(r, 0.45, 0.55) * s, Math.cos(a) * 0.45 * s, cy + range(r, 0.3, 0.42) * s, Math.sin(a) * 0.45 * s, i % 2 ? alt : mix(alt, '#a8c870', 0.25), { ...sway, detail: 0, scale: [1.2, 0.65, 1.2] });
+  }
+  // aerial roots: thin strands under the crown, a few grown into ground props
+  const roots = o.roots ?? Math.round(14 * s);
+  for (let i = 0; i < roots; i++) {
+    const a = r() * Math.PI * 2, d = range(r, 0.45, 1.25) * s;
+    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    const top = cy - 0.3 * s;
+    const prop = i % 6 === 0 && d > 0.7 * s;
+    const low = prop ? -0.05 : top - range(r, 0.4, 0.9) * s;
+    k.s.rod(x, top, z, x + range(r, -0.04, 0.04), low, z, prop ? 0.04 * s : 0.012 * s, prop ? bark : '#8f7b62', { seg: 3, jitter: 0, noFooting: !prop });
+  }
+  if (o.collide !== false) k.c.cyl(0.32 * s, 1.4 * s, 0, 0, 0, undefined, { seg: 7 });
+  return cy + 0.6 * s;
+}
+
+/** 龙眼: a dense rounded dark crown on a short trunk, little clusters of brown fruit. */
+export function longan(k: Kit, r: Rand, scale = 1): number {
+  const s = scale * range(r, 0.85, 1.1);
+  const bark = '#6f5a48';
+  k.s.taper(0, -0.05, 0, 0.04 * s, 0.55 * s, 0, 0.11 * s, 0.08 * s, bark, { seg: 5 });
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * Math.PI * 2 + r();
+    k.s.taper(0.04 * s, 0.5 * s, 0, Math.cos(a) * 0.38 * s, 0.95 * s, Math.sin(a) * 0.38 * s, 0.06 * s, 0.03 * s, bark, { seg: 4 });
+  }
+  const cy = 1.2 * s;
+  const sway = { sway: 0.5, swayHeight: cy + 0.6 * s };
+  k.f.ball(0.62 * s, 0, cy, 0, '#3f6b3e', { ...sway, detail: 1, scale: [1.15, 0.85, 1.15], rot: [0, r() * 3, 0] });
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2 + r();
+    k.f.ball(0.34 * s, Math.cos(a) * 0.48 * s, cy + range(r, -0.1, 0.25) * s, Math.sin(a) * 0.48 * s, i % 2 ? '#4a7a45' : '#56874d', { ...sway, detail: 0, scale: [1.1, 0.85, 1.1] });
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = r() * Math.PI * 2;
+    const x = Math.cos(a) * 0.6 * s, z = Math.sin(a) * 0.6 * s, y = cy - range(r, 0.1, 0.35) * s;
+    for (let j = 0; j < 3; j++) k.f.ball(0.035 * s, x + (j - 1) * 0.04, y - j * 0.03, z, '#b58a4f', { ...sway, detail: 0 });
+  }
+  k.c.cyl(0.11 * s, 1.0 * s, 0, 0, 0, undefined, { seg: 5 });
+  return cy + 0.55 * s;
+}
+
+/** 木棉 (kapok, the "hero tree"): a tall straight grey trunk with level tiers of branches,
+ * thin new leaves, and fat red flowers. */
+export function kapok(k: Kit, r: Rand, scale = 1): number {
+  const s = scale * range(r, 0.9, 1.1);
+  const bark = '#9c958a';
+  const h = 2.9 * s;
+  k.s.taper(0, -0.05, 0, 0, h, 0, 0.15 * s, 0.05 * s, bark, { seg: 6 });
+  for (let i = 0; i < 4; i++) {
+    const a = i / 4 * Math.PI * 2 + 0.3;
+    k.s.rod(0, 0.35 * s, 0, Math.cos(a) * 0.28 * s, -0.03, Math.sin(a) * 0.28 * s, 0.05 * s, shade(bark, -0.1), { seg: 3 });
+  }
+  const flowers = ['#d93a2b', '#e8552f', '#c42f26'];
+  const sway = { sway: 0.4, swayHeight: h + 0.4 * s };
+  for (let t = 0; t < 3; t++) {
+    const y = (1.4 + t * 0.55) * s, len = (0.75 - t * 0.17) * s;
+    for (let i = 0; i < 4; i++) {
+      const a = i / 4 * Math.PI * 2 + t * 0.7 + r() * 0.3;
+      const ex = Math.cos(a) * len, ez = Math.sin(a) * len, ey = y + 0.12 * s;
+      k.s.rod(0, y, 0, ex, ey, ez, 0.03 * s, bark, { seg: 3 });
+      k.f.ball(0.1 * s, ex * 0.8, ey + 0.04 * s, ez * 0.8, i % 2 ? '#7fae5a' : '#93bf6a', { ...sway, detail: 0, scale: [1.4, 0.45, 1.4] });
+      for (let j = 0; j < 3; j++) k.f.cone(0.04 * s, 0.07 * s, ex * (0.45 + j * 0.25), ey + 0.02 * s, ez * (0.45 + j * 0.25), flowers[(i + j) % 3], { ...sway, seg: 5 });
+    }
+  }
+  k.f.ball(0.13 * s, 0, h + 0.05, 0, '#93bf6a', { ...sway, detail: 0, scale: [1, 0.6, 1] });
+  for (let j = 0; j < 4; j++) k.f.ball(0.045 * s, Math.cos(j * 1.6) * 0.15 * s, h + 0.12, Math.sin(j * 1.6) * 0.15 * s, flowers[j % 3], { ...sway, detail: 0 });
+  // fallen flowers on the ground
+  for (let i = 0; i < 7; i++) {
+    const a = r() * Math.PI * 2, d = range(r, 0.3, 1.0) * s;
+    k.g.ball(0.05, Math.cos(a) * d, 0.03, Math.sin(a) * d, flowers[i % 3], { detail: 0, scale: [1, 0.5, 1] });
+  }
+  k.c.cyl(0.15 * s, 1.4 * s, 0, 0, 0, undefined, { seg: 6 });
+  return h + 0.3 * s;
+}
+
+/** A clump of bamboo: tall jointed culms bending outward with leaf sprays at the top. */
+export function bambooClump(k: Kit, r: Rand, scale = 1, count = 7): number {
+  const s = scale;
+  let top = 0;
+  for (let i = 0; i < count; i++) {
+    const a = r() * Math.PI * 2, d = range(r, 0, 0.22) * s;
+    const bx = Math.cos(a) * d, bz = Math.sin(a) * d;
+    const h = range(r, 2.0, 2.9) * s;
+    const lean = range(r, 0.15, 0.4) * s;
+    const tx = bx + Math.cos(a) * lean, tz = bz + Math.sin(a) * lean;
+    const green = i % 3 === 0 ? '#9cbf5a' : i % 3 === 1 ? '#7fae4f' : '#b2c96a';
+    const bend = (t: number) => t * t;
+    for (let j = 0; j < 3; j++) {
+      const t0 = j / 3, t1 = (j + 1) / 3;
+      k.f.rod(bx + (tx - bx) * bend(t0), h * t0, bz + (tz - bz) * bend(t0), bx + (tx - bx) * bend(t1), h * t1, bz + (tz - bz) * bend(t1), 0.025 * s, j % 2 ? shade(green, -0.08) : green, { seg: 3, sway: 0.6, swayHeight: h, jitter: 0 });
+    }
+    for (let j = 0; j < 2; j++) {
+      const ly = h * (0.7 + j * 0.18);
+      const t = ly / h;
+      k.f.ball(0.22 * s, bx + (tx - bx) * t * t + Math.cos(a + j) * 0.12, ly, bz + (tz - bz) * t * t + Math.sin(a + j) * 0.12, j % 2 ? '#6f9f45' : '#86b356', { sway: 1.1, swayHeight: h, detail: 0, scale: [1.3, 0.45, 0.8], rot: [0.3, a + j, 0.2] });
+    }
+    top = Math.max(top, h);
+  }
+  k.c.cyl(0.25 * s, 1.2, 0, 0, 0, undefined, { seg: 6 });
+  return top;
+}
+
+/** 芭蕉 / banana plant: a soft green pseudostem, big paddle leaves arching out, and
+ * sometimes a hanging bunch with its purple bell. */
+export function bananaPlant(k: Kit, r: Rand, scale = 1, fruit = r() > 0.6): number {
+  const s = scale * range(r, 0.85, 1.15);
+  const h = 1.35 * s;
+  k.s.taper(0, -0.05, 0, 0, h, 0, 0.09 * s, 0.07 * s, '#8ea65a', { seg: 6 });
+  k.s.cyl(0.095 * s, 0.4 * s, 0, -0.04, 0, '#7a7a4a', { seg: 6, rTop: 0.085 * s, jitter: 0.02 });
+  const sway = { sway: 1.1, swayHeight: h + 0.8 * s };
+  const leaves = 6;
+  for (let i = 0; i < leaves; i++) {
+    const a = i / leaves * Math.PI * 2 + r() * 0.5;
+    const lift = range(r, 0.2, 0.75);
+    const len = range(r, 0.85, 1.15) * s;
+    const color = i % 3 === 0 ? '#8fbf55' : i % 3 === 1 ? '#77ad4c' : '#a2c867';
+    // each leaf: yaw out from the stem, rise, then droop at the tip (nested frames so the
+    // pitch is about the leaf's own axis)
+    const leaf = k.at(0, h - 0.04, 0, a).at(0, 0, 0, 0, -lift);
+    leaf.f.box(0.025, 0.025, len * 0.6, 0, 0, len * 0.3, '#7fa24a', { ...sway, jitter: 0 });
+    leaf.f.box(0.3 * s, 0.012, len * 0.58, 0, 0.01, len * 0.32, color, { ...sway, jitter: 0.03 });
+    const tip = leaf.at(0, 0, len * 0.6, 0, lift + 0.55);
+    tip.f.box(0.27 * s, 0.012, len * 0.42, 0, 0, len * 0.2, i % 2 ? shade(color, -0.07) : color, { ...sway, jitter: 0.03 });
+  }
+  if (fruit) {
+    const bx = 0.22 * s, by = h - 0.05;
+    k.s.rod(0.05 * s, h, 0, bx, by - 0.3 * s, 0.05 * s, 0.015 * s, '#7a8a3a', { seg: 3, noFooting: true });
+    for (let j = 0; j < 4; j++) for (let q = 0; q < 4; q++) {
+      const qa = q / 4 * Math.PI * 2;
+      k.s.box(0.035 * s, 0.13 * s, 0.035 * s, bx + Math.cos(qa) * 0.06 * s, by - 0.1 * s - j * 0.07 * s, 0.05 * s + Math.sin(qa) * 0.06 * s, j < 2 ? '#9cc24a' : '#c9cf55', { rot: [Math.sin(qa) * 0.5, 0, -Math.cos(qa) * 0.5], jitter: 0.03 });
+    }
+    k.s.cone(0.05 * s, 0.14 * s, bx, by - 0.5 * s, 0.05 * s, '#7a3e5a', { seg: 5, rot: [Math.PI, 0, 0] });
+  }
+  k.c.cyl(0.1 * s, 1.0 * s, 0, 0, 0, undefined, { seg: 5 });
+  return h + 0.6 * s;
+}
+
+/** A roadside earth-god shrine (土地伯公): a little granite box with a red-tiled roof, a red
+ * cloth, an incense pot and two tiny candles. */
+export function tudiShrine(k: Kit): void {
+  k.s.box(0.62, 0.12, 0.5, 0, 0.06, 0, '#b9b4a6', { jitter: 0.01 });
+  k.s.box(0.5, 0.5, 0.38, 0, 0.37, -0.03, '#c9c3b5', { jitter: 0.01 });
+  k.s.box(0.3, 0.32, 0.02, 0, 0.36, 0.165, '#3a2a22', { jitter: 0 });
+  k.s.box(0.32, 0.08, 0.02, 0, 0.56, 0.17, '#c8402f', { jitter: 0 });
+  k.s.gable(0.68, 0.2, 0.52, 0, 0.62, -0.03, '#a9553f', { rot: [0, Math.PI / 2, 0] });
+  k.s.box(0.72, 0.04, 0.06, 0, 0.83, -0.03, '#565b59', { jitter: 0 });
+  for (const sx of [-1, 1]) k.s.box(0.08, 0.05, 0.08, sx * 0.36, 0.86, -0.03, '#565b59', { rot: [0, 0, sx * 0.5], jitter: 0 });
+  k.s.cyl(0.07, 0.07, 0, 0.12, 0.2, '#8f3b2a', { seg: 8 });
+  for (const x of [-0.03, 0, 0.03]) k.s.rod(x, 0.18, 0.2, x, 0.32, 0.2, 0.005, '#c9433a', { seg: 3, jitter: 0, noFooting: true });
+  for (const sx of [-0.17, 0.17]) k.s.cyl(0.018, 0.08, sx, 0.12, 0.18, '#d6382e', { seg: 5 });
+  k.c.box(0.62, 0.9, 0.5, 0, 0.45, 0);
+}
