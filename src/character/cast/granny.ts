@@ -6,12 +6,12 @@ import { skullShell, torsoSection } from '../humanoid';
 import type { GestureFn } from '../animator';
 
 /** Granny: about seventy, white hair in a low bun, black-rimmed reading
- * glasses and a dark-navy traditional top with a diagonal buttoned opening.
- * She spends the afternoon on a bamboo recliner, slowly fanning herself with a
- * palm-leaf fan. */
+ * glasses, silver earrings and a loose black traditional top (大襟衫) with a diagonal
+ * buttoned opening. She sits at the kungfu-tea table in the front yard, fanning herself
+ * with a palm-leaf fan between brews. */
 const SKIN = '#e9c2a3', SKIN_DARK = '#d9a98a';
 const HAIR = '#d8d6d2', HAIR_SHADE = '#b9b6b1', BUN = '#c9c6c1';
-const TOP = '#3c4258', TOP_DARK = '#2c3247', TRIM = '#7b8199';
+const TOP = '#2c2b31', TOP_DARK = '#1d1c22', TRIM = '#c9ccd2';
 const PANTS = '#2e2f36', SHOE = '#232327', SOLE = '#e6e1d4';
 const STRAW = '#ddc78f', STRAW_DARK = '#c2a76b', HANDLE = '#8a6a45';
 
@@ -50,7 +50,13 @@ function decorate(c: Ctx): void {
   const bridge = c.headPoint(0, head.cy + 0.02, 0.02);
   c.ink('head', P.box(0.052, 0.009, 0.009), { at: bridge.at, rot: bridge.rot });
 
-  // navy top: diagonal front opening from the collar to her right armpit
+  // silver earrings: a little ring with a drop
+  for (const sign of [1, -1]) {
+    c.part('head', P.torus(0.018, 0.005, 8, 4), TRIM, { at: [sign * (head.rx - 0.004), head.cy - 0.06, -0.01], rot: [0, Math.PI / 2, 0] });
+    c.part('head', P.ellipsoid(0.01, 0.014, 0.01, 6, 4), '#e6e8ec', { at: [sign * (head.rx - 0.002), head.cy - 0.085, -0.01] });
+  }
+
+  // black top: diagonal front opening from the collar to her right armpit
   const buttons: [number, number][] = [];
   for (let k = 0; k < 7; k++) {
     const t = k / 6;

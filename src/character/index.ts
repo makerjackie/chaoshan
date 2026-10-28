@@ -27,6 +27,8 @@ interface Rigged {
   step(pose: CharacterPose, look: Vector3 | null): void;
   /** The animator, for DEV measurements only. */
   animator?: unknown;
+  /** Per-character scratch numbers shared with the animator (costume.ts toggles through it). */
+  state?: Record<string, number>;
 }
 
 function riggedHumanoid(id: HumanoidId, variant?: Partial<HumanoidSpec>): Rigged {
@@ -36,7 +38,7 @@ function riggedHumanoid(id: HumanoidId, variant?: Partial<HumanoidSpec>): Rigged
     rig: build.rig, meshes: build.meshes, height: build.height,
     attachments: Object.fromEntries(Object.entries(build.attachments).map(([name, entry]) => [name, { bone: entry.bone, offset: entry.offset }])),
     step: (pose, look) => animator.update({ dt: pose.dt, input: pose, look }),
-    animator,
+    animator, state: build.state,
   };
 }
 
@@ -59,6 +61,7 @@ export function createCharacter(id: NpcId | 'player', variant?: Partial<Humanoid
   const contact = new ContactShadow(rigged.rig, rigged.height);
   group.add(contact.mesh);
   if (import.meta.env?.DEV) group.userData.animator = rigged.animator;
+  if (rigged.state) group.userData.characterState = rigged.state;
   const syncs: (() => void)[] = [];
   const attachments: NonNullable<Character['attachments']> = {};
   for (const [name, entry] of Object.entries(rigged.attachments)) {
