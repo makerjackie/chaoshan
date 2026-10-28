@@ -1,36 +1,72 @@
-# Assets
+# Assets · 素材来源
 
-Every model, texture, animation and nearly every sound in 暑假最后一天 is generated in code at runtime.
-The only shipped media files are listed here (plus the generated models in `public/models/`, see below).
+Houses, streets, bridges, boats, trees and signs in 潮汕小星球 are modelled in code (`src/world/`); people are built by the
+repo's own Blender script (`art/blender/people.py`). Everything below is a shipped media file or a generated model, with
+where it came from.
 
-| File | What | Source | License | SHA-256 |
+## 1. Field recordings (public/audio/cs/) — 现场录音
+
+These are short excerpts (3–40 s) cut from videos people shared on Bilibili. **None of them declares an open license.**
+They are used, at the project owner's request, so the planet sounds like Chaoshan; each excerpt is high-passed,
+loudness-normalized and played as a spatial sound at one place. Before the game is promoted widely, ask the uploaders
+for permission or replace the files (every clip falls back to silence or to the formant singer when its file is missing:
+delete it and the game still works). Source WAVs stay out of git (`art/sound-src/`, ignored).
+
+| File | What | Source (Bilibili) | Uploader | Cut |
 |---|---|---|---|---|
-| `public/audio/cicadas-cc0.mp3` | 12 s cicada bed (looped) | “cicadas-china” by longshot, freesound.org/people/longshot/sounds/104642/ — trimmed (4–16 s), band-passed 1.8–7.2 kHz, loudness-normalized | CC0 1.0 | `4307a5a9301855e7387ba18301f41e6a848de94b84a22b3c929492622a8df55e` |
-| `public/audio/bicycle-bell-cc0.mp3` | bicycle bell one-shot | “bell” by AntumDeluge, freesound.org/people/AntumDeluge/sounds/188032/ — trimmed to 1.34 s, filtered, normalized | CC0 1.0 | `61d6dc626165a0520e4149f7af40489948486829569d821c1ed4abe1e57962dd` |
-| `public/audio/summer-afternoon.mp3` | background track: fingerpicked guitar, pizzicato, flute (91 s, played once then rests) | “scene-game-acoustic-folk-exploration” from the author's own Shape of the World library (music.shapeof.world), generated with Google Lyria 3 — faded in/out, loudness-normalized to −18 LUFS, 112 kb/s | Shape Audio Permission 1.0 (commercial use, modification and redistribution allowed; no attribution required; https://music.shapeof.world/audio-license.txt) | `3385b9519111dbfe0a0abbb7273f623adcbfd40cda712b430200c26f2fe80c95` |
-| `public/favicon.svg` | icon | drawn for this game | MIT (this repo) | — |
-| `public/og.jpg` | link preview | in-game screenshot | MIT (this repo) | — |
+| `caoguo-a.mp3`, `caoguo-b.mp3` | 「豆花——草粿——」 street call | [BV1aa411p7BW](https://www.bilibili.com/video/BV1aa411p7BW) 潮汕人最怀念的声音，“豆花，草粿~” | 伙猴一城一味 | 0.35–5.55 s, 5.6–10.2 s |
+| `dingding.mp3` | ding-ding candy: iron plate and call | [BV1Ee4y1Z7L4](https://www.bilibili.com/video/BV1Ee4y1Z7L4) 叮叮糖（录制前征得摊主同意） | 城子生活 | 0–10.5 s |
+| `maiya.mp3` | malt-candy seller | [BV1Ae4y1b7eq](https://www.bilibili.com/video/BV1Ae4y1b7eq) 越来越难听到的卖麦芽糖声音 | 树妖饮浮生丷 | 0–11.5 s |
+| `yingge-loop.mp3` | yingge troupe drums and cymbals | [BV1MC4y1F7eZ](https://www.bilibili.com/video/BV1MC4y1F7eZ) 普宁水供塘英歌锣鼓组鼓点演示 | 普宁水供塘英歌 | 20–36 s |
+| `daluogu-loop.mp3` | Chaozhou big gongs and drums 《喜乐登楼》 | [BV1zw411o7YL](https://www.bilibili.com/video/BV1zw411o7YL) 星海音乐厅 潮州大锣鼓 | 陈优秀记录潮汕 | 30–55 s |
+| `firecracker-loop.mp3`, `firecracker-burst.mp3` | firecrackers at a 营老爷 | [BV1pr421s7UR](https://www.bilibili.com/video/BV1pr421s7UR) 潮汕营老爷放鞭炮 | JJ_YY__ | 20–32 s, 41–44.5 s |
+| `opera-loop.mp3` | Teochew opera 《齐王求将》, 1965 Lisheng record (潮安正天香潮剧团) | [BV16m421g7Ri](https://www.bilibili.com/video/BV16m421g7Ri) 老黑胶唱片 | 银锭观山景 | p01 160–200 s |
+| `zheng-loop.mp3` | Chaozhou zheng 《晓扬州》, Guo Ying, 1956 Central Radio recording | [BV1iT421Q7qq](https://www.bilibili.com/video/BV1iT421Q7qq) 郭鹰 录音10首 | 崧竹斋 | p01 40–80 s |
+| `xianshi-loop.mp3` | Chaozhou string ensemble 《寒鸦戏水》 | [BV1qe411A7sr](https://www.bilibili.com/video/BV1qe411A7sr) 潮州弦诗乐 | 崧竹斋 | 57–87 s |
 
-Both recordings were selected and edited during the earlier version of this project (see git tag `legacy/gpt-sol-courtyard`,
-`public/audio/CREDITS.json`, for the full processing record). They are byte-identical to that record.
+The two archival records (1956, 1965) are over 50 years old; under Chinese copyright law the related rights of sound
+recordings last 50 years from first publication, so those performances are likely in the public domain in China (the
+uploader's digitization is not a new work). This is a note, not legal advice.
 
-All era sounds added in the fourth pass are synthesized at runtime and ship no files: the loudspeaker march,
-the window-radio ballad, the transistor opera piece, the barber's cassette dance track and the open-air film cue
-(`src/audio/era.ts`, `era-music.ts`), the sung street calls and mothers' calls (`singer.ts`, a formant voice), and the
-ping-pong, frogs, kitchen, skipping-rope, bicycle-bell and level-crossing happenings (`emitters.ts`). Every melody is an
-original composition written in a period style; none quotes a real song, broadcast or opera. The bicycle-bell
-happening reuses the CC0 bell above when it has loaded.
+Research behind the choices: `docs/research/sounds.md` (dsh/DeepSeek search, 2026-10-28).
 
-Signs (小卖部, 向阳小学…) are drawn at runtime with the system's own fonts into a canvas; no font files are shipped.
-All names of people, places and shops are fictional.
+## 2. Music — 背景音乐
 
-The background track replaced the synthesized gang theme (10-26): source master SHA-256
-`d2616f0cb0bff9a8e8feb168c2f7cc71dcf9a483f97805530cd5b599ba754eea`, rights profile `lyria-commercial-2026-09`
-in the library's `music/rights-profiles.json`. Generated audio carries no third-party clearance guarantee.
+| File | What | Source | License |
+|---|---|---|---|
+| `public/audio/guzheng-roaming.mp3` | background track 漫游 · 古筝 (guzheng, xiao, wooden percussion; 119 s, played once then rests) | `lib-guzheng-travel` from the author's own Shape of the World library (music.shapeof.world), generated with Google Lyria 3; loudness-normalized to −18 LUFS, fades, 112 kb/s. Master SHA-256 `dbf830a028dfc7150cf8b240f3ecef299150b5822ce5b4bd39801e44f6cb79e5` | Shape Audio Permission 1.0, rights profile `lyria-commercial-2026-09` (commercial use, modification and redistribution allowed; https://music.shapeof.world/audio-license.txt) |
+| `public/audio/bicycle-bell-cc0.mp3` | bicycle bell one-shot | “bell” by AntumDeluge, freesound.org/people/AntumDeluge/sounds/188032/ | CC0 1.0 |
 
-## Generated models
+Everything else you hear is synthesized live in Web Audio: the street calls sung in Teochew syllables by a formant voice
+(`src/audio/era.ts`, `singer.ts`), the yingge stick clacks and drum, firecrackers when no recording is loaded, the goose,
+beef pounding, tea pouring, kitchens and frogs (`src/audio/emitters.ts`, `summer.ts`).
 
-`public/models/hero-player.bin.gz` (the player) is made from a Tripo3D generation (paid account; Tripo grants paid users
-full commercial rights to their outputs): a concept image (`seedream_v5`, text-to-image) and an image-to-model mesh,
-both kept with their prompt and task ids in `art/tripo/player/` (`tripo-log.json`). `art/blender/hero.py` recolors,
-rigs and exports it; nothing of Tripo's textures is used.
+## 3. Generated 3D props (public/models/hy/) — 混元 3D 生成的物件
+
+Pipeline (`art/hy3d/README.md`): a concept image drawn with the Codex CLI's image tool (`art/concepts/<name>.webp`) →
+local **Hunyuan3D-2mini** shape generation on the author's laptop (Apple M1 Pro, MPS) → `art/hy3d/process.py`
+(silhouette fit to the concept view, projected colors, flat palette, quadric decimation to ~4k triangles, normalized
+GLB). No Hunyuan texture model was used.
+
+Models: goose (狮头鹅), stonelion, redboat (红头船), censer, sedan (神轿), ridgedragon, fishboat, drum, tricycle,
+luoose (hanging braised geese), lantern — whichever exist in `public/models/hy/`; missing ones fall back to the
+procedural versions in code.
+
+Hunyuan3D-2 is released under the Tencent Hunyuan 3D 2.0 Community License (not applicable in the EU, UK and South
+Korea); outputs may be used, see `THIRD_PARTY_NOTICES.md`.
+
+## 4. Images — 图片
+
+| Files | What | Source |
+|---|---|---|
+| `public/cards/*.webp` | 16 food cards in the handbook | drawn with the Codex CLI image tool (OpenAI gpt-image) from prompts written for this game, 2026-10-28; originals in `art/cards/` |
+| `art/concepts/*.webp` | concept art for the 3D props | same tool |
+| `public/og.jpg` | link preview | in-game screenshot |
+| `public/favicon.svg` | icon | drawn for this game |
+
+Signs, couplets (traditional couplet lines), plaques and the letter card are drawn at runtime with the system's fonts.
+
+## 5. The player model
+
+`public/models/hero-player.bin.gz` comes from the author's earlier game 暑假最后一天 (a Tripo3D generation on a paid
+account; `art/tripo/player/`), recolored by outfit data.

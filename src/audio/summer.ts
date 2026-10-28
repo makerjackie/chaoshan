@@ -157,8 +157,9 @@ export class SummerAudio {
     const beds = this.beds ?? (this.beds = this.build(g));
     this.day = day;
     const t = g.ctx.currentTime;
-    const cicada = (1 - clamp((day - 0.5) / 0.3)) * 0.075;
-    const crickets = clamp((day - 0.6) / 0.25) * 0.03;
+    // first month in Chaoshan: no cicadas; a few crickets after dark in the mild winter
+    const cicada = 0;
+    const crickets = clamp((day - 0.6) / 0.25) * 0.015;
     if (!this.recordingLoop && this.engine.samples.has('ambience.cicadas')) this.recordingLoop = this.engine.samples.play(g.ctx, beds.recording, 'ambience.cicadas');
     // the real recording carries the bed once it is ready; the synth choir stays underneath
     const recorded = this.recordingLoop ? 1 : 0;

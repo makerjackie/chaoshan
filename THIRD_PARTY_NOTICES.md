@@ -1,6 +1,6 @@
 # Third-party notices
 
-Yarn Planet's own code is MIT-licensed (see [LICENSE](LICENSE)). It also uses:
+潮汕小星球's own code (built on the author's Yarn Planet and 暑假最后一天 engines) is MIT-licensed (see [LICENSE](LICENSE)). It also uses:
 
 | What | Where | License |
 |---|---|---|
@@ -11,9 +11,11 @@ Yarn Planet's own code is MIT-licensed (see [LICENSE](LICENSE)). It also uses:
 `npm run build` writes the full license texts of the bundled dependencies to `dist/licenses.md`, which is
 served with the game at `/licenses.md`.
 
-The promo video's music, “Carefree” by Kevin MacLeod ([incompetech.com](https://incompetech.com)), is
-licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is not part of this
-repository and is not covered by the MIT license.
+Generated 3D props in `public/models/hy/` were made with [Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2)
+(Hunyuan3D-2mini weights), run locally. Hunyuan3D-2 is licensed under the Tencent Hunyuan 3D 2.0 Community
+License Agreement, which does not apply in the European Union, the United Kingdom and South Korea; Tencent
+claims no rights in the outputs. Field recordings and their sources are listed in `docs/ASSETS.md`; they are not
+covered by the MIT license.
 
 ## Hash without Sine
 

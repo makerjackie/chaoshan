@@ -228,47 +228,54 @@ export interface Call {
   extra?: 'clapper' | 'knock' | 'bell';
 }
 
-/** Generic kids' names a mother calls at dusk; each fills the first two syllables of 'dinner'. */
+/** Kids' names a mother calls at dusk (阿弟、阿妹、阿明、阿珠); each fills the first two syllables of 'dinner'.
+ * Pitches follow the Teochew citation tones loosely (1 mid level, 2 high fall, 5 high level, 6 rise, 7 low). */
 export const DINNER_NAMES: { key: string; syllables: [CallSyllable, CallSyllable] }[] = [
-  { key: 'kid.1', syllables: [{ on: 'x', v: 'iao', note: 'G4', dur: 0.32 }, { on: 'j', v: 'un', note: 'A4', dur: 0.95, bend: -2, gap: 0.3 }] },
-  { key: 'kid.2', syllables: [{ v: 'e', note: 'G4', dur: 0.3 }, { on: 'y', v: 'a', note: 'A4', dur: 0.95, bend: -2, gap: 0.3 }] },
-  { key: 'kid.3', syllables: [{ on: 't', v: 'ie', note: 'A4', dur: 0.32 }, { on: 'd', v: 'an', note: 'G4', dur: 0.95, bend: -2, gap: 0.3 }] },
-  { key: 'kid.4', syllables: [{ on: 'x', v: 'iao', note: 'G4', dur: 0.32 }, { on: 'j', v: 'uan', note: 'A4', dur: 0.95, bend: -2, gap: 0.3 }] },
+  { key: 'kid.1', syllables: [{ v: 'a', note: 'D4', dur: 0.3 }, { on: 'd', v: 'i', note: 'C4', dur: 0.95, bend: 2, gap: 0.3 }] },
+  { key: 'kid.2', syllables: [{ v: 'a', note: 'D4', dur: 0.3 }, { on: 'm', v: 'uE', note: 'A3', dur: 0.95, bend: -1, gap: 0.3 }] },
+  { key: 'kid.3', syllables: [{ v: 'a', note: 'D4', dur: 0.3 }, { on: 'm', v: 'eng', note: 'F4', dur: 0.95, bend: -1, gap: 0.3 }] },
+  { key: 'kid.4', syllables: [{ v: 'a', note: 'D4', dur: 0.3 }, { on: 'z', v: 'u', note: 'D4', dur: 0.95, bend: -2, gap: 0.3 }] },
 ];
 
+/** The street calls of a Chaoshan village, sung in Teochew syllables (the bubbles carry the text).
+ * Ids are the engine's slots: knife = the grass-jelly seller, icepop = the ding-ding candy man,
+ * popcorn = the beef-ball shop, melon = the sugar-onion pancake man, junk = malt candy for scrap,
+ * bike = the knife grinder who also mends umbrellas, dinner = a mother calling at dusk. */
 export const GENERIC_CALLS: Record<CallId, Call> = {
-  knife: { singer: 'man', text: 'peddler.call', syllables: [
-    { on: 'm', v: 'o', note: 'A3', dur: 0.34 }, { on: 'j', v: 'ian', note: 'C4', dur: 0.34 }, { on: 'z', v: 'ii', note: 'C4', dur: 0.2 },
-    { on: 'l', v: 'ei', note: 'D4', dur: 1.05, bend: -2, gap: 0.3 },
-    { on: 'q', v: 'iang', note: 'D4', dur: 0.42 }, { on: 'c', v: 'ai', note: 'C4', dur: 0.34 }, { on: 'd', v: 'ao', note: 'A3', dur: 1.35, bend: -3 },
+  knife: { singer: 'oldman', text: 'caoguo.call', syllables: [
+    // 豆腐——草粿啊—— dao7 hu7 / cao2 guê2 a
+    { on: 'd', v: 'ao', note: 'A3', dur: 0.36 }, { on: 'h', v: 'u', note: 'A3', dur: 0.95, bend: -1, gap: 0.3 },
+    { on: 'c', v: 'ao', note: 'F4', dur: 0.4, bend: -2 }, { on: 'g', v: 'uE', note: 'E4', dur: 0.55, bend: -2 }, { v: 'a', note: 'C4', dur: 1.3, bend: -3 },
   ] },
-  icepop: { singer: 'woman', text: 'cry.icepop', extra: 'knock', syllables: [
-    { on: 'b', v: 'ing', note: 'E4', dur: 0.36 }, { on: 'g', v: 'un', note: 'G4', dur: 0.95, bend: -1, gap: 0.28 },
-    { on: 'n', v: 'ai', note: 'E4', dur: 0.3 }, { on: 'y', v: 'ou', note: 'D4', dur: 0.3 }, { on: 'b', v: 'ing', note: 'E4', dur: 0.34 },
-    { on: 'g', v: 'un', note: 'C4', dur: 1.15, bend: -2 },
+  icepop: { singer: 'man', text: 'cry.icepop', extra: 'bell', syllables: [
+    // 叮叮糖—— deng1 deng1 teng5
+    { on: 'd', v: 'eng', note: 'D4', dur: 0.3 }, { on: 'd', v: 'eng', note: 'D4', dur: 0.3 }, { on: 't', v: 'eng', note: 'F4', dur: 1.3, bend: -2 },
   ] },
   popcorn: { singer: 'man', text: 'cry.popcorn', syllables: [
-    { on: 'b', v: 'eng', note: 'D4', dur: 0.3 }, { on: 'b', v: 'ao', note: 'D4', dur: 0.3 }, { on: 'm', v: 'i', note: 'E4', dur: 0.3 },
-    { on: 'h', v: 'ua', note: 'G4', dur: 0.45 }, { on: 'l', v: 'ou', note: 'E4', dur: 1.25, bend: -3 },
+    // 牛肉丸—— gu5 bhah4 in5, 手捶个—— ciu2 cui5 gai5
+    { on: 'g', v: 'u', note: 'F4', dur: 0.32 }, { on: 'b', v: 'a', note: 'C4', dur: 0.18 }, { v: 'ing', note: 'F4', dur: 1.0, bend: -1, gap: 0.25 },
+    { on: 'c', v: 'iu', note: 'F4', dur: 0.32, bend: -2 }, { on: 'c', v: 'ui', note: 'F4', dur: 0.32 }, { on: 'g', v: 'ai', note: 'E4', dur: 1.1, bend: -3 },
   ] },
-  melon: { singer: 'man', text: 'cry.melon', syllables: [
-    { on: 'x', v: 'i', note: 'A3', dur: 0.34 }, { on: 'g', v: 'ua', note: 'C4', dur: 0.9, bend: -1, gap: 0.22 },
-    { on: 'y', v: 'ou', note: 'C4', dur: 0.24 }, { on: 'sh', v: 'a', note: 'D4', dur: 0.45 }, { on: 'y', v: 'ou', note: 'C4', dur: 0.24 },
-    { on: 't', v: 'ian', note: 'A3', dur: 1.15, bend: -2 },
+  melon: { singer: 'oldman', text: 'cry.melon', syllables: [
+    // 糖葱——薄饼—— teng5 cang1 / boh8 bian2
+    { on: 't', v: 'eng', note: 'F4', dur: 0.36 }, { on: 'c', v: 'ang', note: 'D4', dur: 1.0, bend: -1, gap: 0.28 },
+    { on: 'b', v: 'o', note: 'F4', dur: 0.22 }, { on: 'b', v: 'ian', note: 'F4', dur: 1.25, bend: -4 },
   ] },
   junk: { singer: 'oldman', text: 'cry.junk', extra: 'clapper', syllables: [
-    { on: 'sh', v: 'ou', note: 'C4', dur: 1.0, bend: -1, gap: 0.25 },
-    { on: 'p', v: 'o', note: 'A3', dur: 0.4 }, { on: 'l', v: 'an', note: 'G3', dur: 1.35, bend: -3 },
+    // 麦芽糖——旧铜沤铁来换—— bhêh8 ghê5 teng5 / gu7 dang5 ... lai5 uan6
+    { on: 'b', v: 'e', note: 'F4', dur: 0.22 }, { on: 'g', v: 'e', note: 'F4', dur: 0.3 }, { on: 't', v: 'eng', note: 'F4', dur: 0.95, bend: -2, gap: 0.25 },
+    { on: 'g', v: 'u', note: 'A3', dur: 0.3 }, { on: 'd', v: 'ang', note: 'E4', dur: 0.3 }, { on: 'l', v: 'ai', note: 'E4', dur: 0.3 }, { v: 'uan', note: 'C4', dur: 1.1, bend: 2 },
   ] },
-  bike: { singer: 'man', text: 'cry.bike', extra: 'bell', syllables: [
-    { on: 'x', v: 'iu', note: 'D4', dur: 0.34 }, { on: 'z', v: 'ii', note: 'D4', dur: 0.22 }, { on: 'x', v: 'ing', note: 'E4', dur: 0.34 },
-    { on: 'ch', v: 'e', note: 'G4', dur: 1.1, bend: -3 },
+  bike: { singer: 'man', text: 'cry.bike', extra: 'clapper', syllables: [
+    // 磨铰刀——补雨伞—— bua5 ga1 do1 / bou2 hou6 suan3
+    { on: 'b', v: 'ua', note: 'F4', dur: 0.3 }, { on: 'g', v: 'a', note: 'D4', dur: 0.3 }, { on: 'd', v: 'o', note: 'D4', dur: 0.95, bend: -1, gap: 0.28 },
+    { on: 'b', v: 'ou', note: 'F4', dur: 0.3, bend: -2 }, { on: 'h', v: 'ou', note: 'C4', dur: 0.3, bend: 2 }, { on: 's', v: 'uan', note: 'A3', dur: 1.15, bend: -1 },
   ] },
   dinner: { singer: 'woman', text: 'cry.dinner', syllables: [
-    // the first two syllables are the child's name (DINNER_NAMES)
-    { on: 'x', v: 'iao', note: 'G4', dur: 0.32 }, { on: 'j', v: 'un', note: 'A4', dur: 0.95, bend: -2, gap: 0.3 },
-    { on: 'h', v: 'ui', note: 'G4', dur: 0.3 }, { on: 'j', v: 'ia', note: 'A4', dur: 0.34 }, { on: 'ch', v: 'ii', note: 'G4', dur: 0.24 },
-    { on: 'f', v: 'an', note: 'E4', dur: 0.4 }, { on: 'l', v: 'ou', note: 'D4', dur: 1.2, bend: -2 },
+    // the first two syllables are the child's name (DINNER_NAMES); then 转来食糜啰 deng2 lai5 ziah8 muê5 lo1
+    { v: 'a', note: 'D4', dur: 0.3 }, { on: 'd', v: 'i', note: 'C4', dur: 0.95, bend: 2, gap: 0.3 },
+    { on: 'd', v: 'eng', note: 'F4', dur: 0.3, bend: -2 }, { on: 'l', v: 'ai', note: 'F4', dur: 0.3 }, { on: 'z', v: 'ia', note: 'F4', dur: 0.2 },
+    { on: 'm', v: 'uE', note: 'F4', dur: 0.4 }, { on: 'l', v: 'o', note: 'D4', dur: 1.25, bend: -2 },
   ] },
 };
 

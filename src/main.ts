@@ -57,8 +57,7 @@ const ui = new GameUI(document.querySelector<HTMLElement>('#ui')!);
 const bubbles = new Bubbles(ui.bubbleLayer);
 const sound = new GameSound();
 // CC0 field recordings (docs/ASSETS.md); everything else is synthesized.
-sound.registerSample('ambience.cicadas', '/audio/cicadas-cc0.mp3', { loop: true });
-sound.registerSample('music.summer', '/audio/summer-afternoon.mp3');
+sound.registerSample('music.summer', '/audio/guzheng-roaming.mp3');
 sound.registerSample('bell', '/audio/bicycle-bell-cc0.mp3');
 ui.onSound = enabled => sound.setEnabled(enabled);
 document.querySelector('#ui')!.addEventListener('click', event => {
