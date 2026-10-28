@@ -13,6 +13,9 @@ import { frameRoot, Part } from './context';
 
 interface Placement { name: string; group: Group; height: number; fallback: Part | null; tint?: [number, number, number] }
 
+/** Models that ship in public/models/hy/ (others keep their procedural fallback without a request). */
+const SHIPPED = new Set(['goose', 'stonelion', 'redboat', 'censer', 'sedan', 'drum', 'fishboat', 'tricycle']);
+
 let placements: Placement[] = [];
 export function resetModels(): void { placements = []; }
 
@@ -54,6 +57,7 @@ const cache = new Map<string, Promise<BufferGeometry | null>>();
 let material: Material | null = null;
 
 function loadGeometry(name: string): Promise<BufferGeometry | null> {
+  if (!SHIPPED.has(name)) return Promise.resolve(null);
   let pending = cache.get(name);
   if (!pending) {
     pending = new GLTFLoader().loadAsync(`${(import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'}models/hy/${name}.glb`).then(gltf => {
