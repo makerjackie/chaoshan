@@ -469,7 +469,7 @@ test('street calls fire near the caller, on their schedule, and never while the 
     { kind: 'cry', call: 'dinner', at: new Vector3(0, 14, -2), every: [20, 20], from: 0.6 },
     { kind: 'cry', call: 'junk', at: route[0], route, every: [40, 40], reach: 16 },
     { kind: 'tune', tune: 'march', at: new Vector3() },
-  ], new Map([['peddler', peddler]]) as unknown as Map<NpcId, Resident>, host, mulberry32(3));
+  ], new Map([['caoguo', peddler]]) as unknown as Map<NpcId, Resident>, host, mulberry32(3));
   assert.equal(scape.count, 4);
   const near = new Vector3(0, 14, 0);
   for (let i = 0; i < 300; i++) scape.update(0.1, near, 0.3, true);
@@ -481,7 +481,7 @@ test('street calls fire near the caller, on their schedule, and never while the 
   assert.equal(count('dinner'), 0, 'mothers only call at dusk');
   for (let i = 0; i < 600; i++) scape.update(0.1, near, 0.7, false);
   assert.ok(count('dinner') >= 2, 'dusk: kids are called home');
-  assert.ok(bubbles.some(text => /回家吃饭|home for dinner/.test(text)));
+  assert.ok(bubbles.some(text => /转来食糜|home for supper/i.test(text)));
   sung.length = 0;
   for (let i = 0; i < 600; i++) scape.update(0.1, new Vector3(100, 0, 0), 0.3, false);
   assert.equal(sung.length, 0, 'far away: nobody calls');

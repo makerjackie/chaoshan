@@ -27,7 +27,8 @@ test('every Chinese placeholder also appears in the English line', () => {
   }
   // The check above is not vacuous.
   assert.ok(placeholders(STORY_ZH['obj.gather']).includes('{count}'));
-  assert.ok(placeholders(STORY_ZH['notice.found']).includes('{name}'));
+  assert.ok(placeholders(STORY_ZH['notice.station']).includes('{total}'));
+  assert.ok(placeholders(STORY_ZH['notice.taste']).includes('{food}'));
 });
 
 test('every UI copy key has zh and en text with matching placeholders', () => {
@@ -53,12 +54,12 @@ test('storyText fills {nick} and {full} from setPlayerNames', () => {
     assert.match(storyText('call.player.3', {}, 'en'), /陈阿宝/);
     // Character line breaks and explicit values still work.
     assert.ok(storyText('ahong.intro', {}, 'zh').split('|').length > 1);
-    assert.equal(storyText('shout.at', { name: '小胖' }, 'zh'), '小胖——下来玩——！');
+    assert.equal(storyText('shout.at', { name: '阿豪' }, 'zh'), '阿豪——来去营老爷啰——！');
   } finally {
     setPlayerNames('', '');
   }
   // Empty names fall back to the per-language default, and {full} falls back to {nick}.
-  assert.equal(storyText('name.player', {}, 'zh'), '小宝');
-  assert.equal(storyText('name.player', {}, 'en'), 'Bao');
-  assert.ok(storyText('call.player.3', {}, 'zh').includes('小宝'));
+  assert.equal(storyText('name.player', {}, 'zh'), '阿弟');
+  assert.equal(storyText('name.player', {}, 'en'), 'Adi');
+  assert.ok(storyText('call.player.3', {}, 'zh').includes('阿弟'));
 });

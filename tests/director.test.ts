@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { FRIENDS, type NpcId } from '../src/chapter/data.ts';
+import { FRIENDS, PARADE, type NpcId } from '../src/chapter/data.ts';
 import { StoryDirector, type StoryHost, type StorySound } from '../src/chapter/director.ts';
 import { StoryProgress } from '../src/chapter/progress.ts';
 import { storyLines, storyText } from '../src/chapter/text.ts';
@@ -142,7 +142,9 @@ test('essay lines are non-empty strings', async () => {
   progress.recruit('ahong');
   progress.recruit('ahao');
   progress.recruit('ayan');
-  progress.find('ahai');
+  progress.recruit('ahai');
+  progress.flag('ate.beefball');
+  progress.flag('met.caoguo');
   progress.score('cards', 20);
   progress.score('band', 3);
   const essay = director.essay();
@@ -173,19 +175,21 @@ test('objective() works in every story phase', async () => {
   check(); // gather with the pole
   director.carrying = null;
   for (const id of FRIENDS) progress.recruit(id);
-  check(); // photo (everyone is out, the count has not finished)
-  progress.flag('counted');
-  progress.find('ahao');
-  progress.find('ayan');
-  check(); // seek
-  progress.find('ahai');
-  progress.find('ajuan');
-  progress.find('arui');
-  check(); // den
-  progress.flag('den');
+  check(); // photo (everyone is out, no face paint yet)
+  progress.flag('photo');
+  check(); // parade, first station
+  for (const id of PARADE.slice(0, 3)) progress.flag(`station.${id}`);
+  assert.equal(director.stationsDone, 3);
+  check(); // parade, fourth station
+  // stations count only in order: a later one without the earlier ones does not finish the parade
+  progress.flag(`station.${PARADE[4]}`);
+  assert.equal(director.phase, 'parade');
+  progress.flag(`station.${PARADE[3]}`);
+  check(); // farewell
+  progress.flag('farewell');
   check(); // calls
   progress.flag('home');
   check(); // done
 
-  assert.deepEqual([...new Set(seen)], ['intro', 'gather', 'photo', 'seek', 'den', 'calls', 'done']);
+  assert.deepEqual([...new Set(seen)], ['intro', 'gather', 'photo', 'parade', 'farewell', 'calls', 'done']);
 });

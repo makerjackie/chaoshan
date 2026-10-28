@@ -22,7 +22,7 @@ const stubWorld = {
   radius: PLANET_RADIUS,
   sampleRadius: () => PLANET_RADIUS,
   anchors: {
-    spots: { tree: surface(6.5, 4) } as World['anchors']['spots'],
+    spots: { photo: surface(6.5, 4) } as World['anchors']['spots'],
     npcs: {} as World['anchors']['npcs'],
     paths: {},
   },

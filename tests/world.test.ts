@@ -11,8 +11,9 @@ import { createWorld } from '../src/world/index.ts';
 const PLAYER_HEIGHT = 1.155;
 const PLAYER_RADIUS = PLAYER_HEIGHT * 0.2;
 const EVENTS: WorldEvent[] = [
-  'pole:taken', 'pole:returned', 'ahao:awake', 'car:found', 'shuttle:down',
-  'rope:up', 'rope:down', 'seek:start', 'seek:end',
+  'pole:taken', 'pole:returned', 'ahao:awake', 'goose:found', 'pompom:down',
+  'drill:up', 'drill:1', 'drill:2', 'drill:3', 'drill:down', 'parade:start',
+  'station:st_temple', 'station:st_paifang', 'station:st_qilou', 'station:st_bridge', 'station:st_citang',
 ];
 
 let shared: Promise<World> | undefined;
@@ -90,6 +91,7 @@ test('static scenery is merged under the draw and triangle budgets', async () =>
     triangles += (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3 * (instances ?? 1);
   });
   assert.ok(meshes <= 140, `${meshes} world meshes`);
-  assert.ok(triangles < 280000, `${Math.round(triangles)} world triangles`);
+  // twelve districts plus the procedural stand-ins for the Hunyuan props (hidden once the GLBs load)
+  assert.ok(triangles < 290000, `${Math.round(triangles)} world triangles`);
   assert.ok(world.stats().staticTriangles < 240000);
 });

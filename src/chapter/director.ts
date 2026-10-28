@@ -276,35 +276,35 @@ export class StoryDirector {
       // ahao under his window
       if (!has('ahao') && near(spot('under_ahao'), 1.8)) {
         out.push(this.carrying === 'pole'
-          ? { subject: storyText('spot.under_ahao'), action: storyText('prompt.knock'), position: spot('under_ahao'), radius: 1.8, run: () => this.knock() }
-          : { subject: this.name('ahao'), action: storyText('prompt.shout'), position: spot('under_ahao'), radius: 1.8, run: () => this.callAhao() });
+          ? { subject: storyText('spot.under_ahao'), action: storyText('prompt.knock'), position: spot('under_ahao'), radius: 1.8, priority: 2, run: () => this.knock() }
+          : { subject: this.name('ahao'), action: storyText('prompt.shout'), position: spot('under_ahao'), radius: 1.8, priority: this.progress.has('ahao.hushed') ? 0 : 1, run: () => this.callAhao() });
       }
       if (this.carrying === null && !has('ahao') && near(spot('pole'), 1.3)) {
-        out.push({ subject: storyText('spot.pole'), action: storyText('prompt.take'), position: spot('pole'), radius: 1.3, run: () => this.takePole() });
+        out.push({ subject: storyText('spot.pole'), action: storyText('prompt.take'), position: spot('pole'), radius: 1.3, priority: this.progress.has('ahao.hushed') ? 2 : 0, run: () => this.takePole() });
       } else if (this.carrying === 'pole' && near(spot('pole'), 1.3)) {
         out.push({ subject: storyText('spot.pole'), action: storyText('prompt.drop'), position: spot('pole'), radius: 1.3, run: () => this.dropPole() });
       }
-      if (!has('ayan')) out.push({ subject: this.name('ayan'), action: storyText(this.progress.has('ayan.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('ayan').position, radius: 2.2, run: () => this.callAyan() });
+      if (!has('ayan')) out.push({ subject: this.name('ayan'), action: storyText(this.progress.has('ayan.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('ayan').position, radius: 2.2, priority: 1, run: () => this.callAyan() });
       if (!has('ahai')) {
         out.push(this.carrying === 'goose'
-          ? { subject: this.name('ahai'), action: storyText('prompt.give'), position: this.r('ahai').position, radius: 2.2, run: () => this.giveGoose() }
-          : { subject: this.name('ahai'), action: storyText(this.progress.has('ahai.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('ahai').position, radius: 2.2, run: () => this.callAhai() });
+          ? { subject: this.name('ahai'), action: storyText('prompt.give'), position: this.r('ahai').position, radius: 2.2, priority: 1, run: () => this.giveGoose() }
+          : { subject: this.name('ahai'), action: storyText(this.progress.has('ahai.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('ahai').position, radius: 2.2, priority: 1, run: () => this.callAhai() });
         if ((this.carrying === null || this.carrying === 'food') && this.progress.has('ahai.asked') && !this.progress.has('goose:found') && near(spot('goose'), 1.4)) out.push({ subject: storyText('spot.goose'), action: storyText('prompt.pick'), position: spot('goose'), radius: 1.4, run: () => this.pickGoose() });
       }
       if (!has('ajuan')) {
-        out.push({ subject: this.name('ajuan'), action: storyText(this.progress.has('ajuan.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('ajuan').position, radius: 2.0, run: () => this.callAjuan() });
+        out.push({ subject: this.name('ajuan'), action: storyText(this.progress.has('ajuan.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('ajuan').position, radius: 2.0, priority: 1, run: () => this.callAjuan() });
         const enough = this.gang.size >= FRIEND_NEEDS.ajuan;
         if (this.progress.has('ajuan.asked')) out.push({ subject: storyText('spot.drill'), action: enough ? storyText('prompt.band') : storyText('prompt.needMore', { count: FRIEND_NEEDS.ajuan - this.gang.size }), position: spot('drill'), radius: 1.3, disabled: !enough, priority: enough ? 1.5 : 0, run: () => this.playBand() });
       }
       if (!has('arui')) {
-        out.push({ subject: this.name('arui'), action: storyText(this.progress.has('arui.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('arui').position, radius: 2.0, run: () => this.callArui() });
+        out.push({ subject: this.name('arui'), action: storyText(this.progress.has('arui.asked') ? 'prompt.talk' : 'prompt.shout'), position: this.r('arui').position, radius: 2.0, priority: 1, run: () => this.callArui() });
         const enough = this.gang.size >= FRIEND_NEEDS.arui;
         if (this.progress.has('arui.asked')) out.push({ subject: storyText('spot.stack'), action: enough ? storyText('prompt.stack') : storyText('prompt.needMore', { count: FRIEND_NEEDS.arui - this.gang.size }), position: spot('stack'), radius: 1.4, disabled: !enough, priority: enough ? 1.5 : 0, run: () => this.stackUp() });
       }
       out.push(talk('noodleman', () => this.progress.has('ahao.hushed') && !has('ahao') ? (this.carrying === 'pole' ? 'noodleman.pole' : 'noodleman.hint') : 'noodleman.default',
         () => { if (this.progress.has('ahao.hushed') && !has('ahao')) this.progress.flag('noodle.hint'); else this.taste('noodleman'); }));
     }
-    if (phase === 'photo') out.push({ subject: storyText('spot.photo'), action: storyText('prompt.photo'), position: spot('photo'), radius: 2.0, run: () => this.groupPhoto() });
+    if (phase === 'photo') out.push({ subject: storyText('spot.photo'), action: storyText('prompt.photo'), position: spot('photo'), radius: 2.0, priority: 1, run: () => this.groupPhoto() });
     if (phase === 'parade') {
       const next = PARADE[this.stationsDone];
       out.push({ subject: storyText(`spot.${next}` as StoryKey), action: storyText('prompt.yingge'), position: spot(next), radius: 2.4, priority: 2, run: () => this.paradeStation(next) });
@@ -315,7 +315,7 @@ export class StoryDirector {
       out.push({ subject: storyText('spot.tea'), action: storyText('prompt.tea'), position: spot('tea'), radius: 1.1, run: () => this.say('granny', this.progress.has('tea.brewed') ? 'granny.default' : 'granny.tea', () => this.playTea()) });
       out.push(talk('grandpa', () => phase === 'gather' ? 'grandpa.gather' : 'grandpa.default', () => this.taste('grandpa')));
     }
-    if (phase === 'calls' && this.playerCalls > 0) out.push({ subject: storyText('spot.home_door'), action: storyText('prompt.home'), position: spot('home_door'), radius: 1.5, run: () => this.goHome() });
+    if (phase === 'calls' && this.playerCalls > 0) out.push({ subject: storyText('spot.home_door'), action: storyText('prompt.home'), position: spot('home_door'), radius: 1.5, priority: 1, run: () => this.goHome() });
     if (phase !== 'calls' && phase !== 'done') {
       out.push(talk('uncleA', 'uncleA.default', () => this.progress.flag('met.uncleA')));
       out.push(talk('uncleB', 'uncleB.default', () => { this.progress.flag('met.uncleB'); this.taste('uncleB'); }));
@@ -787,8 +787,10 @@ export class StoryDirector {
     this.say('grandpa', 'grandpa.parade', () => {
       this.gang.leave('ahong');
       this.host.sound.setGang(this.gang.size);
+      // nothing to do until he is gone (no farewell prompt at the hall during the fade)
+      this.busy = true;
       this.host.fade(0.5, () => ahong.place(this.spot('farewell'), 'home'));
-      this.after(0.8, () => this.host.notice(() => storyText('notice.ahongGone'), 4));
+      this.after(0.8, () => { this.busy = false; this.host.notice(() => storyText('notice.ahongGone'), 4); this.onChange(); });
       this.onChange();
     });
   }
