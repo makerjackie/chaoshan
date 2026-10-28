@@ -262,3 +262,104 @@ export class BandGame implements Minigame {
     }
   }
 }
+
+/* ------------------------------------------------------------ 工夫茶 */
+
+export interface TeaHooks {
+  /** Tea went into cup `cup` (0..2); `drop` for the last drops of the brew. */
+  pour(cup: number, drop: boolean): void;
+  /** Done: `spread` is the difference between the fullest and the emptiest cup (0..1). */
+  finish(spread: number): void;
+}
+
+const CUP_X = [0.2, 0.5, 0.8];
+const POURS = 9;
+const DROPS = 3;
+
+/** Kungfu tea: the spout sweeps back and forth over three little cups. Tap to pour while
+ * it is over a cup — nine pours going round (关公巡城), then three last drops of the
+ * strongest tea, one per cup (韩信点兵). Three equally full cups is a perfect brew. */
+export class TeaGame implements Minigame {
+  done = false;
+  private t = 0;
+  private spout = 0.2;
+  private pours = 0;
+  private drops = 0;
+  private readonly level = [0, 0, 0];
+  private readonly strength = [0, 0, 0];
+  private readonly spoutEl: HTMLElement;
+  private readonly fills: HTMLElement[] = [];
+  private readonly messageEl: HTMLElement;
+  private readonly countEl: HTMLElement;
+  private finishing = -1;
+
+  constructor(private readonly root: HTMLElement, private readonly hooks: TeaHooks) {
+    root.replaceChildren();
+    const panel = el('div', 'mg-panel mg-tea paper');
+    panel.append(el('h3', 'mg-title', storyText('tea.title')));
+    this.countEl = el('p', 'mg-round');
+    const table = el('div', 'tea-table');
+    this.spoutEl = el('span', 'tea-spout');
+    table.append(this.spoutEl);
+    for (const x of CUP_X) {
+      const cup = el('span', 'tea-cup');
+      cup.style.left = `${x * 100}%`;
+      const fill = el('span', 'tea-fill');
+      cup.append(fill);
+      table.append(cup);
+      this.fills.push(fill);
+    }
+    this.messageEl = el('p', 'mg-message', storyText('tea.hint'));
+    panel.append(this.countEl, table, this.messageEl);
+    root.append(panel);
+    this.render();
+  }
+
+  private cupUnder(): number {
+    for (let i = 0; i < 3; i++) if (Math.abs(this.spout - CUP_X[i]) < 0.085) return i;
+    return -1;
+  }
+
+  press(): void {
+    if (this.done || this.finishing >= 0) return;
+    const cup = this.cupUnder();
+    const drop = this.pours >= POURS;
+    if (drop) this.drops++; else this.pours++;
+    if (cup >= 0) {
+      this.level[cup] = Math.min(1, this.level[cup] + (drop ? 0.08 : 0.27));
+      this.strength[cup] += drop ? 1 : 0.2;
+      this.hooks.pour(cup, drop);
+    } else this.messageEl.textContent = storyText('tea.spill');
+    if (this.pours === POURS && this.drops === 0) this.messageEl.textContent = storyText('tea.hint2');
+    if (this.drops >= DROPS) this.finishing = 1.4;
+    this.render();
+  }
+
+  private render(): void {
+    this.spoutEl.style.left = `${this.spout * 100}%`;
+    this.fills.forEach((fill, i) => {
+      fill.style.height = `${Math.round(this.level[i] * 100)}%`;
+      fill.style.filter = `brightness(${(1 - Math.min(0.35, this.strength[i] * 0.08)).toFixed(2)})`;
+    });
+    this.countEl.textContent = this.pours < POURS
+      ? storyText('tea.round1', { count: POURS - this.pours })
+      : storyText('tea.round2', { count: Math.max(0, DROPS - this.drops) });
+  }
+
+  update(dt: number): void {
+    if (this.done) return;
+    if (this.finishing >= 0) {
+      this.finishing -= dt;
+      if (this.finishing < 0) {
+        this.done = true;
+        const spread = Math.max(...this.level) - Math.min(...this.level);
+        this.hooks.finish(spread);
+      }
+      return;
+    }
+    // the spout goes round: left to right and back, a little faster for the last drops
+    this.t += dt * (this.pours >= POURS ? 0.7 : 0.55);
+    this.spout = 0.12 + 0.76 * (0.5 - 0.5 * Math.cos(this.t * Math.PI));
+    this.render();
+  }
+}

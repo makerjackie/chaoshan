@@ -9,7 +9,7 @@ import type { StoryProgress } from './progress';
 import type { Gesture, Resident, SurfaceAnchor, World } from '../contracts';
 import type { Gang } from '../gang';
 import { setHolding } from '../residents';
-import { BandGame, CardsGame, type Minigame } from '../play/minigames';
+import { BandGame, CardsGame, TeaGame, type Minigame } from '../play/minigames';
 import type { BubbleStyle } from '../ui/bubbles';
 import type { CallId, Voice } from '../audio';
 import { Soundscape } from './soundscape';
@@ -312,7 +312,7 @@ export class StoryDirector {
     if (phase === 'farewell') out.push({ subject: this.name('ahong'), action: storyText('prompt.talk'), position: this.r('ahong').position, radius: 2.0, priority: 2, run: () => this.farewell() });
     if (phase !== 'calls' && phase !== 'done' && phase !== 'intro') {
       out.push(talk('granny', () => this.day > 0.8 ? 'granny.evening' : 'granny.default', () => this.taste('granny')));
-      out.push({ subject: storyText('spot.tea'), action: storyText('prompt.tea'), position: spot('tea'), radius: 1.1, run: () => this.say('granny', 'granny.tea', () => this.taste('granny')) });
+      out.push({ subject: storyText('spot.tea'), action: storyText('prompt.tea'), position: spot('tea'), radius: 1.1, run: () => this.say('granny', this.progress.has('tea.brewed') ? 'granny.default' : 'granny.tea', () => this.playTea()) });
       out.push(talk('grandpa', () => phase === 'gather' ? 'grandpa.gather' : 'grandpa.default', () => this.taste('grandpa')));
     }
     if (phase === 'calls' && this.playerCalls > 0) out.push({ subject: storyText('spot.home_door'), action: storyText('prompt.home'), position: spot('home_door'), radius: 1.5, run: () => this.goHome() });
@@ -339,6 +339,30 @@ export class StoryDirector {
   private say(id: NpcId, key: StoryKey, after?: () => void): void {
     const resident = this.r(id);
     this.host.dialogue(() => this.name(id), () => storyLines(key), VOICE[id], () => { this.progress.flag(`seen:${key}`); after?.(); this.onChange(); }, resident);
+  }
+
+  /** Kungfu tea at granny's table: pour round the three cups, then the last drops. */
+  private playTea(): void {
+    this.busy = true;
+    const game = new TeaGame(this.host.minigameRoot, {
+      pour: (_cup, drop) => this.host.sound.cue(drop ? 'tick' : 'pop', this.spot('tea').position),
+      finish: spread => {
+        this.host.minigame(null);
+        this.busy = false;
+        this.progress.flag('tea.brewed');
+        this.say('granny', spread < 0.18 ? 'tea.good' : 'tea.ok', () => {
+          if (!this.progress.has('ate.tea')) {
+            this.progress.flag('ate.tea');
+            this.host.sound.cue('buy');
+            this.host.notice(() => storyText('notice.taste', { food: storyText('food.tea') }), 3);
+            this.host.tasted?.('tea');
+          }
+          this.taste('granny');
+          this.onChange();
+        });
+      },
+    });
+    this.host.minigame(game);
   }
 
   /** A taste of whatever this person sells or cooks (once per food), into the handbook. */
