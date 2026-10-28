@@ -101,7 +101,7 @@ const FLATS: { lat: number; lon: number; r0: number; r1: number }[] = [
   { lat: 70, lon: -35, r0: 1.0, r1: 2.2 },     // tea-mountain summit
   { lat: -20, lon: 155, r0: 3.2, r1: 5.0 },    // harbor quay
   { lat: 40, lon: -112, r0: 3.8, r1: 6.0 },    // overseas mansion
-  { lat: 28, lon: 80, r0: 4.2, r1: 6.8 },      // archway street
+  { lat: 31.5, lon: 86, r0: 4.2, r1: 6.8 },    // archway street
   { lat: -1, lon: -172, r0: 4.4, r1: 7.0 },    // village lanes
 ];
 const flatDirs = FLATS.map(f => dir(f.lat, f.lon));

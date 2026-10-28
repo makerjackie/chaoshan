@@ -299,6 +299,28 @@ async function boot() {
   ui.onDialogueLine = () => sound.ui('paper');
 
   // ---- framed shots for the scripted moments
+  /** A held shot must see its subject: if a wall or roof sits between `look` and `eye`,
+   * swing the camera around the subject (and a little higher) until the line is clear. */
+  const shotRay = new Raycaster();
+  function clearEye(look: Vector3, eye: Vector3, up: Vector3): Vector3 {
+    const offset = eye.clone().sub(look);
+    const blocked = (candidate: Vector3) => {
+      const toward = candidate.clone().sub(look);
+      const distance = toward.length();
+      shotRay.set(look, toward.normalize());
+      shotRay.far = distance;
+      return shotRay.intersectObjects(world.colliderMeshes, false).length > 0;
+    };
+    if (!blocked(eye)) return eye;
+    for (const lift of [1, 1.35, 1.7]) {
+      for (const turn of [0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
+        const candidate = look.clone().add(offset.clone().applyAxisAngle(up, turn)).addScaledVector(up, (lift - 1) * offset.length() * 0.6);
+        if (!blocked(candidate)) return candidate;
+      }
+    }
+    return eye;
+  }
+
   function playShot(kind: Shot, focus: Vector3, facing: Vector3) {
     const up = focus.clone().normalize();
     const f = sphereTangent(up, facing);
@@ -318,6 +340,7 @@ async function boot() {
       case 'tree': eye = focus.clone().addScaledVector(f, -2.6).addScaledVector(up, 0.9); look = focus.clone().addScaledVector(f, 0.6); break;
       default: eye = focus.clone().addScaledVector(f, 3).addScaledVector(up, 1.5); look = focus.clone();
     }
+    eye = clearEye(look, eye, up);
     shotHeld = true;
     cinematic.play(camera, [{ direction: eye.clone().normalize(), radius: eye.length(), look, up }], [0.9]);
   }

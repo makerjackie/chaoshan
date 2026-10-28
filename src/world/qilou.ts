@@ -8,7 +8,7 @@ import { CS, lantern, qilouBay, type BayOptions } from './cskit';
 import { placeModel } from './models';
 import { sign } from './signs';
 import { groundAt, subDir } from './layout';
-import { bollard, glowLantern, lanternString, seam, teapot } from './town-kit';
+import { glowLantern, lanternString, seam, teapot } from './town-kit';
 import type { Frame } from './frame';
 
 /** 骑楼街, the arcade street (like Shantou's old Xiao Gongyuan quarter): two facing rows
@@ -429,10 +429,9 @@ export function buildQilou(ctx: Ctx): void {
   const stall = b.on(frame, -0.6, 4.55, -Math.PI / 2, 0, 'qilou');
   tangcongStall(stall);
   b.npcs.tangcong = stall.anchor(0, 0, -0.55, 0, 1);
-  placeModel(ctx, 'tricycle', b.on(frame, 1.55, 4.9, -2.3, 0, 'qilou'), { height: 1.0, collider: [0.7, 1.0, 1.5], fallback: tricycle });
+  placeModel(ctx, 'tricycle', b.on(frame, -1.35, 3.7, -1.2, 0, 'qilou'), { height: 0.9, collider: [0.45, 0.8, 0.9], fallback: tricycle });
 
-  // granite bollards at the west entrance, red lantern strings across the street (lit for the parade)
-  for (const x of [-0.9, 0.9]) bollard(b.on(frame, x, -4.3, 0, 0, 'qilou'), 0, 0);
+  // red lantern strings across the street (lit for the parade)
   for (const z of [-3.8, -1.9, 0, 1.9, 3.8]) {
     const a = bayKitPoint(ctx, frame, true, z), c = bayKitPoint(ctx, frame, false, z);
     lanternString(ctx, a, c, 4, 0.32, GLOW.parade, 'qilou');

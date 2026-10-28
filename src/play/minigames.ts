@@ -59,9 +59,10 @@ export class CardsGame implements Minigame {
     this.scoreEl = el('p', 'mg-score');
     const table = el('div', 'mg-table');
     this.cardHis = el('div', 'pcard his');
-    this.cardHis.append(el('span', 'pcard-face', '强'), el('span', 'pcard-back'));
+    // the beef ball that has to bounce, and the chopping block with Ayan's two iron bars
+    this.cardHis.append(el('span', 'pcard-face'), el('span', 'pcard-back'));
     this.cardMine = el('div', 'pcard mine');
-    this.cardMine.append(el('span', 'pcard-face', '侠'), el('span', 'pcard-back'));
+    this.cardMine.append(el('span', 'pcard-face'), el('span', 'pcard-back'));
     table.append(this.cardHis, this.cardMine);
     const bar = el('div', 'mg-bar');
     this.zoneEl = el('span', 'mg-zone');

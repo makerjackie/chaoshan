@@ -21,7 +21,7 @@ export const ZONES: ZoneDef[] = [
   { id: 'laocuo', lat: 5, lon: 0 }, { id: 'citang', lat: 29, lon: 0 }, { id: 'qilou', lat: 4, lon: 58 },
   { id: 'temple', lat: 8, lon: -60 }, { id: 'pagoda', lat: 50, lon: 115 }, { id: 'harbor', lat: -28, lon: 156 },
   { id: 'river-w', lat: -38, lon: -70 }, { id: 'river-m', lat: -40, lon: 5 }, { id: 'river-e', lat: -40, lon: 85 },
-  { id: 'teahill', lat: 68, lon: -35 }, { id: 'fanke', lat: 40, lon: -112 }, { id: 'paifang', lat: 28, lon: 80 },
+  { id: 'teahill', lat: 68, lon: -35 }, { id: 'fanke', lat: 40, lon: -112 }, { id: 'paifang', lat: 31.5, lon: 86 },
   { id: 'village', lat: -1, lon: -172 }, { id: 'fields-a', lat: -62, lon: 22 }, { id: 'fields-b', lat: -66, lon: -45 },
   { id: 'fields-c', lat: -64, lon: 115 },
   // the wild in between

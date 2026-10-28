@@ -37,7 +37,7 @@ function kumquat(k: Kit): void {
 
 export function buildPaifang(ctx: Ctx): void {
   const { b, ground } = ctx;
-  const frame = b.place(28.5, 82, 45);
+  const frame = b.place(31.5, 86, 45);
   ground.paved(frame, -HALF + 0.05, HALF - 0.05, -4.8, 4.8, ['#bdb6a6', '#c8c1b1', '#b2ab9b', '#c3bcab'], { cell: 0.5, lift: 0.025, stagger: true });
   ground.clear(subDir(frame, 0, 0), 6.0);
 

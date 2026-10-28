@@ -26,7 +26,7 @@ export const DISTRICTS: readonly DistrictDef[] = [
   { id: 'harbor', lat: -28, lon: 156, extent: 20 },
   { id: 'teahill', lat: 68, lon: -35, extent: 20 },
   { id: 'fanke', lat: 40, lon: -112, extent: 14 },
-  { id: 'paifang', lat: 28, lon: 80, extent: 14 },
+  { id: 'paifang', lat: 31.5, lon: 86, extent: 14 },
   { id: 'village', lat: -1, lon: -172, extent: 18 },
   { id: 'fields', lat: -66, lon: 30, extent: 40 },
 ];
