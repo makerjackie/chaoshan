@@ -7,6 +7,7 @@ import type { MeshBVH } from 'three-mesh-bvh';
 import { DISTRICTS, dir, PLANET_RADIUS, SEA_RADIUS } from '../../src/chapter/data.ts';
 import { createWorld } from '../../src/world/index.ts';
 import { terrainHeight } from '../../src/world/terrain.ts';
+import { noise3 } from '../../src/world/groundPaint.ts';
 
 const [out = 'map.png', pxArg = '4', box = '-90,90,-180,180'] = process.argv.slice(2);
 const px = Number(pxArg);
@@ -33,6 +34,29 @@ function paintAt(n: Vector3): [number, number, number, number] {
   return [img.data[i], img.data[i + 1], img.data[i + 2], img.data[i + 3]];
 }
 
+// the terrain shader's farmland patchwork (art/toon.ts farmland()), approximated for the map
+const fract = (v: number) => v - Math.floor(v);
+const farmHash = (x: number, y: number) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
+function farmland(n: Vector3, h: number): [number, number, number, number] {
+  const a = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)];
+  let u: number, v: number;
+  if (a[0] >= a[1] && a[0] >= a[2]) { u = n.y / a[0]; v = n.z / a[0]; } else if (a[1] >= a[2]) { u = n.x / a[1]; v = n.z / a[1]; } else { u = n.x / a[2]; v = n.y / a[2]; }
+  u *= PLANET_RADIUS; v *= PLANET_RADIUS;
+  const bx = Math.floor(u / 7), by = Math.floor(v / 7);
+  const ix = u - (bx + 0.5) * 7, iy = v - (by + 0.5) * 7;
+  const angle = (farmHash(bx + 3.1, by + 3.1) - 0.5) * 1.1, ca = Math.cos(angle), sa = Math.sin(angle);
+  const qx = ca * ix - sa * iy, qy = sa * ix + ca * iy;
+  const k = 0.85 + 0.3 * farmHash(bx + 9.7, by + 9.7), sx = 1.7 * k, sy = 1.25 * k;
+  const idx = Math.floor(qx / sx), idy = Math.floor(qy / sy), fx = qx - idx * sx, fy = qy - idy * sy;
+  const edge = Math.min(fx, sx - fx, fy, sy - fy);
+  const pick = farmHash(idx + bx * 17, idy + by * 17);
+  let c = pick < 0.2 ? [168, 196, 189] : pick < 0.38 ? [94, 138, 74] : pick < 0.55 ? [199, 181, 128] : pick < 0.7 ? [153, 117, 87] : pick < 0.85 ? [148, 179, 97] : [140, 163, 97];
+  if (edge < 0.05) c = [163, 140, 107];
+  if (Math.max(Math.abs(ix), Math.abs(iy)) > 3.38) c = [107, 128, 107];
+  const band = h > SEA_RADIUS + 0.3 && h < PLANET_RADIUS + 0.75 ? 1 : 0;
+  const patches = noise3(n.x * PLANET_RADIUS * 0.09 + 4, n.y * PLANET_RADIUS * 0.09, n.z * PLANET_RADIUS * 0.09) > 0.37 ? 1 : 0;
+  return [c[0], c[1], c[2], band * patches];
+}
 const ray = new Ray();
 const rows: string[] = [];
 const rgb = Buffer.alloc(W * H * 3);
@@ -42,7 +66,8 @@ for (let y = 0; y < H; y++) {
     const lon = lon0 + (x + 0.5) / px;
     const n = dir(lat, lon);
     const h = terrainHeight(n);
-    let c: number[] = h < SEA_RADIUS ? [110, 170, 200] : [150 + (h - PLANET_RADIUS) * 30, 190, 120];
+    let c: number[] = h < SEA_RADIUS ? [110, 170, 200] : [150 + (h - PLANET_RADIUS) * 30, 178, 112];
+    if (h >= SEA_RADIUS) { const f = farmland(n, h); c = c.map((v, i) => v * (1 - f[3]) + f[i] * f[3]); }
     const [r, g, b, a] = paintAt(n);
     c = c.map((v, i) => v * (1 - a / 255) + [r, g, b][i] * a / 255);
     ray.set(n.clone().multiplyScalar(h + 8), n.clone().negate());
