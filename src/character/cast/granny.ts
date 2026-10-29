@@ -62,7 +62,7 @@ function glassesAndEarrings(c: Ctx): void {
 
   // black-rimmed reading glasses (ink); on a generated face they ring the drawn eyes
   if (c.hero) {
-    for (const [bone, sign] of [['eyeL', 1], ['eyeR', -1]] as const) c.ink(bone, P.torus(0.07, 0.009, 16, 4), { at: [sign * 0.004, 0.006, 0.02], rot: [0, sign * 0.3, 0] });
+    for (const [bone, sign] of [['eyeL', 1], ['eyeR', -1]] as const) c.ink(bone, P.torus(0.05, 0.007, 16, 4), { at: [sign * 0.003, 0.004, 0.03], rot: [0, sign * 0.3, 0] });
   }
   for (const sign of c.hero ? [] : [1, -1]) {
     const eye = c.headPoint(sign * 0.095, head.cy + 0.015, 0.018);
@@ -114,7 +114,7 @@ const work: GestureFn = (g, a) => {
 };
 
 export const granny: HumanoidSpec = {
-  id: 'granny', build: 'elder', scale: 1.08, hero: 'granny', heroColors: { accent: HAIR },
+  id: 'granny', build: 'elder', scale: 1.14, hero: 'granny', heroColors: { accent: HAIR },
   skin: SKIN, skinShade: SKIN_DARK, shirt: TOP, pants: PANTS, shoes: SHOE,
   outfit: {
     top: { kind: 'jacket', color: TOP, sleeve: 'elbow', collar: 'mandarin', trim: undefined, hem: -0.06 },

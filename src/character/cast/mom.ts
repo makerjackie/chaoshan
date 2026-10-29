@@ -41,7 +41,7 @@ function decorate(c: Ctx): void {
 }
 
 export const mom: HumanoidSpec = {
-  id: 'mom', build: 'adult', scale: 1.16, hero: 'mom', heroColors: { stripe: APRON, accent: HAIR },
+  id: 'mom', build: 'adult', scale: 1.23, hero: 'mom', heroColors: { stripe: APRON, accent: HAIR },
   skin: SKIN, shirt: BLOUSE, pants: PANTS, shoes: SLIPPER,
   outfit: {
     top: { kind: 'shirt', color: BLOUSE, sleeve: 'long', collar: 'shirt', buttons: DOT, trim: BLOUSE_DARK, flowers: { petal: DOT, center: DOT } },

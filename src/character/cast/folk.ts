@@ -94,7 +94,8 @@ function teaCup(c: Ctx, hand: 'handL' | 'handR' = 'handR'): void {
  * load hanging from each end (two wooden buckets by default). */
 function shoulderPole(c: Ctx, load: (bone: Bone, z: number) => void): void {
   const pole = c.bone('pole', 'torso', [-0.17, 0.27, 0], 'XZY');
-  pole.design = undefined;
+  // real-world size; a generated hero carries it a touch smaller so the buckets clear the ground
+  pole.design = c.section ? new Matrix4().makeScale(0.9, 0.9, 0.9) : undefined;
   c.part(pole, P.box(0.05, 0.03, 1.25), BAMBOO, { at: [0, 0.03, 0] });
   for (const z of [-0.55, 0.55]) {
     for (const s of [-1, 1]) c.part(pole, P.box(0.006, 0.42, 0.006), '#6a4a2e', { at: [s * 0.08, -0.19, z], rot: [0, 0, s * 0.18] });
@@ -139,7 +140,7 @@ const sip: GestureFn = (g, a) => {
 /** 阿公: Grandpa, the old drummer who hurt his back: bald with a white fringe, a grey
  * Mao-collar jacket, a medicated plaster on his back, the red drumsticks in his hand. */
 export const grandpa: HumanoidSpec = {
-  id: 'grandpa', build: 'elder', scale: 1.1, hero: 'grandpa', heroColors: { accent: WHITE_HAIR },
+  id: 'grandpa', build: 'elder', scale: 1.16, hero: 'grandpa', heroColors: { accent: WHITE_HAIR },
   skin: OLD, shirt: '#7e8590', pants: '#3c4048', shoes: '#2a2a30',
   outfit: {
     top: { kind: 'jacket', color: '#7e8590', sleeve: 'long', collar: 'mandarin', buttons: '#5d636d', pocket: true, hem: -0.08 },
@@ -174,7 +175,7 @@ export const grandpa: HumanoidSpec = {
 
 /** The uncles under the banyan: brewing kungfu tea on a stone bench. */
 export const uncleA: HumanoidSpec = {
-  id: 'uncleA', build: 'elder', scale: 1.08, seat: 0.3, hero: 'uncleA', heroColors: { accent: GREY_HAIR },
+  id: 'uncleA', build: 'elder', scale: 1.14, seat: 0.3, hero: 'uncleA', heroColors: { accent: GREY_HAIR },
   skin: TAN, shirt: '#f6f5ef', pants: '#4a4c54', shoes: '#262626',
   outfit: {
     top: { kind: 'singlet', color: '#f6f5ef' },
@@ -187,7 +188,7 @@ export const uncleA: HumanoidSpec = {
 };
 
 export const uncleB: HumanoidSpec = {
-  id: 'uncleB', build: 'elder', scale: 1.1, seat: 0.3, hero: 'uncleB', heroColors: { accent: WHITE_HAIR },
+  id: 'uncleB', build: 'elder', scale: 1.16, seat: 0.3, hero: 'uncleB', heroColors: { accent: WHITE_HAIR },
   skin: OLD, shirt: '#b9c7d6', pants: '#3f4652', shoes: '#262626',
   outfit: {
     top: { kind: 'shirt', color: '#b9c7d6', sleeve: 'short', collar: 'shirt', buttons: '#e6ebf0', pocket: true },
@@ -198,7 +199,7 @@ export const uncleB: HumanoidSpec = {
   decorate(c) {
     flatTop(c, '#d8d4cc');
     // reading glasses pushed down the nose
-    if (c.hero) both((sign, side) => c.ink(`eye${side}`, P.torus(0.06, 0.008, 12, 4), { at: [sign * 0.004, -0.02, 0.02], rot: [0, sign * 0.3, 0] }));
+    if (c.hero) both((sign, side) => c.ink(`eye${side}`, P.torus(0.042, 0.005, 12, 4), { at: [sign * 0.003, -0.012, 0.025], rot: [0, sign * 0.3, 0] }));
     else both(sign => { const e = c.headPoint(sign * 0.095, c.head.cy - 0.005, 0.015); c.ink('head', P.torus(0.05, 0.007, 12, 4), { at: e.at, rot: e.rot }); });
     teaCup(c);
     face(c);
@@ -211,7 +212,7 @@ export const uncleB: HumanoidSpec = {
 /** 卖草粿的阿伯: an old man in a straw hat and a towel headband carrying grass jelly in
  * two wooden buckets on a bamboo shoulder pole; walks the road calling out. */
 export const caoguo: HumanoidSpec = {
-  id: 'caoguo', build: 'elder', scale: 1.08, hero: 'caoguo', heroColors: { accent: GREY_HAIR },
+  id: 'caoguo', build: 'elder', scale: 1.14, hero: 'caoguo', heroColors: { accent: GREY_HAIR },
   skin: DARK, shirt: '#e6dcc4', pants: '#3a3d46', shoes: '#262626',
   outfit: {
     top: { kind: 'shirt', color: '#e6dcc4', sleeve: 'rolled', collar: 'mandarin', buttons: '#8a7a5a', hem: -0.07 },
@@ -260,7 +261,7 @@ export const douhua: HumanoidSpec = {
 
 /** 牛肉丸店阿叔: Ayan's dad, white apron and sleeve covers, two iron pounding bars. */
 export const beefman: HumanoidSpec = {
-  id: 'beefman', build: 'adult', scale: 1.15,
+  id: 'beefman', build: 'adult', scale: 1.22, hero: 'beefman', heroColors: { stripe: '#f4f2ea' },
   skin: TAN, shirt: '#5a6a80', pants: '#2f333c', shoes: '#2a2a30',
   outfit: {
     top: { kind: 'tee', color: '#5a6a80', sleeve: 'short' },
