@@ -1,3 +1,4 @@
+import { LOW_DETAIL } from './performance';
 import {
   DepthTexture, DepthFormat, UnsignedIntType, WebGLRenderTarget, HalfFloatType,
   ShaderMaterial, Vector2, Color,
@@ -231,7 +232,7 @@ export async function createInkRenderer(renderer: WebGLRenderer, scene: Scene, c
   composer.addPass(new OutputPass());
   composer.setSize(cssSize.x, cssSize.y);
   const frameStats = { calls: 0, triangles: 0, points: 0, shadowUpdates: 0 };
-  let elapsed = 0;
+  let elapsed = 0, frame = 0;
   /** Skip the water depth prepass while no water can be on screen (set by the game). */
   let waterWanted: () => boolean = () => true;
   return {
@@ -249,6 +250,12 @@ export async function createInkRenderer(renderer: WebGLRenderer, scene: Scene, c
       renderer.info.autoReset = false;
       renderer.info.reset();
       const shadowsEnabled = renderer.shadowMap.enabled;
+      // phones redraw the sun's shadow map every third frame: the scenery does not move and
+      // a person's shadow trailing by two frames is invisible, the depth pass costs a third of a frame
+      if (LOW_DETAIL) {
+        renderer.shadowMap.autoUpdate = false;
+        if (frame++ % 3 === 0) renderer.shadowMap.needsUpdate = true;
+      }
       try {
         if (waterMeshes.length && waterWanted()) {
           // Water samples opaque depth from a separate attachment; sampling the
@@ -275,7 +282,7 @@ export async function createInkRenderer(renderer: WebGLRenderer, scene: Scene, c
         frameStats.calls = renderer.info.render.calls;
         frameStats.triangles = renderer.info.render.triangles;
         frameStats.points = renderer.info.render.points;
-        frameStats.shadowUpdates = shadowsEnabled ? 1 : 0;
+        frameStats.shadowUpdates = shadowsEnabled && (!LOW_DETAIL || (frame - 1) % 3 === 0) ? 1 : 0;
         renderer.info.autoReset = autoReset;
       }
     },
