@@ -3,6 +3,7 @@ import { CS } from './cskit';
 import { shade, type ColorLike } from './kit';
 import { C } from './palette';
 import { VP } from './village-props';
+import { GLOW } from './materials';
 
 /** Everyday props of a Teochew village yard: the underbone motorbike, foam planting
  * boxes, a leftover brick stack, a sand pile, a roof solar heater, a bamboo chicken
@@ -267,4 +268,61 @@ export function firewoodBundle(k: Kit, r: () => number): void {
   }
   // a few loose twigs
   for (let i = 0; i < 2; i++) k.g.box(0.18, 0.015, 0.022, 0.34 + i * 0.1, 0.015, 0.38 - i * 0.08, VP.wood, { rot: [0, 0.7 + i, 0.04], jitter: 0 });
+}
+
+/** 拜老爷桌: on parade day every household sets a table at its door for the gods passing by —
+ * a red cloth with a gold band, two red candles, a censer of incense, a pyramid of oranges
+ * (柑, luck), red peach kueh, a whole boiled chicken, a slab of pork, three cups of tea. */
+export function offeringTable(k: Kit, r: () => number): void {
+  const h = 0.62, w = 0.9, d = 0.55;
+  k.s.box(w, 0.05, d, 0, h, 0, '#8a5a3a', { jitter: 0 });
+  for (const [x, z] of [[-0.4, -0.23], [0.4, -0.23], [-0.4, 0.23], [0.4, 0.23]]) k.s.box(0.05, h, 0.05, x, h / 2, z, '#6e4630', { jitter: 0 });
+  // the red table cloth hanging in front, a gold band near its top
+  k.s.box(w + 0.02, 0.5, 0.012, 0, h - 0.24, d / 2 + 0.01, CS.red, { jitter: 0 });
+  k.d.box(w + 0.025, 0.06, 0.014, 0, h - 0.06, d / 2 + 0.012, CS.gold, { jitter: 0 });
+  k.d.box(0.22, 0.22, 0.015, 0, h - 0.3, d / 2 + 0.015, CS.gold, { rot: [0, 0, Math.PI / 4], jitter: 0 });
+  const top = h + 0.025;
+  // candles at the back corners and the censer between them
+  for (const s of [-1, 1]) {
+    k.s.cyl(0.03, 0.22, s * 0.34, top, -0.18, CS.red, { seg: 6, jitter: 0, noFooting: true });
+    k.d.cone(0.022, 0.06, s * 0.34, top + 0.22, -0.18, '#ffd27a', { seg: 4, glow: GLOW.temple, jitter: 0 });
+  }
+  k.s.cyl(0.08, 0.09, 0, top, -0.18, '#8a6a2e', { seg: 6, rTop: 0.09, jitter: 0, noFooting: true });
+  for (let i = 0; i < 3; i++) k.s.rod((i - 1) * 0.03, top + 0.08, -0.18, (i - 1) * 0.04, top + 0.34, -0.2, 0.005, '#8a5a3a', { seg: 3, jitter: 0 });
+  // oranges stacked on a plate
+  k.s.cyl(0.13, 0.015, -0.22, top, 0.05, '#f2efe6', { seg: 8, jitter: 0, noFooting: true });
+  for (const [x, y, z] of [[-0.27, 0.05, 0.02], [-0.17, 0.05, 0.02], [-0.22, 0.05, 0.11], [-0.22, 0.05, -0.04], [-0.22, 0.13, 0.03]]) k.s.ball(0.05, x, top + y, z, '#f09a2a', { detail: 0, jitter: 0 });
+  // red peach kueh on a plate
+  k.s.cyl(0.12, 0.015, 0.2, top, 0.08, '#f2efe6', { seg: 8, jitter: 0, noFooting: true });
+  for (let i = 0; i < 3; i++) k.s.ball(0.05, 0.16 + (i % 2) * 0.08, top + 0.04, 0.04 + i * 0.04, '#e0607a', { detail: 0, scale: [1, 0.6, 1.25], jitter: 0 });
+  // the chicken and the pork on a red tray
+  k.s.box(0.3, 0.02, 0.2, 0.02, top + 0.01, -0.02, CS.red, { jitter: 0 });
+  k.s.ball(0.09, -0.02, top + 0.08, -0.02, '#e3b766', { detail: 0, scale: [1.2, 0.8, 0.9], jitter: 0 });
+  k.s.ball(0.035, 0.08, top + 0.14, -0.02, '#e3b766', { detail: 0, jitter: 0 });
+  k.s.box(0.12, 0.06, 0.08, 0.1, top + 0.05, 0.05, '#e8c8a8', { jitter: 0 });
+  k.d.box(0.12, 0.012, 0.08, 0.1, top + 0.085, 0.05, '#d89a78', { jitter: 0 });
+  // three cups of tea in front
+  for (let i = 0; i < 3; i++) k.s.cyl(0.022, 0.035, (i - 1) * 0.08, top, 0.2, '#f2efe6', { seg: 6, rTop: 0.028, jitter: 0, noFooting: true });
+  if (r() < 0.5) firecrackerHeap(k, r);
+  k.c.box(w, h + 0.1, d, 0, (h + 0.1) / 2, 0);
+}
+
+/** A little heap of spent firecracker paper by the table. */
+function firecrackerHeap(k: Kit, r: () => number): void {
+  for (let i = 0; i < 14; i++) k.g.box(0.06, 0.008, 0.03, 0.55 + (r() - 0.5) * 0.5, 0.005, 0.35 + (r() - 0.5) * 0.4, r() > 0.3 ? '#d6382e' : '#e8b24a', { rot: [0, r() * 3, 0], jitter: 0 });
+}
+
+/** 白鹭: a little egret standing in the paddies — white body, S-necked, black bill and legs. */
+export function egret(k: Kit, r: () => number): void {
+  const s = 0.85 + r() * 0.3, lean = (r() - 0.5) * 0.4;
+  const b = k.at(0, 0, 0, lean);
+  b.s.ball(0.07 * s, 0, 0.3 * s, 0, '#f6f4ee', { detail: 0, scale: [0.75, 0.8, 1.5], jitter: 0 });
+  b.s.cone(0.04 * s, 0.14 * s, 0, 0.3 * s, -0.12 * s, '#eeebe2', { seg: 4, rot: [-1.9, 0, 0], jitter: 0 });
+  // the neck: down-forward, then up to the head (or folded when resting)
+  const up = r() < 0.6;
+  const nx = 0.07 * s, ny = up ? 0.46 * s : 0.38 * s;
+  b.s.rod(0, 0.33 * s, 0.07 * s, 0, ny - 0.06 * s, nx, 0.016 * s, '#f6f4ee', { seg: 4, jitter: 0 });
+  b.s.ball(0.03 * s, 0, ny, nx + 0.01 * s, '#f6f4ee', { detail: 0, scale: [0.8, 0.9, 1.2], jitter: 0 });
+  b.s.cone(0.012 * s, 0.1 * s, 0, ny, nx + 0.08 * s, '#2a2a2a', { seg: 3, rot: [Math.PI / 2 + 0.15, 0, 0], jitter: 0 });
+  for (const x of [-0.025, 0.025]) b.s.rod(x * s, 0, 0, x * s, 0.26 * s, 0, 0.007 * s, '#2a2a2a', { seg: 3, jitter: 0, noFooting: true });
 }

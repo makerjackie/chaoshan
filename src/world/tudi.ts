@@ -8,6 +8,7 @@ import { terrainHeight } from './terrain';
 import { noise3 } from './groundPaint';
 import { bananaPlant, longan } from './foliage';
 import { fieldHut, tianyang } from './fields';
+import { egret } from './village-life';
 import { ROADS } from './wild';
 import { smoothLine, sampleLine } from './layout';
 import { utilityPole } from './props90';
@@ -41,7 +42,11 @@ export function buildLand(ctx: Ctx): void {
       if (h > R + 0.9) orchard(ctx, n, heading, seed);
       else if (use < 0.3 || (use < 0.45 && nearWater(n))) fishPonds(ctx, lat, lon, 1, 1, heading, seed);
       else if (use > 0.74 && (seed & 3) === 0) bananaPatch(ctx, n, seed);
-      else tianyang(ctx, lat, lon, 2, 2, heading, seed);
+      else {
+        tianyang(ctx, lat, lon, 2, 2, heading, seed);
+        // egrets stalking the wet fields
+        if ((seed * 7) % 10 < 3) egrets(ctx, n, seed);
+      }
     }
   }
 }
@@ -73,6 +78,7 @@ export function fishPonds(ctx: Ctx, lat: number, lon: number, cols: number, rows
     ground.paved(frame, x - W / 2 - B, x + W / 2 + B, z - D / 2 - B, z + D / 2 + B, BANK, { joints: false, style: { rough: 0.35, halo: 0.35, mottle: 0.5 } });
     ground.paved(frame, x - W / 2, x + W / 2, z - D / 2, z + D / 2, POND, { joints: false, style: { rough: 0.06, halo: 0, mottle: 0.3 } });
     if (r() < 0.55) aerator(b.on(frame, x + (r() - 0.5) * W * 0.5, z + (r() - 0.5) * D * 0.4, r() * 6));
+    if (r() < 0.3) egret(b.on(frame, x + W / 2 + B * 0.5, z + (r() - 0.5) * D, r() * 6), r);
     ground.clear(n, Math.min(W, D) / 2 + 0.1);
     built++;
   }
@@ -156,4 +162,16 @@ function roadPoles(ctx: Ctx): void {
 const PLACES = DISTRICTS.filter(d => d.id !== 'fields' && d.id !== 'hanjiang').map(d => ({ n: dir(d.lat, d.lon), reach: d.extent * 0.45 }));
 function nearPlace(n: Vector3): boolean {
   return PLACES.some(p => Math.acos(Math.min(1, n.dot(p.n))) * R < p.reach);
+}
+
+/** One to three egrets around a field. */
+function egrets(ctx: Ctx, n: Vector3, seed: number): void {
+  const { b } = ctx;
+  const r = mulberry32(seed * 13);
+  const north = northAt(n);
+  for (let i = 0, count = 1 + Math.floor(r() * 3); i < count; i++) {
+    const p = walk(n, north.clone().applyAxisAngle(n, r() * Math.PI * 2), 0.4 + r() * 1.6);
+    if (terrainHeight(p) < SEA_RADIUS + 0.3) continue;
+    egret(b.kit(b.placeAt(p, r() * 6)), r);
+  }
 }

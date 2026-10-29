@@ -10,7 +10,7 @@ import { lanternString as flagString } from './strings';
 import { VP, bambooChair, bambooLaundry, firecrackerPaper, kumquatPot, radishTrays, teaTable, waterJar } from './village-props';
 import { banyan, bananaPlant, longan, tudiShrine } from './foliage';
 import { tianyang } from './fields';
-import { brickStack, chickenCoop, firewoodBundle, foamBoxes, motorbike, plasticStools, sandPile, scooter, solarHeater } from './village-life';
+import { brickStack, chickenCoop, firewoodBundle, foamBoxes, motorbike, plasticStools, sandPile, scooter, offeringTable, solarHeater } from './village-life';
 
 /** Village fabric (村落): whole blocks of houses in the Chaoshan comb layout (梳式布局).
  * Houses stand shoulder to shoulder in rows, all facing the same way; each row has a strip
@@ -174,6 +174,30 @@ export function stoneHouse(k: Kit, o: { w: number; d: number; seed: number; coup
   couplets(g, -0.3, 0.05, DW + 0.14, DH + 0.04, o.couplet);
   g.d.box(0.32, 0.3, 0.02, w / 2 - 0.5, 1.0, 0.01, CS.window, { glow: GLOW.windows, jitter: 0 });
   g.s.frame(0.4, 0.38, 0.04, 0.05, w / 2 - 0.5, 1.0, 0.01, CS.granite);
+  // a sea-blue wooden shutter folded back beside the window
+  g.s.box(0.18, 0.34, 0.025, w / 2 - 0.82, 1.0, 0.03, ['#4f7f9a', '#6a8f86', '#8a5a3a'][o.seed % 3], { jitter: 0 });
+  // dressed granite blocks standing a hair proud of the front wall, courses staggered
+  const courses = 4, bw = 0.42;
+  for (let c = 0; c < courses; c++) {
+    const y = (c + 0.5) * H / courses, off = c % 2 ? bw / 2 : 0;
+    for (let x = -w / 2 + off + bw / 2; x < w / 2 - bw / 2; x += bw) {
+      if (Math.abs(x + 0.3) < 0.45 && y < 1.3) continue;
+      if (Math.abs(x - (w / 2 - 0.5)) < 0.3 && Math.abs(y - 1.0) < 0.3) continue;
+      if (r() < 0.45) g.s.box(bw - 0.04, H / courses - 0.04, 0.02, x, y, 0.01, shade(stone, (r() - 0.5) * 0.12), { jitter: 0 });
+    }
+  }
+  // salted fish hung on a bamboo pole under the eave, and glass floats in a net at the corner
+  if (o.seed % 2 === 0) {
+    g.s.rod(-w / 2 + 0.2, H - 0.12, 0.25, w / 2 - 0.2, H - 0.12, 0.25, 0.012, '#c9b06a', { seg: 3, jitter: 0 });
+    for (let i = 0; i < 6; i++) {
+      const fx = -w / 2 + 0.4 + i * (w - 0.8) / 5;
+      g.s.rod(fx, H - 0.12, 0.25, fx, H - 0.2, 0.25, 0.004, '#8a7a5a', { seg: 3, jitter: 0 });
+      g.s.ball(0.05, fx, H - 0.3, 0.25, i % 2 ? '#c9a46a' : '#b8925a', { detail: 0, scale: [0.45, 1.5, 0.18], jitter: 0 });
+    }
+  } else {
+    for (let i = 0; i < 3; i++) g.s.ball(0.07, w / 2 - 0.15 - (i % 2) * 0.1, 0.35 + i * 0.12, 0.12, i === 1 ? '#6fa89a' : '#8fc1b0', { detail: 0, jitter: 0 });
+    g.s.rod(w / 2 - 0.2, 0.25, 0.12, w / 2 - 0.2, 0.75, 0.12, 0.006, '#5a4a3a', { seg: 3, jitter: 0 });
+  }
   k.c.block(-w / 2 - 0.04, -0.6, -d - 0.04, w / 2 + 0.04, H + rise + 0.2, 0.04);
 }
 
@@ -330,6 +354,8 @@ export function combVillage(ctx: Ctx, spec: VillageSpec): Placed[] {
       bambooChair(t.at(0.45, 0, 0, -Math.PI / 2));
       bambooChair(t.at(-0.45, 0, 0, Math.PI / 2));
     } else if (roll < 0.3) firecrackerPaper(b.on(frame, p.x, p.z + 0.6, 0, 0, spec.zone), r, 0.6, 18);
+    // parade day: offering tables set out at the doors for the gods passing by
+    else if (roll < 0.5 && p.w >= 2.1) offeringTable(b.on(frame, p.x + (p.w > 3 ? 0 : 0.2), p.z + 0.5, 0, 0, spec.zone), r);
   }
   // the village mouth: a banyan with a little earth-god shrine under it, at the front corner
   if (placed.length && spec.banyan !== false) {
