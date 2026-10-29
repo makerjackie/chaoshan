@@ -318,9 +318,9 @@ export const noodleman: HumanoidSpec = {
 /** 卤鹅店阿姨: floral blouse, apron, a cleaver for the braised goose. */
 export const gooseaunt: HumanoidSpec = {
   id: 'gooseaunt', build: 'adult', scale: 1.17, hero: 'gooseaunt', heroColors: { stripe: '#a8302c', accent: '#2e2422' },
-  skin: SKIN, shirt: '#f2b7a0', pants: '#3e5a7a', shoes: '#8c5d3d',
+  skin: SKIN, shirt: '#5f86b8', pants: '#3e5a7a', shoes: '#8c5d3d',
   outfit: {
-    top: { kind: 'shirt', color: '#f2b7a0', sleeve: 'rolled', collar: 'shirt', buttons: '#f8f2e4', flowers: { petal: '#f8f2e4', center: '#d9473f' } },
+    top: { kind: 'shirt', color: '#5f86b8', sleeve: 'rolled', collar: 'shirt', buttons: '#f8f2e4', flowers: { petal: '#f8f2e4', center: '#d9473f' } },
     apron: { color: '#7a2f2a', tie: '#5a2420', length: 0.22, pocket: '#8f3a33' },
     oversleeves: '#e8e2d2',
     bottom: { kind: 'trousers', color: '#3e5a7a' },
@@ -480,9 +480,9 @@ export const oliveaunt: HumanoidSpec = {
 /** 做粿的阿姆: hair in a low bun, a floral apron, a carved wooden kueh mould (粿印). */
 export const guoaunt: HumanoidSpec = {
   id: 'guoaunt', build: 'adult', scale: 1.15, hero: 'guoaunt', heroColors: { stripe: '#c8402f', accent: BLACK_HAIR },
-  skin: SKIN, shirt: '#f2d9c6', pants: '#4c4f58', shoes: '#8c5d3d',
+  skin: SKIN, shirt: '#9cc2a8', pants: '#4c4f58', shoes: '#8c5d3d',
   outfit: {
-    top: { kind: 'shirt', color: '#f2d9c6', sleeve: 'rolled', collar: 'shirt', buttons: '#fff4e8' },
+    top: { kind: 'shirt', color: '#9cc2a8', sleeve: 'rolled', collar: 'shirt', buttons: '#fff4e8' },
     apron: { color: '#c8402f', tie: '#a5352a', length: 0.22, flowers: { petal: '#f2c94c', center: '#fff4d8' } },
     oversleeves: '#f4efe2',
     bottom: { kind: 'trousers', color: '#4c4f58' },
