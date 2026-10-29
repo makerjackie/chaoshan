@@ -15,6 +15,10 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
 - Village fabric is generated: `combVillage` in `src/world/cunluo.ts` lays rows of houses in the comb layout from row
   strings (x 下山虎, s 四点金, j 竹竿厝, l new house, k stone house, g garden, t tree, n net racks), skipping plots on roads,
   story anchors or existing buildings; background houses use the `lite` builders. Old street: `laojie.ts`; fields: `tianyang`.
+  Every block gets a concrete-and-earth floor (painted below the roads), a front pond and a named archway (`spec.name`);
+  doorstep life comes from `village-life.ts`. No lawn on the plain: the terrain shader draws a farmland patchwork
+  (`farmland()` in `src/art/toon.ts`, mirrored in `tests/tools/map.ts`) under everything unpainted, and `tudi.ts` fills
+  leftover lowland with fish ponds, banana patches, orchards and 3D paddies, plus power poles along the cement roads.
   `npx tsx tests/tools/map.ts out.png` draws a flat map of the planet; `tests/tools/house-cost.ts` prices each builder.
 - Every shipped media file is listed in `docs/ASSETS.md` with its source. The field recordings in `public/audio/cs/` come
   from Bilibili videos without a declared license (the owner asked for them): keep them short, attributed, and removable
