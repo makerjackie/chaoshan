@@ -12,7 +12,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
-    "build": "tsc --noEmit && vite build && node scripts/write-build-info.mjs",
+    "build": "tsc --noEmit && tsx scripts/bake-ground.ts && vite build && node scripts/write-build-info.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "tsx --test tests/*.test.ts",
     "deploy": "npm test && npm run build && env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy npx wrangler deploy",

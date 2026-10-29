@@ -15,3 +15,4 @@ art/heroes/*/raw.glb
 art/heroes/*/concept.png
 art/heroes/_test/
 .staging/
+public/ground/

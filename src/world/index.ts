@@ -34,6 +34,7 @@ import { buildLaojie } from './laojie';
 import { buildLand } from './tudi';
 import { buildSounds } from './sounds';
 import { loadModels, resetModels } from './models';
+import { loadBakedGround } from './groundBaked';
 
 function setupBounds(mesh: Mesh): void {
   mesh.geometry.computeBoundingBox();
@@ -66,6 +67,8 @@ export async function createWorld(): Promise<World> {
   resetSigns();
   resetModels();
 
+  // production ships the ground paint pre-baked (scripts/bake-ground.ts): fetch it while the world builds
+  const bakedGround = loadBakedGround();
   const mats = createWorldMaterials();
   const b = new Builder(11);
   const ground = new Ground(b);
@@ -132,7 +135,7 @@ export async function createWorld(): Promise<World> {
   // facets grow a little with the radius (46 subdivisions at radius 18): the painted ground carries the detail
   const terrain = buildTerrain(Math.round(46 * Math.sqrt(PLANET_RADIUS / 18)), paint);
   // roads, yards and paving painted into one cube texture the terrain samples
-  mats.terrain.uniforms.uGroundPaint.value = ground.paint.bake();
+  mats.terrain.uniforms.uGroundPaint.value = (await bakedGround) ?? ground.paint.bake();
   for (const chunk of terrain.chunks) {
     const mesh = new Mesh(chunk, mats.terrain);
     mesh.name = 'Terrain';
