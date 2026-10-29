@@ -61,7 +61,11 @@ const STICK = '#2a2224', STICK_END = '#c8402f';
 
 /** Head frame in head design units: skull center, radii, eye height, how far the hair
  * stands off the skull (`hair`, for the headband), and `k` = offsets per kid-head unit. */
-interface HeadFrame { cy: number; cz: number; rx: number; ry: number; rz: number; eyeX: number; eyeY: number; hair: number; lift: number; k: number }
+interface HeadFrame {
+  cy: number; cz: number; rx: number; ry: number; rz: number; eyeX: number; eyeY: number; hair: number; lift: number; k: number;
+  /** Where the face paint goes when the face is not on the band's skull (generated heroes). */
+  face?: HeadFrame;
+}
 
 /** The generated hero's skull in character-root space (art/tripo/player/hero.json: head
  * center, ear width; its face anchors sit on this sphere). */
@@ -72,6 +76,19 @@ function headFrame(c: Ctx): HeadFrame {
   if (hero) {
     const J = hero.rig, u = c.state.headUnit ?? 0.33;
     const eye = J.eyeL ?? [0.045, 0.805, 0.094];
+    if (J.skullC && J.skullR) {
+      // a Hunyuan hero measured its skull with the hair on: the band sits just over it
+      const [, cy, cz] = J.skullC, [rx, ry, rz] = J.skullR;
+      const band: HeadFrame = {
+        cy: (cy - J.head[1]) / u, cz: (cz - J.head[2]) / u, rx: rx * 0.92 / u, ry: ry * 0.92 / u, rz: rz * 0.92 / u,
+        eyeX: Math.abs(eye[0]) / u, eyeY: (eye[1] - J.head[1]) / u,
+        hair: Math.max(rx, rz) * 0.1 / u, lift: 0.005 / u, k: Math.abs(eye[0]) / u / 0.095,
+      };
+      // the face is flatter than the hair-wide skull: paint goes on an ellipsoid through the eyes
+      const q = 1 - (band.eyeX / (rx / u)) ** 2 - ((band.eyeY - band.cy) / (ry / u)) ** 2;
+      const faceDepth = ((eye[2] - J.head[2]) / u - band.cz) / Math.sqrt(Math.max(0.15, q));
+      return { ...band, face: { ...band, rx: rx / u, ry: ry / u, rz: faceDepth, lift: 0.007 / u } };
+    }
     const { center, r } = HERO_SKULL;
     return {
       cy: (center[1] - J.head[1]) / u, cz: (center[2] - J.head[2]) / u, rx: r / u, ry: r / u, rz: r / u,
@@ -104,6 +121,7 @@ export interface CostumeOptions {
 /** Build the yingge costume pieces for `id` (call at the end of a spec's decorate). */
 export function yinggeCostume(c: Ctx, id: CostumeId, o: CostumeOptions = {}): void {
   const f = headFrame(c);
+  const ff = f.face ?? f;
   const paint = FACE_PAINT[id];
   const k = f.k;
   // ---- head: headband + pompom (bone cosHead) and face paint (bone cosFace)
@@ -127,23 +145,23 @@ export function yinggeCostume(c: Ctx, id: CostumeId, o: CostumeOptions = {}): vo
   // face paint: cheek patches, eye rings, a forehead mark
   const face = c.bone('cosFace', 'head', [0, 0, 0], 'XYZ');
   for (const s of [-1, 1]) {
-    const cheek = onSkull(f, s * f.eyeX * 1.3, f.eyeY - 0.06 * k, f.lift);
+    const cheek = onSkull(ff, s * f.eyeX * 1.3, f.eyeY - 0.06 * k, ff.lift + (f.face ? 0.02 * k : 0));
     c.part(face, P.ellipsoid(0.058 * k, 0.042 * k, 0.016 * k, 8, 4), paint.cheek, { at: cheek.at, rot: cheek.rot });
-    const eye = onSkull(f, s * f.eyeX, f.eyeY + 0.004 * k, f.lift + 0.004 * k);
+    const eye = onSkull(ff, s * f.eyeX, f.eyeY + 0.004 * k, ff.lift + 0.004 * k);
     // a ring round the eye so the eye itself still shows, swept up toward the temple
     c.part(face, P.torus(0.044 * k, 0.013 * k, 10, 3), paint.eye, { at: eye.at, rot: [eye.rot[0], eye.rot[1], s * 0.35], scale: [1.25, 1, 0.6] });
     if (paint.accent) {
-      const wing = onSkull(f, s * f.eyeX * 1.4, f.eyeY + 0.065 * k, f.lift);
+      const wing = onSkull(ff, s * f.eyeX * 1.4, f.eyeY + 0.065 * k, ff.lift);
       c.part(face, P.box(0.07 * k, 0.018 * k, 0.012 * k), paint.accent, { at: wing.at, rot: [wing.rot[0], wing.rot[1], s * -0.45] });
     }
   }
-  const forehead = onSkull(f, 0, f.eyeY + 0.08 * k, f.lift);
+  const forehead = onSkull(ff, 0, f.eyeY + 0.08 * k, ff.lift);
   if (paint.mark === 'dot') c.part(face, P.ellipsoid(0.03 * k, 0.03 * k, 0.012 * k, 6, 3), paint.brow, { at: forehead.at, rot: forehead.rot });
   else if (paint.mark === 'crescent') c.part(face, P.torus(0.04 * k, 0.012 * k, 8, 3, Math.PI), paint.brow, { at: forehead.at, rot: [forehead.rot[0], forehead.rot[1], Math.PI], scale: [1.3, 1, 0.5] });
   else {
     // flame: three tongues rising from the brow line
     for (const [x, h, r] of [[0, 0.06, 0.02], [-0.03, 0.04, 0.015], [0.03, 0.04, 0.015]] as const) {
-      const p = onSkull(f, x * k, f.eyeY + (0.055 + h / 2) * k, f.lift);
+      const p = onSkull(ff, x * k, f.eyeY + (0.055 + h / 2) * k, ff.lift);
       c.part(face, P.ellipsoid(r * k, h / 2 * k, 0.01 * k, 6, 3), paint.brow, { at: p.at, rot: [p.rot[0], p.rot[1], x * -6] });
     }
   }

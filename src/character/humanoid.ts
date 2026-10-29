@@ -62,7 +62,8 @@ export interface Gait {
   bob: number;
 }
 
-export interface HeadSpec { rx: number; ry: number; rz: number; cy: number }
+/** The skull ellipsoid in head design units; `cz` shifts it forward (generated heroes). */
+export interface HeadSpec { rx: number; ry: number; rz: number; cy: number; cz?: number }
 
 export interface HumanoidSpec {
   id: HumanoidId;
@@ -262,6 +263,11 @@ export function buildHumanoid(spec: HumanoidSpec, materials: CharacterMaterials)
     J ? [J[name][0] - J[parent][0], J[name][1] - J[parent][1], J[name][2] - J[parent][2]] : fallback;
   const hs = spec.headScale ?? 1;
   const head: HeadSpec = { rx: 0.245 * hs, ry: 0.225 * hs, rz: 0.235 * hs, cy: DIM.headY * hs };
+  if (J?.skullC && J.skullR) {
+    // a hero measured its own skull (hair included): hats, bands and paint sit on it
+    const u = D.headUnit;
+    Object.assign(head, { rx: J.skullR[0] / u, ry: J.skullR[1] / u, rz: J.skullR[2] / u, cy: (J.skullC[1] - J.head[1]) / u, cz: (J.skullC[2] - J.head[2]) / u });
+  }
   const attachments: Ctx['attachments'] = {};
   const boneOf = (b: string | Bone) => (typeof b === 'string' ? rig.bone(b) : b);
   /** Uniform design scale of a bone subtree (head = head unit, props = 1). */
@@ -293,7 +299,7 @@ export function buildHumanoid(spec: HumanoidSpec, materials: CharacterMaterials)
       const nx = x / head.rx ** 2, ny = dy / head.ry ** 2, nz = z / head.rz ** 2;
       const length = Math.hypot(nx, ny, nz);
       return {
-        at: [x + (nx / length) * lift, y + (ny / length) * lift, z + (nz / length) * lift],
+        at: [x + (nx / length) * lift, y + (ny / length) * lift, (head.cz ?? 0) + z + (nz / length) * lift],
         rot: [-Math.asin(ny / length), Math.atan2(nx, nz), 0],
       };
     },

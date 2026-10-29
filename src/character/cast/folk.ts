@@ -22,6 +22,7 @@ function face(c: Ctx): void { c.attach('head', 'head', [0, c.head.cy, 0]); c.att
 
 /** Thinning hair: a horseshoe band round the back and over the ears, bare crown. */
 function balding(c: Ctx, color = GREY_HAIR): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   const g = 0.016;
   const profile: P.ProfilePoint[] = [];
@@ -31,6 +32,7 @@ function balding(c: Ctx, color = GREY_HAIR): void {
 
 /** Short permed curls for the aunties. */
 function perm(c: Ctx, color = '#2e2422'): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   skullShell(c, y => (y > 0.15 ? '#3a2e2a' : color), { grow: 0.02, cutY: 0.09, seg: 18 });
   for (let i = 0; i < 9; i++) {
