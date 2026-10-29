@@ -11,6 +11,10 @@ export const CLIPS = {
   /** 「豆花——草粿——」 a grass-jelly seller's call (two takes). */
   caoguoA: { file: 'caoguo-a.mp3', gain: 1.0 },
   caoguoB: { file: 'caoguo-b.mp3', gain: 1.0 },
+  /** 「豆花～草粿～」 a seller's loudspeaker call (Douyin, three takes). */
+  douhuaA: { file: 'douhua-a.mp3', gain: 0.5 },
+  douhuaB: { file: 'douhua-b.mp3', gain: 0.5 },
+  douhuaC: { file: 'douhua-c.mp3', gain: 0.5 },
   /** The ding-ding-candy man striking his iron plate, calling. */
   dingding: { file: 'dingding.mp3', gain: 0.9 },
   /** Malt-candy seller (麦芽糖). */

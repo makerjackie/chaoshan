@@ -73,7 +73,7 @@ export const MAX_TUNES = 2;
 export const MAX_CLIPS = 5;
 
 /** Street calls that have field recordings (picked in turn); the rest are sung by the formant singer. */
-const CALL_CLIPS: Partial<Record<CallId, ClipId[]>> = { knife: ['caoguoA', 'caoguoB'], icepop: ['dingding'], junk: ['maiya'] };
+const CALL_CLIPS: Partial<Record<CallId, ClipId[]>> = { knife: ['caoguoA', 'caoguoB'], douhua: ['douhuaA', 'douhuaB', 'douhuaC'], icepop: ['dingding'], junk: ['maiya'] };
 
 interface Running { chain: DeviceChain; player: TunePlayer; level: number }
 interface Ambient { clock: number; busyUntil: number }

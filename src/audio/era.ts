@@ -217,7 +217,7 @@ export interface CallSyllable {
   gap?: number;
 }
 
-export type CallId = 'knife' | 'icepop' | 'popcorn' | 'melon' | 'junk' | 'bike' | 'dinner';
+export type CallId = 'knife' | 'icepop' | 'popcorn' | 'melon' | 'junk' | 'bike' | 'dinner' | 'douhua';
 
 export interface Call {
   singer: SingerId;
@@ -240,12 +240,18 @@ export const DINNER_NAMES: { key: string; syllables: [CallSyllable, CallSyllable
 /** The street calls of a Chaoshan village, sung in Teochew syllables (the bubbles carry the text).
  * Ids are the engine's slots: knife = the grass-jelly seller, icepop = the ding-ding candy man,
  * popcorn = the beef-ball shop, melon = the sugar-onion pancake man, junk = malt candy for scrap,
- * bike = the knife grinder who also mends umbrellas, dinner = a mother calling at dusk. */
+ * bike = the knife grinder who also mends umbrellas, dinner = a mother calling at dusk, douhua = the
+ * tofu-pudding seller in the far village. */
 export const GENERIC_CALLS: Record<CallId, Call> = {
   knife: { singer: 'oldman', text: 'caoguo.call', syllables: [
     // 豆腐——草粿啊—— dao7 hu7 / cao2 guê2 a
     { on: 'd', v: 'ao', note: 'A3', dur: 0.36 }, { on: 'h', v: 'u', note: 'A3', dur: 0.95, bend: -1, gap: 0.3 },
     { on: 'c', v: 'ao', note: 'F4', dur: 0.4, bend: -2 }, { on: 'g', v: 'uE', note: 'E4', dur: 0.55, bend: -2 }, { v: 'a', note: 'C4', dur: 1.3, bend: -3 },
+  ] },
+  douhua: { singer: 'man', text: 'douhua.call', syllables: [
+    // 豆花——草粿—— dao7 huê1 / cao2 guê2 (the recording replaces this once loaded)
+    { on: 'd', v: 'ao', note: 'D4', dur: 0.32 }, { on: 'h', v: 'uE', note: 'D4', dur: 0.9, bend: -1, gap: 0.5 },
+    { on: 'c', v: 'ao', note: 'F4', dur: 0.36, bend: -2 }, { on: 'g', v: 'uE', note: 'E4', dur: 0.95, bend: -3 },
   ] },
   icepop: { singer: 'man', text: 'cry.icepop', extra: 'bell', syllables: [
     // 叮叮糖—— deng1 deng1 teng5

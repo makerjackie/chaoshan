@@ -21,7 +21,7 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
   leftover lowland with fish ponds, banana patches, orchards and 3D paddies, plus power poles along the cement roads.
   `npx tsx tests/tools/map.ts out.png` draws a flat map of the planet; `tests/tools/house-cost.ts` prices each builder.
 - Every shipped media file is listed in `docs/ASSETS.md` with its source. The field recordings in `public/audio/cs/` come
-  from Bilibili videos without a declared license (the owner asked for them): keep them short, attributed, and removable
+  from Bilibili videos and Douyin posts without a declared license (the owner asked for them): keep them short, attributed, and removable
   (code must work when a clip is missing). The player and every named person are local Hunyuan3D
   heroes (`art/heroes/<id>/`, concepts drawn with the Codex CLI image tool); the user's old paid Tripo3D player stays in
   `art/tripo/player/` but is no longer shipped. Generate further heroes only when the user asks. Third-party code needs an MIT-compatible license and an entry in `THIRD_PARTY_NOTICES.md`.

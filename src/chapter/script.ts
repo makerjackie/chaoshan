@@ -114,6 +114,7 @@ export const STORY_ZH = {
   // townsfolk
   'caoguo.default': '〔草粿·cao2 guê2〕草粿，仙草煮的，黑黑的，凉凉的。|一碗两块，淋白糖水。食一碗，退火！',
   'caoguo.call': '豆腐——草粿啊——',
+  'douhua.call': '豆花～草粿～',
   'beefman.default': '我家阿炎捶的丸，一摔能弹三尺高！|来，尝一颗。〔好食·ho2 ziah8〕好不好吃？',
   'beefman.evening': '今晚的丸都卖光啦，明天早点来。',
   'gooseaunt.default': '狮头鹅，卤了三个钟头，看这颜色！|〔胶己人·ga1 gi7 nang5〕都是自己人，给你切一块鹅肉，蘸蒜泥醋。',
@@ -315,6 +316,7 @@ export const STORY_EN: StoryTable = {
   'dog.default': 'Woof!',
   'caoguo.default': '〔草粿·cao2 guê2〕Grass jelly, boiled from mesona herb — black and cool.|Two yuan a bowl with sugar syrup. One bowl cools you right down!',
   'caoguo.call': 'Tofu pudding — grass jelly — ah—',
+  'douhua.call': 'Tofu pudding~ grass jelly~',
   'beefman.default': 'The balls my Ayan pounds bounce three feet high!|Here, try one. 〔好食·ho2 ziah8〕Tasty?',
   'beefman.evening': 'Sold out for tonight. Come early tomorrow.',
   'gooseaunt.default': 'Lion-head goose, braised for three hours. Look at that colour!|〔胶己人·ga1 gi7 nang5〕We’re all family here — a slice for you, with garlic vinegar.',

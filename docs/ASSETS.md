@@ -13,7 +13,7 @@ loudness-normalized to about −20 LUFS; loops are re-cut with an equal-power cr
 back to the synthesized version or to silence. Source WAVs are not committed (`art/sound-src/`, ignored); the cut list
 is in each table's last column.
 
-### 1a. Chaoshan field recordings (Bilibili) and archival records — 潮汕现场录音与老唱片
+### 1a. Chaoshan field recordings (Bilibili, Douyin) and archival records — 潮汕现场录音与老唱片
 
 These come from videos people shared on Bilibili. **None of them declares an open license.** They are used, at the
 project owner's request, because nothing comparable exists under an open license (Teochew street calls, yingge drums,
@@ -24,6 +24,9 @@ replace the files.
 |---|---|---|---|---|---|---|
 | `cs/caoguo-a.mp3` | 「豆花——草粿——」叫卖（一） · grass-jelly seller’s call (take 1) | 卖草粿的阿伯沿路叫卖 the caoguo seller’s round | [BV1aa411p7BW](https://www.bilibili.com/video/BV1aa411p7BW) | 伙猴一城一味 | no declared license | 0.35–5.55 s |
 | `cs/caoguo-b.mp3` | 「豆花——草粿——」叫卖（二） · grass-jelly seller’s call (take 2) | 同上 same | [BV1aa411p7BW](https://www.bilibili.com/video/BV1aa411p7BW) | 伙猴一城一味 | no declared license | 5.6–10.2 s |
+| `cs/douhua-a.mp3` | 「豆花～草粿～」喇叭叫卖（一） · tofu-pudding and grass-jelly loudspeaker call (take 1) | 卖豆花的阿兄（渔村旁的村子） the tofu-pudding seller | [抖音 7619658348031828721](https://www.douyin.com/note/7619658348031828721)（原声：@团子手创作的原声） | 团子手 (sound), 🍓 莓有烦恼 (post) | no declared license | 0.05–1.35 + 2.85–4.25 s |
+| `cs/douhua-b.mp3` | 「豆花～草粿～」喇叭叫卖（二） · tofu-pudding and grass-jelly loudspeaker call (take 2) | 卖豆花的阿兄（渔村旁的村子） the tofu-pudding seller | [抖音 7619658348031828721](https://www.douyin.com/note/7619658348031828721)（原声：@团子手创作的原声） | 团子手 (sound), 🍓 莓有烦恼 (post) | no declared license | 2.85–4.25 + 6.15–7.5 s |
+| `cs/douhua-c.mp3` | 「豆花～草粿～」喇叭叫卖（三） · tofu-pudding and grass-jelly loudspeaker call (take 3) | 卖豆花的阿兄（渔村旁的村子） the tofu-pudding seller | [抖音 7619658348031828721](https://www.douyin.com/note/7619658348031828721)（原声：@团子手创作的原声） | 团子手 (sound), 🍓 莓有烦恼 (post) | no declared license | 6.15–7.5 + 9.05–10.45 s |
 | `cs/dingding.mp3` | 叮叮糖：敲铁片和叫卖 · ding-ding candy: iron plate and call | 村巷里的叮叮糖 the candy man in the lanes | [BV1Ee4y1Z7L4](https://www.bilibili.com/video/BV1Ee4y1Z7L4) | 城子生活 | no declared license | 0–10.5 s |
 | `cs/maiya.mp3` | 麦芽糖换旧货 · malt candy for scrap | 后路收旧货的 the scrap man on the back road | [BV1Ae4y1b7eq](https://www.bilibili.com/video/BV1Ae4y1b7eq) | 树妖饮浮生丷 | no declared license | 0–11.5 s |
 | `cs/hawker-loop.mp3` | 扩音喇叭里的潮汕话吆喝 · a hawker’s loudspeaker call in Teochew | 老街西头 the west end of the old street | [BV1vJ4m1u7w2](https://www.bilibili.com/video/BV1vJ4m1u7w2) | 爱吃朝天椒的喵酱 | no declared license | 0–14.84 s, loop |

@@ -724,5 +724,16 @@
   "license": "CC BY-SA 4.0",
   "kind": "word",
   "cut": "silence trimmed"
+ },
+ {
+  "file": "/audio/cs/douhua-a.mp3",
+  "title_zh": "「豆花～草粿～」喇叭叫卖",
+  "title_en": "tofu-pudding and grass-jelly loudspeaker call",
+  "where": "卖豆花的阿兄 the tofu-pudding seller",
+  "source_url": "https://www.douyin.com/note/7619658348031828721",
+  "author": "团子手（原声）/ 🍓 莓有烦恼（作品）",
+  "license": "no declared license (Douyin upload, used with attribution at the owner's request; ask before wider promotion)",
+  "kind": "field",
+  "cut": "four calls, re-paired into three takes"
  }
 ]
