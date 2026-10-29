@@ -4,7 +4,7 @@ const [,, url, out, lang = 'zh'] = process.argv;
 const stations = ['st_temple', 'st_paifang', 'st_qilou', 'st_bridge', 'st_citang'].map(id => `station.${id}`);
 const ate = ['beefball', 'caoguo', 'goose', 'oyster', 'tea', 'olive', 'tangcong'].map(id => `ate.${id}`);
 const save = { version: 2, recruited: ['ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui'], found: [],
-  flags: ['intro', 'photo', ...stations, 'farewell', 'home', ...ate, 'met.caoguo', 'met.fanke', 'met.captain'], scores: { cards: 21, band: 3 }, nickname: '阿弟', fullname: '林小弟' };
+  flags: ['intro', 'photo', ...stations, 'farewell', 'home', ...ate, 'met.caoguo', 'met.fanke', 'met.captain'], scores: { cards: 21, band: 3 } };
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 await page.goto(new URL('/favicon.svg', url).href);

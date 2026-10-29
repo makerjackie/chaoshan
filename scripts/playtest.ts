@@ -47,7 +47,6 @@ page.on('pageerror', e => logs.push(e.message));
 await page.goto(url);
 const state = async (): Promise<State> => JSON.parse(await page.locator('#world').getAttribute('data-game-state') ?? 'null');
 await page.waitForFunction(() => { const b = document.querySelector<HTMLButtonElement>('.begin-button'); return b && !b.disabled; }, null, { timeout: 120_000 });
-await page.fill('.nick-input', '阿弟');
 await page.click('.begin-button');
 const started = Date.now();
 const report: Record<string, unknown>[] = [];

@@ -327,7 +327,7 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px 2px; margin-right
 }
 
 /* ===================================================================== */
-/* 暑假最后一天: notebook paper, red grid ink, kai brush lettering.        */
+/* Base layer from the author's summer game; the Chaoshan theme at the end restyles it. */
 /* ===================================================================== */
 :root {
   --accent: #f6c94a;
@@ -354,12 +354,6 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px 2px; margin-right
 .title-zh { white-space: nowrap; font: 900 clamp(36px, 4.6vw, 54px)/1.1 var(--kai); letter-spacing: .06em; color: var(--ink); text-shadow: 2px 2px 0 rgb(246 201 74 / 70%); }
 .title-en { font: 800 12px/1.2 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .32em; color: var(--ink-soft); }
 .intro-subtitle { margin: 14px 0 16px; padding: 0; font: 700 16px/1.6 var(--kai); letter-spacing: .04em; text-shadow: none; color: var(--ink); text-align: left; }
-.name-field { display: flex; align-items: baseline; gap: 10px; margin: 8px 0; font: 700 15px/1.4 var(--kai); color: var(--ink); }
-.name-field span { flex: none; }
-.name-field input { flex: 1; min-width: 0; padding: 2px 4px 3px; border: 0; border-bottom: 2px solid var(--ink); background: transparent; font: 700 20px/1.2 var(--kai); color: #1f3c78; outline: none; }
-.name-field input::placeholder { color: rgb(42 44 58 / 35%); }
-.name-field.small, .name-field.small input { font-size: 13px; }
-.name-field.small input { font-size: 16px; border-bottom-width: 1.5px; }
 .intro-actions { align-items: stretch; margin-top: 18px; gap: 6px; }
 .begin-button { display: flex; justify-content: center; gap: 12px; font-size: 18px; letter-spacing: .1em; font-family: var(--kai); }
 .load-progress { --progress: 0%; position: relative; height: 6px; margin-top: 8px; border: 1.5px solid var(--ink); border-radius: 99px; overflow: hidden; background: #fff8e6; transition: opacity 400ms; }
@@ -578,3 +572,212 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px 2px; margin-right
 .mg-cards .pcard.mine span { border-radius: 10px; }
 .mg-cards .pcard.mine .pcard-face { background: linear-gradient(#b5524a 0 34%, #c98c5a 34% 100%); }
 .mg-cards .pcard.mine .pcard-face::after { content: ''; position: absolute; left: 12px; right: 12px; top: -26px; height: 40px; background: linear-gradient(90deg, transparent 0 30%, #5a5f6e 30% 38%, transparent 38% 62%, #5a5f6e 62% 70%, transparent 70%); }
+
+/* ===================================================================== */
+/* 潮汕 theme: black-lacquer wood with gold leaf (金漆木雕), vermilion     */
+/* door-couplet red, 嵌瓷 teal / blue / ochre, lime-white walls.           */
+/* ===================================================================== */
+:root {
+  --ink: #2b1a14;
+  --ink-soft: rgba(43, 26, 20, .74);
+  --ink-faint: rgba(43, 26, 20, .2);
+  --paper-light: #f6efdf;
+  --paper-deep: #e4d9c0;
+  --accent: #c8402f;
+  --red-ink: #b3281c;
+  --gold: #d8a93c;
+  --gold-soft: #f3d98c;
+  --gold-line: rgba(216, 169, 60, .55);
+  --lacquer: #1f130e;
+  --lacquer-2: #2d1b13;
+  --lacquer-3: #3b2418;
+  --cream: #f8ecd0;
+  --teal: #2a8f84;
+  --porcelain: #3b79b8;
+  --ochre: #d89a2f;
+  --vermilion: #c8402f;
+  --vermilion-deep: #8f2318;
+  --radius: 4px;
+  --power: #d8a93c; --water: #3b79b8; --lights: #d89a2f; --voice: #c8402f; --root: #2a8f84;
+  --meander: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='12'%3E%3Cpath d='M1 11V1h26v10H9V4h12v4' fill='none' stroke='%23d8a93c' stroke-width='1.4' stroke-linejoin='miter'/%3E%3C/svg%3E");
+  background: #e8dfca;
+}
+/* Everything that floats over the scene is lacquer: the variables flip so the
+   existing ink-based rules draw gold-cream lines on dark wood. */
+.paper, .title-language, .icon-button, .keyboard-hint, .clock-tag, .notice-paper, .interact-chip, .touch-button, .joystick-knob,
+.overview-name, .overview-strip, .wardrobe-hint, .spool-label {
+  --ink: var(--cream);
+  --ink-soft: rgba(248, 236, 208, .8);
+  --ink-faint: rgba(216, 169, 60, .32);
+  --paper-light: var(--lacquer-2);
+  --paper-deep: var(--lacquer-3);
+  --accent: var(--vermilion);
+  --card-shadow: 0 3px 0 rgba(0, 0, 0, .55);
+  color: var(--cream);
+}
+.paper, .paper.grid, .grid {
+  background: linear-gradient(180deg, var(--lacquer-2), var(--lacquer) 70%), var(--lacquer);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 4px var(--lacquer), inset 0 0 0 5px var(--gold-line), 0 10px 26px rgba(10, 4, 2, .45);
+}
+kbd { background: var(--lacquer-3); color: var(--gold-soft); border: 1.5px solid var(--gold); box-shadow: 0 2px 0 #000; }
+.keyboard-hint kbd { box-shadow: 0 1.5px 0 #000; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.dialogue-action:focus-visible, .chapter-actions .primary:focus-visible, .postcard-save:focus-visible, .reset-actions .primary:focus-visible, .help-done:focus-visible, .close-button:focus-visible { outline: 2px solid var(--gold-soft); }
+
+/* buttons: carved plaques */
+.paper-button { border: 2px solid var(--gold); border-radius: var(--radius); background: linear-gradient(180deg, var(--lacquer-3), var(--lacquer-2)); color: var(--cream); box-shadow: 0 3px 0 #000, inset 0 0 0 2px var(--lacquer-2), inset 0 0 0 3px var(--gold-line); letter-spacing: .06em; }
+.paper-button.primary { background: linear-gradient(180deg, #d4503d, var(--vermilion-deep)); color: #fff6e0; text-shadow: 0 1px 0 rgba(0, 0, 0, .45); box-shadow: 0 3px 0 #000, inset 0 0 0 2px #a82c1f, inset 0 0 0 3px var(--gold); }
+.paper-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 0 #000, inset 0 0 0 2px var(--lacquer-2), inset 0 0 0 3px var(--gold); }
+.paper-button.primary:hover:not(:disabled) { box-shadow: 0 5px 0 #000, inset 0 0 0 2px #a82c1f, inset 0 0 0 3px var(--gold-soft); }
+.paper-button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 #000, inset 0 0 0 2px var(--lacquer-2), inset 0 0 0 3px var(--gold-line); }
+.paper-button:disabled { opacity: .72; box-shadow: 0 2px 0 #000; }
+.ghost-button { border: 1.5px solid var(--gold); border-radius: 3px; color: var(--cream); background: transparent; }
+.ghost-button:hover { background: var(--lacquer-3); }
+.text-button { color: var(--gold-soft); }
+.close-button { color: var(--gold-soft); border-radius: 3px; }
+.close-button:hover { background: rgba(216, 169, 60, .2); }
+.icon-button { border: 2px solid var(--gold); border-radius: 6px; background: linear-gradient(180deg, var(--lacquer-3), var(--lacquer)); color: var(--gold-soft); box-shadow: 0 3px 0 #000, inset 0 0 0 2px var(--lacquer), inset 0 0 0 3px var(--gold-line); }
+.icon-button:hover { transform: translateY(-2px); }
+.icon-button:active { transform: translateY(2px); box-shadow: none; }
+.postcard-button, .photo-button, .planet-button { background: linear-gradient(180deg, var(--lacquer-3), var(--lacquer)); }
+.photo-button { color: #fff0c8; background: linear-gradient(180deg, #d4503d, var(--vermilion-deep)); }
+.planet-button { color: #9fe0d6; }
+
+/* language pills */
+.language-pill { border: 1.5px solid var(--gold-line); border-radius: 3px; background: var(--lacquer-2); color: var(--cream); }
+.language-pill:hover { background: var(--lacquer-3); }
+.language-pill[aria-pressed='true'], .language-pill[aria-pressed='true']:hover { background: var(--vermilion); border-color: var(--gold); color: #fff6e0; box-shadow: none; }
+.title-language { background: rgba(31, 19, 14, .88); border: 1.5px solid var(--gold); border-radius: 5px; backdrop-filter: none; }
+.title-language .language-pill { border-color: transparent; background: transparent; }
+.title-language .language-pill[aria-pressed='true'] { border-color: var(--gold); background: var(--vermilion); }
+.intro-screen .paper-button, .intro-screen .title-language { color: var(--cream); }
+.intro-screen .paper-button.primary { color: #fff6e0; }
+
+/* ----- title: a black-lacquer door plaque under a meander cornice ----- */
+.intro-screen { background: linear-gradient(90deg, rgba(31, 19, 14, .5), rgba(31, 19, 14, 0) 48%); }
+.intro-card { transform: none; width: min(420px, 92vw); padding: 44px 30px 20px; animation: plaque-in 700ms cubic-bezier(.3, 1.1, .5, 1) both;
+  background: radial-gradient(120% 70% at 50% 0%, #4a1c12 0%, transparent 60%), linear-gradient(180deg, var(--lacquer-2), var(--lacquer) 80%); }
+.intro-card::before { top: 12px; left: 22px; right: 22px; width: auto; height: 12px; transform: none; border: 0; background: var(--meander) 0 0 / 28px 12px repeat-x; }
+@keyframes plaque-in { from { opacity: 0; transform: translateY(-16px); } }
+.title-lettering { align-items: center; text-align: center; gap: 6px; }
+.title-date { font: 700 13px/1.2 var(--kai); color: #f2a08e; letter-spacing: .3em; }
+.title-zh { font: 900 clamp(38px, 4.6vw, 54px)/1.1 var(--kai); color: var(--gold-soft); letter-spacing: .12em; text-shadow: 0 2px 0 #6a4a14, 0 0 18px rgba(216, 169, 60, .28); }
+.title-en { color: rgba(248, 236, 208, .72); letter-spacing: .26em; font-size: 11px; }
+.intro-subtitle { margin: 16px 0 6px; text-align: center; color: var(--cream); font: 700 17px/1.75 var(--kai); letter-spacing: .06em; }
+.intro-actions { margin-top: 14px; }
+.begin-button { min-height: 58px; font-size: 22px; letter-spacing: .3em; padding-left: calc(30px + .3em); }
+.begin-arrow { color: var(--gold-soft); }
+.load-progress { border: 1.5px solid var(--gold); border-radius: 2px; background: var(--lacquer); height: 8px; }
+.load-fill { background: repeating-linear-gradient(90deg, var(--teal) 0 14px, var(--porcelain) 14px 28px, var(--ochre) 28px 42px, var(--vermilion) 42px 56px); }
+.loading-copy, .saved-progress { color: rgba(248, 236, 208, .8); }
+.intro-footer { color: rgba(248, 236, 208, .9); text-shadow: 0 1px 6px rgba(20, 8, 4, .9); }
+.intro-footer .text-button { color: var(--gold-soft); text-shadow: 0 1px 6px rgba(20, 8, 4, .9); }
+
+/* ----- objective: a hanging plaque (匾) ----- */
+.objective-card { transform: none; padding: 20px 18px 14px 14px; }
+.objective-card::before { top: -2px; left: 14px; right: 14px; width: auto; height: 9px; transform: none; border: 0; background: var(--meander) 0 -1px / 28px 12px repeat-x; opacity: .9; }
+.objective-icon { color: var(--gold); transform: none; }
+.objective-title { font-family: var(--kai); font-size: 17px; font-weight: 800; color: var(--gold-soft); }
+.objective-detail { color: rgba(248, 236, 208, .86); }
+.compass { border-top: 1px solid var(--gold-line); }
+.compass-dial { border: 1.5px solid var(--gold); background: var(--vermilion); color: #fff6e0; }
+.clock-tag { transform: translateX(-50%); border: 2px solid var(--gold); border-radius: 4px; background: linear-gradient(180deg, var(--lacquer-3), var(--lacquer)); box-shadow: 0 3px 0 #000, inset 0 0 0 2px var(--lacquer), inset 0 0 0 3px var(--gold-line); color: var(--gold-soft); }
+.clock-sun { border-color: var(--gold); }
+@media (pointer: coarse), (max-width: 760px) { .clock-tag { transform: none; } }
+.keyboard-hint { border: 1.5px solid var(--gold-line); border-radius: 4px; background: rgba(31, 19, 14, .86); color: rgba(248, 236, 208, .9); }
+.interact-chip { border: 2px solid var(--gold); border-radius: 4px; background: linear-gradient(180deg, var(--lacquer-3), var(--lacquer)); box-shadow: 0 3px 0 #000, inset 0 0 0 2px var(--lacquer), inset 0 0 0 3px var(--gold-line); }
+.interact-chip kbd { background: var(--vermilion); color: #fff6e0; border-color: var(--gold); }
+.prompt-subject { color: var(--gold-soft); font-family: var(--kai); }
+.notice-paper { transform: translateX(-50%); border: 2px solid var(--gold); border-radius: 4px; background: linear-gradient(180deg, var(--lacquer-2), var(--lacquer)); box-shadow: 0 8px 20px rgba(10, 4, 2, .45), inset 0 0 0 3px var(--lacquer), inset 0 0 0 4px var(--gold-line); font-family: var(--kai); font-size: 15px; }
+.gang-chip { border: 2px solid var(--gold); box-shadow: 0 2px 0 #000; }
+.caption { color: #fff1cc; text-shadow: 0 2px 0 #3a0f08, 0 0 18px rgba(31, 19, 14, .8), 0 0 4px rgba(31, 19, 14, .9); }
+
+/* ----- dialogue: the box with a vermilion name plate and the red Teochew chip ----- */
+.dialogue-paper { transform: none; padding: 38px 32px 22px; animation: dialogue-in2 200ms ease-out; }
+@keyframes dialogue-in2 { from { opacity: 0; transform: translateY(12px); } }
+.dialogue-paper::before { content: ''; position: absolute; left: 24px; right: 24px; top: 9px; height: 12px; background: var(--meander) 0 0 / 28px 12px repeat-x; opacity: .55; pointer-events: none; }
+.dialogue-name { left: 22px; top: -20px; padding: 6px 18px 7px; border: 2px solid var(--gold); border-radius: 3px; background: linear-gradient(180deg, #d4503d, var(--vermilion-deep)); color: #fff6e0; transform: none; font: 800 16px/1.3 var(--kai); letter-spacing: .16em; box-shadow: 0 3px 0 #000; }
+.dialogue-text { font-family: var(--kai); font-size: 20px; font-weight: 600; color: var(--cream); letter-spacing: .03em; }
+.dialogue-step { color: var(--gold); }
+.dialogue-key { color: var(--cream); text-shadow: 0 1px 6px #000, 0 0 3px #000; }
+.teo-chip { background: linear-gradient(180deg, #d4503d, var(--vermilion-deep)); color: #fff6e0; border: 1.5px solid var(--gold); border-radius: 4px; box-shadow: 0 2px 0 #000; }
+.teo-chip small { opacity: 1; }
+.teo-chip .teo-play { background: var(--gold-soft); color: #4a1a0e; box-shadow: 0 1px 0 #000; }
+.food-card.teo-audible figcaption::after { color: var(--gold-soft); }
+.teo-inline { border: 0; }
+
+/* ----- sheets: handbook, help, settings, credits ----- */
+.modal-overlay { background: rgba(20, 10, 6, .5); backdrop-filter: none; }
+.wardrobe-overlay { background: transparent; }
+.sheet { padding-top: 38px; }
+.sheet::before { content: ''; position: absolute; left: 22px; right: 22px; top: 11px; height: 12px; background: var(--meander) 0 0 / 28px 12px repeat-x; opacity: .6; pointer-events: none; }
+.sheet h2 { font-family: var(--kai); color: var(--gold-soft); letter-spacing: .08em; }
+.sheet-intro, .touch-help, .journal-note, .journal-count { color: rgba(248, 236, 208, .86); }
+.controls-list > div, .settings-row, .wardrobe-row { border-bottom: 1px solid var(--gold-line); }
+.controls-list dd, .controls-list dt small, .settings-text span, .entry-status { color: rgba(248, 236, 208, .82); }
+.journal-group h3 { color: var(--gold); }
+.journal-entry { border: 1px solid var(--gold-line); border-radius: 3px; background: rgba(255, 244, 214, .06); }
+.journal-entry.available { border-color: var(--gold); background: rgba(255, 244, 214, .12); }
+.journal-entry.done .entry-status { background: rgba(42, 143, 132, .35); color: #cdf3ec; }
+.journal-entry.available .entry-status { background: var(--vermilion); color: #fff6e0; }
+.journal-entry .entry-title { color: var(--cream); }
+.thread-dot { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 255, 255, .12); }
+.food-card { border: 1px dashed var(--gold-line); border-radius: 3px; background: rgba(255, 244, 214, .05); }
+.food-card.tasted { border-style: solid; border-color: var(--gold); background: rgba(255, 244, 214, .12); }
+.food-card figcaption { color: rgba(248, 236, 208, .75); }
+.food-card.tasted figcaption { color: var(--gold-soft); }
+.switch { border: 2px solid var(--gold); border-radius: 4px; background: var(--lacquer); color: var(--cream); }
+.switch.on { background: var(--teal); color: #fff; }
+.switch-knob { border: 2px solid var(--gold); border-radius: 3px; background: var(--cream); }
+.wardrobe-step { border: 1.5px solid var(--gold); border-radius: 3px; background: var(--lacquer-3); color: var(--cream); }
+.wardrobe-step:hover { background: var(--vermilion); }
+.wardrobe-hint { border: 1.5px solid var(--gold-line); border-radius: 3px; background: rgba(31, 19, 14, .88); color: var(--cream); }
+.credits-sheet a { color: var(--gold-soft); }
+.credits-inspired { color: rgba(248, 236, 208, .75); }
+.error-paper { border-radius: 4px; }
+
+/* ----- speech bubbles: lime-white with a vermilion edge ----- */
+.bubble span { border: 2px solid var(--vermilion-deep); border-radius: 6px; background: #fbf5e6; color: #2b1a14; box-shadow: 0 3px 0 rgba(60, 20, 10, .55); }
+.bubble span::after { border-right: 2px solid var(--vermilion-deep); border-bottom: 2px solid var(--vermilion-deep); }
+.bubble-shout span { background: #fff0bf; border-color: #a82c1f; border-radius: 6px; }
+.bubble-call span { background: #ffffff; border-style: dashed; }
+.bubble-whisper span { background: rgba(251, 245, 230, .9); color: #4a3128; border-color: rgba(143, 35, 24, .7); }
+
+/* ----- mini-games and overview ----- */
+.mg-panel { transform: none; }
+.mg-rhyme { color: var(--gold-soft); }
+.mg-bar { border: 2px solid var(--gold); background: var(--lacquer); border-radius: 3px; }
+.mg-zone { background: var(--teal); opacity: .95; }
+.mg-needle { background: var(--cream); }
+.mg-track { border-color: var(--gold); background: rgba(255, 244, 214, .08); }
+.mg-target { border-color: var(--gold-soft); }
+.mg-dot { border-color: var(--gold); }
+.overview-place .overview-name, .overview-pin .overview-name { border: 2px solid var(--gold); border-radius: 3px; background: linear-gradient(180deg, var(--lacquer-3), var(--lacquer)); color: var(--cream); box-shadow: 0 3px 0 #000; font-family: var(--kai); }
+.overview-place .overview-name::after, .overview-pin .overview-name::after { background: var(--gold); }
+.overview-place::after, .overview-pin::after { border-color: var(--gold-soft); background: var(--vermilion); }
+.overview-tag.selected .overview-name { background: var(--vermilion); color: #fff6e0; }
+.overview-tag .overview-go { border: 2px solid var(--gold); border-radius: 3px; background: var(--teal); color: #fff; box-shadow: 0 3px 0 #000; }
+.overview-tag .overview-go:hover { background: #34a395; }
+.overview-pin .overview-name { background: var(--lacquer-2); border-style: dashed; }
+.overview-you .overview-name, .overview-goal .overview-name { background: rgba(31, 19, 14, .92); border: 1.5px solid var(--gold); color: var(--cream); border-radius: 3px; }
+.overview-dot { border-color: var(--gold-soft); }
+.overview-strip h2 { color: var(--gold-soft); font-family: var(--kai); }
+.overview-icon { border: 2px solid var(--gold); background: var(--teal); color: #fff; border-radius: 4px; }
+
+/* touch controls and the phone title */
+@media (pointer: coarse), (max-width: 760px) {
+  .joystick { border: 2px solid var(--gold-line); background: rgba(31, 19, 14, .32); border-radius: 50%; }
+  .joystick-knob { border: 2px solid var(--gold); border-radius: 50%; background: var(--lacquer-3); box-shadow: 0 2px 0 #000; }
+  .touch-button { border: 2px solid var(--gold); border-radius: 50%; background: linear-gradient(180deg, var(--lacquer-3), var(--lacquer)); color: var(--gold-soft); box-shadow: 0 3px 0 #000; }
+  .touch-shout { background: linear-gradient(180deg, #d4503d, var(--vermilion-deep)); color: #fff6e0; }
+  .touch-interact { background: linear-gradient(180deg, #d4503d, var(--vermilion-deep)); color: #fff6e0; }
+  .touch-interact:disabled { opacity: .5; background: var(--lacquer-3); color: var(--gold-soft); }
+  .touch-button:active { transform: translateY(2px); box-shadow: none; }
+  .intro-screen { background: linear-gradient(0deg, rgba(31, 19, 14, .62), rgba(31, 19, 14, 0) 55%); }
+  .intro-card { padding: 38px 20px 14px; }
+  .title-zh { font-size: 40px; }
+  .intro-subtitle { font-size: 15.5px; margin-top: 12px; }
+}
+.intro-subtitle { text-wrap: balance; }
