@@ -384,6 +384,8 @@ export interface BayOptions {
   shopColor?: ColorLike;
   glow?: number;
   collide?: boolean;
+  /** Background bay: no shutters, no door mullions, a coarser arch. */
+  lite?: boolean;
 }
 
 /** One bay of a 骑楼 (arcade house): the ground-floor walkway behind two square columns
@@ -403,8 +405,9 @@ export function qilouBay(k: Kit, o: BayOptions = {}): { walk: [number, number, n
   }
   // arch between the columns: a beam with a shallow curve made of short tilted blocks
   const span = w - 0.48;
-  for (let i = 0; i < 6; i++) {
-    const t0 = i / 6, t1 = (i + 1) / 6;
+  const arcN = o.lite ? 3 : 6;
+  for (let i = 0; i < arcN; i++) {
+    const t0 = i / arcN, t1 = (i + 1) / arcN;
     const x0 = -span / 2 + span * t0, x1 = -span / 2 + span * t1;
     const y0 = H1 - 0.36 * Math.sin(Math.PI * t0) ** 0.5 * 0 - 0.3 + 0.3 * Math.sin(Math.PI * t0), y1 = H1 - 0.3 + 0.3 * Math.sin(Math.PI * t1);
     k.s.box(Math.hypot(x1 - x0, y1 - y0) + 0.02, 0.1, 0.22, (x0 + x1) / 2, (y0 + y1) / 2 - 0.05, -0.12, trim, { rot: [0, 0, Math.atan2(y1 - y0, x1 - x0)], jitter: 0 });
@@ -416,7 +419,7 @@ export function qilouBay(k: Kit, o: BayOptions = {}): { walk: [number, number, n
   const sf = k.at(0, 0, -depth - 0.12);
   sf.s.box(w, H1, 0.1, 0, H1 / 2, -0.05, shade(color, -0.06), { jitter: 0 });
   sf.d.box(w - 0.5, H1 - 0.45, 0.02, 0, (H1 - 0.45) / 2 + 0.05, 0.01, '#4a3a30', { glow: o.glow ?? GLOW.windows, jitter: 0 });
-  for (let i = 0; i < 5; i++) sf.s.box(0.025, H1 - 0.45, 0.03, -(w - 0.5) / 2 + (i + 0.5) * (w - 0.5) / 5, (H1 - 0.45) / 2 + 0.05, 0.02, CS.timber, { jitter: 0 });
+  if (!o.lite) for (let i = 0; i < 5; i++) sf.s.box(0.025, H1 - 0.45, 0.03, -(w - 0.5) / 2 + (i + 0.5) * (w - 0.5) / 5, (H1 - 0.45) / 2 + 0.05, 0.02, CS.timber, { jitter: 0 });
   if (o.shop) {
     sf.s.box(w - 0.2, 0.3, 0.05, 0, H1 - 0.2, 0.03, o.shopColor ?? CS.lacquer, { jitter: 0 });
     sign(sf, o.shop, w - 0.3, 0.24, 0, H1 - 0.2, 0.06, { bg: (o.shopColor ?? CS.lacquer) as string, fg: CS.goldBright, font: 'kai', weight: 800 });
@@ -433,6 +436,7 @@ export function qilouBay(k: Kit, o: BayOptions = {}): { walk: [number, number, n
       k.d.box(0.36, 0.8, 0.02, wx, y0 + 0.72, 0.01, CS.window, { glow: o.glow ?? GLOW.windows, jitter: 0 });
       k.s.frame(0.46, 0.9, 0.05, 0.05, wx, y0 + 0.72, 0.0, trim);
       k.s.ball(0.23, wx, y0 + 1.16, -0.02, trim, { detail: 0, scale: [1, 0.45, 0.25], jitter: 0 });
+      if (o.lite) continue;
       k.s.box(0.17, 0.78, 0.03, wx - 0.31, y0 + 0.72, 0.03, shutters, { rot: [0, 0.5, 0], jitter: 0 });
       k.s.box(0.17, 0.78, 0.03, wx + 0.31, y0 + 0.72, 0.03, shutters, { rot: [0, -0.5, 0], jitter: 0 });
     }
