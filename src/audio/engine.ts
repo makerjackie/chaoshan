@@ -104,6 +104,20 @@ export class AudioEngine {
     if (ctx && ctx.state !== 'closed') void ctx.close().catch(() => {});
   }
 
+  /** Everything the game plays, as a stream (for recording a clip); null without sound. */
+  private tapNode: MediaStreamAudioDestinationNode | null = null;
+  tap(): MediaStream | null {
+    const graph = this.graph ?? this.ensure();
+    if (!graph || typeof graph.ctx.createMediaStreamDestination !== 'function') return null;
+    if (!this.tapNode) { this.tapNode = graph.ctx.createMediaStreamDestination(); graph.master.connect(this.tapNode); }
+    return this.tapNode.stream;
+  }
+  untap(): void {
+    if (!this.tapNode || !this.graph) return;
+    try { this.graph.master.disconnect(this.tapNode); } catch { /* already gone */ }
+    this.tapNode = null;
+  }
+
   /** Reserve budget for one logical sound. Priority: 0 background, 1 normal, 2 essential. */
   claim(duration: number, priority = 1): boolean { return this.budget.acquire(this.time, duration, priority); }
 

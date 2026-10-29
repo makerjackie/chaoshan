@@ -15,7 +15,8 @@ import { createFireworks } from './fx/fireworks';
 import { createProcession } from './procession';
 import { GameUI, snapshotCanvas } from './ui';
 import { Bubbles, type BubbleStyle } from './ui/bubbles';
-import { composeEssay, savePostcard, STAMP_TEXT } from './ui/postcard';
+import { composeEssay, saveClip, savePostcard, STAMP_TEXT } from './ui/postcard';
+import { canRecordClips, startClip, type ClipRecorder } from './recorder';
 import { GameSound } from './audio';
 import { createInkRenderer } from './render';
 import { AdaptiveQuality } from './performance';
@@ -391,6 +392,29 @@ async function boot() {
     try { localStorage.removeItem(PHOTO_KEY); } catch { /* ignore */ }
     location.reload();
   }
+
+  // ---- a clip to post (R): the frames and the game's sound, at most 15 seconds
+  let clip: ClipRecorder | null = null;
+  async function finishClip() {
+    const recording = clip;
+    clip = null;
+    ui.setRecording(false);
+    if (!recording) return;
+    const result = await recording.stop();
+    sound.untapRecording();
+    if (!result) return;
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    const saved = await saveClip(result.blob, `chaoshan-${stamp}.${result.extension}`, storyText('end.title'));
+    if (saved === 'downloaded') ui.showNotice(() => uiCopy('recordSaved'), 4);
+    else if (saved === 'shared') ui.showNotice(() => uiCopy('recordShared'), 3);
+  }
+  ui.onRecord = () => {
+    if (clip) { void finishClip(); return; }
+    clip = canRecordClips() ? startClip({ width: renderer.domElement.width, height: renderer.domElement.height, audio: sound.tapForRecording(), stamp: '潮汕小星球 · chaoshan.ynot.games' }) : null;
+    if (!clip) { sound.untapRecording(); ui.showNotice(() => uiCopy('recordUnsupported'), 4); return; }
+    ui.setRecording(true, 0);
+    ui.showNotice(() => uiCopy('recordStarted'), 3);
+  };
 
   // ---- free photos (F)
   ui.onPhoto = () => {
@@ -875,6 +899,11 @@ async function boot() {
     shadows.refresh();
     inkRenderer.render(dt);
     if (captureRequest) { const deliver = captureRequest; captureRequest = null; deliver(snapshotCanvas(renderer.domElement)); }
+    if (clip) {
+      clip.frame(renderer.domElement);
+      ui.setRecording(true, clip.seconds);
+      if (clip.seconds >= 15) void finishClip();
+    }
     frames++; frameSeconds += rawDt;
     if (frameSeconds > 1) { fps = Math.round(frames / frameSeconds); frames = 0; frameSeconds = 0; }
     if (import.meta.env.DEV && now - lastEvidence > 150) {

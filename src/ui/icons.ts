@@ -7,6 +7,7 @@ export const ICONS = {
   settings: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
   shirt: svg('<path d="M9 4.5 4.5 7l1.8 4 2.2-1V19.5h7V10l2.2 1 1.8-4L15 4.5c-.6 1.3-1.6 2-3 2s-2.4-.7-3-2z"/>'),
   camera: svg('<path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5H8l1.2-1.8h5.6L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/>'),
+  record: svg('<rect x="3.5" y="6.5" width="12.5" height="11" rx="2"/><path d="M16 10.5l4.5-2.5v8l-4.5-2.5"/><circle cx="9.7" cy="12" r="1.6" fill="currentColor"/>'),
   close: svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
   lock: svg('<rect x="6" y="11" width="12" height="8.5" rx="2"/><path d="M8.8 11V8.6a3.2 3.2 0 0 1 6.4 0V11"/>'),
   check: svg('<path d="M5.5 12.8l4 4 9-9.6"/>'),

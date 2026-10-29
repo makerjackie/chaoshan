@@ -74,6 +74,7 @@ export class GameUI {
   onSound: (enabled: boolean) => void = () => {};
   /** F key and the camera button. */
   onPhoto: () => void = () => {};
+  onRecord: () => void = () => {};
   onDialogueClose: (canceled: boolean) => void = () => {};
   onDialogueLine: (line: string, index: number) => void = () => {};
   wardrobe: WardrobeHandlers | null = null;
@@ -404,6 +405,15 @@ export class GameUI {
     this.setPrompt({ subject, action: rest.join(' · ') });
   }
 
+  /** The record button turns red and counts seconds while a clip is being recorded. */
+  setRecording(on: boolean, seconds = 0): void {
+    const button = this.layer.querySelector<HTMLElement>('.record-button');
+    if (!button) return;
+    button.classList.toggle('is-recording', on);
+    const time = button.querySelector<HTMLElement>('.record-time');
+    if (time) time.textContent = on ? `${Math.floor(seconds)}″` : '';
+  }
+
   showNotice(message: CopyResolver, duration = 4): void {
     this.noticeCopy = message;
     this.notice.textContent = resolveCopy(message);
@@ -650,6 +660,7 @@ export class GameUI {
     on('.chapter-continue', () => this.finishChapter());
     on('.chapter-restart', () => { this.resetFromChapter = true; this.openModal('reset'); });
     on('.photo-button', () => { if (!this.blocked) this.onPhoto(); });
+    on('.record-button', () => this.onRecord());
     on('.planet-button', () => this.onOverview('toggle'));
     on('.postcard-x', () => this.closePostcard(false));
     on('.postcard-wander', () => this.closePostcard(true));
@@ -1022,6 +1033,7 @@ export class GameUI {
       return;
     }
     if (event.code === 'KeyF') { if (!event.repeat && !this.blocked) this.onPhoto(); return; }
+    if (event.code === 'KeyR') { if (!event.repeat) this.onRecord(); return; }
     if (this.blocked) return;
     if (event.code === 'Space' && !event.repeat) this.input.shout = true;
     this.keys.add(event.code);

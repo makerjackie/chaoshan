@@ -130,6 +130,10 @@ export class GameSound {
     });
   }
 
+  /** The game's sound as a stream while a clip is being recorded. */
+  tapForRecording(): MediaStream | null { return this.engine.tap(); }
+  untapRecording(): void { this.engine.untap(); }
+
   /** Start syllable babble in `voice` (safe to call every frame while text is revealing). */
   dialogue(voice: Voice): void { this.guard(() => this.babble.set(voice)); }
   stopDialogue(): void { this.babble.stop(); }

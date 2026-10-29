@@ -264,6 +264,22 @@ export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 
 export type SaveResult = 'shared' | 'downloaded' | 'cancelled';
 
+/** Share a recorded clip on phones that can share files, otherwise download it. */
+export async function saveClip(blob: Blob, filename: string, title: string): Promise<SaveResult> {
+  const file = new File([blob], filename, { type: blob.type });
+  const nav = navigator as Navigator & { canShare?(data: ShareData): boolean };
+  const touch = matchMedia('(pointer: coarse)').matches;
+  if (touch && typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
+    try { await nav.share({ files: [file], title }); return 'shared'; }
+    catch (error) { if ((error as Error).name === 'AbortError') return 'cancelled'; }
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  return 'downloaded';
+}
+
 /** Share the PNG on touch devices that support file sharing, otherwise download it. */
 export async function savePostcard(canvas: HTMLCanvasElement, filename: string, title: string): Promise<SaveResult> {
   const blob = await canvasToBlob(canvas);

@@ -810,3 +810,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 /* the end card and other sheets sit over a clear view: hide the clock and the gang strip behind them */
 .has-modal .clock-tag, .has-modal .gang-strip { visibility: hidden; }
 .intro-subtitle { white-space: pre-line; }
+/* 录一段: the record button glows red and counts seconds while recording */
+.record-button { position: relative; }
+.record-button.is-recording { background: var(--vermilion) !important; color: #fff6e0 !important; animation: record-pulse 1.2s ease-in-out infinite; }
+.record-time { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font: 700 12px/1 var(--kai); color: var(--gold-soft); text-shadow: 0 1px 3px #000; white-space: nowrap; }
+@keyframes record-pulse { 50% { box-shadow: 0 0 0 4px rgba(200, 64, 47, .35); } }
+@media (prefers-reduced-motion: reduce) { .record-button.is-recording { animation: none; } }

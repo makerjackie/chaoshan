@@ -50,6 +50,7 @@ export function interfaceMarkup(): string {
       <div class="utility-controls">
         <button class="icon-button planet-button" type="button" data-copy-aria="planetOpen" data-copy-title="planetShortcut">${ICONS.globe}</button>
         <button class="icon-button photo-button" type="button" data-copy-aria="photoOpen" data-copy-title="photoShortcut">${ICONS.camera}</button>
+        <button class="icon-button record-button" type="button" data-copy-aria="recordOpen" data-copy-title="recordShortcut">${ICONS.record}<span class="record-time" aria-hidden="true"></span></button>
         <button class="icon-button help-button" type="button" data-copy-aria="helpOpen" data-copy-title="help">${ICONS.help}</button>
         <button class="icon-button journal-button" type="button" data-copy-aria="journalOpen" data-copy-title="journalShortcut">${ICONS.journal}</button>
         <button class="icon-button wardrobe-button" type="button" data-copy-aria="wardrobeOpen" data-copy-title="wardrobeShortcut">${ICONS.shirt}</button>

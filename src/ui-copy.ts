@@ -47,6 +47,12 @@ export const UI_COPY = {
   hintRun: { zh: '跑', en: 'Run' },
   hintJournal: { zh: '手帖', en: 'Handbook' },
   photoOpen: { zh: '拍照', en: 'Take a photo' },
+  recordOpen: { zh: '录一段视频（再按一次停）', en: 'Record a clip (press again to stop)' },
+  recordShortcut: { zh: '录像 · R', en: 'Record · R' },
+  recordStarted: { zh: '在录了，最多 15 秒。再按一次就停。', en: 'Recording — up to 15 seconds. Press again to stop.' },
+  recordSaved: { zh: '视频已保存，可以发到抖音、视频号。', en: 'Clip saved — ready to post.' },
+  recordShared: { zh: '视频已分享。', en: 'Clip shared.' },
+  recordUnsupported: { zh: '这个浏览器录不了视频，可以用手机自带的录屏。', en: 'This browser cannot record; try your phone\'s screen recorder.' },
   photoShortcut: { zh: '拍照 · F', en: 'Photo · F' },
   hintPlanet: { zh: '全览', en: 'Planet' },
 
