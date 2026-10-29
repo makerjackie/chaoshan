@@ -210,7 +210,7 @@ export const uncleB: HumanoidSpec = {
 /** 卖草粿的阿伯: an old man in a straw hat and a towel headband carrying grass jelly in
  * two wooden buckets on a bamboo shoulder pole; walks the road calling out. */
 export const caoguo: HumanoidSpec = {
-  id: 'caoguo', build: 'elder', scale: 1.08,
+  id: 'caoguo', build: 'elder', scale: 1.08, hero: 'caoguo', heroColors: { accent: GREY_HAIR },
   skin: DARK, shirt: '#e6dcc4', pants: '#3a3d46', shoes: '#262626',
   outfit: {
     top: { kind: 'shirt', color: '#e6dcc4', sleeve: 'rolled', collar: 'mandarin', buttons: '#8a7a5a', hem: -0.07 },
