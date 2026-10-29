@@ -4,6 +4,7 @@ import type { MusicPlayer } from './music';
 import type { Synth } from './synth';
 import { clamp, createSyllableGenerator, type Syllable } from './theory';
 import type { Voice } from './types';
+import type { ClipBank } from './clips';
 
 /** The sounds of one summer afternoon, all synthesized:
  * - beds: cicada waves by day, crickets from dusk, a far-off bicycle bell now and then
@@ -47,6 +48,11 @@ const MUSIC_FIRST = 8;
 /** The track under the world: well below the cicadas and footsteps (it was 0.4 through the music bus). */
 const TRACK_LEVEL = 0.1;
 
+/** Cues with recorded takes (clips.ts TAKES) and the bus they play on. */
+const RECORDED_CUES: Partial<Record<Cue, 'sfx' | 'ambient'>> = {
+  honk: 'sfx', bark: 'sfx', giggle: 'sfx', drum: 'sfx', clack: 'sfx', firework: 'ambient', firecracker: 'ambient',
+};
+
 export class SummerAudio {
   private beds: Beds | null = null;
   private gang = 0;
@@ -62,6 +68,8 @@ export class SummerAudio {
   private radioNext: (() => Syllable) | null = null;
   private radioOut: GainNode | null = null;
   listener: Listener | null = null;
+  /** Recorded takes for some cues (goose, dog, kids, drum and sticks, fireworks); shared with the emitters. */
+  clips: ClipBank | null = null;
   /** 0..1: a radio or loudspeaker tune is playing nearby; the afternoon track steps back. */
   musicDuck = 0;
 
@@ -256,6 +264,15 @@ export class SummerAudio {
     const { pan, gain } = spatial(at, this.listener);
     const s = this.synth, t = g.ctx.currentTime, bus = g.sfx, k = Math.max(0.15, gain);
     if (!this.engine.claim(0.6, 2)) return;
+    // a recording when one has loaded; the band game's drum and sticks stay dry and centred
+    const recorded = RECORDED_CUES[cue];
+    if (recorded && this.clips) {
+      const dry = cue === 'drum' || cue === 'clack';
+      if (this.clips.playTake(this.engine, g, cue, recorded === 'ambient' ? g.ambient.input : bus.input, { gain: dry ? 1 : k, pan: dry ? 0 : pan })) {
+        if (cue === 'clack') this.clips.playTake(this.engine, g, 'clack', bus.input, { gain: 0.5, pan: 0.2 });
+        return;
+      }
+    }
     switch (cue) {
       case 'tap': // bamboo on window glass
         s.tone(g, bus, { freq: 1750, attack: 0.001, decay: 0.08, gain: 0.08 * k, pan });

@@ -4,31 +4,114 @@ Houses, streets, bridges, boats, trees and signs in 潮汕小星球 are modelled
 repo's own Blender script (`art/blender/people.py`). Everything below is a shipped media file or a generated model, with
 where it came from.
 
-## 1. Field recordings (public/audio/cs/) — 现场录音
+## 1. Sounds — 声音
 
-These are short excerpts (3–40 s) cut from videos people shared on Bilibili. **None of them declares an open license.**
-They are used, at the project owner's request, so the planet sounds like Chaoshan; each excerpt is high-passed,
-loudness-normalized and played as a spatial sound at one place. Before the game is promoted widely, ask the uploaders
-for permission or replace the files (every clip falls back to silence or to the formant singer when its file is missing:
-delete it and the game still works). Source WAVs stay out of git (`art/sound-src/`, ignored).
+Everything listed here is also in the machine-readable manifest `public/dev/audio.json` (file, title, where it plays,
+source, author, license, kind), which the /dev page reads. All files are mono MP3 (32 kHz, 48–64 kb/s), high-passed,
+loudness-normalized to about −20 LUFS; loops are re-cut with an equal-power crossfade at the loop point, and
+`node scripts/sound-check.mjs` checks every file's level and loop seam. Code works when any file is missing: a clip falls
+back to the synthesized version or to silence. Source WAVs are not committed (`art/sound-src/`, ignored); the cut list
+is in each table's last column.
 
-| File | What | Source (Bilibili) | Uploader | Cut |
-|---|---|---|---|---|
-| `caoguo-a.mp3`, `caoguo-b.mp3` | 「豆花——草粿——」 street call | [BV1aa411p7BW](https://www.bilibili.com/video/BV1aa411p7BW) 潮汕人最怀念的声音，“豆花，草粿~” | 伙猴一城一味 | 0.35–5.55 s, 5.6–10.2 s |
-| `dingding.mp3` | ding-ding candy: iron plate and call | [BV1Ee4y1Z7L4](https://www.bilibili.com/video/BV1Ee4y1Z7L4) 叮叮糖（录制前征得摊主同意） | 城子生活 | 0–10.5 s |
-| `maiya.mp3` | malt-candy seller | [BV1Ae4y1b7eq](https://www.bilibili.com/video/BV1Ae4y1b7eq) 越来越难听到的卖麦芽糖声音 | 树妖饮浮生丷 | 0–11.5 s |
-| `yingge-loop.mp3` | yingge troupe drums and cymbals | [BV1MC4y1F7eZ](https://www.bilibili.com/video/BV1MC4y1F7eZ) 普宁水供塘英歌锣鼓组鼓点演示 | 普宁水供塘英歌 | 20–36 s |
-| `daluogu-loop.mp3` | Chaozhou big gongs and drums 《喜乐登楼》 | [BV1zw411o7YL](https://www.bilibili.com/video/BV1zw411o7YL) 星海音乐厅 潮州大锣鼓 | 陈优秀记录潮汕 | 30–55 s |
-| `firecracker-loop.mp3`, `firecracker-burst.mp3` | firecrackers at a 营老爷 | [BV1pr421s7UR](https://www.bilibili.com/video/BV1pr421s7UR) 潮汕营老爷放鞭炮 | JJ_YY__ | 20–32 s, 41–44.5 s |
-| `opera-loop.mp3` | Teochew opera 《齐王求将》, 1965 Lisheng record (潮安正天香潮剧团) | [BV16m421g7Ri](https://www.bilibili.com/video/BV16m421g7Ri) 老黑胶唱片 | 银锭观山景 | p01 160–200 s |
-| `zheng-loop.mp3` | Chaozhou zheng 《晓扬州》, Guo Ying, 1956 Central Radio recording | [BV1iT421Q7qq](https://www.bilibili.com/video/BV1iT421Q7qq) 郭鹰 录音10首 | 崧竹斋 | p01 40–80 s |
-| `xianshi-loop.mp3` | Chaozhou string ensemble 《寒鸦戏水》 | [BV1qe411A7sr](https://www.bilibili.com/video/BV1qe411A7sr) 潮州弦诗乐 | 崧竹斋 | 57–87 s |
+### 1a. Chaoshan field recordings (Bilibili) and archival records — 潮汕现场录音与老唱片
+
+These come from videos people shared on Bilibili. **None of them declares an open license.** They are used, at the
+project owner's request, because nothing comparable exists under an open license (Teochew street calls, yingge drums,
+gongfu tea, a grandma singing in Teochew). Before the game is promoted widely, ask the uploaders for permission or
+replace the files.
+
+| File | What | Where in the game | Source | Author | License | Cut |
+|---|---|---|---|---|---|---|
+| `cs/caoguo-a.mp3` | 「豆花——草粿——」叫卖（一） · grass-jelly seller’s call (take 1) | 卖草粿的阿伯沿路叫卖 the caoguo seller’s round | [BV1aa411p7BW](https://www.bilibili.com/video/BV1aa411p7BW) | 伙猴一城一味 | no declared license | 0.35–5.55 s |
+| `cs/caoguo-b.mp3` | 「豆花——草粿——」叫卖（二） · grass-jelly seller’s call (take 2) | 同上 same | [BV1aa411p7BW](https://www.bilibili.com/video/BV1aa411p7BW) | 伙猴一城一味 | no declared license | 5.6–10.2 s |
+| `cs/dingding.mp3` | 叮叮糖：敲铁片和叫卖 · ding-ding candy: iron plate and call | 村巷里的叮叮糖 the candy man in the lanes | [BV1Ee4y1Z7L4](https://www.bilibili.com/video/BV1Ee4y1Z7L4) | 城子生活 | no declared license | 0–10.5 s |
+| `cs/maiya.mp3` | 麦芽糖换旧货 · malt candy for scrap | 后路收旧货的 the scrap man on the back road | [BV1Ae4y1b7eq](https://www.bilibili.com/video/BV1Ae4y1b7eq) | 树妖饮浮生丷 | no declared license | 0–11.5 s |
+| `cs/hawker-loop.mp3` | 扩音喇叭里的潮汕话吆喝 · a hawker’s loudspeaker call in Teochew | 老街西头 the west end of the old street | [BV1vJ4m1u7w2](https://www.bilibili.com/video/BV1vJ4m1u7w2) | 爱吃朝天椒的喵酱 | no declared license | 0–14.84 s, loop |
+| `cs/yingge-loop.mp3` | 英歌锣鼓 · yingge drums and cymbals | 祠堂练鼓、营老爷落鼓点 hall practice, parade stations | [BV1MC4y1F7eZ](https://www.bilibili.com/video/BV1MC4y1F7eZ) | 普宁水供塘英歌 | no declared license | 20–36 s, crossfaded loop |
+| `cs/drum-hit.mp3` | 英歌大鼓一击 · one stroke of the yingge drum | 打英歌小游戏的鼓点 the band game’s beat | [BV1MC4y1F7eZ](https://www.bilibili.com/video/BV1MC4y1F7eZ) | 普宁水供塘英歌 | no declared license | 8.66–9.28 s |
+| `cs/daluogu-loop.mp3` | 潮州大锣鼓《喜乐登楼》 · Chaozhou big gongs and drums | 老爷宫、祠堂落鼓点 temple and hall stations | [BV1zw411o7YL](https://www.bilibili.com/video/BV1zw411o7YL) | 陈优秀记录潮汕 | no declared license | 30–55 s, crossfaded loop |
+| `cs/firecracker-loop.mp3` | 营老爷鞭炮 · firecrackers at a 营老爷 | 落鼓点 the parade stations | [BV1pr421s7UR](https://www.bilibili.com/video/BV1pr421s7UR) | JJ_YY__ | no declared license | 20–32 s, crossfaded loop |
+| `cs/firecracker-burst.mp3` | 一串鞭炮 · a burst of firecrackers | 游行开始、落鼓点 parade start | [BV1pr421s7UR](https://www.bilibili.com/video/BV1pr421s7UR) | JJ_YY__ | no declared license | 41–44.5 s |
+| `cs/tea-a.mp3` | 冲工夫茶（一） · kungfu tea pour (take 1) | 阿嬷的茶桌 granny’s tea table | [BV1ob4y1v7pf](https://www.bilibili.com/video/BV1ob4y1v7pf) | 沐泰山茶空间 | no declared license | 226–236 s |
+| `cs/tea-b.mp3` | 冲工夫茶（二） · kungfu tea pour (take 2) | 同上 same | [BV1ob4y1v7pf](https://www.bilibili.com/video/BV1ob4y1v7pf) | 沐泰山茶空间 | no declared license | 99–109 s |
+| `cs/grandma-song.mp3` | 潮汕阿嬷唱歌仔给孥仔听 · a Teochew grandma singing to the children | 晚上阿嬷家门口 granny’s door after dark | [BV1Rz4y1P7NM](https://www.bilibili.com/video/BV1Rz4y1P7NM) | 潮奶奶v | no declared license | 0–30 s |
+| `cs/opera-loop.mp3` | 潮剧《齐王求将》1965 年丽声唱片 · Teochew opera, 1965 Lisheng record | 戏台 the opera stage | [BV16m421g7Ri](https://www.bilibili.com/video/BV16m421g7Ri) | 银锭观山景（数字化）; 潮安正天香潮剧团 | archival record over 50 years old | p01 160–200 s, crossfaded loop |
+| `cs/zheng-loop.mp3` | 郭鹰潮州筝《晓扬州》1956 年 · Chaozhou zheng, Guo Ying, 1956 | 番客楼的收音机 the overseas mansion’s radio | [BV1iT421Q7qq](https://www.bilibili.com/video/BV1iT421Q7qq) | 崧竹斋（数字化）; 郭鹰 | archival record over 50 years old | p01 40–80 s, crossfaded loop |
+| `cs/xianshi-loop.mp3` | 潮州弦诗乐《寒鸦戏水》 · Chaozhou string ensemble | 阿嬷的茶桌 granny’s tea table | [BV1qe411A7sr](https://www.bilibili.com/video/BV1qe411A7sr) | 崧竹斋 | no declared license | 52–80 s, crossfaded loop |
 
 The two archival records (1956, 1965) are over 50 years old; under Chinese copyright law the related rights of sound
 recordings last 50 years from first publication, so those performances are likely in the public domain in China (the
 uploader's digitization is not a new work). This is a note, not legal advice.
 
-Research behind the choices: `docs/research/sounds.md` (dsh/DeepSeek search, 2026-10-28).
+### 1b. Openly licensed recordings (Freesound) — 开放授权的真实录音
+
+Everyday sounds: geese, roosters, dogs, woks, frogs, gulls, the harbor, birds of South China (oriental magpie-robin,
+bulbul), and a street in Shantou recorded by pcfstnk. CC0 needs no credit; CC BY files are credited here. Nothing on
+Freesound is tagged Teochew/Chaozhou except that Shantou street, so the rest are recordings of the same things
+elsewhere (the frogs are from Thailand, the fireworks and firecrackers from China).
+
+| File | What | Where in the game | Source | Author | License | Cut |
+|---|---|---|---|---|---|---|
+| `cs/goose-a.mp3` | 鹅叫（一） · goose honk (1) | 狮头鹅「大头」、阿海家的鹅 the lion-head goose | [740196](https://freesound.org/s/740196/) | el_boss | CC0 1.0 | 0–1.02 s |
+| `cs/goose-b.mp3` | 鹅叫（二） · goose honks (2) | 同上 same | [740196](https://freesound.org/s/740196/) | el_boss | CC0 1.0 | 1.06–2.48 s |
+| `cs/goose-c.mp3` | 鹅叫（三） · goose honk (3) | 同上 same | [805297](https://freesound.org/s/805297/) | jahjahjahjah | CC0 1.0 | whole |
+| `cs/pound.mp3` | 捶肉 · meat pounded on a block | 阿炎家牛肉丸店 Ayan’s beef-ball shop | [871872](https://freesound.org/s/871872/) | HülyeHangok | CC0 1.0 | 5–14 s |
+| `cs/wok.mp3` | 猛火炒菜 · wok on a full flame | 各家厨房（傍晚） kitchens at dusk | [194636](https://freesound.org/s/194636/) | martian | CC0 1.0 | 2–9 s |
+| `cs/chop.mp3` | 砧板切菜 · chopping on a board | 各家厨房 kitchens | [533241](https://freesound.org/s/533241/) | tosha73 | CC BY 4.0 | 18–28 s |
+| `cs/frog.mp3` | 蛙鸣（一阵） · frogs (a burst) | 河边、田里（夜） river and fields at night | [447540](https://freesound.org/s/447540/) | felix.blume | CC0 1.0 | 41–44.5 s |
+| `cs/frogs-loop.mp3` | 夜里的蛙和蟾蜍（泰国录音） · toads and frogs at night (Thailand) | 田洋（夜） the fields at night | [447540](https://freesound.org/s/447540/) | felix.blume | CC0 1.0 | 60–84 s, loop |
+| `cs/dog-a.mp3` | 小狗叫 · small dog barking | 村里、阿嬷家的狗 village dogs | [242414](https://freesound.org/s/242414/) | noctaro | CC BY 4.0 | whole |
+| `cs/dog-b.mp3` | 远处狗叫 · distant dog bark | 村里 villages | [485961](https://freesound.org/s/485961/) | SpaceJoe | CC0 1.0 | 0.3–1.07 s |
+| `cs/rooster.mp3` | 公鸡打鸣 · rooster crowing | 各村（上午为主） villages, mornings | [435508](https://freesound.org/s/435508/) | BenjaminNelan | CC0 1.0 | whole |
+| `cs/chickens-loop.mp3` | 鸡群咕咕 · hens clucking | 各村巷 village lanes | [810242](https://freesound.org/s/810242/) | SethAuldsAudio | CC0 1.0 | 0–20 s, loop |
+| `cs/kids-laugh.mp3` | 一群孩子笑 · a group of children laughing | 村里 villages | [416703](https://freesound.org/s/416703/) | FunWithSound | CC0 1.0 | whole |
+| `cs/giggle.mp3` | 孩子咯咯笑 · a child giggling | 找到伙伴时 finding a friend | [203230](https://freesound.org/s/203230/) | RaspberryTickle | CC0 1.0 | 0–1.5 s |
+| `cs/clack.mp3` | 木槌对击 · two wooden sticks struck together | 打英歌小游戏 the band game | [367051](https://freesound.org/s/367051/) | TheBuilder15 | CC0 1.0 | 0.035–0.415 s |
+| `cs/firework.mp3` | 烟花（中国） · heavy fireworks in China | 夜里放烟花 the night fireworks | [845969](https://freesound.org/s/845969/) | erosax | CC0 1.0 | 0–8 s |
+| `cs/firecrackers-far.mp3` | 远处的春节鞭炮（北京） · Spring Festival firecrackers, far off (Beijing) | 游行开始后远处的村子 far villages once the parade is on | [381868](https://freesound.org/s/381868/) | Lenguaverde | CC0 1.0 | 20–44 s, loop |
+| `cs/temple-bell.mp3` | 寺庙钟声 · temple bell | 老爷宫（游行前） the temple before the parade | [668647](https://freesound.org/s/668647/) | tec_studio | CC0 1.0 | whole |
+| `cs/muyu-knocks.mp3` | 木鱼 · wooden fish knocks | 老爷宫 the temple hall | [607215](https://freesound.org/s/607215/) | jonopodmore | CC0 1.0 | one knock repeated every 0.78 s (16 knocks) |
+| `cs/street-loop.mp3` | 汕头街头（实地录音） · a street in Shantou (field recording) | 老街 the old market street | [210148](https://freesound.org/s/210148/) | pcfstnk | CC0 1.0 | 0–22 s, loop |
+| `cs/market-loop.mp3` | 春节夜市人声 · Chinese New Year night market crowd | 老街东段 the east of the old street | [66599](https://freesound.org/s/66599/) | GaryBard | CC BY 4.0 | 120–146 s, loop |
+| `cs/harbor-loop.mp3` | 港口环境 · harbor ambience | 渔港 the harbor | [254130](https://freesound.org/s/254130/) | clif_creates | CC0 1.0 | 0–22 s, loop |
+| `cs/waves-loop.mp3` | 海浪拍岸 · waves lapping the shore | 海湾岸边 the bay shore | [612963](https://freesound.org/s/612963/) | sandralaughs | CC0 1.0 | 4–28 s, loop |
+| `cs/engine-loop.mp3` | 渔船柴油机 · diesel fishing boat idling | 码头 the quay | [451458](https://freesound.org/s/451458/) | kyles | CC0 1.0 | 6–20 s, loop |
+| `cs/gull-a.mp3` | 黑尾鸥 · black-tailed gull | 渔港上空 over the harbor | [736426](https://freesound.org/s/736426/) | shengjung425 | CC0 1.0 | 15.4–17.7 s |
+| `cs/gull-b.mp3` | 海鸥一声 · a single gull call | 同上 same | [263786](https://freesound.org/s/263786/) | steaq | CC0 1.0 | whole |
+| `cs/birds-loop.mp3` | 鹊鸲（四喜鸟） · oriental magpie-robin | 田洋、果园（白天） fields and orchards by day | [476338](https://freesound.org/s/476338/) | alexanderweidner | CC0 1.0 | 0–18 s, loop |
+| `cs/bulbul-loop.mp3` | 鹎鸟 · bulbul | 同上 same | [608309](https://freesound.org/s/608309/) | electronut | CC BY 3.0 | 0.5–13 s, loop |
+| `bicycle-bell-cc0.mp3` | 自行车铃 · bicycle bell | 路上 the roads | [188032](https://freesound.org/people/AntumDeluge/sounds/188032/) | AntumDeluge | CC0 1.0 | whole |
+
+### 1c. Teochew words spoken by native speakers (Lingua Libre) — 潮州话词语原声
+
+Lingua Libre (Wikimedia) has about 2,000 openly licensed Teochew recordings (Wikidata Q36759, Commons category
+"Lingua Libre pronunciation-other (Q36759)"), mostly syllables and single words. The game plays the ones that match a
+word chip or a tasted handbook food card when you tap it (`src/audio/words.ts`); words with no real recording stay
+silent. No recording exists there yet for most of the story's phrases (食茶, 好食, 多谢, 英歌, 营老爷…).
+
+| File | What | Where in the game | Source | Author | License | Cut |
+|---|---|---|---|---|---|---|
+| `words/oyster.mp3` | 蚝烙 o5 luah4 · oyster omelette | 对话词卡、手帖美食卡 dialogue chip, handbook card | [File:LL-Q36759-Youvalentine-o5(7)_luah4_](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-o5(7)_luah4_%E8%A0%94%E7%83%99_-omelette_aux_hu%C3%AEtres-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
+| `words/nougian.mp3` | 孥囝（孥仔）nou5 gian2 · kids | 对话词卡 dialogue chip | [File:LL-Q36759-Kbseah-%E5%AD%A5%E5%9B%9D](https://commons.wikimedia.org/wiki/File:LL-Q36759-Kbseah-%E5%AD%A5%E5%9B%9D.wav) | Kbseah (Lingua Libre) | CC BY-SA 4.0 | silence trimmed |
+| `words/beefball.mp3` | 牛肉丸 gu5 bhah4 in5 · beef balls | 手帖美食卡 handbook card | [File:LL-Q36759-Youvalentine-ghu5(7)_bhah](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-ghu5(7)_bhah4(8)_in5_%E8%AE%AD,_ghu5(7)_nek8(4)_in5_%E6%96%87_%E7%89%9B%E8%82%89%E4%B8%B8_-boulette_de_b%C5%93uf-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
+| `words/goose.mp3` | 卤鹅 lou2 gho5 · braised goose | 手帖美食卡 handbook card | [File:LL-Q36759-Youvalentine-lou2(6)_gho5](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-lou2(6)_gho5_%E6%BB%B7%E9%B5%9D_-oie_brais%C3%A9e_(%C3%A0_la_sauce_soja)-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
+| `words/hongtaoguo.mp3` | 红桃粿 ang5 to5 gue2 · red peach kueh | 手帖美食卡 handbook card | [File:LL-Q36759-Youvalentine-ang5(7)_to5(](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-ang5(7)_to5(7)_gue2_%E7%B4%85%E6%A1%83%E7%B2%BF_-g%C3%A2teau_%27p%C3%AAche_rouge%27-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
+| `words/shuquguo.mp3` | 鼠壳粿 cheu2 kak4 gue2 · cudweed kueh | 手帖美食卡 handbook card | [File:LL-Q36759-Youvalentine-cheu2(6)_kak](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-cheu2(6)_kak4(8)_gue2_%E9%BC%A0%E6%AE%BC%E7%B2%BF,_%E9%BC%A0%E6%9B%B2%E7%B2%BF_-g%C3%A2teau_%27oreille_de_souris%27_(g%C3%A2teau_sal%C3%A9_%C3%A0_base_de_l%C3%A9gumes_appel%C3%A9s_gnaphales)-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
+| `words/tianguo.mp3` | 甜粿 diam5 gue2 · sweet rice cake | 手帖美食卡 handbook card | [File:LL-Q36759-Youvalentine-diam5(7)_gue](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-diam5(7)_gue2_%E7%94%9C%E7%B2%BF_-type_de_g%C3%A2teau_de_teochew-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
+| `words/guotiao.mp3` | 潮州粿条 dio5 jiu1 gue2 diao5 · Teochew kway teow | 手帖美食卡（粿条） handbook card | [File:LL-Q36759-Youvalentine-dio5(7)_jiu1](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-dio5(7)_jiu1_gue2(6)_diao5_%E6%BD%AE%E5%B7%9E%E7%B2%BF%E6%A2%9D_-soupe_de_nouilles_ou_de_p%C3%A2tes_de_riz_de_Teochew-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
+| `words/gongfucha.mp3` | 工夫茶 gang1 hu1 de5 · kungfu tea | 词卡（如有） chip, when shown | [File:LL-Q36759-Youvalentine-gang1_hu1_de](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_%E5%B7%A5%E5%A4%AB%E8%8C%B6_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
+| `words/dengrai.mp3` | 转来 deung2 lai5 · come back home | 词卡（如有） chip, when shown | [File:LL-Q36759-Youvalentine-deung2_lai5_](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-deung2_lai5_%E8%BD%89%E4%BE%86_-revenir-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
+
+### 1d. What is still synthesized — 仍然是合成的声音
+
+The calls of the beef-ball seller, the sugar-onion pancake man and the knife grinder, and mothers calling kids home
+(「转来食糜」), are still sung by the formant voice (`src/audio/era.ts`, `singer.ts`) in Teochew syllables: no usable real
+recording of these calls was found (Bilibili, Freesound, Commons, Internet Archive; see docs/research/sounds.md §1.7).
+The same goes for footsteps, UI sounds, wind and the distant surf (procedural ambience). Every recorded happening keeps
+its synthesized version, which plays until the file has loaded.
+
+Research behind the choices: `docs/research/sounds.md` (dsh/DeepSeek search, 2026-10-28) and the Freesound / Commons
+searches for v2 (2026-10-28).
 
 ## 2. Music — 背景音乐
 
@@ -36,10 +119,6 @@ Research behind the choices: `docs/research/sounds.md` (dsh/DeepSeek search, 202
 |---|---|---|---|
 | `public/audio/guzheng-roaming.mp3` | background track 漫游 · 古筝 (guzheng, xiao, wooden percussion; 119 s, played once then rests) | `lib-guzheng-travel` from the author's own Shape of the World library (music.shapeof.world), generated with Google Lyria 3; loudness-normalized to −18 LUFS, fades, 112 kb/s. Master SHA-256 `dbf830a028dfc7150cf8b240f3ecef299150b5822ce5b4bd39801e44f6cb79e5` | Shape Audio Permission 1.0, rights profile `lyria-commercial-2026-09` (commercial use, modification and redistribution allowed; https://music.shapeof.world/audio-license.txt) |
 | `public/audio/bicycle-bell-cc0.mp3` | bicycle bell one-shot | “bell” by AntumDeluge, freesound.org/people/AntumDeluge/sounds/188032/ | CC0 1.0 |
-
-Everything else you hear is synthesized live in Web Audio: the street calls sung in Teochew syllables by a formant voice
-(`src/audio/era.ts`, `singer.ts`), the yingge stick clacks and drum, firecrackers when no recording is loaded, the goose,
-beef pounding, tea pouring, kitchens and frogs (`src/audio/emitters.ts`, `summer.ts`).
 
 ## 3. Generated 3D props (public/models/hy/) — 混元 3D 生成的物件
 

@@ -13,7 +13,8 @@ import { ClipBank, CLIPS, type ClipId, type ClipVoice } from './clips';
  * near the listener, attenuated by distance and panned to the camera's left/right.
  * Far emitters cost nothing: no nodes exist for them. */
 
-export type EmitterKind = 'tune' | 'clip' | 'pingpong' | 'frogs' | 'kitchen' | 'skipping' | 'bikebell' | 'crossing' | 'cry' | 'goose' | 'pound' | 'teapour';
+export type EmitterKind = 'tune' | 'clip' | 'pingpong' | 'frogs' | 'kitchen' | 'skipping' | 'bikebell' | 'crossing' | 'cry' | 'goose' | 'pound' | 'teapour'
+  | 'rooster' | 'dog' | 'kids' | 'templebell' | 'gull';
 
 /** What the world declares (mirrors `WorldEmitter` in contracts.ts). */
 export interface EmitterSpec {
@@ -68,8 +69,8 @@ export function panOf(at: Vector3, listener: EmitterListener): number {
 
 /** Most tunes that may sound at once (the nearest win). */
 export const MAX_TUNES = 2;
-/** Most recorded loops at once. */
-export const MAX_CLIPS = 3;
+/** Most recorded loops at once (beds overlap where places meet: a village by the fields). */
+export const MAX_CLIPS = 5;
 
 /** Street calls that have field recordings (picked in turn); the rest are sung by the formant singer. */
 const CALL_CLIPS: Partial<Record<CallId, ClipId[]>> = { knife: ['caoguoA', 'caoguoB'], icepop: ['dingding'], junk: ['maiya'] };
@@ -206,6 +207,11 @@ export class EmitterField {
       case 'goose': return 3 + r * 4;
       case 'pound': return 0.6 + r * 1.5;
       case 'teapour': return 9 + r * 12;
+      case 'rooster': return 25 + r * 40;
+      case 'dog': return 14 + r * 30;
+      case 'kids': return 20 + r * 30;
+      case 'templebell': return 40 + r * 40;
+      case 'gull': return 3 + r * 9;
       default: return 10;
     }
   }
@@ -214,6 +220,9 @@ export class EmitterField {
   private happen(g: Graph, kind: EmitterKind, at: number, gain: number, pan: number): number {
     const s = this.synth, bus = g.ambient, r = this.random;
     if (!this.engine.claim(0.8, 0)) return 0.5;
+    // a real recording of it, once one has loaded (the synthesized version below until then)
+    const take = this.clips.playTake(this.engine, g, kind, bus.input, { gain, pan, random: r });
+    if (take) return take.duration;
     switch (kind) {
       case 'pingpong': { // a rally: tock on the bat, tick on the table
         const hits = 4 + Math.floor(r() * 9);

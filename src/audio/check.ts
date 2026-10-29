@@ -5,6 +5,8 @@ import { Synth } from './synth';
 import { EmitterField, type EmitterSpec } from './emitters';
 import { GENERIC_PACK, tuneSteps, type CallId, type TuneId } from './era';
 import type { Cue } from './summer';
+import { CLIPS } from './clips';
+import { WORD_RECORDINGS } from './words';
 
 /** DEV page (sound-check.html): renders every era sound offline, through the same code the
  * game runs (emitter field with real-time look-ahead, emulated with OfflineAudioContext.suspend),
@@ -30,6 +32,8 @@ export interface Report {
   high: number;
   wav: string;
   spectrogram: string;
+  /** Recorded loops: dB drop at the loop point (quiet edge vs. the body), a gap the ear hears as a click. */
+  seam?: number;
 }
 
 const RATE = 32000;
@@ -219,7 +223,42 @@ async function run(only?: string): Promise<Report[]> {
     reports.push(analyse(`ambient.${kind}`, await renderEmitterWithTrain(spec, 14, kind === 'frogs' ? 0.85 : 0.6)));
   }
   for (const cue of ['boom', 'bell', 'arcade', 'call', 'train', 'giggle'] as Cue[]) if (want(`cue.${cue}`)) reports.push(analyse(`cue.${cue}`, await renderCue(cue)));
+  // the recordings as the browser decodes them (levels, and the seam of every loop)
+  for (const [id, clip] of Object.entries(CLIPS)) {
+    if (!want(`clip.${id}`)) continue;
+    const buffer = await decodeFile(`/audio/cs/${clip.file}`);
+    if (!buffer) continue;
+    const report = analyse(`clip.${id}`, buffer);
+    if (clip.file.includes('loop')) report.seam = seamDrop(buffer.getChannelData(0));
+    reports.push(report);
+  }
+  for (const [han, word] of Object.entries(WORD_RECORDINGS)) {
+    if (!want(`word.${han}`)) continue;
+    const buffer = await decodeFile(`/audio/words/${word.file}`);
+    if (buffer) reports.push(analyse(`word.${word.file.replace('.mp3', '')}`, buffer));
+  }
   return reports;
+}
+
+async function decodeFile(url: string): Promise<AudioBuffer | null> {
+  const response = await fetch(url);
+  if (!response.ok) return null;
+  const ctx = new OfflineAudioContext(2, RATE, RATE);
+  const decoded = await ctx.decodeAudioData(await response.arrayBuffer());
+  const out = new AudioBuffer({ numberOfChannels: 2, length: decoded.length, sampleRate: decoded.sampleRate });
+  out.copyToChannel(decoded.getChannelData(0), 0);
+  out.copyToChannel(decoded.getChannelData(decoded.numberOfChannels > 1 ? 1 : 0), 1);
+  return out;
+}
+
+/** How far (dB) the first and last 30 ms of a loop fall under its median 30 ms level. */
+function seamDrop(x: Float32Array): number {
+  const n = Math.round(0.03 * RATE);
+  const level = (start: number) => { let s = 0; for (let i = start; i < start + n; i++) s += x[i] * x[i]; return db(Math.sqrt(s / n)); };
+  const levels: number[] = [];
+  for (let start = 0; start + n <= x.length; start += n) levels.push(level(start));
+  const median = [...levels].sort((a, b) => a - b)[Math.floor(levels.length / 2)];
+  return Math.max(0, median - Math.min(levels[0], levels[levels.length - 1]));
 }
 
 async function renderEmitterWithTrain(spec: EmitterSpec, seconds: number, day: number): Promise<AudioBuffer> {

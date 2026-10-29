@@ -1,5 +1,7 @@
 import type { Vector3 } from 'three';
-import type { Ctx } from './context';
+import { dir } from '../chapter/data';
+import { ZONES, type Ctx } from './context';
+import { groundPoint } from './terrain';
 
 /** The planet's recorded soundscape, placed after every district has set its anchors:
  * opera at the stage, the zheng on the overseas grandpa's radio, string music at
@@ -30,4 +32,41 @@ export function buildSounds(ctx: Ctx): void {
   if (npc.ayan) b.emitter('pound', up(npc.ayan.position, 0.9), { reach: 8, to: 0.85 });
   // the ding-ding candy man somewhere in the village lanes
   if (npc.guoaunt) b.emitter('cry', up(npc.guoaunt.position, 1.4), { call: 'icepop', reach: 14, every: [28, 55], to: 0.75 });
+
+  // ---- everyday recordings (openly licensed, see docs/ASSETS.md): the planet between the story places
+  const ground = (lat: number, lon: number, h: number) => up(groundPoint(dir(lat, lon)), h);
+  // every village block: hens in the lanes, a rooster now and then (mostly mornings), a dog,
+  // kids laughing somewhere, a wok going in the evening
+  ZONES.filter(zone => zone.id.startsWith('cun-')).forEach((zone, i) => {
+    b.emitter('clip', ground(zone.lat, zone.lon, 0.6), { clip: 'chickens', reach: 9, level: 0.6, to: 0.75 });
+    b.emitter('rooster', ground(zone.lat + 3, zone.lon - 4, 1.5), { reach: 16, to: i % 2 ? 0.45 : 0.7 });
+    b.emitter('dog', ground(zone.lat - 3, zone.lon + 4, 0.6), { reach: 12 });
+    if (i % 2 === 0) b.emitter('kids', ground(zone.lat, zone.lon + 2, 1), { reach: 10, to: 0.7 });
+    b.emitter('kitchen', ground(zone.lat - 2, zone.lon, 1.2), { reach: 7, from: 0.55 });
+  });
+  // granny's house after dark: a Teochew grandma singing to the little ones
+  if (spot.home_door) b.emitter('clip', up(spot.home_door.position, 1.2), { clip: 'grandma', reach: 7, level: 0.75, from: 0.72, cycle: [30, 45] });
+  // the old market street: traffic and voices, a hawker's loudspeaker, a night-market crowd
+  b.emitter('clip', ground(3, 92, 1.4), { clip: 'street', reach: 12, level: 0.8 });
+  b.emitter('clip', ground(2.5, 112, 1.4), { clip: 'market', reach: 12, level: 0.9 });
+  b.emitter('clip', ground(3, 86, 1.6), { clip: 'hawker', reach: 10, level: 0.8, cycle: [15, 35], to: 0.9 });
+  // the harbor: the bay lapping, boats idling, gulls over the quay
+  b.emitter('clip', ground(-28, 156, 1), { clip: 'harbor', reach: 14 });
+  for (const [lat, lon] of [[-36, 150], [-44, 164], [-38, 128]] as const) b.emitter('clip', ground(lat, lon, 0.3), { clip: 'waves', reach: 11 });
+  b.emitter('clip', ground(-31, 160, 0.6), { clip: 'engine', reach: 8, level: 0.7, cycle: [20, 40], to: 0.85 });
+  for (const [lat, lon] of [[-26, 150], [-34, 162], [-20, 158]] as const) b.emitter('gull', ground(lat, lon, 3), { reach: 14, to: 0.85 });
+  // fields and orchards: magpie robins and bulbuls by day, frogs and toads at night
+  for (const [lat, lon] of [[-57, 20], [-60, -60], [-64, 100], [-20, 128], [58, 90], [-18, -84]] as const) {
+    b.emitter('clip', ground(lat, lon, 2), { clip: lat % 2 ? 'birds' : 'bulbul', reach: 11, level: 0.8, to: 0.6 });
+    b.emitter('clip', ground(lat - 3, lon + 5, 0.4), { clip: 'frogs', reach: 10, level: 0.8, from: 0.68 });
+  }
+  // the temple: the wooden fish knocked in the hall, the bell now and then (before the parade takes over)
+  if (spot.st_temple) {
+    b.emitter('clip', up(spot.st_temple.position, 1.2), { clip: 'muyu', reach: 6, level: 0.7, to: 0.56, cycle: [12, 20] });
+    b.emitter('templebell', up(spot.st_temple.position, 2), { reach: 14, to: 0.56 });
+  }
+  // once the festival is on, firecrackers crackle in far villages
+  for (const [lat, lon] of [[40, -150], [-10, 130], [60, 40], [-20, -110]] as const) {
+    b.emitter('clip', ground(lat, lon, 1), { clip: 'firecrackersFar', reach: 26, level: 0.5, from: 0.5, cycle: [12, 50] });
+  }
 }

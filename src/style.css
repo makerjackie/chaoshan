@@ -541,6 +541,12 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px 2px; margin-right
 .teo-inline b { font-size: 1.05em; }
 .teo-inline small { font-size: .62em; }
 @keyframes teo-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* words with a native speaker's recording: tap to hear them */
+.teo-audible { cursor: pointer; pointer-events: auto; position: relative; }
+.teo-chip .teo-play { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; border-radius: 50%; background: #f2c94c; color: #5b2a14;
+  font-style: normal; font-size: 10px; line-height: 16px; text-align: center; box-shadow: 0 1px 0 #8f2e24; }
+.teo-inline .teo-play { position: static; width: auto; height: auto; background: none; box-shadow: none; color: inherit; font-size: .7em; }
+.food-card.teo-audible figcaption::after { content: " ♪"; color: #c8402f; }
 
 /* Handbook: food cards and the Teochew word list */
 .food-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
