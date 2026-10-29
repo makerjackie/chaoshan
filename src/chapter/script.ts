@@ -101,7 +101,7 @@ export const STORY_ZH = {
   'stack.go': '一、二、三——起！',
   'notice.pompom': '够着了！红绒球掉下来了。',
   // grown-ups
-  'granny.default': '〔食未·ziah8 bhuê7〕吃过没？来，阿嬷蒸了甜粿，拿一块。|别跑太远，天黑前转来。',
+  'granny.default': '〔食未·ziah8 bhuê7〕吃过没？来，阿嬷蒸了甜粿，拿一块。|〔大吉大利·dai6 gig4 dai6 li6〕还有这个——阿嬷个红包。大吉大利，今年读书顺顺利利。|别跑太远，天黑前转来。',
   'granny.tea': '〔食茶·ziah8 dê5〕来，食茶。|潮汕人家里，客人一进门，先冲一泡茶。|三个小杯，转着圈倒，叫「关公巡城」；最后几滴一杯点一下，叫「韩信点兵」。|〔回甘·huê5 gam1〕先苦，后头甜。',
   'granny.evening': '天黑了，转来食糜。今晚有砂锅粥。',
   'grandpa.gather': '阿公腰闪了，今晚打不了鼓……|你们几个孥仔，把队伍叫齐，天黑前回祠堂来，阿公给你们画脸。',
@@ -312,7 +312,7 @@ export const STORY_EN: StoryTable = {
   'arui.gang': '〔好耍·ho2 sng2〕So fun! We’re a long, long snake!',
   'stack.go': 'One, two, three — up!',
   'notice.pompom': 'Got it! The red pompom fell down.',
-  'granny.default': '〔食未·ziah8 bhuê7〕Eaten yet? Here, Grandma steamed sweet kueh. Take a piece.|Don’t go too far. Back before dark.',
+  'granny.default': '〔食未·ziah8 bhuê7〕Eaten yet? Here, Grandma steamed sweet kueh. Take a piece.|〔大吉大利·dai6 gig4 dai6 li6〕And this — a red packet from Grandma. Great luck, and do well at school this year.|Don’t go too far. Back before dark.',
   'granny.tea': '〔食茶·ziah8 dê5〕Come, have tea.|In a Teochew home, the first thing a guest gets is a brew of tea.|Three little cups, poured round and round — “Guan Gong patrols the city”; the last drops shared out one by one — “Han Xin counts his soldiers”.|〔回甘·huê5 gam1〕Bitter first, sweet after.',
   'granny.evening': 'It’s dark. Come home for supper — there’s clay-pot congee tonight.',
   'grandpa.gather': 'Grandpa’s back gave out, I can’t drum tonight…|You kids round up the troupe and come back to the hall before dark. Grandpa will paint your faces.',
