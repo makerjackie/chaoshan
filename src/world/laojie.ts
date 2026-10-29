@@ -1,6 +1,7 @@
 import { dir, PLANET_RADIUS } from '../chapter/data';
 import type { Ctx } from './context';
 import { CS, qilouBay } from './cskit';
+import { plazaEastMouth } from './qilou';
 import { mulberry32 } from './kit';
 import { GLOW } from './materials';
 import { lowShop, lanternString, type LowShopOptions } from './town-kit';
@@ -31,7 +32,7 @@ const SHOPS: (LowShopOptions & { two?: boolean })[] = [
 ];
 const BAY = [CS.qilouCream, CS.qilouBlue, CS.qilouPink, CS.qilouGreen, CS.qilouGrey];
 
-export function buildLaojie(ctx: Ctx, from: [number, number] = [3, 82], to: [number, number] = [2, 128], zone = 'laojie'): void {
+export function buildLaojie(ctx: Ctx, from: [number, number] = plazaEastMouth(), to: [number, number] = [2, 128], zone = 'laojie'): void {
   const { b, ground } = ctx;
   const r = mulberry32(77);
   const a = dir(...from), c = dir(...to);

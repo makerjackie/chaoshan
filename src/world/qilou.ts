@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { dir, PLANET_RADIUS } from '../chapter/data';
 import type { Ctx, Kit } from './context';
 import { frameRoot, Part } from './context';
 import { shade, type ColorLike } from './kit';
@@ -307,63 +308,230 @@ function laundryPole(ctx: Ctx, frame: Frame): void {
   b.spots.pole = b.on(frame, HALF - 0.75, -1.9 + 0.1, 0, 0, 'qilou').anchor(0, 0, 0, 1, 0);
 }
 
-/** The domed corner building closing the east end: a round arcaded drum, two floors of
- * arched windows, a cornice, a ribbed dome and a little cupola with a finial. */
-function cornerTower(ctx: Ctx, k: Kit): void {
-  const R = 1.55, H1t = 1.9, F = 1.4;
-  const cream = '#e4d6b8', trim = '#f4efe6', blue = '#8fb3b8';
-  const n = 12;
-  // ground floor: a ring of columns around a recessed round wall
-  k.s.cyl(R - 0.55, H1t, 0, 0, 0, shade(cream, -0.08), { seg: 16 });
-  k.d.cyl(R - 0.54, H1t - 0.5, 0, 0.1, 0, '#4a3a30', { seg: 16, glow: GLOW.shopLights, caps: 'none' });
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const x = Math.sin(a) * (R - 0.1), z = Math.cos(a) * (R - 0.1);
-    k.s.box(0.2, H1t, 0.2, x, H1t / 2, z, cream, { rot: [0, a, 0], jitter: 0 });
-    k.c.box(0.22, H1t, 0.22, x, H1t / 2, z, '#fff', { rot: [0, a, 0] });
+/** 小公园 (Shantou's "Little Park"): a round plaza closing the arcade street's east end. In the
+ * middle stands the 中山纪念亭, an octagonal three-tier pavilion on a stepped granite podium
+ * (white walls, arched openings, upturned green-glazed roofs, a gilt finial). A ring of curved
+ * arcade houses surrounds it, with the 南生公司 department store (a tall tower block) in the
+ * north-east. Four streets leave: 升平路 west (the arcade street), 同平路 east (the old street),
+ * 国平路 north and 安平路 south. Plaza frame: the street frame, centre at z = PLAZA_Z. */
+export const PLAZA_Z = 9.5;
+/** Radius of the ring of facades. */
+const PLAZA_R = 3.8;
+const RING_W = 1.5;
+const ROOF_GREEN = '#3e8068', ROOF_GREEN_D = '#2f6a56';
+
+/** A point of the plaza at local angle `a` (0 = east/+Z, pi/2 = north/+X) and radius `r`. */
+function plazaPoint(a: number, r: number): [number, number] { return [Math.sin(a) * r, PLAZA_Z + Math.cos(a) * r]; }
+
+/** The 中山纪念亭. Origin on the ground at the centre; the caller yaws it by pi/8 so faces look along the streets. */
+function pavilion(k: Kit): void {
+  const cream = '#f1e8d3', trim = '#fbf7ee', dark = '#33404a';
+  const corner = (r: number, i: number): [number, number] => [Math.sin(i * Math.PI / 4) * r, Math.cos(i * Math.PI / 4) * r];
+  // stepped podium
+  k.s.cyl(1.62, 0.06, 0, 0, 0, '#a9a498', { seg: 8, noFooting: true });
+  k.s.cyl(1.46, 0.06, 0, 0.06, 0, '#bdb8ab', { seg: 8, noFooting: true });
+  k.s.cyl(1.3, 0.06, 0, 0.12, 0, '#cfc9ba', { seg: 8, noFooting: true });
+  const y0 = 0.18;
+  // tier 1: wall octagon with arched openings, columns at the corners, lintel
+  k.s.cyl(0.84, 0.82, 0, y0, 0, cream, { seg: 8, noFooting: true });
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4 + Math.PI / 8;
+    const f = k.at(Math.sin(a) * 0.78, y0, Math.cos(a) * 0.78, a);
+    f.d.box(0.38, 0.5, 0.03, 0, 0.3, 0.02, dark, { glow: GLOW.windows, jitter: 0 });
+    f.s.frame(0.48, 0.6, 0.05, 0.05, 0, 0.3, 0.02, trim);
+    f.s.ball(0.24, 0, 0.6, 0.02, trim, { detail: 0, scale: [1, 0.55, 0.3], jitter: 0 });
   }
-  // floor slab and upper drum
-  k.s.cyl(R + 0.05, 0.14, 0, H1t, 0, trim, { seg: 16, noFooting: true });
-  k.s.cyl(R - 0.05, F * 2, 0, H1t + 0.14, 0, cream, { seg: 16, noFooting: true });
-  for (let f = 0; f < 2; f++) {
-    const y = H1t + 0.14 + f * F;
-    k.s.cyl(R + 0.02, 0.07, 0, y + F - 0.04, 0, trim, { seg: 16, noFooting: true });
+  for (let i = 0; i < 8; i++) {
+    const [x, z] = corner(0.98, i);
+    k.s.box(0.13, 0.82, 0.13, x, y0 + 0.41, z, trim, { rot: [0, i * Math.PI / 4, 0], jitter: 0, noFooting: true });
+    k.s.box(0.18, 0.06, 0.18, x, y0 + 0.03, z, '#9d988b', { rot: [0, i * Math.PI / 4, 0], jitter: 0, noFooting: true });
+  }
+  k.s.cyl(1.06, 0.08, 0, y0 + 0.82, 0, trim, { seg: 8, noFooting: true });
+  const roof = (y: number, r: number, h: number, rise: number): void => {
+    k.s.cyl(r * 1.02, 0.05, 0, y, 0, ROOF_GREEN_D, { seg: 8, noFooting: true });
+    k.s.cone(r * 1.02, rise * 0.45, 0, y + 0.03, 0, ROOF_GREEN, { seg: 8 });
+    k.s.cone(r * 0.78, h, 0, y + 0.03 + rise * 0.3, 0, ROOF_GREEN, { seg: 8 });
     for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + 0.2;
-      const wk = k.at(Math.sin(a) * (R - 0.02), y, Math.cos(a) * (R - 0.02), a);
-      wk.d.box(0.36, 0.78, 0.02, 0, 0.62, 0.01, '#33404a', { glow: GLOW.windows, jitter: 0 });
-      wk.s.frame(0.46, 0.88, 0.05, 0.05, 0, 0.62, 0.0, trim);
-      wk.s.box(0.5, 0.07, 0.08, 0, 1.1, 0.03, trim, { jitter: 0 });
-      wk.s.box(0.3, 0.07, 0.07, 0, 1.17, 0.03, trim, { jitter: 0 });
-      if (f === 0) { wk.s.box(0.56, 0.06, 0.22, 0, 0.18, 0.1, trim, { jitter: 0 }); for (let j = 0; j < 4; j++) wk.s.box(0.04, 0.18, 0.04, -0.2 + j * 0.13, 0.27, 0.18, trim, { jitter: 0 }); }
+      const [x, z] = corner(r * 1.04, i), [x2, z2] = corner(r * 1.2, i);
+      // the upturned eave corner
+      k.s.rod(x, y + 0.02, z, x2, y + 0.02 + rise * 0.55, z2, 0.028, ROOF_GREEN_D, { seg: 3, jitter: 0, noFooting: true });
     }
-  }
-  // cornice, dome, cupola, finial
-  const top = H1t + 0.14 + 2 * F;
-  k.s.cyl(R + 0.12, 0.14, 0, top, 0, trim, { seg: 16, noFooting: true });
-  k.s.cyl(R, 0.3, 0, top + 0.14, 0, cream, { seg: 16, noFooting: true });
-  k.s.ball(R - 0.05, 0, top + 0.44, 0, blue, { detail: 2, scale: [1, 0.78, 1], jitter: 0 });
+  };
+  const t1 = y0 + 0.9;
+  roof(t1, 1.28, 0.34, 0.22);
+  // tier 2
+  const y1 = t1 + 0.34;
+  k.s.cyl(0.64, 0.5, 0, y1, 0, cream, { seg: 8, noFooting: true });
+  k.s.cyl(0.7, 0.05, 0, y1, 0, trim, { seg: 8, noFooting: true });
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    k.s.rod(Math.sin(a) * (R - 0.04), top + 0.46, Math.cos(a) * (R - 0.04), Math.sin(a) * 0.32, top + 0.44 + (R - 0.05) * 0.74, Math.cos(a) * 0.32, 0.035, trim, { seg: 3, jitter: 0, noFooting: true });
+    const a = i * Math.PI / 4 + Math.PI / 8;
+    const f = k.at(Math.sin(a) * 0.6, y1, Math.cos(a) * 0.6, a);
+    f.d.box(0.2, 0.32, 0.03, 0, 0.26, 0.02, dark, { glow: GLOW.windows, jitter: 0 });
+    f.s.frame(0.28, 0.4, 0.04, 0.04, 0, 0.26, 0.02, trim);
+    f.s.ball(0.14, 0, 0.46, 0.02, trim, { detail: 0, scale: [1, 0.5, 0.3], jitter: 0 });
   }
-  const cy = top + 0.44 + (R - 0.05) * 0.76;
-  k.s.cyl(0.3, 0.42, 0, cy, 0, cream, { seg: 8, noFooting: true });
-  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; k.s.box(0.06, 0.42, 0.06, Math.sin(a) * 0.33, cy + 0.21, Math.cos(a) * 0.33, trim, { jitter: 0 }); }
-  k.s.ball(0.36, 0, cy + 0.44, 0, blue, { detail: 1, scale: [1, 0.7, 1], jitter: 0 });
-  k.s.rod(0, cy + 0.6, 0, 0, cy + 1.05, 0, 0.025, CS.goldBright, { seg: 4, jitter: 0, noFooting: true });
-  k.d.ball(0.07, 0, cy + 0.88, 0, CS.goldBright, { glow: GLOW.lamps, detail: 0, jitter: 0 });
-  // name band on the drum facing the street (west, local -Z after the yaw)
-  const band = k.at(0, H1t + 0.14 + F * 2 - 0.25, R - 0.01);
-  band.s.box(1.2, 0.26, 0.04, 0, 0, 0.02, '#7a2a20', { jitter: 0 });
-  sign(band, '百货公司', 1.1, 0.22, 0, 0, 0.045, { bg: '#7a2a20', fg: CS.goldBright, font: 'kai', weight: 900 });
-  // collision: the inner drum (the arcade ring around it stays walkable)
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    k.at(Math.sin(a) * (R - 0.75), 0, Math.cos(a) * (R - 0.75), a).c.box(0.9, top + 0.5, 0.4, 0, (top + 0.5) / 2, 0);
+  k.s.cyl(0.72, 0.06, 0, y1 + 0.5, 0, trim, { seg: 8, noFooting: true });
+  roof(y1 + 0.56, 0.9, 0.3, 0.18);
+  // tier 3
+  const y2 = y1 + 0.56 + 0.3;
+  k.s.cyl(0.4, 0.4, 0, y2, 0, cream, { seg: 8, noFooting: true });
+  for (let i = 0; i < 8; i += 2) {
+    const a = i * Math.PI / 4 + Math.PI / 8;
+    const f = k.at(Math.sin(a) * 0.37, y2, Math.cos(a) * 0.37, a);
+    f.d.box(0.14, 0.24, 0.03, 0, 0.2, 0.02, dark, { glow: GLOW.windows, jitter: 0 });
+    f.s.frame(0.2, 0.3, 0.04, 0.04, 0, 0.2, 0.02, trim);
   }
-  addHalo(k.p(0, cy + 0.88, 0), 0.4, GLOW.lamps);
-  void ctx;
+  k.s.cyl(0.46, 0.05, 0, y2 + 0.4, 0, trim, { seg: 8, noFooting: true });
+  roof(y2 + 0.45, 0.62, 0.3, 0.16);
+  // finial
+  const yt = y2 + 0.45 + 0.03 + 0.16 * 0.3 + 0.3;
+  k.s.ball(0.07, 0, yt, 0, CS.goldBright, { detail: 0, jitter: 0 });
+  k.s.rod(0, yt, 0, 0, yt + 0.5, 0, 0.018, CS.goldBright, { seg: 4, jitter: 0, noFooting: true });
+  k.d.ball(0.045, 0, yt + 0.5, 0, CS.goldBright, { glow: GLOW.lamps, detail: 0, jitter: 0 });
+  // name plaques on the west and east faces (face 3 and 7 look along the street axis once yawed by pi/8)
+  for (const i of [3, 7]) {
+    const a = i * Math.PI / 4 + Math.PI / 8;
+    const f = k.at(Math.sin(a) * 0.9, y0 + 0.9, Math.cos(a) * 0.9, a);
+    f.s.box(0.9, 0.2, 0.05, 0, 0.09, 0.06, '#2b211c', { jitter: 0, noFooting: true });
+    sign(f, '中山纪念亭', 0.84, 0.17, 0, 0.09, 0.09, { bg: '#2b211c', fg: CS.goldBright, font: 'kai', weight: 800 });
+  }
+  // collision: the octagon body (the podium steps stay walkable)
+  k.c.cyl(0.95, 3.3, 0, 0, 0, '#fff', { seg: 8 });
+  addHalo(k.p(0, yt + 0.5, 0), 0.4, GLOW.lamps);
+}
+
+/** The 南生公司 department store: a seven-storey 1930s block, arcaded ground floor, shaft
+ * with rows of windows, a stepped tower with a blue dome and a flagpole. Faces +Z. */
+function nanSheng(k: Kit): void {
+  const W = 2.95, D = 3.2, cream = '#e8dcc0', trim = '#f6f1e6', rust = '#8b4a38', dark = '#33404a';
+  const H0 = 1.9, HF = 1.08, floors = 6;
+  const top = H0 + floors * HF;
+  // body and ground-floor arcade
+  k.s.box(W, top, D, 0, top / 2, -D / 2 - 0.1, shade(cream, -0.03), { jitter: 0 });
+  k.d.box(W - 0.4, H0 - 0.45, 0.03, 0, (H0 - 0.45) / 2 + 0.05, 0.02, dark, { glow: GLOW.shopLights, jitter: 0 });
+  for (let i = 0; i < 5; i++) {
+    const x = -W / 2 + 0.2 + i * (W - 0.4) / 4;
+    k.s.box(0.22, H0, 0.22, x, H0 / 2, 0.05, trim, { jitter: 0 });
+    k.c.box(0.24, H0, 0.24, x, H0 / 2, 0.05);
+    k.s.box(0.3, 0.12, 0.3, x, H0 - 0.06, 0.05, CS.granite, { jitter: 0 });
+  }
+  k.s.box(W + 0.1, 0.16, 0.5, 0, H0 + 0.08, 0.05, trim, { jitter: 0 });
+  k.s.box(W - 0.4, 0.4, 0.04, 0, H0 - 0.25, 0.1, rust, { jitter: 0 });
+  sign(k, '南生公司', 2.2, 0.32, 0, H0 - 0.25, 0.13, { bg: rust, fg: CS.goldBright, font: 'kai', weight: 900 });
+  // upper floors: window rows and belt courses
+  for (let f = 0; f < floors; f++) {
+    const y = H0 + 0.16 + f * HF;
+    for (let i = 0; i < 4; i++) {
+      const x = -W / 2 + 0.38 + i * (W - 0.76) / 3;
+      k.d.box(0.38, 0.6, 0.03, x, y + 0.5, 0.02, dark, { glow: GLOW.windows, jitter: 0 });
+      if (f % 2 === 0) k.s.frame(0.48, 0.7, 0.05, 0.05, x, y + 0.5, 0.02, trim);
+      else k.s.box(0.46, 0.06, 0.08, x, y + 0.84, 0.03, trim, { jitter: 0 });
+      if (f === 0) k.s.ball(0.24, x, y + 0.9, 0.0, trim, { detail: 0, scale: [1, 0.4, 0.25], jitter: 0 });
+    }
+    k.s.box(W + 0.06, 0.07, 0.14, 0, y + HF - 0.09, 0.05, trim, { jitter: 0 });
+  }
+  for (const s of [-1, 1]) k.s.box(0.2, top - H0, 0.12, s * (W / 2 - 0.1), (top + H0) / 2, 0.05, shade(cream, -0.1), { jitter: 0 });
+  // cornice, parapet and the stepped tower
+  k.s.box(W + 0.24, 0.16, 0.34, 0, top + 0.08, 0.0, trim, { jitter: 0 });
+  k.s.box(W, 0.3, 0.1, 0, top + 0.31, 0.0, cream, { jitter: 0 });
+  const tw = 1.3;
+  k.s.box(tw, 1.5, 1.3, 0, top + 0.75, -0.9, cream, { jitter: 0 });
+  for (const s of [-1, 1]) {
+    k.d.box(0.3, 0.62, 0.03, s * 0.34, top + 0.8, -0.24, dark, { glow: GLOW.windows, jitter: 0 });
+    k.s.frame(0.4, 0.72, 0.05, 0.05, s * 0.34, top + 0.8, -0.24, trim);
+  }
+  k.s.box(tw + 0.2, 0.12, 1.5, 0, top + 1.56, -0.9, trim, { jitter: 0 });
+  k.s.box(tw - 0.3, 0.5, 0.9, 0, top + 1.87, -0.9, cream, { jitter: 0 });
+  k.s.box(tw - 0.1, 0.08, 1.1, 0, top + 2.15, -0.9, trim, { jitter: 0 });
+  k.s.ball(0.5, 0, top + 2.15, -0.9, '#7fa7b0', { detail: 1, scale: [1, 0.8, 1], jitter: 0 });
+  k.s.rod(0, top + 2.5, -0.9, 0, top + 3.1, -0.9, 0.025, '#5d6170', { seg: 4, jitter: 0, noFooting: true });
+  k.f.box(0.4, 0.26, 0.012, 0.2, top + 2.96, -0.9, '#c8402f', { sway: 0.6, swayHeight: 0.3, jitter: 0 });
+  // vertical sign down the corner
+  k.s.box(0.26, 1.7, 0.05, W / 2 + 0.02, top - 1.1, 0.12, rust, { jitter: 0 });
+  sign(k, '南生公司', 0.2, 1.6, W / 2 + 0.02, top - 1.1, 0.16, { bg: rust, fg: CS.goldBright, font: 'kai', vertical: true, weight: 900 });
+  k.c.box(W, top + 0.5, D, 0, (top + 0.5) / 2, -D / 2 - 0.1);
+}
+
+/** A street-name post: enamel board on a pole. */
+function streetSign(k: Kit, text: string): void {
+  k.s.rod(0, 0, 0, 0, 1.75, 0, 0.03, '#4a4f58', { seg: 5, jitter: 0 });
+  k.s.box(0.99, 0.31, 0.03, 0, 1.75, 0.03, '#f4f2ee', { jitter: 0 });
+  k.s.box(0.95, 0.27, 0.04, 0, 1.75, 0.04, '#1f4f87', { jitter: 0 });
+  sign(k, text, 0.9, 0.23, 0, 1.75, 0.065, { bg: '#1f4f87', fg: '#f4f2ee', font: 'hei', weight: 800 });
+  k.c.box(0.1, 1.8, 0.1, 0, 0.9, 0);
+}
+
+const RING: { shop: string; color: string; crest: BayOptions['crest']; shopColor: string; floors?: number }[] = [
+  { shop: '金铺', color: CS.qilouCream, crest: 'arch', shopColor: '#7a2a20' },
+  { shop: '钟表', color: CS.qilouBlue, crest: 'scroll', shopColor: CS.lacquer },
+  { shop: '药行', color: CS.qilouGreen, crest: 'step', shopColor: '#2e5a46' },
+  { shop: '酒楼', color: CS.qilouPink, crest: 'arch', shopColor: '#7a2a20' },
+  { shop: '书局', color: CS.qilouGrey, crest: 'flat', shopColor: CS.lacquer },
+  { shop: '绸缎', color: CS.qilouCream, crest: 'scroll', shopColor: '#7a2a20' },
+];
+
+function xiaoGongyuan(ctx: Ctx, frame: Frame): void {
+  const { b, ground } = ctx;
+  const zone = 'qilou';
+  const centre = subDir(frame, 0, PLAZA_Z);
+  // paving: granite ring, pale terrazzo, a dark inner ring round the pavilion
+  ground.disc(centre, PLAZA_R + 0.6, PLAZA_R + 0.6, '#c3bba9', { style: { rough: 0.1, mottle: 0.3 } });
+  ground.disc(centre, 2.7, 2.7, '#d6cfbd', { lift: 0.035 });
+  ground.disc(centre, 1.75, 1.75, '#9d988b', { lift: 0.04 });
+  ground.paved(frame, -HALF - 0.02, HALF + 0.02, 4.2, PLAZA_Z - PLAZA_R + 0.3, ['#c9c1b0', '#bfb7a6', '#d2cab9'], { cell: 0.42, lift: 0.025, stagger: true });
+  ground.paved(frame, PLAZA_R - 0.4, PLAZA_R + 3.4, PLAZA_Z - 1.3, PLAZA_Z + 1.3, ['#c9c1b0', '#bfb7a6'], { cell: 0.5, lift: 0.025 });
+  ground.paved(frame, -PLAZA_R - 3.4, -PLAZA_R + 0.4, PLAZA_Z - 1.3, PLAZA_Z + 1.3, ['#c9c1b0', '#bfb7a6'], { cell: 0.5, lift: 0.025 });
+  ground.paved(frame, -HALF - 0.02, HALF + 0.02, PLAZA_Z + PLAZA_R - 0.3, PLAZA_Z + PLAZA_R + 1.6, ['#c9c1b0', '#bfb7a6', '#d2cab9'], { cell: 0.42, lift: 0.025, stagger: true });
+  ground.clear(centre, PLAZA_R + 2.6);
+
+  // the pavilion (yawed so its faces look along the four streets)
+  pavilion(b.on(frame, 0, PLAZA_Z, Math.PI / 8, 0, zone));
+
+  // ring of facades: two bays on each quadrant, the 南生 store in the north-east
+  const dA = 2 * Math.asin(RING_W / 2 / PLAZA_R);
+  const apothem = Math.sqrt(PLAZA_R * PLAZA_R - RING_W * RING_W / 4);
+  let n = 0;
+  for (let q = 0; q < 4; q++) {
+    const qa = Math.PI / 4 + q * Math.PI / 2;
+    if (q === 0) {
+      // 南生: one wide block over the quadrant, facing the centre
+      const [x, z] = plazaPoint(qa, PLAZA_R * Math.cos(dA) - 0.05);
+      nanSheng(b.on(frame, x, z, qa + Math.PI, 0, zone));
+      continue;
+    }
+    let first: string | undefined;
+    for (const s of [-1, 1]) {
+      const a = qa + s * dA / 2;
+      const plan = RING[n++ % RING.length];
+      first ??= plan.color;
+      const [x, z] = plazaPoint(a, apothem);
+      const k = b.on(frame, x, z, a + Math.PI, 0, zone);
+      qilouBay(k, { w: RING_W, depth: 1.2, floors: plan.floors ?? 3, color: plan.color, crest: plan.crest, shop: plan.shop, shopColor: plan.shopColor, shutters: n % 2 ? CS.shutterGreen : CS.shutterBlue, glow: GLOW.windows, lite: true });
+      glowLantern(k, RING_W / 2 - 0.12, H1 - 0.02, 0.05, 0.1, 0.1, GLOW.lamps);
+    }
+    // close the fan-shaped gap behind the two facades
+    const [fx, fz] = plazaPoint(qa, PLAZA_R + 2.9);
+    const top = H1 + HN;
+    b.on(frame, fx, fz, qa + Math.PI, 0, zone).s.box(1.7, top + 0.3, 2.6, 0, (top + 0.3) / 2, 0, shade(first!, -0.06), { jitter: 0 });
+  }
+  // street-name posts at the four mouths
+  const post = (a: number, text: string, side: number): void => {
+    const [x, z] = plazaPoint(a + side * 0.4, PLAZA_R + 0.2);
+    streetSign(b.on(frame, x, z, a + Math.PI + side * 0.4, 0, zone), text);
+  };
+  post(Math.PI, '升平路', 1);
+  post(0, '同平路', -1);
+  post(Math.PI / 2, '国平路', 1);
+  post(-Math.PI / 2, '安平路', -1);
+}
+
+/** Where the old street (老街) starts: the plaza's east mouth, as [lat, lon] in degrees. */
+export function plazaEastMouth(): [number, number] {
+  const a = dir(4, 56);
+  const east = new Vector3(Math.cos(56 * Math.PI / 180), 0, -Math.sin(56 * Math.PI / 180));
+  const t = (PLAZA_Z + PLAZA_R + 0.2) / PLANET_RADIUS;
+  const p = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(east, Math.sin(t));
+  return [Math.asin(p.y) * 180 / Math.PI, Math.atan2(p.x, p.z) * 180 / Math.PI];
 }
 
 /** The sugar-onion pancake stall in front of the corner building. */
@@ -387,10 +555,8 @@ export function buildQilou(ctx: Ctx): void {
   const { b, ground } = ctx;
   const frame = b.place(4, 56, 90);
   // granite street and arcade walks
-  ground.paved(frame, -HALF - 0.02, HALF + 0.02, -4.4, 5.0, ['#c9c1b0', '#bfb7a6', '#d2cab9'], { cell: 0.42, lift: 0.025, stagger: true });
-  ground.paved(frame, -2.0, 2.0, 4.6, 8.4, ['#c9c1b0', '#bfb7a6'], { cell: 0.5, lift: 0.025 });
+  ground.paved(frame, -HALF - 0.02, HALF + 0.02, -4.4, 4.4, ['#c9c1b0', '#bfb7a6', '#d2cab9'], { cell: 0.42, lift: 0.025, stagger: true });
   ground.clear(subDir(frame, 0, 0.4), 6.2);
-  ground.clear(subDir(frame, 0, 6.2), 2.4);
 
   const north = row(ctx, frame, true, NORTH);
   const south = row(ctx, frame, false, SOUTH);
@@ -423,10 +589,9 @@ export function buildQilou(ctx: Ctx): void {
   b.paths.home_ayan = [groundAt(subDir(frame, -HALF - 1.32, 0.95), 0)];
   b.spots.st_qilou = b.on(frame, 0, 0.6, 0, 0, 'qilou').anchor(0, 0, 0, 0, 1);
 
-  // the domed corner building closing the east end, the pancake stall in front of it
-  const tower = b.on(frame, 0, 6.6, Math.PI, 0, 'qilou');
-  cornerTower(ctx, tower);
-  const stall = b.on(frame, -0.6, 4.55, -Math.PI / 2, 0, 'qilou');
+  // 小公园 closes the east end; the pancake stall stands at its mouth
+  xiaoGongyuan(ctx, frame);
+  const stall = b.on(frame, -0.6, 4.9, -Math.PI / 2, 0, 'qilou');
   tangcongStall(stall);
   b.npcs.tangcong = stall.anchor(0, 0, -0.55, 0, 1);
   placeModel(ctx, 'tricycle', b.on(frame, -1.35, 3.7, -1.2, 0, 'qilou'), { height: 0.9, collider: [0.45, 0.8, 0.9], fallback: tricycle });
