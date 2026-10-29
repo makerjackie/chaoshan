@@ -242,14 +242,14 @@ const VOCAB = [
 ];
 document.getElementById('vocab').innerHTML = VOCAB.map(([t, d]) => `<div class="card"><h4>${t}</h4><p>${d}</p></div>`).join('');
 
-const KIND = { field: ['现场录音', 'b-field'], open: ['开放授权', 'b-open'], archival: ['老唱片', 'b-archival'], music: ['音乐', 'b-music'], 'synth-fallback': ['合成', 'b-synth'] };
+const KIND = { word: ['潮汕话词', 'b-open'], field: ['现场录音', 'b-field'], open: ['开放授权', 'b-open'], archival: ['老唱片', 'b-archival'], music: ['音乐', 'b-music'], 'synth-fallback': ['合成', 'b-synth'] };
 let playing = null;
 fetch('audio.json').then(r => r.json()).then(list => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const zhOnly = t => String(t ?? '').replace(/\s+[A-Za-z][^\u4e00-\u9fff]*$/, '');
   const lic = t => /no declared/i.test(t ?? '') ? '未声明授权' : /public domain/i.test(t ?? '') ? '很可能已进入公有领域' : (t ?? '');
   const count = k => list.filter(a => a.kind === k).length;
-  document.getElementById('audiosum').textContent = `一共 ${list.length} 段：开放授权 ${count('open')} 段，网友现场录音 ${count('field')} 段，老唱片 ${count('archival')} 段，音乐 ${count('music')} 段，仍用合成的 ${count('synth-fallback')} 种。`;
+  document.getElementById('audiosum').textContent = `一共 ${list.length} 段：开放授权 ${count('open')} 段，潮汕话母语者录的词 ${count('word')} 个，网友现场录音 ${count('field')} 段，老唱片 ${count('archival')} 段，音乐 ${count('music')} 段，另有 ${count('synth-fallback')} 类声音找不到真实录音，仍用合成。`;
   document.querySelector('#audio tbody').innerHTML = list.map((a, i) => {
     const [label, cls] = KIND[a.kind] ?? [a.kind, 'b-synth'];
     const src = a.source_url ? `<a href="${esc(a.source_url)}" target="_blank" rel="noopener">${esc(a.author || '来源')}</a>` : esc(a.author || '—');
