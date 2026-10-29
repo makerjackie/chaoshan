@@ -581,6 +581,9 @@ def classify(ob):
                     k = fallback.get('arm') or ('shirt' if along < CONF.get('sleeve_along', 0) else 'skin')
                 elif along > CONF.get('hand_along', 9):
                     k = 'skin'
+                # inside the sleeve no skin shows (light cloth reads as skin in the drawing)
+                if k == 'skin' and along < CONF.get('sleeve_along', 0):
+                    k = 'shirt'
                 if STRIPES and along <= CONF.get('hand_along', 9):
                     k = lookup(STRIPES[1], along) or k
             elif (Vector((abs(c.x), c.y)) - s0).dot(d) < CONF['sleeve_along']:
@@ -591,7 +594,7 @@ def classify(ob):
                     k = cls
         elif zone == 'torso':
             near_arm = max(arm_weight(v) for v in poly.vertices) > 0.4
-            if c.y > J['head'][1] - 0.04:
+            if c.y > CONF.get('neck_skin_above', J['head'][1] - 0.04):
                 k = 'skin' if k == 'skin' else 'shirt'
             elif torso_mode == 'project':
                 # stripes and blocks as drawn on the front, carried round the body by height

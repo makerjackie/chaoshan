@@ -135,7 +135,8 @@
   }
  ],
  "hair_above": 0.9,
- "torso_skin_above": 0.62,
+ "torso_skin_above": 0.645,
+ "neck_skin_above": 0.625,
  "joints": {
   "hips": [
    0,
