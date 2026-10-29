@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { dir, PLANET_RADIUS, SEA_RADIUS } from '../chapter/data';
+import { dir, DISTRICTS, PLANET_RADIUS, SEA_RADIUS } from '../chapter/data';
 import type { Ctx, Kit } from './context';
 import { mulberry32 } from './kit';
 import { subDir, walk } from './layout';
@@ -140,7 +140,8 @@ function roadPoles(ctx: Ctx): void {
       let at: Vector3 | null = null;
       for (const s of [-1, 1]) {
         const p = walk(n, side.clone().multiplyScalar(s), road.width / 2 + 0.45);
-        if (terrainHeight(p) > SEA_RADIUS + 0.3 && ground.isClear(p, 0.15)) { at = p; break; }
+        // out in the country only: near a place or a village the wires would cut across the camera
+        if (terrainHeight(p) > SEA_RADIUS + 0.3 && ground.isClear(p, 1.6) && !nearPlace(p)) { at = p; break; }
       }
       if (!at) { tops = []; continue; }
       const k = b.kit(b.placeAt(at, 0));
@@ -150,4 +151,9 @@ function roadPoles(ctx: Ctx): void {
       ground.clear(at, 0.35);
     }
   }
+}
+
+const PLACES = DISTRICTS.filter(d => d.id !== 'fields' && d.id !== 'hanjiang').map(d => ({ n: dir(d.lat, d.lon), reach: d.extent * 0.45 }));
+function nearPlace(n: Vector3): boolean {
+  return PLACES.some(p => Math.acos(Math.min(1, n.dot(p.n))) * R < p.reach);
 }
