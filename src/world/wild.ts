@@ -96,7 +96,7 @@ export function buildRoads(ctx: Ctx): void {
     const line = sampleLine(smoothLine(road.points.map(([a, o]) => dir(a, o)), 8), 0.32);
     // 村道: the roads between the places are cast concrete (村村通), the field tracks stay earth
     if (road.name.startsWith('field') || road.name === 'bridge-south' || road.name === 'citang-teahill') ground.ribbon(line, road.width, dirtColor, { lift: 0.02, style: { group: 'roads', layer: 0 } });
-    else ground.ribbon(line, road.width, CEMENT, { lift: 0.02, style: { group: 'cement', layer: 0, rough: 0.15, halo: 0.25, mottle: 0.45, joints: 1.15 } });
+    else ground.ribbon(line, road.width, CEMENT, { lift: 0.02, style: { layer: 0, rough: 0.15, halo: 0.25, mottle: 0.45, joints: 1.15 } });
     const every = road.poplars ? 11 : 12;
     for (let i = 3; i < line.length - 3; i += every) {
       const n = line[i], next = line[i + 1];

@@ -171,7 +171,7 @@ function egrets(ctx: Ctx, n: Vector3, seed: number): void {
   const north = northAt(n);
   for (let i = 0, count = 1 + Math.floor(r() * 3); i < count; i++) {
     const p = walk(n, north.clone().applyAxisAngle(n, r() * Math.PI * 2), 0.4 + r() * 1.6);
-    if (terrainHeight(p) < SEA_RADIUS + 0.3) continue;
+    if (terrainHeight(p) < SEA_RADIUS + 0.3 || !ctx.ground.isClear(p, 0.3)) continue;
     egret(b.kit(b.placeAt(p, r() * 6)), r);
   }
 }

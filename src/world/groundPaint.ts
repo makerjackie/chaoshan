@@ -187,19 +187,29 @@ export class GroundPaint {
     const shape = this.style(color, style, cap.dir, cap.cos, sd);
     if (style.joints) {
       const step = style.joints, out = new Color(), edge = color.clone().multiplyScalar(0.86);
-      shape.pattern = n => {
-        // nearest segment: distance along the road and across it
-        let best = Infinity, along = 0;
-        for (const s of segs) {
-          const d = n.distanceToSquared(s.a) + n.distanceToSquared(s.b);
-          if (d < best) {
-            best = d;
-            tB.subVectors(s.b, s.a);
-            const t = Math.min(1, Math.max(0, tC.subVectors(n, s.a).dot(tB) / Math.max(1e-12, tB.lengthSq())));
-            along = s.start + t * s.len;
-          }
+      // neighbouring texels lie by the same segment: search a window around the last one,
+      // falling back to every segment only when the window's best is far off the road
+      let last = 0;
+      const nearest = (n: Vector3, from: number, to: number): number => {
+        let best = Infinity, pick = from;
+        for (let i = Math.max(0, from); i <= Math.min(segs.length - 1, to); i++) {
+          const d = n.distanceToSquared(segs[i].a) + n.distanceToSquared(segs[i].b);
+          if (d < best) { best = d; pick = i; }
         }
-        const across = -sd(n) / half;
+        return pick;
+      };
+      shape.pattern = n => {
+        let i = nearest(n, last - 3, last + 3);
+        const reach = (segs[i].len + width) / R;
+        if (n.distanceToSquared(segs[i].a) > reach * reach) i = nearest(n, 0, segs.length - 1);
+        last = i;
+        const seg = segs[i];
+        // distance along the road and across it, from that segment
+        tB.subVectors(seg.b, seg.a);
+        const t = Math.min(1, Math.max(0, tC.subVectors(n, seg.a).dot(tB) / Math.max(1e-12, tB.lengthSq())));
+        const along = seg.start + t * seg.len;
+        const off = seg.m ? Math.abs(n.dot(seg.m)) * R : n.distanceTo(seg.a) * R;
+        const across = Math.max(0, half - off) / half;
         const slab = Math.floor(along / step), f = along / step - slab;
         const cut = Math.min(f, 1 - f) * step;
         out.copy(color).multiplyScalar(0.97 + 0.06 * hash3(slab, 3, 17));
