@@ -24,6 +24,8 @@ const inverse = new Quaternion();
 const AWAKE_DISTANCE = 18;
 /** Past the horizon (seen from the follow camera) residents are not drawn at all. */
 const DRAW_DISTANCE = 16.5;
+/** Residents farther than this cast no shadow: their shadow is a few pixels, their mesh ~8k triangles. */
+const SHADOW_DISTANCE = 9;
 
 function fallbackAnchor(world: World, placement: NpcPlacement): SurfaceAnchor {
   const normal = dir(placement.lat, placement.lon);
@@ -53,6 +55,9 @@ class Brain {
   private readonly lastForward = new Vector3();
   private readonly lastNormal = new Vector3();
   private clock = 0;
+  /** Meshes that cast a shadow when near (filled on first use: shadows are set up after spawning). */
+  private casters: Mesh[] | null = null;
+  private casting = true;
   private override: { gesture: Gesture; until: number } | null = null;
   private popT = 1;
   private afterPop: Gesture | null = null;
@@ -200,6 +205,12 @@ class Brain {
     return this.resident.mode === 'follow' && this.profile.gang ? this.profile.gang(input) : this.profile.idle(input);
   }
 
+  private collectCasters(): Mesh[] {
+    const out: Mesh[] = [];
+    this.group.traverse(object => { if ((object as Mesh).isMesh && object.castShadow) out.push(object as Mesh); });
+    return out;
+  }
+
   tick(ctx: ResidentsContext): void {
     const r = this.resident;
     if (r.mode === 'away' || !r.present) { this.group.visible = false; return; }
@@ -210,6 +221,12 @@ class Brain {
     toPlayer.subVectors(ctx.playerPosition, r.position);
     const distance = toPlayer.length();
     this.group.visible = distance < DRAW_DISTANCE || r.mode !== 'home';
+    const cast = distance < SHADOW_DISTANCE || r.mode !== 'home';
+    if (cast !== this.casting) {
+      this.casters ??= this.collectCasters();
+      for (const mesh of this.casters) mesh.castShadow = cast;
+      this.casting = cast;
+    }
     const talking = ctx.talkingId === id;
 
     if (talking && !this.wasTalking && this.sitK < 0.5) this.local('nod', 0.9);

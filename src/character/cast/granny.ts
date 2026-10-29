@@ -4,6 +4,7 @@ import { both } from './common';
 import type { Ctx, HumanoidSpec } from '../humanoid';
 import { skullShell, torsoSection } from '../humanoid';
 import type { GestureFn } from '../animator';
+import type { Bone } from '../skin';
 
 /** Granny: about seventy, white hair in a low bun, black-rimmed reading
  * glasses, silver earrings and a loose black traditional top (大襟衫) with a diagonal
@@ -28,35 +29,60 @@ function fan(c: Ctx, hand: 'handL' | 'handR', name: string): void {
 }
 
 function decorate(c: Ctx): void {
-  const { head, spec } = c;
+  const { head } = c;
 
-  // white hair, low bun at the nape
+  // white hair, low bun at the nape (a generated hero has its own; the bun bone still swings)
+  const bun = c.bone('bun', 'head', [0, head.cy - 0.105, -head.rz + 0.045], 'XZY');
+  if (!c.hero) hair(c, bun);
+  glassesAndEarrings(c);
+  // the hero's top is sculpted with its frogs; the modelled one gets them here
+  if (!c.hero) frogs(c);
+  fan(c, 'handR', 'fan');
+  // she leans a hand on the recliner arm when sitting
+  c.part('handL', P.ellipsoid(0.01, 0.03, 0.022, 6, 4), SKIN_DARK, { at: [0.045, -0.05, 0.01], rot: [0, 0, 0.4] });
+
+  c.attach('head', 'head', [0, head.cy, 0]);
+  c.attach('hand', 'handR', [0, -0.05, 0]);
+}
+
+function hair(c: Ctx, bun: Bone): void {
+  const { head } = c;
   skullShell(c, y => (y > 0.13 ? HAIR : HAIR_SHADE), { grow: 0.018, cutY: 0.02, seg: 18 });
   both(sign => {
     c.part('head', P.ellipsoid(0.05, 0.075, 0.06, 8, 6), HAIR, { at: [sign * (head.rx - 0.015), head.cy + 0.01, -0.035] });
     c.part('head', P.ellipsoid(0.045, 0.035, 0.04, 7, 5), HAIR_SHADE, { at: [sign * 0.15, head.cy + 0.11, 0.02], rot: [0, 0, sign * 0.4] });
   });
-  const bun = c.bone('bun', 'head', [0, head.cy - 0.105, -head.rz + 0.045], 'XZY');
   c.part(bun, P.ellipsoid(0.082, 0.075, 0.062, 10, 7), BUN, { at: [0, 0, -0.012] });
   c.part(bun, P.torus(0.062, 0.011, 12, 4), HAIR_SHADE, { at: [0, 0, -0.04], rot: [0.2, 0, 0] });
   c.part(bun, P.cylinder(0.006, 0.006, 0.18, 5), HANDLE, { at: [0.01, 0.015, -0.05], rot: [0, 0, Math.PI / 2 - 0.25] });
+}
 
-  // black-rimmed reading glasses (ink)
-  for (const sign of [1, -1]) {
+function glassesAndEarrings(c: Ctx): void {
+  const { head } = c;
+
+  // black-rimmed reading glasses (ink); on a generated face they ring the drawn eyes
+  if (c.hero) {
+    for (const [bone, sign] of [['eyeL', 1], ['eyeR', -1]] as const) c.ink(bone, P.torus(0.07, 0.009, 16, 4), { at: [sign * 0.004, 0.006, 0.02], rot: [0, sign * 0.3, 0] });
+  }
+  for (const sign of c.hero ? [] : [1, -1]) {
     const eye = c.headPoint(sign * 0.095, head.cy + 0.015, 0.018);
     c.ink('head', P.torus(0.061, 0.0075, 16, 4), { at: eye.at, rot: eye.rot });
     c.ink('head', P.box(0.011, 0.011, 0.135), { at: [sign * (head.rx - 0.006), head.cy + 0.02, 0.03] });
   }
   const bridge = c.headPoint(0, head.cy + 0.02, 0.02);
-  c.ink('head', P.box(0.052, 0.009, 0.009), { at: bridge.at, rot: bridge.rot });
+  if (!c.hero) c.ink('head', P.box(0.052, 0.009, 0.009), { at: bridge.at, rot: bridge.rot });
 
-  // silver earrings: a little ring with a drop
-  for (const sign of [1, -1]) {
+  // silver earrings: a little ring with a drop (under a generated hero's hair)
+  for (const sign of c.hero ? [] : [1, -1]) {
     c.part('head', P.torus(0.018, 0.005, 8, 4), TRIM, { at: [sign * (head.rx - 0.004), head.cy - 0.06, -0.01], rot: [0, Math.PI / 2, 0] });
     c.part('head', P.ellipsoid(0.01, 0.014, 0.01, 6, 4), '#e6e8ec', { at: [sign * (head.rx - 0.002), head.cy - 0.085, -0.01] });
   }
 
-  // black top: diagonal front opening from the collar to her right armpit
+}
+
+/** Black top: diagonal front opening from the collar to her right armpit. */
+function frogs(c: Ctx): void {
+  const { spec } = c;
   const buttons: [number, number][] = [];
   for (let k = 0; k < 7; k++) {
     const t = k / 6;
@@ -74,12 +100,6 @@ function decorate(c: Ctx): void {
       rot: [0, 0, Math.atan2(dx, -dy)],
     });
   });
-  fan(c, 'handR', 'fan');
-  // she leans a hand on the recliner arm when sitting
-  c.part('handL', P.ellipsoid(0.01, 0.03, 0.022, 6, 4), SKIN_DARK, { at: [0.045, -0.05, 0.01], rot: [0, 0, 0.4] });
-
-  c.attach('head', 'head', [0, head.cy, 0]);
-  c.attach('hand', 'handR', [0, -0.05, 0]);
 }
 
 /** Slow fanning: the right forearm lifts the palm-leaf fan to her face and the
@@ -94,7 +114,7 @@ const work: GestureFn = (g, a) => {
 };
 
 export const granny: HumanoidSpec = {
-  id: 'granny', build: 'elder', scale: 1.08,
+  id: 'granny', build: 'elder', scale: 1.08, hero: 'granny', heroColors: { accent: HAIR },
   skin: SKIN, skinShade: SKIN_DARK, shirt: TOP, pants: PANTS, shoes: SHOE,
   outfit: {
     top: { kind: 'jacket', color: TOP, sleeve: 'elbow', collar: 'mandarin', trim: undefined, hem: -0.06 },
