@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Mesh, Vector3 } from 'three';
 import {
+  PLANET_RADIUS,
   FRIENDS, NPC_PLACEMENTS, SPOT_HINTS, type NpcId, type SpotId,
 } from '../src/chapter/data.ts';
 import type { World, WorldEvent } from '../src/contracts.ts';
@@ -34,7 +35,7 @@ test('every canonical spot and NPC has a finite surface anchor', async () => {
     assert.ok(Math.abs(anchor.normal.length() - 1) < 1e-6, 'anchor normal is unit');
     assert.ok(Math.abs(anchor.forward.length() - 1) < 1e-6, 'anchor forward is unit');
     assert.ok(Math.abs(anchor.forward.dot(anchor.normal)) < 1e-3, 'anchor forward is tangent');
-    assert.ok(anchor.position.length() > 12 && anchor.position.length() < 20, `anchor radius ${anchor.position.length()}`);
+    assert.ok(anchor.position.length() > PLANET_RADIUS - 2 && anchor.position.length() < PLANET_RADIUS + 6, `anchor radius ${anchor.position.length()}`);
   }
 });
 

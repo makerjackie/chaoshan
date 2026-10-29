@@ -3,9 +3,9 @@ import { Vector3 } from 'three';
 /** Canonical ids and layout for 潮汕小星球. World, residents, gang, story and
  * copy all key off these ids; never rename one without updating every user. */
 
-export const PLANET_RADIUS = 14;
+export const PLANET_RADIUS = 18;
 /** Water level of the Han river and the harbor bay (both shallow enough to wade). */
-export const SEA_RADIUS = 13.62;
+export const SEA_RADIUS = PLANET_RADIUS - 0.38;
 
 /** Unit direction from latitude/longitude in degrees. */
 export function dir(lat: number, lon: number): Vector3 {

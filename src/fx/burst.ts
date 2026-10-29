@@ -3,6 +3,7 @@ import {
   Vector2, Vector3, Vector4,
 } from 'three';
 import { fxCommonGlsl, fxUniforms, markEffect, mulberry32, overlayBlending } from './shared';
+import { PLANET_RADIUS } from '../chapter/data';
 
 /** The joyful connection burst: confetti and four-point sparkles in the thread's
  * colors fly out of the socket, while two soft rings roll across the ground.
@@ -20,7 +21,7 @@ const slotUniforms = () => ({
   uBurstB: { value: Array.from({ length: MAX_BURSTS }, () => new Vector4(0, 1, 0, 0)) },
   uBurstColor: { value: Array.from({ length: MAX_BURSTS }, () => new Vector3(1, 1, 1)) },
   /** xyz ground point of the ring center. */
-  uBurstGround: { value: Array.from({ length: MAX_BURSTS }, () => new Vector3(0, 14, 0)) },
+  uBurstGround: { value: Array.from({ length: MAX_BURSTS }, () => new Vector3(0, PLANET_RADIUS, 0)) },
 });
 
 const frameGlsl = /* glsl */ `

@@ -11,7 +11,7 @@ export interface CameraPose { position: Vector3; quaternion: Quaternion }
 
 const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-export const OVERVIEW_DISTANCE = { min: 24, max: 58, start: 42 };
+export const OVERVIEW_DISTANCE = { min: 31, max: 75, start: 54 };
 
 function slerpDirection(a: Vector3, b: Vector3, t: number, out: Vector3): Vector3 {
   const dot = Math.min(1, Math.max(-1, a.dot(b)));

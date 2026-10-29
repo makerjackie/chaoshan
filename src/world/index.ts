@@ -51,6 +51,8 @@ const HOME_CHANNEL: Record<FriendId | 'player', number> = {
   player: GLOW.homePlayer, ahong: GLOW.homeAhong, ahao: GLOW.homeAhao, ayan: GLOW.homeAyan,
   ahai: GLOW.homeAhai, ajuan: GLOW.homeAjuan, arui: GLOW.homeArui,
 };
+/** Angle over the horizon at which the tallest scenery (pagoda, banyans) still shows. */
+const HORIZON_SLACK = Math.acos(PLANET_RADIUS / (PLANET_RADIUS + 6));
 const WINDOW_WARM: [number, number, number] = [1.15, 0.8, 0.42];
 
 export async function createWorld(): Promise<World> {
@@ -120,7 +122,7 @@ export async function createWorld(): Promise<World> {
   loadModels();
 
   // Terrain, chunked for culling; one full copy for collision.
-  const terrain = buildTerrain(36, paint);
+  const terrain = buildTerrain(46, paint);
   // roads, yards and paving painted into one cube texture the terrain samples
   mats.terrain.uniforms.uGroundPaint.value = ground.paint.bake();
   for (const chunk of terrain.chunks) {
@@ -135,8 +137,8 @@ export async function createWorld(): Promise<World> {
   let triangles = 0;
   /** Casters that only need shadows while their zone is near the sunlit side (see update). */
   const casters: { mesh: Mesh; dir: Vector3 }[] = [];
-  /** Fine details that vanish into the ink at title-camera distance. */
-  const fineDetail: Mesh[] = [];
+  /** Every zone mesh, for horizon culling: the planet hides the far side from the follow camera. */
+  const zoneMeshes: { mesh: Mesh; dir: Vector3; spread: number; fine: boolean }[] = [];
   for (const zone of b.zones) {
     for (const [collector, material, name] of [[zone.solid, mats.solid, 'Solid'], [zone.detail, mats.detail, 'Detail'], [zone.foliage, mats.foliage, 'Foliage'], [zone.small, mats.small, 'Small']] as const) {
       const geometry = collector.build();
@@ -146,7 +148,10 @@ export async function createWorld(): Promise<World> {
       group.add(mesh);
       triangles += collector.triangles;
       if (material === mats.solid || material === mats.foliage) casters.push({ mesh, dir: zone.dir });
-      else if (material === mats.small) fineDetail.push(mesh);
+      geometry.computeBoundingSphere();
+      const sphere = geometry.boundingSphere!;
+      const centre = sphere.center.length();
+      zoneMeshes.push({ mesh, dir: sphere.center.clone().normalize(), spread: centre > sphere.radius ? Math.asin(sphere.radius / centre) : Math.PI, fine: material === mats.small });
     }
   }
 
@@ -205,12 +210,21 @@ export async function createWorld(): Promise<World> {
       for (const run of b.hooks.updaters) run(time, dt);
       sun.copy(toonShared.uLightPosition.value).normalize();
       if (camera) {
-        const far = camera.position.length() > 30;
-        for (const mesh of fineDetail) if (mesh.visible === far) mesh.visible = !far;
+        const distance = camera.position.length();
+        const far = distance > PLANET_RADIUS + 16;
+        // horizon culling: a zone is drawn while any part of it (up to TALLEST above the
+        // ground) can rise over the horizon seen from the camera
+        const reach = Math.acos(Math.min(1, PLANET_RADIUS / Math.max(distance, PLANET_RADIUS))) + HORIZON_SLACK;
+        viewDir.copy(camera.position).normalize();
+        for (const zone of zoneMeshes) {
+          const angle = Math.acos(Math.min(1, Math.max(-1, zone.dir.dot(viewDir))));
+          const show = angle < reach + zone.spread && !(far && zone.fine);
+          if (zone.mesh.visible !== show) zone.mesh.visible = show;
+        }
       }
       // From the follow camera only nearby zones can show their shadows; from far away
       // (title) every sunlit zone casts.
-      const near = camera && camera.position.length() < 30;
+      const near = camera && camera.position.length() < PLANET_RADIUS + 16;
       if (near) viewDir.copy(camera!.position).normalize();
       for (const caster of casters) {
         const cast = caster.dir.dot(sun) > -0.05 && (!near || caster.dir.dot(viewDir) > 0.5);

@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { dir, SEA_RADIUS } from '../chapter/data';
+import { dir, PLANET_RADIUS, SEA_RADIUS } from '../chapter/data';
 import type { Ctx, Kit } from './context';
 import { shade } from './kit';
 import { C } from './palette';
@@ -23,7 +23,7 @@ const BRIDGE = { lat: -41, lon: 7.5 };
 /** Half length of the bridge proper (the piers' outer ends), world units along the axis. */
 const PIER_OUT = 2.85, PIER_IN = 1.85;
 /** Deck heights (radius): stone piers, boat deck. */
-const R_PIER = 14.18, R_BOAT = SEA_RADIUS + 0.36;
+const R_PIER = PLANET_RADIUS + 0.18, R_BOAT = SEA_RADIUS + 0.36;
 
 /** Deck radius at a distance s along the bridge (north positive). */
 function deckRadius(s: number, groundAt: (s: number) => number): number {
@@ -149,12 +149,12 @@ function buildBridge(ctx: Ctx): void {
     const facing = sphereTangent(base, north.clone().negate());
     for (let i = 0; i < 4; i++) {
       const n = walk(base, facing, i * 0.32);
-      const top = 14.05 - i * 0.12;
+      const top = PLANET_RADIUS + 0.05 - i * 0.12;
       const k = b.kit(makeFrame(n.clone().multiplyScalar(top), facing));
       k.s.box(0.9, 0.5, 0.34, 0, -0.25, 0, i % 2 ? CS.granite : shade(CS.granite, -0.05), { jitter: 0.01, noFooting: true });
       k.c.box(0.9, 0.5, 0.34, 0, -0.25, 0);
     }
-    const kb = b.kit(makeFrame(walk(base, facing, 0.6).multiplyScalar(13.95), facing));
+    const kb = b.kit(makeFrame(walk(base, facing, 0.6).multiplyScalar(PLANET_RADIUS - 0.05), facing));
     kb.s.cyl(0.13, 0.2, 0.25, 0, 0, '#3f6f8f', { seg: 8, rTop: 0.16, noFooting: true });
   }
 
@@ -248,6 +248,6 @@ export function buildRiver(ctx: Ctx): void {
   fish.s.cyl(0.12, 0.2, 0.35, 0, 0.15, '#c9a46a', { seg: 8, rTop: 0.15 });
   fish.c.box(0.3, 0.3, 0.3, 0, 0.15, 0);
 
-  scatterDisc(ctx, dir(-40, -40), 6, 6, { margin: 0.3, minHeight: 13.9 }, k => rock(k, r, 0.25 + r() * 0.2));
-  scatterDisc(ctx, dir(-36, 60), 6, 5, { margin: 0.3, minHeight: 13.9 }, k => rock(k, r, 0.25 + r() * 0.2));
+  scatterDisc(ctx, dir(-40, -40), 6, 6, { margin: 0.3, minHeight: PLANET_RADIUS - 0.1 }, k => rock(k, r, 0.25 + r() * 0.2));
+  scatterDisc(ctx, dir(-36, 60), 6, 5, { margin: 0.3, minHeight: PLANET_RADIUS - 0.1 }, k => rock(k, r, 0.25 + r() * 0.2));
 }

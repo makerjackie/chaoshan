@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { dir } from '../chapter/data';
+import { dir, PLANET_RADIUS } from '../chapter/data';
 import type { Ctx, Kit } from './context';
 import { mix, shade } from './kit';
 import { C } from './palette';
@@ -124,7 +124,7 @@ export function buildTeahill(ctx: Ctx): void {
   const rings = [3.2, 5.4, 7.6, 9.8, 12.0, 14.2];
   for (const [ri, d] of rings.entries()) {
     const span = Math.PI * 2 - gap * 2;
-    const circumference = 2 * Math.PI * Math.sin(d * DEG) * 14;
+    const circumference = 2 * Math.PI * Math.sin(d * DEG) * PLANET_RADIUS;
     const steps = Math.max(10, Math.round(circumference / 0.55));
     const line: Vector3[] = [];
     for (let i = 0; i <= 40; i++) line.push(around(u, v, d + 0.35, gap + span * i / 40));
@@ -133,7 +133,7 @@ export function buildTeahill(ctx: Ctx): void {
       const phi = gap + span * (i + 0.5) / steps;
       if (ri >= 5 && Math.abs(Math.sin(phi * 3 + ri)) < 0.15) continue; // ragged lower edge
       const n = around(u, v, d, phi);
-      if (n.distanceTo(SHED) * 14 < 2.4) continue;
+      if (n.distanceTo(SHED) * PLANET_RADIUS < 2.4) continue;
       const along = around(u, v, d, phi + 0.02).sub(n);
       const k = b.kit(makeFrame(groundAt(n, -0.02), along), ZONE);
       hedge(k, r, Math.min(0.6, circumference / steps * 1.05));

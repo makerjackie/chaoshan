@@ -30,7 +30,7 @@ import { gameText } from './game-copy';
 import { StoryDirector, type Action, type Carry, type Shot, type StoryHost } from './chapter/director';
 import { StoryProgress } from './chapter/progress';
 import { playerNick, setPlayerNames, storyText } from './chapter/text';
-import { DISTRICTS, FOODS, FRIENDS, FRIEND_COLORS, dir, type DistrictId, type FriendId, type NpcId } from './chapter/data';
+import { DISTRICTS, FOODS, FRIENDS, FRIEND_COLORS, dir, type DistrictId, type FriendId, type NpcId, PLANET_RADIUS } from "./chapter/data";
 import { OverviewCamera, OVERVIEW_DISTANCE, type CameraPose } from './overview/camera';
 import { labelFade, labelNormal, nearestStand, overviewRefusal, placeArrival, type Arrival, type StandProbe } from './overview/places';
 import type { OverviewTag } from './ui/overview';
@@ -408,7 +408,7 @@ async function boot() {
   const shadows = createPlanetShadows(renderer, scene, sunlight);
   const inkRenderer = await createInkRenderer(renderer, scene, camera);
   // the river is the only water: its depth prepass only matters when it can be on screen
-  inkRenderer.setWaterWanted(() => camera.position.length() > 24 || riverDistance(camera.position.clone().normalize()) < 13.5);
+  inkRenderer.setWaterWanted(() => camera.position.length() > PLANET_RADIUS + 10 || riverDistance(camera.position.clone().normalize()) < 13.5);
   const initialSunForward = player.forward.clone();
   const quality = new AdaptiveQuality(maximumDPR, maximumDPR, recordingDPR || Math.min(.75, maximumDPR));
   ui.setSavedProgress(progress.hasProgress, progress.recruited.length);

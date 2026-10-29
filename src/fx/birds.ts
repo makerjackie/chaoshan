@@ -1,7 +1,7 @@
 import {
   BufferAttribute, Color, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial,
 } from 'three';
-import { dir } from '../chapter/data';
+import { dir, PLANET_RADIUS } from '../chapter/data';
 import { revivalGlsl } from '../art/revival';
 import { noiseGlsl } from '../art/glsl';
 import { fxCommonGlsl, fxUniforms, fxWorldUniforms, markEffect, mulberry32, tangentFrame } from './shared';
@@ -23,12 +23,12 @@ export interface FlockSpec {
 }
 
 export const FLOCKS: readonly FlockSpec[] = [
-  { name: 'harbor gulls', at: [14, 6], rho: 0.4, radius: 17.6, omega: 0.2, count: 6, colors: ['#fbf7ec', '#8d93a6'], size: 0.7 },
-  { name: 'bay gulls', at: [-28, 8], rho: 0.5, radius: 17.2, omega: -0.16, count: 5, colors: ['#fbf7ec', '#7f879c'], size: 0.7 },
-  { name: 'workshop swallows', at: [26, 118], rho: 0.33, radius: 18.4, omega: 0.28, count: 5, colors: ['#4658b8', '#f3e3c0'], size: 0.52 },
-  { name: 'old street songbirds', at: [20, -122], rho: 0.3, radius: 17.0, omega: -0.26, count: 4, colors: ['#ef7a64', '#ffd9a0'], size: 0.5 },
-  { name: 'grove doves', at: [68, 25], rho: 0.28, radius: 19.6, omega: 0.22, count: 4, colors: ['#ffffff', '#c9d6f0'], size: 0.62 },
-  { name: 'migration', at: [35, 40], rho: 1.5, radius: 21.0, omega: 0.07, count: 7, colors: ['#2f8f9c', '#e0f3f0'], size: 0.72 },
+  { name: 'harbor gulls', at: [14, 6], rho: 0.4, radius: PLANET_RADIUS + 3.6, omega: 0.2, count: 6, colors: ['#fbf7ec', '#8d93a6'], size: 0.7 },
+  { name: 'bay gulls', at: [-28, 8], rho: 0.5, radius: PLANET_RADIUS + 3.2, omega: -0.16, count: 5, colors: ['#fbf7ec', '#7f879c'], size: 0.7 },
+  { name: 'workshop swallows', at: [26, 118], rho: 0.33, radius: PLANET_RADIUS + 4.4, omega: 0.28, count: 5, colors: ['#4658b8', '#f3e3c0'], size: 0.52 },
+  { name: 'old street songbirds', at: [20, -122], rho: 0.3, radius: PLANET_RADIUS + 3.0, omega: -0.26, count: 4, colors: ['#ef7a64', '#ffd9a0'], size: 0.5 },
+  { name: 'grove doves', at: [68, 25], rho: 0.28, radius: PLANET_RADIUS + 5.6, omega: 0.22, count: 4, colors: ['#ffffff', '#c9d6f0'], size: 0.62 },
+  { name: 'migration', at: [35, 40], rho: 1.5, radius: PLANET_RADIUS + 7.0, omega: 0.07, count: 7, colors: ['#2f8f9c', '#e0f3f0'], size: 0.72 },
 ];
 
 /** Per-instance layout (pure data, reproducible: used by the renderer and by tests). */
