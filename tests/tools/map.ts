@@ -38,24 +38,26 @@ function paintAt(n: Vector3): [number, number, number, number] {
 const fract = (v: number) => v - Math.floor(v);
 const farmHash = (x: number, y: number) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
 function farmland(n: Vector3, h: number): [number, number, number, number] {
-  const a = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)];
-  let u: number, v: number;
-  if (a[0] >= a[1] && a[0] >= a[2]) { u = n.y / a[0]; v = n.z / a[0]; } else if (a[1] >= a[2]) { u = n.x / a[1]; v = n.z / a[1]; } else { u = n.x / a[2]; v = n.y / a[2]; }
-  u *= PLANET_RADIUS; v *= PLANET_RADIUS;
-  const bx = Math.floor(u / 7), by = Math.floor(v / 7);
-  const ix = u - (bx + 0.5) * 7, iy = v - (by + 0.5) * 7;
-  const angle = (farmHash(bx + 3.1, by + 3.1) - 0.5) * 1.1, ca = Math.cos(angle), sa = Math.sin(angle);
-  const qx = ca * ix - sa * iy, qy = sa * ix + ca * iy;
-  const k = 0.85 + 0.3 * farmHash(bx + 9.7, by + 9.7), sx = 1.7 * k, sy = 1.25 * k;
+  const R = PLANET_RADIUS, BW = 9.6, BH = 7.2;
+  const lat = Math.asin(Math.max(-1, Math.min(1, n.y))), lon = Math.atan2(n.x, n.z);
+  const y = lat * R, row = Math.floor(y / BH);
+  const x = lon * R * Math.cos((row + 0.5) * BH / R), col = Math.floor(x / BW);
+  const ix = x - col * BW, iy = y - row * BH;
+  const ns = farmHash(col + 1.7, row + 1.7) < 0.5;
+  const [qx, qy] = ns ? [iy, ix] : [ix, iy];
+  const [sx, sy] = ns ? [BH / 3, BW / 8] : [BW / 4, BH / 6];
   const idx = Math.floor(qx / sx), idy = Math.floor(qy / sy), fx = qx - idx * sx, fy = qy - idy * sy;
   const edge = Math.min(fx, sx - fx, fy, sy - fy);
-  const pick = farmHash(idx + bx * 17, idy + by * 17);
+  const pick = farmHash(idx + col * 17, Math.floor(idy / 2) + row * 17);
   let c = pick < 0.2 ? [168, 196, 189] : pick < 0.38 ? [94, 138, 74] : pick < 0.55 ? [199, 181, 128] : pick < 0.7 ? [153, 117, 87] : pick < 0.85 ? [148, 179, 97] : [140, 163, 97];
   if (edge < 0.05) c = [163, 140, 107];
-  if (Math.max(Math.abs(ix), Math.abs(iy)) > 3.38) c = [107, 128, 107];
+  const toCanal = Math.min(ix, BW - ix, iy, BH - iy);
+  if (toCanal < 0.32) c = [179, 158, 122];
+  if (toCanal < 0.14) c = [102, 133, 120];
   const band = h > SEA_RADIUS + 0.3 && h < PLANET_RADIUS + 0.75 ? 1 : 0;
-  const patches = noise3(n.x * PLANET_RADIUS * 0.09 + 4, n.y * PLANET_RADIUS * 0.09, n.z * PLANET_RADIUS * 0.09) > 0.37 ? 1 : 0;
-  return [c[0], c[1], c[2], band * patches];
+  const caps = Math.abs(n.y) < 0.98 ? 1 : 0;
+  const patches = noise3(n.x * R * 0.07 + 4, n.y * R * 0.07, n.z * R * 0.07) > 0.31 ? 1 : 0;
+  return [c[0], c[1], c[2], band * patches * caps];
 }
 const ray = new Ray();
 const rows: string[] = [];

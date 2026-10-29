@@ -7,7 +7,7 @@ import { northAt } from './frame';
 import { terrainHeight } from './terrain';
 import { noise3 } from './groundPaint';
 import { bananaPlant, longan } from './foliage';
-import { fieldHut, tianyang } from './fields';
+import { fieldHut } from './fields';
 import { egret } from './village-life';
 import { ROADS } from './wild';
 import { smoothLine, sampleLine } from './layout';
@@ -36,15 +36,15 @@ export function buildLand(ctx: Ctx): void {
       if (h < SEA_RADIUS + 0.35 || !ground.isClear(n, 0.4)) continue;
       const w = n.clone().multiplyScalar(R);
       const use = noise3(w.x * 0.11 + 5, w.y * 0.11, w.z * 0.11);
-      // field headings follow old drainage lines: they drift slowly across the plain
-      const heading = (noise3(w.x * 0.05, w.y * 0.05 + 3, w.z * 0.05) - 0.5) * 1.6;
+      // ponds and orchards line up with the fields: north-south
+      const heading = 0;
       seed++;
       if (h > R + 0.9) orchard(ctx, n, heading, seed);
       else if (use < 0.3 || (use < 0.45 && nearWater(n))) fishPonds(ctx, lat, lon, 1, 1, heading, seed);
       else if (use > 0.74 && (seed & 3) === 0) bananaPatch(ctx, n, seed);
       else {
-        tianyang(ctx, lat, lon, 2, 2, heading, seed);
-        // egrets stalking the wet fields
+        // the shader's fields: keep the parcel open, a few egrets stalking the wet plots
+        ground.clear(n, 1.4);
         if ((seed * 7) % 10 < 3) egrets(ctx, n, seed);
       }
     }

@@ -167,9 +167,9 @@ export function buildFields(ctx: Ctx): void {
   ground.clear(grove, 2.2);
 
   // ---- rice paddies around the south pole
-  paddies(ctx, -72, 30, 4, 3, 0.4);
-  paddies(ctx, -70, -18, 3, 3, -0.3);
-  paddies(ctx, -78, 110, 3, 2, 1.1);
+  paddies(ctx, -72, 30, 4, 3, 0);
+  paddies(ctx, -70, -18, 3, 3, 0);
+  paddies(ctx, -78, 110, 3, 2, 0);
 
   // ---- sugarcane and the olive grove along the eastern field road
   sugarcane(ctx, -58.5, 72, 4, 2.2, 0.6);

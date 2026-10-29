@@ -218,23 +218,30 @@ const fragmentShader = /* glsl */ `
     uniform vec2 uFarm;
     float farmHash(vec2 id) { return fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453); }
     vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
-    // Farmland: the patchwork under everything that is not painted. A cube projection gives
-    // flat coordinates (about world units); blocks of 7 bounded by ditches each lay out their
-    // plots at their own angle, plots are divided by earth bunds, and each plot has a winter look.
+    // Farmland: the patchwork under everything that is not painted. Laid out on the
+    // latitude/longitude grid so every field lines up: blocks between straight irrigation
+    // canals, long strip plots of one size inside, each strip a winter crop.
     vec4 farmland(vec3 gp, float level) {
-      vec3 p = normalize(gp), a = abs(p);
-      vec2 uv = a.x >= a.y && a.x >= a.z ? p.yz / a.x : a.y >= a.z ? p.xz / a.y : p.xy / a.z;
-      uv *= uFarm.y;
-      vec2 block = floor(uv / 7.0);
-      vec2 inBlock = uv - (block + 0.5) * 7.0;
-      float angle = (farmHash(block + 3.1) - 0.5) * 1.1;
-      float ca = cos(angle), sa = sin(angle);
-      vec2 q = vec2(ca * inBlock.x - sa * inBlock.y, sa * inBlock.x + ca * inBlock.y);
-      vec2 size = vec2(1.7, 1.25) * (0.85 + 0.3 * farmHash(block + 9.7));
-      vec2 id = floor(q / size), f = fract(q / size) * size;
+      vec3 p = normalize(gp);
+      float lat = asin(clamp(p.y, -1.0, 1.0)), lon = atan(p.x, p.z);
+      float R = uFarm.y;
+      const float BW = 9.6, BH = 7.2;
+      float y = lat * R;
+      float row = floor(y / BH);
+      // a block row keeps one east-west scale, so its field lines run straight along the meridians
+      float x = lon * R * cos((row + 0.5) * BH / R);
+      float col = floor(x / BW);
+      vec2 block = vec2(col, row);
+      vec2 inBlock = vec2(x - col * BW, y - row * BH);
+      // strips run north-south in some blocks, east-west in others
+      bool ns = farmHash(block + 1.7) < 0.5;
+      vec2 q = ns ? inBlock.yx : inBlock;
+      vec2 size = ns ? vec2(BH / 3.0, BW / 8.0) : vec2(BW / 4.0, BH / 6.0);
+      vec2 id = floor(q / size), f = q - id * size;
       float edge = min(min(f.x, size.x - f.x), min(f.y, size.y - f.y));
       float aa = fwidth(q.x) + fwidth(q.y);
-      float pick = farmHash(id + block * 17.0);
+      // neighbouring strips are often sown with the same crop
+      float pick = farmHash(floor(id / vec2(1.0, 2.0)) + block * 17.0);
       vec3 plot; float rows = 0.0;
       if (pick < 0.2) plot = srgb(vec3(0.66, 0.77, 0.74));            // flooded, sky in the water
       else if (pick < 0.38) { plot = srgb(vec3(0.37, 0.54, 0.29)); rows = 0.5; }  // mustard greens in ridges
@@ -242,19 +249,23 @@ const fragmentShader = /* glsl */ `
       else if (pick < 0.7) { plot = srgb(vec3(0.6, 0.46, 0.34)); rows = 0.35; }   // tilled earth
       else if (pick < 0.85) { plot = srgb(vec3(0.58, 0.7, 0.38)); rows = 0.4; }   // radish and garlic
       else plot = srgb(vec3(0.55, 0.64, 0.38));                        // fallow, weedy
-      float stripe = abs(fract(q.x / 0.22 + pick * 3.0) - 0.5) * 2.0;
+      // crop rows run the long way of the strip
+      float stripe = abs(fract(f.y / 0.2) - 0.5) * 2.0;
       plot *= 1.0 - rows * 0.45 * smoothstep(0.55, 0.85, stripe);
-      plot *= 0.94 + 0.12 * farmHash(id * 3.3 + block);
+      plot *= 0.95 + 0.1 * farmHash(id * 3.3 + block);
       vec3 bund = srgb(vec3(0.64, 0.55, 0.42));
-      plot = mix(bund, plot, smoothstep(0.045, 0.045 + aa, edge));
-      // ditches between the blocks
-      vec2 bf = abs(inBlock) - 3.5 + 0.12;
-      float ditch = smoothstep(-aa, aa, max(bf.x, bf.y));
-      plot = mix(plot, srgb(vec3(0.42, 0.5, 0.42)), ditch);
+      plot = mix(bund, plot, smoothstep(0.05, 0.05 + aa, edge));
+      // irrigation canals around each block, an earth track beside them
+      vec2 bf = min(inBlock, vec2(BW, BH) - inBlock);
+      float toCanal = min(bf.x, bf.y);
+      plot = mix(srgb(vec3(0.7, 0.62, 0.48)), plot, smoothstep(0.32, 0.32 + aa, toCanal));
+      plot = mix(srgb(vec3(0.4, 0.52, 0.47)), plot, smoothstep(0.14, 0.14 + aa, toCanal));
       float h = length(gp);
       float band = smoothstep(uFarm.x + 0.22, uFarm.x + 0.36, h) * (1.0 - smoothstep(uFarm.y + 0.6, uFarm.y + 0.95, h));
-      float patches = smoothstep(0.32, 0.42, unNoise3(gp * 0.09 + 4.0));
-      return vec4(plot, band * level * patches);
+      // near the poles the grid pinches: leave the caps to the meadow
+      float caps = 1.0 - smoothstep(0.975, 0.99, abs(p.y));
+      float patches = smoothstep(0.26, 0.36, unNoise3(gp * 0.07 + 4.0));
+      return vec4(plot, band * level * patches * caps);
     }
   #endif
   void main() {

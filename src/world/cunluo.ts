@@ -10,7 +10,6 @@ import { lanternString as flagString } from './strings';
 import { glowLantern } from './town-kit';
 import { VP, bambooChair, bambooLaundry, firecrackerPaper, kumquatPot, radishTrays, teaTable, waterJar } from './village-props';
 import { banyan, bananaPlant, longan, tudiShrine } from './foliage';
-import { tianyang } from './fields';
 import { brickStack, chickenCoop, firewoodBundle, foamBoxes, motorbike, plasticStools, sandPile, scooter, offeringTable, solarHeater } from './village-life';
 
 /** Village fabric (村落): whole blocks of houses in the Chaoshan comb layout (梳式布局).
@@ -435,12 +434,5 @@ export function buildCunluo(ctx: Ctx): void {
   // the fishermen's hamlet above the harbor bay: granite houses, nets and drying fish
   combVillage(ctx, { zone: 'yucun', name: '海角村', lat: -27, lon: 183, facing: 185, seed: 50, rows: ['k n k k', 'k k n k', 'n k k'], yard: 0.7, lane: 0.8, gap: 0.5, floor: PAVING.earth, pond: false });
 
-  // 田洋: the patchwork of fields south of the river and in the open country
-  let seed = 500;
-  for (const lat of [-50, -57, -64, -71]) {
-    for (let lon = -150; lon < 180; lon += lat < -60 ? 22 : 16) tianyang(ctx, lat, lon + (lat % 2) * 4, 4, 3, (lon % 3) * 0.12, seed++);
-  }
-  for (const [lat, lon] of [[-20, 128], [-22, 142], [-18, -66], [-22, -84], [-16, -100], [-20, 62], [12, -100], [-8, -140], [58, 90], [60, 20]]) {
-    tianyang(ctx, lat, lon, 4, 3, 0.2, seed++);
-  }
+  // 田洋 itself is painted by the terrain shader on the latitude/longitude grid (art/toon.ts farmland())
 }
