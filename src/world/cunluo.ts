@@ -401,7 +401,7 @@ export function combVillage(ctx: Ctx, spec: VillageSpec): Placed[] {
       const gate = b.on(frame, gx, gz, 0, 0, spec.zone);
       paifang(gate, spec.name, { w: 2.1, h: 2.5, bays: 1 });
       // a pair of red lanterns under the beam, lit at night
-      for (const s of [-1, 1]) glowLantern(gate, s * 0.55, 1.9, 0, 0.13, 0.12, GLOW.lamps);
+      for (const s of [-1, 1]) glowLantern(gate, s * 0.55, 1.9, 0, 0.13, 0.12, GLOW.lamps, CS.lantern, 0);
       ground.clear(at, 1.3);
       break;
     }

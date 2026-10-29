@@ -225,7 +225,7 @@ export function buildWild(ctx: Ctx): void {
   scatterPlanet(ctx, 12, { margin: 0.35, minHeight: SEA_RADIUS + 0.4 }, k => flowerPatch(k, r, 6, 0.4, ['#f6e27a', '#f3efe0', '#e8d9a0']));
   // rocks only up on the hills: the plain is all worked soil
   scatterPlanet(ctx, 6, { margin: 0.6, minHeight: PLANET_RADIUS + 0.9 }, k => rockCluster(k, r, 3 + Math.floor(r() * 3), 0.6, 0.35, '#a99c8c'));
-  scatterPlanet(ctx, 450, { margin: 0.1, minHeight: SEA_RADIUS + 0.26, attempts: 4 }, k => grassTuft(k, r, r() > 0.6 ? '#a3ad64' : r() > 0.5 ? C.leafMid : '#c2b97a'));
+  scatterPlanet(ctx, 320, { margin: 0.1, minHeight: SEA_RADIUS + 0.26, attempts: 4 }, k => grassTuft(k, r, r() > 0.6 ? '#a3ad64' : r() > 0.5 ? C.leafMid : '#c2b97a'));
   // sunflowers along the vegetable plot by the river
   scatterDisc(ctx, dir(-26.5, -12), 1.6, 7, { margin: 0.1, minHeight: SEA_RADIUS + 0.3 }, k => {
     k.s.rod(0, 0, 0, 0, 1.2, 0, 0.02, '#6f9f4a', { seg: 4 });
