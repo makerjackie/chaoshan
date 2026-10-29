@@ -11,3 +11,6 @@ __pycache__/
 .claude/worktrees/
 CLAUDE.local.md
 art/sound-src/
+art/heroes/*/raw.glb
+art/heroes/*/concept.png
+art/heroes/_test/

@@ -33,8 +33,12 @@ spec.loader.exec_module(people)
 B, O = people.B, people.O
 
 NAME = arg('--hero', 'player')
-SRC = os.path.join(ROOT, 'art', 'tripo', NAME)
-CONF = json.load(open(os.path.join(SRC, 'hero.json')))
+# Hunyuan3D heroes live in art/heroes/<name>/, the Tripo player in art/tripo/player/
+SRC = os.path.join(ROOT, 'art', 'heroes', NAME)
+if not os.path.exists(os.path.join(SRC, 'hero.json')):
+    SRC = os.path.join(ROOT, 'art', 'tripo', NAME)
+CONF_PATH = os.path.join(SRC, 'hero.json')
+CONF = json.load(open(CONF_PATH))
 
 
 # ----------------------------------------------------------------- 1. stand it up
@@ -51,6 +55,32 @@ def load():
     bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     me = ob.data
+    if CONF.get('keep_largest'):
+        # generated shapes can carry loose floaters: keep the big connected pieces
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+        bm.verts.ensure_lookup_table()
+        seen, parts = set(), []
+        for v in bm.verts:
+            if v.index in seen:
+                continue
+            stack, part = [v], []
+            seen.add(v.index)
+            while stack:
+                u = stack.pop()
+                part.append(u)
+                for e in u.link_edges:
+                    w = e.other_vert(u)
+                    if w.index not in seen:
+                        seen.add(w.index)
+                        stack.append(w)
+            parts.append(part)
+        big = max(len(p) for p in parts)
+        drop = [v for p in parts if len(p) < big * CONF['keep_largest'] for v in p]
+        bmesh.ops.delete(bm, geom=drop, context='VERTS')
+        bm.to_mesh(me)
+        bm.free()
     # Tripo faces +X with Z up; the game's face (+Z) is Blender -Y
     me.transform(Matrix.Rotation(math.radians(CONF.get('turn', -90)), 4, 'Z'))
     zs = [v.co.z for v in me.vertices]
@@ -58,7 +88,7 @@ def load():
     s = CONF['height'] / (hi - lo)
     cx = sum(v.co.x for v in me.vertices) / len(me.vertices)
     cy = sum(v.co.y for v in me.vertices) / len(me.vertices)
-    me.transform(Matrix.Translation(Vector((0, 0, -lo))) @ Matrix.Diagonal((s, s, s, 1)) @ Matrix.Translation(Vector((-cx, -cy, 0))))
+    me.transform(Matrix.Diagonal((s, s, s, 1)) @ Matrix.Translation(Vector((-cx, -cy, -lo))))
     # the generator leaves the model a little off-centre in x; re-centre on the legs
     legs = [v.co for v in me.vertices if 0.1 * CONF['height'] < v.co.z < 0.25 * CONF['height']]
     mx = (min(v.x for v in legs) + max(v.x for v in legs)) / 2
@@ -109,6 +139,227 @@ def grid_render(path, ob):
         cam.rotation_euler = (math.radians(90), 0, a)
         sc.render.filepath = path.replace('.png', f'_{name}.png')
         bpy.ops.render.render(write_still=True)
+
+
+# ----------------------------------------------------------------- 1b. automatic joints
+def auto_joints(ob, png):
+    """Measure the A-posed mesh (game units, +Y up, +Z face) for the rig and face anchors and
+    write them into hero.json: the crotch is where the gap between the legs opens, the neck the
+    narrowest slice under the head, each arm a line fitted through the slices where it hangs
+    free of the body; the eyes are the two dark blobs inside the face of the concept image.
+    Renders the grid views with the joints marked (`png`) to check them."""
+    # dense points on the surface (vertices alone leave big faces empty)
+    me = ob.data
+    me.calc_loop_triangles()
+    V = np.array([tuple(O(v.co)) for v in me.vertices])
+    T = np.array([tuple(t.vertices) for t in me.loop_triangles])
+    a, b_, c_ = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]
+    area = np.linalg.norm(np.cross(b_ - a, c_ - a), axis=1) / 2
+    rng = np.random.default_rng(1)
+    pick = rng.choice(len(T), size=400000, p=area / area.sum())
+    r1, r2 = rng.random(400000), rng.random(400000)
+    flip = r1 + r2 > 1
+    r1[flip], r2[flip] = 1 - r1[flip], 1 - r2[flip]
+    P = a[pick] + (b_[pick] - a[pick]) * r1[:, None] + (c_[pick] - a[pick]) * r2[:, None]
+    x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    H = float(y.max())
+    step = 0.004 * H
+    def sl(yy, sel=None):
+        m = np.abs(y - yy) < step
+        return m if sel is None else m & sel
+    # crotch: highest height below which nothing crosses the middle line for a good stretch
+    gap = lambda yy: not np.any(sl(yy) & (np.abs(x) < 0.012 * H))
+    crotch = None
+    for yy in np.arange(0.62 * H, 0.15 * H, -step):
+        if gap(yy) and all(gap(yy - k * 0.01 * H) for k in range(1, 6)):
+            crotch = float(yy)
+            break
+    # head and neck: the half width of the central column; the neck is its narrowest point
+    def clusters(vals, gapw):
+        vals = np.sort(vals)
+        out, start = [], 0
+        for i in range(1, len(vals) + 1):
+            if i == len(vals) or vals[i] - vals[i - 1] > gapw:
+                out.append(vals[start:i])
+                start = i
+        return out
+    widths = []
+    for yy in np.arange(0.55 * H, 0.9 * H, step):
+        m = sl(yy)
+        if m.sum() < 4:
+            continue
+        cs = clusters(np.abs(x[m]), 0.012 * H)
+        widths.append((float(cs[0].max()), float(yy)))
+    neck_w, neck = min(widths)
+    # loose shorts can touch between the legs down to the hem: never put the crotch below
+    # the usual share of the height under the neck
+    crotch = max(crotch or 0, CONF.get('crotch_share', 0.46) * neck)
+    head_sel = y > neck
+    hx, hy, hz = x[head_sel], y[head_sel], z[head_sel]
+    head_center = [0.0, float((hy.min() + hy.max()) / 2), float((hz.min() + hz.max()) / 2)]
+    head_half = float(np.abs(hx).max())
+    # the skull ellipsoid hats, headbands and face paint sit on (hair included, ears not)
+    up = hy > head_center[1]
+    skull = {'center': head_center, 'r': [round(float(np.percentile(np.abs(hx[up]), 99)), 4),
+                                           round(float(hy.max() - head_center[1]), 4),
+                                           round(float((hz.max() - hz.min()) / 2), 4)]}
+    # fingertips: the point farthest out and down of the A-posed body (above the shins)
+    J2 = {}
+    tip_sel = (x > 0) & (y > 0.18 * H) & (y < neck - 0.05 * H)
+    far = np.argmax(np.where(tip_sel, x - 0.35 * y, -9))
+    fingers = np.array([x[far], y[far], z[far]])
+    # the shoulder joint sits just inside the waist's half width (sleeves widen the chest)
+    # (arms hanging close can merge with the body in a slice: take the narrowest slice)
+    waist_w = 9.0
+    for yy in np.arange(crotch + 0.05 * H, neck - 0.08 * H, step):
+        m = sl(yy) & (np.abs(x) < 0.3 * H)
+        if m.sum() > 8:
+            waist_w = min(waist_w, float(clusters(np.abs(x[m]), 0.006 * H)[0].max()))
+    print('crotch', crotch, 'neck', neck, 'waist', waist_w, 'fingers', fingers)
+    # line through the arm: columns (constant x) outside the waist, the topmost cluster above the crotch
+    cols = []
+    for xx in np.arange(waist_w + 0.01 * H, fingers[0] - 0.02 * H, step):
+        m = (np.abs(x - xx) < step) & (y > crotch) & (y < neck)
+        if m.sum() < 4:
+            continue
+        top = clusters(y[m], 0.012 * H)[-1]
+        mm = m & (y >= top.min()) & (y <= top.max())
+        cols.append((float(xx), float(top.mean()), float(z[mm].mean()), float(top.max())))
+    C = np.array(cols)[:, :3]
+    shoulder_top = cols[0][3]
+    c0 = C.mean(axis=0)
+    u = np.linalg.svd(C - c0)[2][0]
+    if u[0] < 0:
+        u = -u
+    body_w = waist_w
+    # arm thickness: distance of the arm vertices from the line
+    arm_sel = (x > body_w + 0.01 * H) & (y < neck) & (y > fingers[1] + 0.05 * H)
+    Q = P[arm_sel] - c0
+    radial = np.linalg.norm(Q - np.outer(Q @ u, u), axis=1)
+    core_r = float(np.percentile(radial, 90))
+    arm_r = float(np.clip(core_r * 1.25, 0.05 * H, 0.12 * H))
+    # the shoulder joint: inside the waist's half width, an arm radius under the shoulder's top
+    shoulder = np.array([waist_w * CONF.get('shoulder_share', 0.8), shoulder_top - core_r * CONF.get('shoulder_drop', 0.9), cols[0][2]])
+    # the fingers joint is the hand bone's tail, a little short of the fingertips
+    t_f = float((fingers - c0) @ u) - 0.025 * H
+    fingers = c0 + u * t_f
+    seg = fingers - shoulder
+    fore = shoulder + 0.39 * seg
+    hand = shoulder + 0.745 * seg
+    print('shoulder top', shoulder_top, 'core r', core_r)
+    # legs
+    def leg_x(yy):
+        m = sl(yy) & (x > 0.003 * H)
+        return float(x[m].mean()) if m.any() else 0.08 * H
+    hips_y = crotch + 0.03 * H
+    ankle = CONF.get('ankle', 0.075) * H
+    knee = ankle + 0.475 * (hips_y - ankle)
+    hips_z = float(z[sl(hips_y)].mean())
+    toe_sel = (y < 0.03 * H) & (x > 0)
+    J2['hips'] = [0.0, hips_y, hips_z]
+    head_y = neck - 0.005 * H
+    J2['head'] = [0.0, head_y, float(z[sl(neck)].mean())]
+    J2['torso'] = [0.0, hips_y + 0.21 * (head_y - hips_y), hips_z + 0.01 * H]
+    J2['thigh'] = [leg_x(crotch - 0.03 * H), hips_y, hips_z]
+    J2['shin'] = [leg_x(knee), knee, float(z[sl(knee) & (x > 0)].mean())]
+    J2['foot'] = [leg_x(ankle), ankle, float(z[sl(ankle) & (x > 0)].mean())]
+    J2['toe'] = [J2['foot'][0], 0.015 * H, float(z[toe_sel].max()) - 0.015 * H]
+    J2['arm'] = [float(shoulder[0]), float(shoulder[1]), float(shoulder[2])]
+    J2['fore'] = [float(fore[0]), float(fore[1]), float(fore[2])]
+    J2['hand'] = [float(hand[0]), float(hand[1]), float(hand[2])]
+    J2['fingers'] = [float(fingers[0]), float(fingers[1]), float(fingers[2])]
+    J2 = {k: [round(c, 4) for c in v] for k, v in J2.items()}
+    # eyes from the concept: dark blobs enclosed by skin inside the head box
+    px, (x0, x1, y0, y1) = concept_pixels()
+    mx0, mx1, my0, my1 = float(x.min()), float(x.max()), 0.0, H
+    to_mesh = lambda u_, v_: (mx0 + (u_ - x0) / (x1 - x0) * (mx1 - mx0), my0 + (v_ - y0) / (y1 - y0) * (my1 - my0))
+    to_img = lambda X, Y: (x0 + (X - mx0) / (mx1 - mx0) * (x1 - x0), y0 + (Y - my0) / (my1 - my0) * (y1 - y0))
+    def label(mask):
+        lab = np.zeros(mask.shape, dtype=np.int32)
+        n = 0
+        for (r, c) in zip(*np.nonzero(mask)):
+            if lab[r, c]:
+                continue
+            n += 1
+            stack = [(r, c)]
+            lab[r, c] = n
+            while stack:
+                a, b = stack.pop()
+                for da, db in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    aa, bb_ = a + da, b + db
+                    if 0 <= aa < mask.shape[0] and 0 <= bb_ < mask.shape[1] and mask[aa, bb_] and not lab[aa, bb_]:
+                        lab[aa, bb_] = n
+                        stack.append((aa, bb_))
+        return lab, n
+    u_lo, v_lo = to_img(-head_half * 0.75, neck)
+    u_hi, v_hi = to_img(head_half * 0.75, head_center[1] + 0.02 * H)
+    box = px[int(v_lo):int(v_hi), int(u_lo):int(u_hi)]
+    dark = box.max(axis=2) < 0.3
+    lab, n = label(dark)
+    blobs = []
+    for i in range(1, n + 1):
+        vs, us = np.nonzero(lab == i)
+        if len(vs) < 30 or len(vs) > box.shape[0] * box.shape[1] * 0.05:
+            continue
+        # enclosed: the ring around the blob is mostly skin-coloured (not hair, not background)
+        v0_, v1_, u0_, u1_ = vs.min(), vs.max(), us.min(), us.max()
+        sub = (slice(max(0, v0_ - 4), v1_ + 5), slice(max(0, u0_ - 4), u1_ + 5))
+        ring = box[sub][lab[sub] != i].reshape(-1, 3)
+        light = (ring.max(axis=1) > 0.55).mean() if len(ring) else 0
+        w_, h_ = u1_ - u0_ + 1, v1_ - v0_ + 1
+        # eyes are compact ovals (not hair wisps): mostly filled and not wider than tall
+        if light < 0.45 or len(vs) / (w_ * h_) < 0.55 or w_ > h_ * 1.3:
+            continue
+        cu, cv = us.mean() + int(u_lo), vs.mean() + int(v_lo)
+        X, Y = to_mesh(cu, cv)
+        blobs.append((len(vs), X, Y, (u1_ - u0_ + 1), (v1_ - v0_ + 1)))
+    blobs.sort(reverse=True)
+    eyes = None
+    for a in blobs:
+        for b in blobs:
+            if a is not b and a[1] > 0 > b[1] and abs(a[2] - b[2]) < 0.02 * H and abs(a[1] + b[1]) < 0.03 * H and a[1] < head_half * 0.6:
+                eyes = (a, b)
+                break
+        if eyes:
+            break
+    sx = (mx1 - mx0) / (x1 - x0)
+    if eyes:
+        ex = (abs(eyes[0][1]) + abs(eyes[1][1])) / 2
+        ey = (eyes[0][2] + eyes[1][2]) / 2
+        erx = max(eyes[0][3], eyes[1][3]) * sx / 2
+        ery = max(eyes[0][4], eyes[1][4]) * sx / 2
+    else:
+        print('eyes not found; guessing')
+        ex, ey, erx, ery = head_half * 0.4, head_center[1] - 0.06 * H, 0.014 * H, 0.028 * H
+    print('blobs', [(b[0], round(b[1], 3), round(b[2], 3)) for b in blobs[:6]])
+    CONF.update({
+        'joints': J2, 'crotch': round(crotch, 4), 'arm_axis_radius': round(arm_r, 4),
+        'head_center': [round(c, 4) for c in head_center], 'nape_y': round(neck + 0.045 * H, 4), 'skull': skull,
+        'ear_x': round(head_half * 0.8, 4),
+        'eyes': {'x': round(ex, 4), 'y': round(ey, 4), 'rx': round(erx, 4), 'ry': round(ery, 4)},
+        'mouth_y': round(ey - 0.033 * H, 4),
+    })
+    for key, val in (('hairline_y', head_center[1]), ('cheek_y', ey - 0.01 * H), ('cheek_x', head_half * 0.95)):
+        CONF.setdefault(key, round(val, 4))
+    json.dump(CONF, open(CONF_PATH, 'w'), indent=1)
+    print('joints', json.dumps(J2))
+    print('crotch', crotch, 'neck', neck, neck_w, 'head', head_center, head_half, 'eyes', CONF['eyes'], 'arm_r', arm_r)
+    # mark the joints and render the check views
+    mat = bpy.data.materials.new('joint')
+    mat.diffuse_color = (0.1, 0.3, 1.0, 1)
+    pts = [J2[k] for k in J2] + [[-J2[k][0], J2[k][1], J2[k][2]] for k in ('thigh', 'shin', 'foot', 'toe', 'arm', 'fore', 'hand', 'fingers')]
+    pts += [[ex, ey, 0.3 * H], [-ex, ey, 0.3 * H]]
+    for p in pts:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.012 * H, location=B(*p))
+        bpy.context.active_object.data.materials.append(mat)
+        bpy.context.active_object.show_in_front = True
+    ob.data.materials.clear()
+    gray = bpy.data.materials.new('body')
+    gray.diffuse_color = (0.8, 0.8, 0.8, 0.5)
+    ob.data.materials.append(gray)
+    bpy.context.scene.display.shading.show_xray = True
+    bpy.context.scene.display.shading.xray_alpha = 0.55
+    grid_render(png, ob)
 
 
 # ----------------------------------------------------------------- 2. decimate
@@ -199,11 +450,88 @@ def cut_band(ob, band):
     bm.free()
 
 
+def cut_rows(ob, ys):
+    """Straight horizontal cuts across the body and legs (hems, waistlines, boot tops) so
+    color borders there run straight instead of following the triangles."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for y in ys:
+        faces = [f for f in bm.faces if abs(O(f.calc_center_median()).y - y) < 0.06 and not chain_of(O(f.calc_center_median())).startswith('arm')]
+        geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
+        bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=B(0, y, 0), plane_no=B(0, 1, 0))
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def stripe_tables(ob):
+    """Striped tops ({"stripes": {"y0", "y1", "x", "arm_to"}}): read the stripes off the concept
+    down the chest (by height, carried round the body) and down the right sleeve (by distance
+    from the shoulder), as runs [(start, end, class)] of 'shirt' / 'band'."""
+    st = CONF['stripes']
+    sample = projector(ob)
+    def runs(points):
+        out = []
+        for t, (px, py) in points:
+            k = nearest(sample(px, py), ('shirt', 'band'))
+            if out and out[-1][2] == k:
+                out[-1][1] = t
+            else:
+                out.append([t, t, k])
+        # drop slivers (antialiasing, folds): merge runs thinner than 4 mm into the previous one
+        merged = []
+        for r in out:
+            if merged and r[1] - r[0] < 0.004:
+                merged[-1][1] = r[1]
+            elif merged and merged[-1][2] == r[2]:
+                merged[-1][1] = r[1]
+            else:
+                merged.append(r)
+        return merged
+    ys = np.arange(st['y0'], st['y1'], 0.002)
+    torso = runs([(float(t), (st.get('x', 0.04), float(t))) for t in ys])
+    s0 = Vector(J['arm'][:2])
+    d = (Vector(J['hand'][:2]) - s0).normalized()
+    alongs = np.arange(st.get('arm_from', 0.02), st['arm_to'], 0.002)
+    arm = runs([(float(a), (s0.x + d.x * a, s0.y + d.y * a)) for a in alongs])
+    return torso, arm
+
+
+STRIPES = []
+
+
+def lookup(table, t):
+    for a, b, k in table:
+        if a <= t <= b:
+            return k
+    return None
+
+
+def cut_stripes(ob, torso, arm):
+    """Straight cuts at every stripe edge: across the body by height, across each sleeve
+    perpendicular to the arm."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for a, _, _ in torso[1:]:
+        faces = [f for f in bm.faces if abs(O(f.calc_center_median()).y - a) < 0.04 and chain_of(O(f.calc_center_median())) == 'torso']
+        geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
+        bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=B(0, a, 0), plane_no=B(0, 1, 0))
+    s0 = Vector(J['arm'][:2])
+    d = (Vector(J['hand'][:2]) - s0).normalized()
+    for side, chain in ((1, 'armL'), (-1, 'armR')):
+        for a, _, _ in arm[1:]:
+            p = s0 + d * a
+            faces = [f for f in bm.faces if chain_of(O(f.calc_center_median())) == chain]
+            geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
+            bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=B(side * p.x, p.y, 0), plane_no=B(side * d.x, d.y, 0))
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
 def classify(ob):
     """Each face takes the nearest of its body zone's colors in the concept image, then
     geometric rules: the chest band between straight cuts, hair behind the ears, the eyes."""
     sample = projector(ob)
-    band = CONF.get('band') or band_range(sample)
+    band = CONF.get('band') or (band_range(sample) if CONF.get('torso_mode', 'band') == 'band' else None)
     me = ob.data
     names = {vg.index: vg.name for vg in ob.vertex_groups}
     def arm_weight(v):
@@ -211,6 +539,9 @@ def classify(ob):
     hc, eyes = CONF['head_center'], CONF['eyes']
     hem = CONF['shorts_hem']
     shoulder = Vector(J['arm'][:2])
+    zones = CONF.get('zones', ZONES)
+    fallback = CONF.get('unknown', {})
+    torso_mode, arm_mode = CONF.get('torso_mode', 'band'), CONF.get('arm_mode', 'sleeve')
     slots = {}
     for poly in me.polygons:
         c = O(poly.center)
@@ -218,7 +549,7 @@ def classify(ob):
         col = sample(c.x, c.y)
         # the concept's white background (side surfaces seen edge-on): decide by place
         unknown = col.min() > 0.88 and zone != 'arm'
-        k = None if unknown else nearest(col, ZONES[zone])
+        k = None if unknown else nearest(col, zones[zone])
         if zone == 'head':
             behind = c.z < hc[2]
             ear = abs(c.x) > CONF['ear_x'] and abs(c.z - hc[2]) < 0.05 and c.y < 0.84
@@ -226,6 +557,9 @@ def classify(ob):
                 k = 'hair'
             if k is None:
                 k = 'hair' if c.y > CONF['hairline_y'] else 'skin'
+            # the crown, seen only edge-on in the front view, is hair
+            if c.y > CONF.get('hair_above', 9) or (c.y > CONF['hairline_y'] and O(poly.normal).y > CONF.get('crown_up', 0.55)):
+                k = 'hair'
             # hair hanging at the temples shows in front of the cheeks in the concept
             if k == 'hair' and not behind and c.y < CONF['cheek_y'] and abs(c.x) < CONF['cheek_x'] and O(poly.normal).z > -0.2:
                 k = 'skin'
@@ -239,21 +573,61 @@ def classify(ob):
             # inside the sleeve's length it is all sleeve
             s0 = Vector(J['arm'][:2])
             d = (Vector(J['fingers'][:2]) - s0).normalized()
-            if (Vector((abs(c.x), c.y)) - s0).dot(d) < CONF['sleeve_along']:
+            along = (Vector((abs(c.x), c.y)) - s0).dot(d)
+            if arm_mode == 'project':
+                # colors as drawn (cuffs, oversleeves); where the drawing shows only the white
+                # backdrop (surfaces seen edge-on) the sleeve length decides
+                if col.min() > 0.88:
+                    k = fallback.get('arm') or ('shirt' if along < CONF.get('sleeve_along', 0) else 'skin')
+                elif along > CONF.get('hand_along', 9):
+                    k = 'skin'
+                # inside the sleeve no skin shows (light cloth reads as skin in the drawing)
+                if k == 'skin' and along < CONF.get('sleeve_along', 0):
+                    k = 'shirt'
+                if STRIPES and along <= CONF.get('hand_along', 9):
+                    k = lookup(STRIPES[1], along) or k
+            elif (Vector((abs(c.x), c.y)) - s0).dot(d) < CONF['sleeve_along']:
                 k = 'shirt'
+            # rings along the arm (oversleeves, cuffs): [from, to, class] in units from the shoulder
+            for a0, a1, cls in CONF.get('arm_bands', []):
+                if a0 <= along < a1:
+                    k = cls
         elif zone == 'torso':
             near_arm = max(arm_weight(v) for v in poly.vertices) > 0.4
-            if c.y > J['head'][1] - 0.04:
+            if c.y > CONF.get('neck_skin_above', J['head'][1] - 0.04):
                 k = 'skin' if k == 'skin' else 'shirt'
+            elif torso_mode == 'project':
+                # stripes and blocks as drawn on the front, carried round the body by height
+                k = k or fallback.get('torso', 'shirt')
+                if STRIPES:
+                    k = lookup(STRIPES[0], c.y) or k
+                # bare skin on the torso only at the neck (shadows in the drawing read as skin)
+                if k == 'skin' and c.y < CONF.get('torso_skin_above', J['head'][1] - 0.07):
+                    k = 'shirt'
+            elif torso_mode == 'project_front':
+                # a front-only piece (an apron): drawn colors on the front, the shirt behind
+                front = O(poly.normal).z > CONF.get('front_facing', 0.2) and c.z > CONF.get('front_z', -1)
+                if front:
+                    k = k or fallback.get('torso', 'band')
+                else:
+                    k = 'shorts' if c.y < CONF.get('waist_y', -1) else 'shirt'
             else:
                 k = 'band' if band and band[0] < c.y < band[1] and not near_arm else 'shirt'
         elif zone == 'leg':
             if c.y > hem + 0.02:
                 k = 'shorts'
             elif k is None:
-                k = 'sandal' if c.y < 0.05 else 'skin'
+                k = 'sandal' if c.y < 0.05 else fallback.get('leg', 'skin')
             if k == 'sandal' and c.y > CONF['sandal_top']:
-                k = 'skin'
+                k = fallback.get('leg', 'skin')
+            # shoes and boots are all shoe up to their top
+            if c.y < CONF.get('shoe_top', 0):
+                k = 'sandal'
+        # height bands that override everything but the head (an apron's skirt over the thighs)
+        for row in CONF.get('rows', []):
+            if zone != 'head' and row['y0'] <= c.y < row['y1'] and (not row.get('front') or O(poly.normal).z > CONF.get('front_facing', 0.2)) \
+                    and (not row.get('zones') or zone in row['zones']):
+                k = row['cls']
         slots[poly.index] = CONF['slots'][k]
     if arg('--debug'):
         from collections import Counter
@@ -338,7 +712,7 @@ def face_points(ob):
 
 
 # ----------------------------------------------------------------- 4. rig
-J = CONF['joints']
+J = CONF.get('joints', {})
 
 def make_armature():
     arm = bpy.data.armatures.new('rig_hero')
@@ -480,6 +854,23 @@ def straighten(arm, ob):
     people.bind_to(ob, arm)
 
 
+def torso_sections(ob, n=9):
+    """Cross-sections of the torso (arms left out) from the hips to the neck, so belts,
+    sashes and stripes added in the game hug this body: sec<i> = [y, half width, half depth, z centre]."""
+    pts = [O(v.co) for v in ob.data.vertices]
+    pts = [p for p in pts if chain_of(p) == 'torso']
+    y0, y1 = J['hips'][1] - 0.04, J['head'][1] - 0.02
+    out = {}
+    for i in range(n):
+        y = y0 + (y1 - y0) * i / (n - 1)
+        sl = [p for p in pts if abs(p.y - y) < 0.012]
+        if len(sl) < 6:
+            continue
+        zs = [p.z for p in sl]
+        out[f'sec{i}'] = [round(y, 4), round(max(abs(p.x) for p in sl), 4), round((max(zs) - min(zs)) / 2, 4), round((max(zs) + min(zs)) / 2, 4)]
+    return out
+
+
 def bind_joints(arm):
     """Joint positions after straightening (game units), in the people.bin rig format."""
     out = {'root': [0, 0, 0], 'body': [0, 0, 0]}
@@ -492,6 +883,9 @@ def bind_joints(arm):
 # ----------------------------------------------------------------- main
 def main():
     ob = load()
+    if arg('--auto'):
+        auto_joints(ob, arg('--auto'))
+        return
     if arg('--look'):
         grid_render(arg('--look'), ob)
         return
@@ -499,15 +893,26 @@ def main():
     if not CONF.get('paint_eyes'):
         fill_eyes(ob)
     face = face_points(ob)
-    band = CONF.get('band') or band_range(projector(ob))
+    band = CONF.get('band') or (band_range(projector(ob)) if CONF.get('torso_mode', 'band') == 'band' else None)
     if band:
         cut_band(ob, band)
+    if CONF.get('cuts'):
+        cut_rows(ob, CONF['cuts'])
+    if CONF.get('stripes'):
+        STRIPES[:] = stripe_tables(ob)
+        print('stripes', [(round(a, 3), round(b, 3), k) for a, b, k in STRIPES[0]], [(round(a, 3), k) for a, _, k in STRIPES[1]])
+        cut_stripes(ob, *STRIPES)
     arm = make_armature()
     weights(ob, arm)
     classify(ob)
+    sections = torso_sections(ob)
     straighten(arm, ob)
     rig = bind_joints(arm)
     rig.update(face)
+    rig.update(sections)
+    if 'skull' in CONF:
+        rig['skullC'] = [round(c, 5) for c in CONF['skull']['center']]
+        rig['skullR'] = [round(c, 5) for c in CONF['skull']['r']]
     if arg('--render'):
         people.render(arg('--render'))
     D = {'build': f'hero-{NAME}'}

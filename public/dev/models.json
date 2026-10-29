@@ -1,15 +1,189 @@
 {
   "props": [
-    { "id": "goose", "zh": "狮头鹅", "en": "Lion-head goose", "where": "阿海走丢的「大头」，在蕉林里找到", "facing": 135, "shipped": true },
-    { "id": "stonelion", "zh": "石狮", "en": "Stone lion", "where": "祠堂和老爷宫门口，一对", "facing": 0, "shipped": true },
-    { "id": "redboat", "zh": "红头船", "en": "Red-headed junk", "where": "渔港的地标，结尾在这里送别阿鸿", "facing": 50, "shipped": true },
-    { "id": "censer", "zh": "香炉", "en": "Censer", "where": "老爷宫前", "facing": 0, "shipped": true },
-    { "id": "sedan", "zh": "神轿", "en": "Sedan chair", "where": "营老爷时四个村民抬着跟在英歌队后面；老爷像不出现", "facing": 35, "shipped": true },
-    { "id": "drum", "zh": "大鼓", "en": "Big drum", "where": "祠堂门口，阿公试鼓", "facing": 0, "shipped": true },
-    { "id": "fishboat", "zh": "渔船", "en": "Fishing boat", "where": "渔港和江边", "facing": 230, "shipped": true },
-    { "id": "tricycle", "zh": "三轮车", "en": "Tricycle", "where": "牌坊街口", "facing": 45, "shipped": true },
-    { "id": "ridgedragon", "zh": "屋脊双龙", "en": "Ridge dragons", "where": "没用：生成出来是一团彩色块，屋脊上的双龙改用代码画", "shipped": false },
-    { "id": "luoose", "zh": "挂着的卤鹅", "en": "Hanging braised geese", "where": "没用：模型长出了一块背景板", "shipped": false }
+    {
+      "id": "goose",
+      "zh": "狮头鹅",
+      "en": "Lion-head goose",
+      "where": "阿海走丢的「大头」，在蕉林里找到",
+      "facing": 135,
+      "shipped": true
+    },
+    {
+      "id": "stonelion",
+      "zh": "石狮",
+      "en": "Stone lion",
+      "where": "祠堂和老爷宫门口，一对",
+      "facing": 0,
+      "shipped": true
+    },
+    {
+      "id": "redboat",
+      "zh": "红头船",
+      "en": "Red-headed junk",
+      "where": "渔港的地标，结尾在这里送别阿鸿",
+      "facing": 50,
+      "shipped": true
+    },
+    {
+      "id": "censer",
+      "zh": "香炉",
+      "en": "Censer",
+      "where": "老爷宫前",
+      "facing": 0,
+      "shipped": true
+    },
+    {
+      "id": "sedan",
+      "zh": "神轿",
+      "en": "Sedan chair",
+      "where": "营老爷时四个村民抬着跟在英歌队后面；老爷像不出现",
+      "facing": 35,
+      "shipped": true
+    },
+    {
+      "id": "drum",
+      "zh": "大鼓",
+      "en": "Big drum",
+      "where": "祠堂门口，阿公试鼓",
+      "facing": 0,
+      "shipped": true
+    },
+    {
+      "id": "fishboat",
+      "zh": "渔船",
+      "en": "Fishing boat",
+      "where": "渔港和江边",
+      "facing": 230,
+      "shipped": true
+    },
+    {
+      "id": "tricycle",
+      "zh": "三轮车",
+      "en": "Tricycle",
+      "where": "牌坊街口",
+      "facing": 45,
+      "shipped": true
+    },
+    {
+      "id": "ridgedragon",
+      "zh": "屋脊双龙",
+      "en": "Ridge dragons",
+      "where": "没用：生成出来是一团彩色块，屋脊上的双龙改用代码画",
+      "shipped": false
+    },
+    {
+      "id": "luoose",
+      "zh": "挂着的卤鹅",
+      "en": "Hanging braised geese",
+      "where": "没用：模型长出了一块背景板",
+      "shipped": false
+    }
   ],
-  "people": []
+  "people": [
+    {
+      "id": "ahong",
+      "zh": "阿鸿",
+      "en": "Ahong",
+      "where": "十八岁的表哥、英歌队头槌；明天去深圳打工，结尾在红头船边送别",
+      "concept": "people/ahong.webp",
+      "glb": null
+    },
+    {
+      "id": "ahao",
+      "zh": "阿豪",
+      "en": "Ahao",
+      "where": "被阿嬷关在骑楼二楼写寒假作业",
+      "concept": "people/ahao.webp",
+      "glb": null
+    },
+    {
+      "id": "ayan",
+      "zh": "阿炎",
+      "en": "Ayan",
+      "where": "牛肉丸店，帮阿爸捶完三盆牛肉丸",
+      "concept": "people/ayan.webp",
+      "glb": null
+    },
+    {
+      "id": "ahai",
+      "zh": "阿海",
+      "en": "Ahai",
+      "where": "渔港的孩子，找回跑进蕉林的狮头鹅「大头」",
+      "concept": "people/ahai.webp",
+      "glb": null
+    },
+    {
+      "id": "ajuan",
+      "zh": "阿娟",
+      "en": "Ajuan",
+      "where": "女子英歌，一整天都拿着英歌槌练对槌",
+      "concept": "people/ajuan.webp",
+      "glb": null
+    },
+    {
+      "id": "arui",
+      "zh": "阿蕊",
+      "en": "Arui",
+      "where": "最小的队员，红绒球挂在大榕树上",
+      "concept": "people/arui.webp",
+      "glb": null
+    },
+    {
+      "id": "granny",
+      "zh": "阿嬷",
+      "en": "Grandma",
+      "where": "老厝门口的工夫茶桌",
+      "concept": "people/granny.webp",
+      "glb": null
+    },
+    {
+      "id": "grandpa",
+      "zh": "阿公",
+      "en": "Grandpa",
+      "where": "祠堂门口的老鼓手，给大家画小花脸",
+      "concept": "people/grandpa.webp",
+      "glb": null
+    },
+    {
+      "id": "mom",
+      "zh": "阿母",
+      "en": "Mom",
+      "where": "老厝，傍晚喊你回家食糜",
+      "concept": "people/mom.webp",
+      "glb": null
+    },
+    {
+      "id": "caoguo",
+      "zh": "卖草粿的阿伯",
+      "en": "Grass-jelly seller",
+      "where": "挑着担子沿路叫卖「豆花——草粿——」",
+      "concept": "people/caoguo.webp",
+      "glb": null
+    },
+    {
+      "id": "beefman",
+      "zh": "牛肉丸店阿叔",
+      "en": "Beef-ball maker",
+      "where": "骑楼街的牛肉丸店，阿炎的阿爸",
+      "concept": "people/beefman.webp",
+      "glb": null
+    },
+    {
+      "id": "uncleA",
+      "zh": "喝茶的阿伯",
+      "en": "Tea uncle",
+      "where": "大榕树下的石凳，冲工夫茶",
+      "concept": "people/uncleA.webp",
+      "glb": null
+    },
+    {
+      "id": "uncleB",
+      "zh": "喝茶的阿伯",
+      "en": "Tea uncle",
+      "where": "大榕树下的石凳，冲工夫茶",
+      "concept": "people/uncleB.webp",
+      "glb": null
+    }
+  ],
+  "peopleLead": "人物先用 Codex 画一张正面 A 字站姿的设定图，再在本机用开源的混元 3D（Hunyuan3D-2mini）生成形状；自己写的 Blender 脚本自动找出关节、眼睛和头的大小，按设定图给衣服分色、在衣摆处切出直线，绑上骨骼后进游戏。英歌队的头带、花脸、彩带和英歌槌由代码按每个人的身材画上去。"
 }

@@ -1,7 +1,7 @@
 import * as P from '../parts';
 import { both, hangingProp } from './common';
 import type { Ctx, HumanoidSpec } from '../humanoid';
-import { shade, skullShell, torsoRing, torsoSection } from '../humanoid';
+import { sectionOf, shade, skullShell, torsoRing, torsoSection } from '../humanoid';
 import { DEFAULT_WARDROBE, TOPS, wardrobeOutfit, type HairStyle, type WardrobeState } from '../outfit';
 import { type GestureFn } from '../animator';
 import { modelHair } from '../modelBody';
@@ -22,6 +22,7 @@ type Animate = NonNullable<HumanoidSpec['animate']>;
 
 /** 西瓜头: a bowl cut with a straight fringe above the brows and longer at the back. */
 export function bowlCut(c: Ctx, color = HAIR): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   if (modelHair(c, 'bowl', { main: color }, 'head', { scale: head.ry / 0.225 })) return;
   skullShell(c, y => (y > 0.18 ? color : shade(color, 0.92)), { grow: 0.026, cutY: 0.085, seg: 20 });
@@ -35,12 +36,14 @@ export function bowlCut(c: Ctx, color = HAIR): void {
 
 /** 寸头: very short, a dark fuzz hugging the skull. */
 export function buzzCut(c: Ctx, color = HAIR): void {
+  if (c.hero) return; // a generated hero has its own hair
   if (modelHair(c, 'buzz', { main: color }, 'head', { scale: c.head.ry / 0.225 })) return;
   skullShell(c, y => (y > 0.1 ? color : shade(color, 1.15)), { grow: 0.012, cutY: 0.04, seg: 18 });
 }
 
 /** 板寸: crew cut with a flat top. */
 export function flatTop(c: Ctx, color = HAIR): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   if (modelHair(c, 'flat', { main: color }, 'head', { scale: head.ry / 0.225 })) return;
   skullShell(c, () => color, { grow: 0.018, cutY: 0.07, seg: 18 });
@@ -49,6 +52,7 @@ export function flatTop(c: Ctx, color = HAIR): void {
 
 /** Neat side parting with a swoop over the forehead. */
 export function sideParting(c: Ctx, color = HAIR_BROWN): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   if (modelHair(c, 'part', { main: color }, 'head', { scale: head.ry / 0.225 })) return;
   skullShell(c, () => color, { grow: 0.022, cutY: 0.08, seg: 18 });
@@ -59,6 +63,7 @@ export function sideParting(c: Ctx, color = HAIR_BROWN): void {
 
 /** Two braids with red hair ties (红头绳). */
 export function braids(c: Ctx, color = HAIR, tie = '#d9473f'): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   if (modelHair(c, 'braids', { main: color }, 'head', { scale: head.ry / 0.225 })) {
     both((sign, side) => {
@@ -81,6 +86,7 @@ export function braids(c: Ctx, color = HAIR, tie = '#d9473f'): void {
 
 /** 冲天辫: a single tuft sticking straight up, tied with a red band. */
 export function sproutTuft(c: Ctx, color = HAIR, tie = '#e0524a'): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   if (modelHair(c, 'tuft', { main: color }, 'head', { scale: head.ry / 0.225 })) {
     const tuft = c.bone('tuft', 'head', [0, head.cy + head.ry + 0.02, 0.0], 'XZY');
@@ -95,6 +101,7 @@ export function sproutTuft(c: Ctx, color = HAIR, tie = '#e0524a'): void {
 
 /** Ponytail (马尾): hair pulled back, a tail tied high at the back. */
 export function ponytail(c: Ctx, color = HAIR, tie = '#e0524a'): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   if (modelHair(c, 'ponytail', { main: color }, 'head', { scale: head.ry / 0.225 })) {
     const tail = c.bone('tail', 'head', [0, head.cy + 0.08, -head.rz - 0.01], 'XZY');
@@ -110,6 +117,7 @@ export function ponytail(c: Ctx, color = HAIR, tie = '#e0524a'): void {
 
 /** Short bob (短发) with a straight fringe, ending at the jaw. */
 export function bob(c: Ctx, color = HAIR): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   if (modelHair(c, 'bob', { main: color }, 'head', { scale: head.ry / 0.225 })) return;
   skullShell(c, () => color, { grow: 0.026, cutY: 0.09, seg: 22 });
@@ -122,6 +130,7 @@ export function bob(c: Ctx, color = HAIR): void {
 
 /** Two little buns (两个小髻) high on the head, tied with red string, over a bob. */
 export function twoBuns(c: Ctx, color = HAIR, tie = '#d6382e'): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   bob(c, color);
   both((sign, side) => {
@@ -176,6 +185,7 @@ export function collar(c: Ctx, color: string): void {
 
 /** A plain black cloth headband (Ahong wears his 勒头 all day). */
 function headband(c: Ctx): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   const y = head.cy + head.ry * 0.42;
   const k = Math.sqrt(1 - 0.42 ** 2);
@@ -196,7 +206,8 @@ export function huggedGoose(c: Ctx, name: string): Bone {
   const bone = c.bone(name, 'torso', [0, 0, 0], 'XYZ');
   bone.design = undefined;
   const g = (raw: ReturnType<typeof P.box>, color: string, at: [number, number, number], rot?: [number, number, number]) => c.part(bone, raw, color, { at, rot });
-  const z0 = 0.17, y0 = 0.06;
+  // measured heroes carry their torso joint higher: hold the goose a little lower, against their chest
+  const z0 = c.section ? sectionOf(c, 0.1)[1] * 0.63 + 0.12 : 0.17, y0 = c.section ? -0.1 : 0.06;
   g(P.ellipsoid(0.17, 0.12, 0.2, 10, 6), GOOSE.body, [0, y0, z0 - 0.02]);
   g(P.ellipsoid(0.13, 0.1, 0.12, 8, 5), GOOSE.breast, [0, y0 - 0.02, z0 + 0.1]);
   both(sign => g(P.ellipsoid(0.05, 0.08, 0.17, 6, 4), GOOSE.wing, [sign * 0.14, y0 + 0.03, z0 - 0.04], [0.2, 0, sign * 0.2]));
@@ -318,7 +329,7 @@ export const player: HumanoidSpec = playerSpec();
 /** 阿鸿: eighteen, the tall cousin and lead dancer (头槌): black tee, black trousers, a black
  * headband he never takes off, a pair of red-and-black yingge sticks. */
 export const ahong: HumanoidSpec = {
-  id: 'ahong', ...KID, scale: 1.17, headScale: 0.98, legLength: 1.1, torsoLength: 1.05,
+  id: 'ahong', ...KID, scale: 1.17, headScale: 0.98, legLength: 1.1, torsoLength: 1.05, hero: 'ahong',
   skin: TAN, shirt: '#24232a', pants: '#2c2c34', shoes: '#f4f2ea',
   outfit: {
     top: { kind: 'tee', color: '#24232a', sleeve: 'short', trim: '#3a3942' },
@@ -338,7 +349,7 @@ export const ahong: HumanoidSpec = {
 
 /** 阿豪: round, white long-sleeve vest top, red shorts, flip-flops, his winter homework rolled into a tube. */
 export const ahao: HumanoidSpec = {
-  id: 'ahao', ...KID, scale: 0.98, headScale: 1.14,
+  id: 'ahao', ...KID, scale: 0.98, headScale: 1.14, hero: 'ahao',
   skin: SKIN, shirt: '#f8f6f0', pants: '#d9473f', shoes: '#3c78c4',
   outfit: {
     top: { kind: 'singlet', color: '#f8f6f0' },
@@ -362,7 +373,7 @@ export const ahao: HumanoidSpec = {
 
 /** 阿炎: sturdy and tanned, white apron and sleeve covers from the beef-ball shop, a skewer of beef balls. */
 export const ayan: HumanoidSpec = {
-  id: 'ayan', ...KID, scale: 1.06, headScale: 1.0, legLength: 1.03,
+  id: 'ayan', ...KID, scale: 1.06, headScale: 1.0, legLength: 1.03, hero: 'ayan', heroColors: { stripe: '#f4f2ea' },
   skin: SKIN_DARK, shirt: '#3f5f8a', pants: '#2c2c34', shoes: '#2a2a30',
   outfit: {
     top: { kind: 'longsleeve', color: '#3f5f8a', sleeve: 'long', collar: 'round' },
@@ -389,7 +400,7 @@ export const ayan: HumanoidSpec = {
 /** 阿海: lanky harbor kid, navy-and-white striped tee, rolled trousers, rubber boots;
  * hugs his lion-head goose "Big Head" once he has it back (pose.holding). */
 export const ahai: HumanoidSpec = {
-  id: 'ahai', ...KID, scale: 1.04, headScale: 1.02, legLength: 1.1,
+  id: 'ahai', ...KID, scale: 1.04, headScale: 1.02, legLength: 1.1, hero: 'ahai',
   skin: TAN, shirt: '#f4f2ea', pants: '#4a5468', shoes: '#2f3a44',
   outfit: {
     top: { kind: 'tee', color: '#f4f2ea', sleeve: 'short', stripes: { color: '#2f4f7e', every: 0.036, width: 0.016 } },
@@ -414,7 +425,7 @@ export const ahai: HumanoidSpec = {
 
 /** 阿娟: ponytail, red track jacket, jeans, white sneakers; practises with her sticks all day. */
 export const ajuan: HumanoidSpec = {
-  id: 'ajuan', ...KID, scale: 1.0, headScale: 1.08,
+  id: 'ajuan', ...KID, scale: 1.0, headScale: 1.08, hero: 'ajuan',
   skin: SKIN, shirt: '#c8463e', pants: '#3f5f8a', shoes: '#f4f2ea',
   outfit: {
     top: { kind: 'jacket', color: '#c8463e', sleeve: 'long', trim: '#f2efe6', collar: 'mandarin', open: '#f7f4ec' },
@@ -434,7 +445,7 @@ export const ajuan: HumanoidSpec = {
 /** 阿蕊: the littlest, two little buns, a yellow padded jacket, red trousers and shoes;
  * holds her red pompom once it is down (pose.holding). */
 export const arui: HumanoidSpec = {
-  id: 'arui', ...KID, scale: 0.84, headScale: 1.18, legLength: 0.94,
+  id: 'arui', ...KID, scale: 0.84, headScale: 1.18, legLength: 0.94, hero: 'arui', heroColors: { stripe: '#d6382e' },
   skin: SKIN, shirt: '#f2c13a', pants: '#d9473f', shoes: '#d9473f',
   outfit: {
     top: { kind: 'jacket', color: '#f2c13a', sleeve: 'long', collar: 'mandarin', trim: '#e0a62e', buttons: '#d6382e', hem: -0.09, flowers: { petal: '#f8e9b0', center: '#d6382e' } },

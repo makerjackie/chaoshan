@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Mesh, Vector3 } from 'three';
 import { createCharacter } from '../src/character/index.ts';
+import { SPECS } from '../src/character/cast/index.ts';
 import { hasCostume, setCostume } from '../src/character/costume.ts';
 import type { CharacterPose, Gesture } from '../src/contracts.ts';
 import { FRIENDS, NPC_PLACEMENTS, type NpcId } from '../src/chapter/data.ts';
@@ -48,7 +49,8 @@ function step(character: Character, pose: Partial<CharacterPose>, seconds: numbe
 
 /** Per-person triangle budgets: the player carries every prop and the costume (hidden
  * until needed), the kids their costume, grown-ups just their trade. */
-const BUDGET = (id: NpcId | 'player') => id === 'player' ? 11500 : (KIDS as readonly string[]).includes(id) ? 9000 : 7500;
+// generated heroes (one sculpted mesh each, about 8k triangles) plus their props and costume
+const BUDGET = (id: NpcId | 'player') => SPECS[id]?.hero ? 11500 : (KIDS as readonly string[]).includes(id) ? 9000 : 7500;
 
 test('every cast member builds with feet on the ground, attachments and a small mesh budget', () => {
   let meshCount = 0, triangles = 0;
@@ -73,7 +75,8 @@ test('every cast member builds with feet on the ground, attachments and a small 
     assert.ok(maxY > character.height * 0.75 && Math.abs(maxY - character.height) < character.height * 0.22, `${id}: top ${maxY} vs height ${character.height}`);
   }
   assert.ok(meshCount <= IDS.length * 2 + 4, `${meshCount} meshes for the whole cast`);
-  assert.ok(triangles <= 200000, `${Math.round(triangles)} triangles for the whole cast`);
+  // thirteen generated heroes at ~8k each; residents past 16.5 m are not drawn, past 9 m cast no shadow
+  assert.ok(triangles <= 230000, `${Math.round(triangles)} triangles for the whole cast`);
 });
 
 test('heights follow the cast: kids around one metre, Ahong a teenager, adults taller, dog knee-high', () => {

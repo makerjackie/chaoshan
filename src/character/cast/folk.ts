@@ -2,7 +2,7 @@ import { Matrix4 } from 'three';
 import * as P from '../parts';
 import { both } from './common';
 import type { Ctx, HumanoidSpec } from '../humanoid';
-import { skullShell, torsoSection } from '../humanoid';
+import { sectionOf, skullShell } from '../humanoid';
 import type { GestureFn } from '../animator';
 import type { Bone } from '../skin';
 import { buzzCut, flatTop, sideParting } from './kids';
@@ -22,6 +22,7 @@ function face(c: Ctx): void { c.attach('head', 'head', [0, c.head.cy, 0]); c.att
 
 /** Thinning hair: a horseshoe band round the back and over the ears, bare crown. */
 function balding(c: Ctx, color = GREY_HAIR): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   const g = 0.016;
   const profile: P.ProfilePoint[] = [];
@@ -31,6 +32,7 @@ function balding(c: Ctx, color = GREY_HAIR): void {
 
 /** Short permed curls for the aunties. */
 function perm(c: Ctx, color = '#2e2422'): void {
+  if (c.hero) return; // a generated hero has its own hair
   const { head } = c;
   skullShell(c, y => (y > 0.15 ? '#3a2e2a' : color), { grow: 0.02, cutY: 0.09, seg: 18 });
   for (let i = 0; i < 9; i++) {
@@ -92,7 +94,8 @@ function teaCup(c: Ctx, hand: 'handL' | 'handR' = 'handR'): void {
  * load hanging from each end (two wooden buckets by default). */
 function shoulderPole(c: Ctx, load: (bone: Bone, z: number) => void): void {
   const pole = c.bone('pole', 'torso', [-0.17, 0.27, 0], 'XZY');
-  pole.design = undefined;
+  // real-world size; a generated hero carries it a touch smaller so the buckets clear the ground
+  pole.design = c.section ? new Matrix4().makeScale(0.9, 0.9, 0.9) : undefined;
   c.part(pole, P.box(0.05, 0.03, 1.25), BAMBOO, { at: [0, 0.03, 0] });
   for (const z of [-0.55, 0.55]) {
     for (const s of [-1, 1]) c.part(pole, P.box(0.006, 0.42, 0.006), '#6a4a2e', { at: [s * 0.08, -0.19, z], rot: [0, 0, s * 0.18] });
@@ -137,7 +140,7 @@ const sip: GestureFn = (g, a) => {
 /** 阿公: Grandpa, the old drummer who hurt his back: bald with a white fringe, a grey
  * Mao-collar jacket, a medicated plaster on his back, the red drumsticks in his hand. */
 export const grandpa: HumanoidSpec = {
-  id: 'grandpa', build: 'elder', scale: 1.1,
+  id: 'grandpa', build: 'elder', scale: 1.16, hero: 'grandpa', heroColors: { accent: WHITE_HAIR },
   skin: OLD, shirt: '#7e8590', pants: '#3c4048', shoes: '#2a2a30',
   outfit: {
     top: { kind: 'jacket', color: '#7e8590', sleeve: 'long', collar: 'mandarin', buttons: '#5d636d', pocket: true, hem: -0.08 },
@@ -149,7 +152,7 @@ export const grandpa: HumanoidSpec = {
   decorate(c) {
     balding(c, WHITE_HAIR);
     // the medicated plaster (膏药) square on his lower back, slightly crooked
-    const [, z] = torsoSection(c.spec, 0.02);
+    const [, z] = sectionOf(c, 0.02);
     c.part('torso', P.box(0.11, 0.09, 0.01), '#f2ead6', { at: [0.03, 0.03, -z - 0.03], rot: [0, 0, 0.12] });
     c.part('torso', P.box(0.05, 0.04, 0.012), '#7a4a32', { at: [0.03, 0.03, -z - 0.032], rot: [0, 0, 0.12] });
     // two red drumsticks with knobbed ends in the right hand
@@ -172,7 +175,7 @@ export const grandpa: HumanoidSpec = {
 
 /** The uncles under the banyan: brewing kungfu tea on a stone bench. */
 export const uncleA: HumanoidSpec = {
-  id: 'uncleA', build: 'elder', scale: 1.08, seat: 0.3,
+  id: 'uncleA', build: 'elder', scale: 1.14, seat: 0.3, hero: 'uncleA', heroColors: { accent: GREY_HAIR },
   skin: TAN, shirt: '#f6f5ef', pants: '#4a4c54', shoes: '#262626',
   outfit: {
     top: { kind: 'singlet', color: '#f6f5ef' },
@@ -185,7 +188,7 @@ export const uncleA: HumanoidSpec = {
 };
 
 export const uncleB: HumanoidSpec = {
-  id: 'uncleB', build: 'elder', scale: 1.1, seat: 0.3,
+  id: 'uncleB', build: 'elder', scale: 1.16, seat: 0.3, hero: 'uncleB', heroColors: { accent: WHITE_HAIR },
   skin: OLD, shirt: '#b9c7d6', pants: '#3f4652', shoes: '#262626',
   outfit: {
     top: { kind: 'shirt', color: '#b9c7d6', sleeve: 'short', collar: 'shirt', buttons: '#e6ebf0', pocket: true },
@@ -196,7 +199,8 @@ export const uncleB: HumanoidSpec = {
   decorate(c) {
     flatTop(c, '#d8d4cc');
     // reading glasses pushed down the nose
-    both(sign => { const e = c.headPoint(sign * 0.095, c.head.cy - 0.005, 0.015); c.ink('head', P.torus(0.05, 0.007, 12, 4), { at: e.at, rot: e.rot }); });
+    if (c.hero) both((sign, side) => c.ink(`eye${side}`, P.torus(0.042, 0.005, 12, 4), { at: [sign * 0.003, -0.012, 0.025], rot: [0, sign * 0.3, 0] }));
+    else both(sign => { const e = c.headPoint(sign * 0.095, c.head.cy - 0.005, 0.015); c.ink('head', P.torus(0.05, 0.007, 12, 4), { at: e.at, rot: e.rot }); });
     teaCup(c);
     face(c);
   },
@@ -208,7 +212,7 @@ export const uncleB: HumanoidSpec = {
 /** 卖草粿的阿伯: an old man in a straw hat and a towel headband carrying grass jelly in
  * two wooden buckets on a bamboo shoulder pole; walks the road calling out. */
 export const caoguo: HumanoidSpec = {
-  id: 'caoguo', build: 'elder', scale: 1.08,
+  id: 'caoguo', build: 'elder', scale: 1.14, hero: 'caoguo', heroColors: { accent: GREY_HAIR },
   skin: DARK, shirt: '#e6dcc4', pants: '#3a3d46', shoes: '#262626',
   outfit: {
     top: { kind: 'shirt', color: '#e6dcc4', sleeve: 'rolled', collar: 'mandarin', buttons: '#8a7a5a', hem: -0.07 },
@@ -257,7 +261,7 @@ export const douhua: HumanoidSpec = {
 
 /** 牛肉丸店阿叔: Ayan's dad, white apron and sleeve covers, two iron pounding bars. */
 export const beefman: HumanoidSpec = {
-  id: 'beefman', build: 'adult', scale: 1.15,
+  id: 'beefman', build: 'adult', scale: 1.22, hero: 'beefman', heroColors: { stripe: '#f4f2ea' },
   skin: TAN, shirt: '#5a6a80', pants: '#2f333c', shoes: '#2a2a30',
   outfit: {
     top: { kind: 'tee', color: '#5a6a80', sleeve: 'short' },
@@ -370,7 +374,7 @@ export const pijiao: HumanoidSpec = {
   decorate(c) {
     balding(c, WHITE_HAIR);
     // satchel: strap from the left shoulder to a cloth bag on the right hip
-    const [, z] = torsoSection(c.spec, 0.1);
+    const [, z] = sectionOf(c, 0.1);
     for (let k = 0; k < 6; k++) {
       const t = k / 5;
       c.part('torso', P.box(0.04, 0.07, 0.012), '#8a6a45', { at: [0.11 - 0.24 * t, 0.29 - 0.33 * t, z + 0.02 - 0.03 * Math.abs(0.5 - t)], rot: [0, 0, -0.62] });

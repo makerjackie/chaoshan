@@ -145,7 +145,20 @@ Korea); outputs may be used, see `THIRD_PARTY_NOTICES.md`.
 
 Signs, couplets (traditional couplet lines), plaques and the letter card are drawn at runtime with the system's fonts.
 
-## 5. The player model
+## 5. People — 人物模型
 
 `public/models/hero-player.bin.gz` comes from the author's earlier game 暑假最后一天 (a Tripo3D generation on a paid
 account; `art/tripo/player/`), recolored by outfit data.
+
+The six yingge kids (ahong, ahao, ayan, ahai, ajuan, arui) and seven grown-ups (granny, grandpa, mom, caoguo, beefman,
+uncleA, uncleB) are local generations, 2026-10-28:
+
+| Files | What | Source |
+|---|---|---|
+| `art/heroes/<id>/concept.webp` | front A-pose character sheet | Codex CLI image tool (OpenAI gpt-image), prompts written for this game |
+| `art/heroes/<id>/shape.glb` | the shape, decimated to 40k faces for git (`art/blender/shrink.py`) | Hunyuan3D-2mini on the author's laptop (MPS), from the concept; raw output stays out of git |
+| `art/heroes/<id>/hero.json` | joints, skull, eyes (measured by `hero.py --auto`) and the color rules | this repo |
+| `public/models/hero-<id>.bin.gz` | ~7.4–8.5k triangles, rigged, colored by slot | `blender -b --factory-startup -P art/blender/hero.py -- --hero <id>` |
+
+Everyone else still uses the modelled Blender bodies (`public/models/people.bin.gz`). Hunyuan3D-2 license: see
+`THIRD_PARTY_NOTICES.md`. The concepts are also shown on the dev page (`public/dev/people/<id>.webp`).
