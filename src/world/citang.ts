@@ -107,8 +107,10 @@ export function buildCitang(ctx: Ctx): void {
   const r = b.random;
 
   // ---- ground: granite forecourt, a worn earth margin
-  ground.disc(subDir(frame, 0, 1.4), 4.6, 2.2, '#d5c8ad', { frame, lift: 0.012, segments: 26 });
+  ground.disc(subDir(frame, 0, 2.6), 5.6, 3.6, '#cfc4ad', { frame, lift: 0.012, segments: 26 });
   ground.paved(frame, -3.3, 3.3, 0.1, 2.75, [CS.granite, '#c4bfb1', '#b5b0a2', '#c9c3b5'], { cell: 0.5, seed: 9 });
+  // the outer forecourt beyond the pond (外埕): coarser slabs where the village gathers
+  ground.paved(frame, -4.6, 4.6, 2.75, 5.6, ['#c2bcae', '#b8b2a4', '#c9c3b5', '#bdb7a9'], { cell: 0.7, stagger: true, seed: 19, style: { rough: 0.3, halo: 0.25, mottle: 0.4 } });
   ground.clear(subDir(frame, 0, -1.3), 3.6);
   ground.clear(subDir(frame, 0, 1.6), 3.4);
 

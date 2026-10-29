@@ -8,7 +8,7 @@ export const PALETTE = {
   ink: '#2a2c3a',
   paper: '#ece6d8',
   shadowTint: '#8d8fd0',
-  grass: '#8cc66b', grassLight: '#a6d17a', sand: '#f0d9a0', path: '#e6c690', rock: '#a3a8b5',
+  grass: '#8fbd6c', grassLight: '#a8c77c', sand: '#ead8a8', path: '#d8c6a2', rock: '#a3a8b5',
   water: '#4fb8c9', roofTerracotta: '#e0705a', roofTeal: '#4aa39a', roofMustard: '#e8b84a',
   wallCream: '#f6ead2', wallPink: '#f2b8a8', wallBlue: '#9fd0e6', wood: '#b07a4f',
   leaf: '#5fae6a', leafLight: '#79c27a', blossom: '#f5a9c0', lantern: '#ff8a5c',
