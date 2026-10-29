@@ -19,7 +19,8 @@ type Patch = Partial<Omit<CharacterPose, 'lookAt'>> & { lookAt?: [number, number
 const BASE_Y = 14;
 
 async function boot() {
-  await loadPeople();
+  // ?heroes=none shows the modelled Blender bodies (before/after comparisons)
+  await loadPeople('/models/people.bin.gz', new URLSearchParams(location.search).get('heroes') === 'none' ? [] : undefined);
   const scene = new Scene();
   scene.background = new Color('#e9e4d8');
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
