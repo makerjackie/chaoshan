@@ -674,6 +674,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .loading-copy, .saved-progress { color: rgba(248, 236, 208, .8); }
 .intro-footer { color: rgba(248, 236, 208, .9); text-shadow: 0 1px 6px rgba(20, 8, 4, .9); }
 .intro-footer .text-button { color: var(--gold-soft); text-shadow: 0 1px 6px rgba(20, 8, 4, .9); }
+/* the credits line sits on the pale horizon: give it its own strip of lacquer so it stays legible */
+.intro-footer { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 5px 14px; border-radius: 999px; background: rgba(36, 20, 14, .72); border: 1px solid rgba(214, 170, 92, .45); }
 
 /* ----- objective: a hanging plaque (匾) ----- */
 .objective-card { transform: none; padding: 20px 18px 14px 14px; }
