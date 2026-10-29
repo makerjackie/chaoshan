@@ -4,7 +4,7 @@ import type { Ctx, Kit } from './context';
 import { shade } from './kit';
 import { GLOW } from './materials';
 import { bananaPlant, longan, roundTree } from './foliage';
-import { walk } from './layout';
+import { subDir, walk } from './layout';
 import { northAt } from './frame';
 import { terrainHeight } from './terrain';
 import { placeModel } from './models';
@@ -193,4 +193,59 @@ export function buildFields(ctx: Ctx): void {
     longan(b.kit(b.placeAt(n, r() * 6)), r, 1.1);
     ground.clear(n, 0.9);
   }
+}
+
+const PLOT_LOOKS: { colors: string[]; blades: string[] | null; density: number }[] = [
+  // flooded, freshly harrowed: sky in the water
+  { colors: ['#a9c9c4', '#a2c3c0', '#b1cfca'], blades: null, density: 0 },
+  // young rice in rows
+  { colors: ['#8db59a', '#86ad95', '#93b9a0'], blades: ['#6faa4a', '#86bd56'], density: 1 },
+  // winter mustard greens in ridged beds
+  { colors: ['#7d6347', '#735a40', '#86694c'], blades: ['#4f8f3f', '#5ea048'], density: 0.8 },
+  // stubble after the harvest
+  { colors: ['#c4b07a', '#bba673', '#ccb985'], blades: ['#d9c27a', '#c8ad62'], density: 0.35 },
+];
+
+/** 田洋: a patchwork of plots ("种田如绣花", farming like embroidery) — a grid of paddies,
+ * vegetable beds and stubble divided by low earth bunds that are shared between plots.
+ * Plots in water, on roads or near buildings are skipped. Cheap: about 60 triangles a plot. */
+export function tianyang(ctx: Ctx, lat: number, lon: number, cols: number, rows: number, heading: number, seed: number): void {
+  const { b, ground } = ctx;
+  const r = mulberry(seed);
+  const frame = b.placeAt(dir(lat, lon), heading);
+  const W = 1.5, D = 1.2, B = 0.12;
+  const bund = '#9c7d55';
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const x = (i - (cols - 1) / 2) * (W + B), z = (j - (rows - 1) / 2) * (D + B);
+    const n = subDir(frame, x, z);
+    if (terrainHeight(n) < SEA_RADIUS + 0.3 || !ground.isClear(n, 0.9)) continue;
+    const look = PLOT_LOOKS[Math.floor(r() * PLOT_LOOKS.length)];
+    const k = b.on(frame, x, z);
+    ground.paved(frame, x - W / 2, x + W / 2, z - D / 2, z + D / 2, look.colors, { cell: 0.75, seed: seed + i * 31 + j, style: { rough: 0.05, halo: 0, mottle: 0.25 } });
+    // bunds on the south and west edges (the neighbours supply the others), closing the field's outer edges
+    k.s.box(W + B, 0.07, B, 0, k.groundY(0, -D / 2 - B / 2) + 0.02, -D / 2 - B / 2, bund, { jitter: 0.015 });
+    k.s.box(B, 0.07, D, -W / 2 - B / 2, k.groundY(-W / 2 - B / 2, 0) + 0.02, 0, shade(bund, -0.05), { jitter: 0.015 });
+    if (j === rows - 1) k.s.box(W + B, 0.07, B, 0, k.groundY(0, D / 2 + B / 2) + 0.02, D / 2 + B / 2, bund, { jitter: 0.015 });
+    if (i === cols - 1) k.s.box(B, 0.07, D, W / 2 + B / 2, k.groundY(W / 2 + B / 2, 0) + 0.02, 0, shade(bund, -0.05), { jitter: 0.015 });
+    if (look.blades) {
+      for (let a = 0; a < 5; a++) for (let c = 0; c < 4; c++) {
+        if (r() > look.density) continue;
+        const px = -W / 2 + 0.18 + a * (W - 0.36) / 4, pz = -D / 2 + 0.16 + c * (D - 0.32) / 3;
+        const g = k.groundY(px, pz);
+        for (let t = 0; t < 2; t++) k.g.blade(0.05, 0.13 + r() * 0.06, px + (t - 0.5) * 0.04, g, pz, look.blades[t], { rot: [(r() - 0.5) * 0.4, t * 1.4 + r(), 0], sway: 1, swayHeight: 0.3, jitter: 0.04 });
+      }
+    }
+    ground.clear(n, Math.min(W, D) / 2);
+  }
+}
+
+function mulberry(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }

@@ -63,8 +63,15 @@ function gablePrim(element: Element, rise: number) {
 /** A gable-end wall with a five-element top (厝角头): plaster with a dark painted border
  * following the roofline and a small mosaic flower at the peak. Wall `w` wide, eave at
  * `h`, top rising `rise` more; `t` thick; centered at (x, z) facing +Z. */
-export function gableEnd(k: Kit, element: Element, w: number, h: number, rise: number, t: number, x: number, z: number, wall: ColorLike = CS.plaster): void {
+export function gableEnd(k: Kit, element: Element, w: number, h: number, rise: number, t: number, x: number, z: number, wall: ColorLike = CS.plaster, lite = false): void {
   k.s.shape(gablePrim(element, rise / h), w, h, t, x, 0, z - t / 2, wall);
+  if (lite) {
+    // background house: the dark roofline border, one rosette and the white frieze band
+    k.s.shape(gablePrim(element, (rise + 0.06) / (h + 0.04)), w + 0.1, h + 0.04, t * 0.8, x, 0, z - t * 0.42, CS.tileDark);
+    k.d.ball(0.07, x, h + rise * gableTop(element, 0) / 0.5 - 0.26, z + t / 2 + 0.01, CS.red, { detail: 0, scale: [1, 1, 0.3], jitter: 0 });
+    k.s.box(w + 0.02, 0.16, t + 0.02, x, h - 0.12, z, CS.white, { jitter: 0 });
+    return;
+  }
   // painted border: a slightly larger dark copy just behind, peeking out along the top
   k.s.shape(gablePrim(element, (rise + 0.06) / (h + 0.04)), w + 0.1, h + 0.04, t * 0.8, x, 0, z - t * 0.42, CS.tileDark);
   // the peak ornament (楚花): a small mosaic rosette and two scrolls under the peak
@@ -87,6 +94,8 @@ export interface RoofOptions {
   mosaic?: 0 | 1 | 2;
   color?: ColorLike;
   ribs?: boolean;
+  /** Spacing of the tile ribs (default 0.2; background houses use wider). */
+  ribStep?: number;
 }
 
 /** Grey tiled gable roof over a w × d footprint whose walls top out at y, rising `rise`.
@@ -107,10 +116,11 @@ export function tiledRoof(k: Kit, w: number, d: number, y: number, rise: number,
     const cz = side * half / 2, cy = rise / 2;
     r(kk).s.box(len, 0.07, slab + 0.02, 0, cy + 0.035, cz, side < 0 ? color : shade(color, -0.04), { rot: [side * slope, 0, 0], jitter: 0 });
     if (o.ribs !== false) {
-      const n = Math.max(3, Math.floor(len / 0.2));
+      const n = Math.max(3, Math.floor(len / (o.ribStep ?? 0.2)));
       for (let i = 0; i < n; i++) {
         const rx = -len / 2 + (i + 0.5) * len / n;
-        kk.s.box(0.06, 0.05, slab, rx, cy + 0.08, cz, i % 2 ? CS.tileRib : CS.tileDark, { rot: [side * slope, 0, 0], jitter: 0 });
+        // a round tile rib: a low prism (8 triangles) riding the slab
+        kk.s.gable(0.08, 0.05, slab, rx, cy + 0.06, cz, i % 2 ? CS.tileRib : CS.tileDark, { rot: [side * slope, 0, 0], jitter: 0 });
       }
     }
     // eave board: a thin dark line under the tiles
@@ -238,6 +248,8 @@ export interface HouseOptions {
   /** Glow channel for its windows at night (default GLOW.windows). */
   glow?: number;
   lanterns?: boolean;
+  /** Background house: wider tile ribs, plain lintel board, no lanterns or grille bars. */
+  lite?: boolean;
 }
 
 /** 下山虎 ("tiger coming down the hill"): a three-sided courtyard house. The front face
@@ -256,20 +268,21 @@ export function xiashanhu(k: Kit, o: HouseOptions = {}): { door: [number, number
   // main hall across the back, ridge along X
   g.s.box(w, H, hallD, 0, H / 2, -d + hallD / 2, wall, { jitter: 0.01 });
   g.s.box(w + 0.01, 0.42, hallD + 0.01, 0, 0.21, -d + hallD / 2, CS.granite, { jitter: 0 });
-  tiledRoof(g, w, hallD, H, 0.85, 0, -d + hallD / 2, { mosaic: 2, swallow: false });
-  for (const s of [-1, 1]) gableEnd(g.at(s * (w / 2 + 0.02), 0, -d + hallD / 2, s * Math.PI / 2), element, hallD + 0.3, H, 0.85, 0.1, 0, 0, wall);
+  const ribStep = o.lite ? 0.34 : 0.2;
+  tiledRoof(g, w, hallD, H, 0.85, 0, -d + hallD / 2, { mosaic: o.lite ? 1 : 2, swallow: false, ribStep });
+  for (const s of [-1, 1]) gableEnd(g.at(s * (w / 2 + 0.02), 0, -d + hallD / 2, s * Math.PI / 2), element, hallD + 0.3, H, 0.85, 0.1, 0, 0, wall, o.lite);
   // two wings reaching forward, ridges along Z, gable ends facing the street
   for (const s of [-1, 1]) {
     const cx = s * (w / 2 - wing / 2);
     const wd = d - hallD;
     g.s.box(wing, wingH, wd, cx, wingH / 2, -wd / 2, wall, { jitter: 0.01 });
     g.s.box(wing + 0.01, 0.42, wd + 0.01, cx, 0.21, -wd / 2, CS.granite, { jitter: 0 });
-    tiledRoof(g, wing, wd, wingH, 0.6, cx, -wd / 2, { ridge: 'z', mosaic: 1, overhang: 0.16 });
-    gableEnd(g, element, wing + 0.24, wingH, 0.6, 0.12, cx, 0.02, wall);
+    tiledRoof(g, wing, wd, wingH, 0.6, cx, -wd / 2, { ridge: 'z', mosaic: o.lite ? 0 : 1, overhang: 0.16, ribStep });
+    gableEnd(g, element, wing + 0.24, wingH, 0.6, 0.12, cx, 0.02, wall, o.lite);
     // a small window high in the gable end
     g.d.box(0.3, 0.3, 0.02, cx, wingH * 0.7, 0.09, CS.window, { glow: o.glow ?? GLOW.windows, jitter: 0 });
     g.s.frame(0.38, 0.38, 0.04, 0.05, cx, wingH * 0.7, 0.085, CS.granite);
-    for (let i = 0; i < 3; i++) g.s.box(0.025, 0.3, 0.025, cx - 0.09 + i * 0.09, wingH * 0.7, 0.1, CS.granite, { jitter: 0 });
+    if (!o.lite) for (let i = 0; i < 3; i++) g.s.box(0.025, 0.3, 0.025, cx - 0.09 + i * 0.09, wingH * 0.7, 0.1, CS.granite, { jitter: 0 });
   }
   // the recessed doorway wall between the wings, set back 0.42
   const inner = w - 2 * wing;
@@ -284,11 +297,12 @@ export function xiashanhu(k: Kit, o: HouseOptions = {}): { door: [number, number
   // granite door frame, lintel, carved gold panel above it, and the little door roof
   g.s.frame(DW + 0.24, DH + 0.14, 0.1, 0.12, 0, (DH + 0.14) / 2, -R + 0.1, CS.granite);
   doorLeaves(g, 0, -R + 0.06, DW, DH);
-  goldPanel(g, inner * 0.7, 0.32, 0, DH + 0.42, -R + 0.1);
+  if (o.lite) g.s.box(inner * 0.7, 0.32, 0.04, 0, DH + 0.42, -R + 0.1, CS.lacquer, { jitter: 0 });
+  else goldPanel(g, inner * 0.7, 0.32, 0, DH + 0.42, -R + 0.1);
   g.s.box(inner + 0.3, 0.08, 0.5, 0, 2.3, -R + 0.12, CS.tileDark, { rot: [0.25, 0, 0], jitter: 0 });
-  for (let i = 0; i < 7; i++) g.s.box(0.05, 0.05, 0.5, -inner / 2 - 0.1 + (i + 0.5) * (inner + 0.2) / 7, 2.34, -R + 0.12, CS.tileRib, { rot: [0.25, 0, 0], jitter: 0 });
+  if (!o.lite) for (let i = 0; i < 7; i++) g.s.box(0.05, 0.05, 0.5, -inner / 2 - 0.1 + (i + 0.5) * (inner + 0.2) / 7, 2.34, -R + 0.12, CS.tileRib, { rot: [0.25, 0, 0], jitter: 0 });
   couplets(g, 0, -R + 0.11, DW + 0.24, DH + 0.1, o.couplet ?? 0);
-  if (o.lanterns !== false) for (const s of [-1, 1]) lantern(g, s * (DW / 2 + 0.36), 2.18, -R + 0.32, 0.14);
+  if (o.lanterns ?? !o.lite) for (const s of [-1, 1]) lantern(g, s * (DW / 2 + 0.36), 2.18, -R + 0.32, 0.14);
   // a granite step at the door
   k.s.block(-DW / 2 - 0.2, -0.4, -R + 0.05, DW / 2 + 0.2, 0.1, 0.2, CS.granite, { jitter: 0 });
   if (o.collide !== false) {
@@ -311,11 +325,12 @@ export function sidianjin(k: Kit, o: HouseOptions = {}): { door: [number, number
   g.s.box(w, H, d, 0, H / 2, -d / 2, wall, { jitter: 0.01 });
   g.s.box(w + 0.01, 0.42, d + 0.01, 0, 0.21, -d / 2, CS.granite, { jitter: 0 });
   const hd = d * 0.3;
-  tiledRoof(g, w, hd, H, 0.8, 0, -hd / 2, { mosaic: 1 });
-  tiledRoof(g, w, hd, H + 0.15, 0.9, 0, -d + hd / 2, { mosaic: 2 });
-  for (const s of [-1, 1]) tiledRoof(g, w * 0.22, d - 2 * hd, H - 0.1, 0.5, s * (w / 2 - w * 0.11), -d / 2, { ridge: 'z', mosaic: 0, overhang: 0.12 });
+  const ribStep = o.lite ? 0.34 : 0.2;
+  tiledRoof(g, w, hd, H, 0.8, 0, -hd / 2, { mosaic: o.lite ? 0 : 1, ribStep });
+  tiledRoof(g, w, hd, H + 0.15, 0.9, 0, -d + hd / 2, { mosaic: o.lite ? 1 : 2, ribStep });
+  for (const s of [-1, 1]) tiledRoof(g, w * 0.22, d - 2 * hd, H - 0.1, 0.5, s * (w / 2 - w * 0.11), -d / 2, { ridge: 'z', mosaic: 0, overhang: 0.12, ribStep });
   // the four "gold points": corner gables facing out to the sides
-  for (const s of [-1, 1]) for (const zz of [-hd / 2, -d + hd / 2]) gableEnd(g.at(s * (w / 2 + 0.02), 0, zz, s * Math.PI / 2), element, hd + 0.3, H, 0.8, 0.1, 0, 0, wall);
+  for (const s of [-1, 1]) for (const zz of [-hd / 2, -d + hd / 2]) gableEnd(g.at(s * (w / 2 + 0.02), 0, zz, s * Math.PI / 2), element, hd + 0.3, H, 0.8, 0.1, 0, 0, wall, o.lite);
   // flat inner courtyard top so the open sky-well does not show a box lid
   g.s.box(w * 0.54, 0.06, d - 2 * hd - 0.1, 0, H + 0.03, -d / 2, CS.tileDark, { jitter: 0 });
   // recessed front door
@@ -323,15 +338,16 @@ export function sidianjin(k: Kit, o: HouseOptions = {}): { door: [number, number
   g.s.box(DW + 0.9, H + 0.02, R, 0, H / 2, -R / 2 + 0.01, CS.plasterShade, { jitter: 0 });
   g.s.frame(DW + 0.24, DH + 0.14, 0.1, 0.12, 0, (DH + 0.14) / 2, 0.02, CS.granite);
   doorLeaves(g, 0, -0.02, DW, DH);
-  goldPanel(g, DW + 0.6, 0.3, 0, DH + 0.38, 0.03);
+  if (o.lite) g.s.box(DW + 0.6, 0.3, 0.04, 0, DH + 0.38, 0.03, CS.lacquer, { jitter: 0 });
+  else goldPanel(g, DW + 0.6, 0.3, 0, DH + 0.38, 0.03);
   couplets(g, 0, 0.03, DW + 0.24, DH + 0.1, o.couplet ?? 1);
   for (const s of [-1, 1]) {
-    lantern(g, s * (DW / 2 + 0.4), H - 0.02, 0.22, 0.14);
+    if (o.lanterns ?? !o.lite) lantern(g, s * (DW / 2 + 0.4), H - 0.02, 0.22, 0.14);
     // front windows: granite grilles
     const wx = s * w * 0.32;
     g.d.box(0.42, 0.42, 0.02, wx, 1.35, 0.01, CS.window, { glow: o.glow ?? GLOW.windows, jitter: 0 });
     g.s.frame(0.52, 0.52, 0.05, 0.06, wx, 1.35, 0.01, CS.granite);
-    for (let i = 0; i < 4; i++) g.s.box(0.03, 0.42, 0.03, wx - 0.15 + i * 0.1, 1.35, 0.03, CS.granite, { jitter: 0 });
+    if (!o.lite) for (let i = 0; i < 4; i++) g.s.box(0.03, 0.42, 0.03, wx - 0.15 + i * 0.1, 1.35, 0.03, CS.granite, { jitter: 0 });
   }
   k.s.block(-DW / 2 - 0.2, -0.4, -0.02, DW / 2 + 0.2, 0.1, 0.28, CS.granite, { jitter: 0 });
   if (o.collide !== false) k.c.block(-w / 2 - 0.08, -0.6, -d - 0.08, w / 2 + 0.08, P + H + 1.0, 0.02);

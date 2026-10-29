@@ -1,5 +1,5 @@
 import { Group, Matrix4, Mesh, Vector3, type Object3D, type ShaderMaterial } from 'three';
-import { dir, type NpcId, type SpotId } from '../chapter/data';
+import { dir, PLANET_RADIUS, type NpcId, type SpotId } from '../chapter/data';
 import type { SurfaceAnchor, WorldEmitter } from '../contracts';
 import { sphereTangent } from '../sphere';
 import {
@@ -28,6 +28,11 @@ export const ZONES: ZoneDef[] = [
   { id: 'wild-ne', lat: 40, lon: 45 }, { id: 'wild-n2', lat: 45, lon: 170 }, { id: 'wild-w', lat: 2, lon: -120 },
   { id: 'wild-e', lat: 5, lon: 115 }, { id: 'wild-sw', lat: -15, lon: -60 }, { id: 'wild-se', lat: -18, lon: 85 },
   { id: 'wild-s3', lat: -58, lon: -110 },
+  // village blocks (cunluo.ts)
+  { id: 'cun-e', lat: 32, lon: 36 }, { id: 'cun-w', lat: 34, lon: -36 }, { id: 'cun-sw', lat: -20, lon: -32 },
+  { id: 'cun-se', lat: -20, lon: 34 }, { id: 'cun-n', lat: 64, lon: 52 }, { id: 'cun-nw', lat: 38, lon: -82 },
+  { id: 'cun-far', lat: 30, lon: -160 }, { id: 'cun-q', lat: -18, lon: 92 }, { id: 'cun-ne', lat: 30, lon: 122 },
+  { id: 'laojie', lat: 3, lon: 105 },
 ];
 
 export interface Zone {
@@ -157,7 +162,7 @@ export class Builder {
   worldKit(zoneId: string): Kit {
     const zone = this.zones.find(z => z.id === zoneId)!;
     const identity = new Matrix4();
-    return new Kit(makeFrame(new Vector3(0, 14, 0), new Vector3(0, 0, 1)), new Layer(new CollectorSink(zone.solid), identity), new Layer(new CollectorSink(zone.detail), identity),
+    return new Kit(makeFrame(new Vector3(0, PLANET_RADIUS, 0), new Vector3(0, 0, 1)), new Layer(new CollectorSink(zone.solid), identity), new Layer(new CollectorSink(zone.detail), identity),
       new Layer(new CollectorSink(zone.foliage), identity), new Layer(new CollectorSink(zone.small), identity), new Layer(new ColliderSink(this.structures), identity));
   }
 

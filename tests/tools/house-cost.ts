@@ -13,3 +13,10 @@ function cost(name: string, build: (b: Builder) => void): void {
 cost('xiashanhu', b => xiashanhu(b.kit(b.place(5, 0, 0))));
 cost('sidianjin', b => sidianjin(b.kit(b.place(5, 0, 0))));
 cost('qilouBay', b => qilouBay(b.kit(b.place(5, 0, 0)), { floors: 3 }));
+cost('xiashanhu lite', b => xiashanhu(b.kit(b.place(5, 0, 0)), { lite: true }));
+import { gableEnd, tiledRoof, couplets, doorLeaves } from '../../src/world/cskit.ts';
+cost('gableEnd', b => gableEnd(b.kit(b.place(5, 0, 0)), 'metal', 1.2, 2, 0.6, 0.1, 0, 0));
+cost('roof 5x2 lite', b => tiledRoof(b.kit(b.place(5, 0, 0)), 5, 2, 2, 0.8, 0, 0, { mosaic: 1, ribStep: 0.34 }));
+cost('roof no ribs', b => tiledRoof(b.kit(b.place(5, 0, 0)), 5, 2, 2, 0.8, 0, 0, { mosaic: 0, ribs: false }));
+cost('couplets', b => couplets(b.kit(b.place(5, 0, 0)), 0, 0, 0.8, 1.5));
+cost('doorLeaves', b => doorLeaves(b.kit(b.place(5, 0, 0)), 0, 0, 0.8, 1.5));
