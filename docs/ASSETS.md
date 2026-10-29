@@ -147,11 +147,13 @@ Signs, couplets (traditional couplet lines), plaques and the letter card are dra
 
 ## 5. People — 人物模型
 
-`public/models/hero-player.bin.gz` comes from the author's earlier game 暑假最后一天 (a Tripo3D generation on a paid
-account; `art/tripo/player/`), recolored by outfit data.
+`public/models/hero-player.bin.gz` is now a local generation (2026-10-29): a boy in a teal padded jacket, recolored by
+outfit data. The author's earlier Tripo3D player (a paid generation from 暑假最后一天, `art/tripo/player/`) is kept in
+the repo but not shipped.
 
-The six yingge kids (ahong, ahao, ayan, ahai, ajuan, arui) and seven grown-ups (granny, grandpa, mom, caoguo, beefman,
-uncleA, uncleB) are local generations, 2026-10-28:
+The six yingge kids (ahong, ahao, ayan, ahai, ajuan, arui), the player, seven grown-ups (granny, grandpa, mom, caoguo,
+beefman, uncleA, uncleB) and thirteen townsfolk (noodleman, captain, douhua, fanke, gooseaunt, guoaunt, nana, oliveaunt,
+oyster, pijiao, tangcong, teafarmer, actor) are local generations, 2026-10-28/29:
 
 | Files | What | Source |
 |---|---|---|

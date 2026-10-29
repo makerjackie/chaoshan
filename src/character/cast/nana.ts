@@ -24,14 +24,16 @@ const WAVES: [number, number, number][] = [
 function decorate(c: Ctx): void {
   const { head } = c;
 
-  skullShell(c, y => (y > 0.12 ? HAIR_LIGHT : HAIR), { grow: 0.019, cutY: 0.02, seg: 18 });
-  for (const [x, y, r] of WAVES) {
-    const point = c.headPoint(x, head.cy + y, 0.004);
-    c.part('head', P.ellipsoid(r, r * 0.82, r, 7, 5), HAIR, { at: point.at, rot: point.rot });
+  if (!c.hero) { // a generated hero has its own curls
+    skullShell(c, y => (y > 0.12 ? HAIR_LIGHT : HAIR), { grow: 0.019, cutY: 0.02, seg: 18 });
+    for (const [x, y, r] of WAVES) {
+      const point = c.headPoint(x, head.cy + y, 0.004);
+      c.part('head', P.ellipsoid(r, r * 0.82, r, 7, 5), HAIR, { at: point.at, rot: point.rot });
+    }
+    both(sign => {
+      c.part('head', P.ellipsoid(0.043, 0.06, 0.05, 7, 5), HAIR_DARK, { at: [sign * (head.rx - 0.01), head.cy - 0.005, -0.025] });
+    });
   }
-  both(sign => {
-    c.part('head', P.ellipsoid(0.043, 0.06, 0.05, 7, 5), HAIR_DARK, { at: [sign * (head.rx - 0.01), head.cy - 0.005, -0.025] });
-  });
 
   // the index finger she raises to her lips (and uses for lots of other things)
   c.part('handR', P.cylinder(0.0105, 0.0125, 0.062, 6), SKIN_DARK, { at: [0, -0.05, 0.057], rot: [1.24, 0, 0] });
@@ -55,7 +57,7 @@ const work: GestureFn = (g, a) => {
 };
 
 export const nana: HumanoidSpec = {
-  id: 'nana', build: 'elder', scale: 1.06,
+  id: 'nana', build: 'elder', scale: 1.12, hero: 'nana', heroColors: { accent: HAIR },
   skin: SKIN, skinShade: SKIN_DARK, shirt: SHIRT, pants: PANTS, shoes: SHOE,
   outfit: {
     top: { kind: 'shirt', color: SHIRT, sleeve: 'long', trim: NECK, collar: 'mandarin', buttons: NECK, flowers: { petal: '#c95f7a', center: '#f2c94c' } },

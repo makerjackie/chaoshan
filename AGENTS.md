@@ -18,8 +18,9 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
   `npx tsx tests/tools/map.ts out.png` draws a flat map of the planet; `tests/tools/house-cost.ts` prices each builder.
 - Every shipped media file is listed in `docs/ASSETS.md` with its source. The field recordings in `public/audio/cs/` come
   from Bilibili videos without a declared license (the owner asked for them): keep them short, attributed, and removable
-  (code must work when a clip is missing). The player is a Tripo3D generation the user paid for; generate further
-  heroes only when the user asks. Third-party code needs an MIT-compatible license and an entry in `THIRD_PARTY_NOTICES.md`.
+  (code must work when a clip is missing). The player and every named person are local Hunyuan3D
+  heroes (`art/heroes/<id>/`, concepts drawn with the Codex CLI image tool); the user's old paid Tripo3D player stays in
+  `art/tripo/player/` but is no longer shipped. Generate further heroes only when the user asks. Third-party code needs an MIT-compatible license and an entry in `THIRD_PARTY_NOTICES.md`.
 - Tone (DESIGN §3): gods' parades and ancestor halls are written with respect and humour, never as superstition;
   the deity in the sedan is never shown or interactive. Village and people are fictional; Chaoshan places may be named.
 - Teochew lines in the story open with a chip `〔潮汕话·peng'im〕` (citation tones, from docs/research/language.md).
@@ -32,7 +33,7 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
   spec and `body.ts` stays as the fallback. After adding an outfit piece run `npx tsx scripts/people-parts.ts > art/blender/parts.json`
   and rebuild. Clothes are data in `outfit.ts`; decorations are authored in design units and mapped by `bone.design`.
   Keep each person ≲ 6.5k triangles (a hero ≲ 8.5k). Heroes (`spec.hero`): `blender -b --factory-startup -P art/blender/hero.py -- --hero <name>`
-  reads `art/tripo/<name>/hero.json` (joints placed on its `--look` grid render, color zones, face anchors) and writes
+  reads `art/heroes/<name>/hero.json` (`--auto <png>` measures joints, skull, eyes and face anchors; color zones are written by hand; the old Tripo player in `art/tripo/` had joints placed on a `--look` grid render) and writes
   `public/models/hero-<name>.bin.gz` with its own rig; the outfit only recolors it, the game draws its eyes and mouth.
 - Physics/camera rules: keep real 3D capsule collision against the full collider set,
   parallel-transport headings, keep render pose separate from physics pose. The ground is faceted: the capsule sticks

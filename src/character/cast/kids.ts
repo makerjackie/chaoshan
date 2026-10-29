@@ -207,7 +207,7 @@ export function huggedGoose(c: Ctx, name: string): Bone {
   bone.design = undefined;
   const g = (raw: ReturnType<typeof P.box>, color: string, at: [number, number, number], rot?: [number, number, number]) => c.part(bone, raw, color, { at, rot });
   // measured heroes carry their torso joint higher: hold the goose a little lower, against their chest
-  const z0 = c.section ? sectionOf(c, 0.1)[1] * 0.63 + 0.12 : 0.17, y0 = c.section ? -0.1 : 0.06;
+  const z0 = c.section ? sectionOf(c, 0.1)[1] * 0.63 + 0.12 : 0.17, y0 = c.section ? 0.0 : 0.06;
   g(P.ellipsoid(0.17, 0.12, 0.2, 10, 6), GOOSE.body, [0, y0, z0 - 0.02]);
   g(P.ellipsoid(0.13, 0.1, 0.12, 8, 5), GOOSE.breast, [0, y0 - 0.02, z0 + 0.1]);
   both(sign => g(P.ellipsoid(0.05, 0.08, 0.17, 6, 4), GOOSE.wing, [sign * 0.14, y0 + 0.03, z0 - 0.04], [0.2, 0, sign * 0.2]));

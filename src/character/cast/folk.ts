@@ -44,6 +44,7 @@ function perm(c: Ctx, color = '#2e2422'): void {
 /** Hair pulled back into a low bun (aunties, the actress under her headdress). */
 function lowBun(c: Ctx, color = BLACK_HAIR, name = 'bun'): Bone {
   const { head } = c;
+  if (c.hero) return c.bone(name, 'head', [0, head.cy - 0.06, -head.rz + 0.03], 'XZY'); // a generated hero has its own hair
   skullShell(c, () => color, { grow: 0.018, cutY: 0.03, seg: 18 });
   const bun = c.bone(name, 'head', [0, head.cy - 0.06, -head.rz + 0.03], 'XZY');
   c.part(bun, P.ellipsoid(0.075, 0.07, 0.06, 9, 6), color, { at: [0, 0, -0.015] });
@@ -238,7 +239,7 @@ export const caoguo: HumanoidSpec = {
 
 /** 卖豆花的阿兄: a young man with tofu pudding in buckets on a shoulder pole. */
 export const douhua: HumanoidSpec = {
-  id: 'douhua', build: 'adult', scale: 1.13,
+  id: 'douhua', build: 'adult', scale: 1.2, hero: 'douhua', heroColors: { accent: BLACK_HAIR },
   skin: TAN, shirt: '#f4f2ec', pants: '#2f4f8a', shoes: '#f0ede4',
   outfit: {
     top: { kind: 'tee', color: '#f4f2ec', sleeve: 'short', trim: '#d9d4c6' },
@@ -294,7 +295,7 @@ export const beefman: HumanoidSpec = {
 
 /** 粿条店阿叔: kway-teow shop: white tee, dark apron, a towel over the shoulder, a ladle. */
 export const noodleman: HumanoidSpec = {
-  id: 'noodleman', build: 'adult', scale: 1.13,
+  id: 'noodleman', build: 'adult', scale: 1.2, hero: 'noodleman', heroColors: { stripe: '#3a3f4c', accent: '#4a4a50' },
   skin: SKIN, shirt: '#f4f2ec', pants: '#3d4656', shoes: '#2a2a30',
   outfit: {
     top: { kind: 'tee', color: '#f4f2ec', sleeve: 'short' },
@@ -316,10 +317,10 @@ export const noodleman: HumanoidSpec = {
 
 /** 卤鹅店阿姨: floral blouse, apron, a cleaver for the braised goose. */
 export const gooseaunt: HumanoidSpec = {
-  id: 'gooseaunt', build: 'adult', scale: 1.1,
-  skin: SKIN, shirt: '#f2b7a0', pants: '#3e5a7a', shoes: '#8c5d3d',
+  id: 'gooseaunt', build: 'adult', scale: 1.17, hero: 'gooseaunt', heroColors: { stripe: '#a8302c', accent: '#2e2422' },
+  skin: SKIN, shirt: '#5f86b8', pants: '#3e5a7a', shoes: '#8c5d3d',
   outfit: {
-    top: { kind: 'shirt', color: '#f2b7a0', sleeve: 'rolled', collar: 'shirt', buttons: '#f8f2e4', flowers: { petal: '#f8f2e4', center: '#d9473f' } },
+    top: { kind: 'shirt', color: '#5f86b8', sleeve: 'rolled', collar: 'shirt', buttons: '#f8f2e4', flowers: { petal: '#f8f2e4', center: '#d9473f' } },
     apron: { color: '#7a2f2a', tie: '#5a2420', length: 0.22, pocket: '#8f3a33' },
     oversleeves: '#e8e2d2',
     bottom: { kind: 'trousers', color: '#3e5a7a' },
@@ -338,7 +339,7 @@ export const gooseaunt: HumanoidSpec = {
 
 /** 糖葱薄饼阿伯: an old man in a white cloth cap, a roll of sugar-onion pancake in hand. */
 export const tangcong: HumanoidSpec = {
-  id: 'tangcong', build: 'elder', scale: 1.08,
+  id: 'tangcong', build: 'elder', scale: 1.14, hero: 'tangcong', heroColors: { stripe: '#e8e2d2', accent: WHITE_HAIR },
   skin: OLD, shirt: '#f4f1e8', pants: '#5a6170', shoes: '#3a3530',
   outfit: {
     top: { kind: 'shirt', color: '#f4f1e8', sleeve: 'long', collar: 'mandarin', buttons: '#d8d2c2' },
@@ -363,7 +364,7 @@ export const tangcong: HumanoidSpec = {
 
 /** 侨批局的老批脚: the old remittance-letter carrier, blue shirt, a cloth satchel across his chest. */
 export const pijiao: HumanoidSpec = {
-  id: 'pijiao', build: 'elder', scale: 1.08,
+  id: 'pijiao', build: 'elder', scale: 1.14, hero: 'pijiao', heroColors: { accent: WHITE_HAIR },
   skin: OLD, shirt: '#4f6f9a', pants: '#3a3d46', shoes: '#262626',
   outfit: {
     top: { kind: 'shirt', color: '#4f6f9a', sleeve: 'long', collar: 'shirt', buttons: '#e6e2d6', pocket: true },
@@ -393,7 +394,7 @@ export const pijiao: HumanoidSpec = {
 
 /** 蚝烙阿姆: a short perm, a flat spatula, an apron. */
 export const oyster: HumanoidSpec = {
-  id: 'oyster', build: 'adult', scale: 1.1,
+  id: 'oyster', build: 'adult', scale: 1.17, hero: 'oyster', heroColors: { stripe: '#f2e6c8', accent: '#2e2422' },
   skin: SKIN, shirt: '#8fb3a8', pants: '#3e4a5a', shoes: '#8c5d3d',
   outfit: {
     top: { kind: 'shirt', color: '#8fb3a8', sleeve: 'rolled', collar: 'shirt', buttons: '#f8f2e4' },
@@ -414,7 +415,7 @@ export const oyster: HumanoidSpec = {
 
 /** 老船长: the old captain, navy-striped shirt, a flat cap, rubber boots, mending a net. */
 export const captain: HumanoidSpec = {
-  id: 'captain', build: 'elder', scale: 1.12,
+  id: 'captain', build: 'elder', scale: 1.18, hero: 'captain', heroColors: { accent: GREY_HAIR },
   skin: DARK, shirt: '#f4f2ea', pants: '#2f3a4a', shoes: '#2f3a44',
   outfit: {
     top: { kind: 'longsleeve', color: '#f4f2ea', sleeve: 'rolled', stripes: { color: '#2f4f7e', every: 0.04, width: 0.016 } },
@@ -425,12 +426,18 @@ export const captain: HumanoidSpec = {
   decorate(c) {
     const { head } = c;
     balding(c, GREY_HAIR);
-    const cap = c.bone('cap', 'head', [0, head.cy + 0.15, -0.005], 'XZY');
-    c.part(cap, P.dome(0.255, 0.1, 0.245, 16, 6), '#2f3a4a');
-    c.part(cap, P.ellipsoid(0.14, 0.016, 0.115, 12, 5), '#1f2733', { at: [0, -0.012, 0.18], rot: [0.1, 0, 0] });
-    // grey stubble
-    const chin = c.headPoint(0, head.cy - 0.13, 0.003);
-    c.part('head', P.ellipsoid(0.12, 0.05, 0.03, 10, 4), '#9a948a', { at: chin.at, rot: chin.rot });
+    // a generated hero's skull is measured (hair included): the cap sits on that
+    const cap = c.hero ? c.bone('cap', 'head', [0, head.cy + head.ry * 0.2, head.cz ?? 0], 'XZY') : c.bone('cap', 'head', [0, head.cy + 0.15, -0.005], 'XZY');
+    if (c.hero) {
+      c.part(cap, P.dome(head.rx * 1.08, head.ry * 0.85, head.rz * 1.08, 16, 6), '#2f3a4a');
+      c.part(cap, P.ellipsoid(head.rx * 0.6, 0.016, head.rz * 0.5, 12, 5), '#1f2733', { at: [0, -0.012, head.rz * 0.92], rot: [0.1, 0, 0] });
+    } else {
+      c.part(cap, P.dome(0.255, 0.1, 0.245, 16, 6), '#2f3a4a');
+      c.part(cap, P.ellipsoid(0.14, 0.016, 0.115, 12, 5), '#1f2733', { at: [0, -0.012, 0.18], rot: [0.1, 0, 0] });
+      // grey stubble
+      const chin = c.headPoint(0, head.cy - 0.13, 0.003);
+      c.part('head', P.ellipsoid(0.12, 0.05, 0.03, 10, 4), '#9a948a', { at: chin.at, rot: chin.rot });
+    }
     // a hank of fishing net and a wooden shuttle
     const net = held(c, 'net', 'handL');
     c.part(net, P.ellipsoid(0.16, 0.08, 0.1, 10, 5), '#7f9a8a', { at: [0, -0.05, 0.05] });
@@ -451,7 +458,7 @@ export const captain: HumanoidSpec = {
 
 /** 卖橄榄的阿姆: sits by the pagoda steps under a conical bamboo hat, a basket of olives on her lap. */
 export const oliveaunt: HumanoidSpec = {
-  id: 'oliveaunt', build: 'elder', scale: 1.06, seat: 0.2,
+  id: 'oliveaunt', build: 'elder', scale: 1.12, seat: 0.2, hero: 'oliveaunt', heroColors: { accent: BLACK_HAIR },
   skin: TAN, shirt: '#3c4a62', pants: '#2e2f36', shoes: '#232327',
   outfit: {
     top: { kind: 'jacket', color: '#3c4a62', sleeve: 'long', collar: 'mandarin', trim: '#56647c', hem: -0.07 },
@@ -472,10 +479,10 @@ export const oliveaunt: HumanoidSpec = {
 
 /** 做粿的阿姆: hair in a low bun, a floral apron, a carved wooden kueh mould (粿印). */
 export const guoaunt: HumanoidSpec = {
-  id: 'guoaunt', build: 'adult', scale: 1.08,
-  skin: SKIN, shirt: '#f2d9c6', pants: '#4c4f58', shoes: '#8c5d3d',
+  id: 'guoaunt', build: 'adult', scale: 1.15, hero: 'guoaunt', heroColors: { stripe: '#c8402f', accent: BLACK_HAIR },
+  skin: SKIN, shirt: '#9cc2a8', pants: '#4c4f58', shoes: '#8c5d3d',
   outfit: {
-    top: { kind: 'shirt', color: '#f2d9c6', sleeve: 'rolled', collar: 'shirt', buttons: '#fff4e8' },
+    top: { kind: 'shirt', color: '#9cc2a8', sleeve: 'rolled', collar: 'shirt', buttons: '#fff4e8' },
     apron: { color: '#c8402f', tie: '#a5352a', length: 0.22, flowers: { petal: '#f2c94c', center: '#fff4d8' } },
     oversleeves: '#f4efe2',
     bottom: { kind: 'trousers', color: '#4c4f58' },
@@ -506,7 +513,7 @@ export const guoaunt: HumanoidSpec = {
 /** 潮剧演员: a Teochew opera maid (丫鬟) in costume: pink embroidered jacket with blue trim,
  * a pale-blue skirt, a black hair bun with a crown of pompoms and pearl tassels. */
 export const actor: HumanoidSpec = {
-  id: 'actor', build: 'adult', scale: 1.06,
+  id: 'actor', build: 'adult', scale: 1.13, hero: 'actor', heroColors: { accent: BLACK_HAIR },
   skin: '#f7ded0', shirt: '#f2a7b8', pants: '#a9cde6', shoes: '#d6382e',
   outfit: {
     top: { kind: 'jacket', color: '#f2a7b8', sleeve: 'long', collar: 'mandarin', trim: '#5a8fc4', buttons: '#5a8fc4', hem: -0.12, flowers: { petal: '#fff4f6', center: '#e0a62e' } },
@@ -544,7 +551,7 @@ export const actor: HumanoidSpec = {
 
 /** 番客阿公: back from sixty years in Siam: a crisp white shirt, a cream panama hat, a cane. */
 export const fanke: HumanoidSpec = {
-  id: 'fanke', build: 'elder', scale: 1.08,
+  id: 'fanke', build: 'elder', scale: 1.14, hero: 'fanke', heroColors: { accent: WHITE_HAIR },
   skin: OLD, shirt: '#f8f7f2', pants: '#c9bfa6', shoes: '#4a3a30',
   outfit: {
     top: { kind: 'shirt', color: '#f8f7f2', sleeve: 'short', collar: 'shirt', buttons: '#e2ded2', pocket: true, tucked: true },
@@ -555,12 +562,13 @@ export const fanke: HumanoidSpec = {
   decorate(c) {
     const { head } = c;
     balding(c, WHITE_HAIR);
-    const hat = c.bone('panama', 'head', [0, head.cy + head.ry - 0.02, -0.01], 'XZY');
+    const hat = c.bone('panama', 'head', [0, c.hero ? head.cy + head.ry * 0.62 : head.cy + head.ry - 0.02, c.hero ? head.cz ?? 0 : -0.01], 'XZY');
     c.part(hat, P.cylinder(0.33, 0.33, 0.016, 18), '#efe6cc');
     c.part(hat, P.cylinder(0.19, 0.21, 0.14, 14), '#f2ead4', { at: [0, 0.07, 0] });
     c.part(hat, P.band(0.212, 0.04, 14), '#2a2a30', { at: [0, 0.03, 0] });
     const cane = held(c, 'cane');
-    c.part(cane, P.cylinder(0.014, 0.014, 0.85, 6), '#5a3b2a', { at: [0, -0.4, 0.04] });
+    // a generated hero's hand hangs lower: a shorter cane still reaches the ground
+    c.part(cane, P.cylinder(0.014, 0.014, c.hero ? 0.72 : 0.85, 6), '#5a3b2a', { at: [0, c.hero ? -0.335 : -0.4, 0.04] });
     c.part(cane, P.torus(0.04, 0.014, 8, 4, Math.PI), '#5a3b2a', { at: [0, 0.02, 0.0], rot: [0, Math.PI / 2, 0] });
     face(c);
   },
@@ -568,7 +576,7 @@ export const fanke: HumanoidSpec = {
 
 /** 茶农阿叔: under a bamboo hat with rolled sleeves, a shallow basket of fresh leaves. */
 export const teafarmer: HumanoidSpec = {
-  id: 'teafarmer', build: 'adult', scale: 1.1,
+  id: 'teafarmer', build: 'adult', scale: 1.17, hero: 'teafarmer', heroColors: { accent: '#3a3530' },
   skin: DARK, shirt: '#6f8a5a', pants: '#3f4652', shoes: '#3a3530',
   outfit: {
     top: { kind: 'shirt', color: '#6f8a5a', sleeve: 'rolled', collar: 'shirt', buttons: '#4f6a40' },

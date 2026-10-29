@@ -1,0 +1,235 @@
+{
+ "mesh": "shape.glb",
+ "concept": "concept.webp",
+ "height": 1,
+ "turn": 0,
+ "triangles": 6200,
+ "keep_largest": 0.05,
+ "smooth": 0.5,
+ "colors": {
+  "skin": [
+   [
+    0.97,
+    0.73,
+    0.57
+   ],
+   [
+    0.87,
+    0.63,
+    0.47
+   ],
+   [
+    0.71,
+    0.51,
+    0.39
+   ]
+  ],
+  "hair": [
+   [
+    0.39,
+    0.38,
+    0.42
+   ],
+   [
+    0.2,
+    0.2,
+    0.2
+   ]
+  ],
+  "shirt": [
+   [
+    0.87,
+    0.84,
+    0.83
+   ]
+  ],
+  "band": [
+   [
+    0.29,
+    0.28,
+    0.3
+   ],
+   [
+    0.24,
+    0.22,
+    0.23
+   ]
+  ],
+  "shorts": [
+   [
+    0.39,
+    0.38,
+    0.42
+   ]
+  ],
+  "sandal": [
+   [
+    0.12,
+    0.1,
+    0.1
+   ]
+  ]
+ },
+ "zones": {
+  "head": [
+   "skin",
+   "hair"
+  ],
+  "arm": [
+   "skin",
+   "shirt",
+   "band"
+  ],
+  "torso": [
+   "shirt",
+   "band",
+   "skin"
+  ],
+  "leg": [
+   "shorts",
+   "sandal",
+   "skin"
+  ]
+ },
+ "slots": {
+  "skin": "skin",
+  "hair": "accent",
+  "shirt": "main",
+  "band": "stripe",
+  "shorts": "second",
+  "sandal": "sole",
+  "eye": "button"
+ },
+ "torso_mode": "project_front",
+ "arm_mode": "project",
+ "unknown": {
+  "torso": "shirt",
+  "leg": "shorts"
+ },
+ "arm_rest_deg": 10,
+ "crotch_share": 0.44,
+ "joints": {
+  "hips": [
+   0.0,
+   0.3705,
+   -0.0235
+  ],
+  "head": [
+   0.0,
+   0.7689,
+   -0.0022
+  ],
+  "torso": [
+   0.0,
+   0.4542,
+   -0.0135
+  ],
+  "thigh": [
+   0.0777,
+   0.3705,
+   -0.0235
+  ],
+  "shin": [
+   0.0968,
+   0.2154,
+   -0.0189
+  ],
+  "foot": [
+   0.1161,
+   0.075,
+   -0.0215
+  ],
+  "toe": [
+   0.1161,
+   0.015,
+   0.1079
+  ],
+  "arm": [
+   0.1103,
+   0.6839,
+   -0.0306
+  ],
+  "fore": [
+   0.1874,
+   0.58,
+   -0.0159
+  ],
+  "hand": [
+   0.2575,
+   0.4854,
+   -0.0025
+  ],
+  "fingers": [
+   0.3078,
+   0.4175,
+   0.0071
+  ]
+ },
+ "crotch": 0.3405,
+ "arm_axis_radius": 0.0646,
+ "head_center": [
+  0.0,
+  0.8869,
+  -0.0031
+ ],
+ "nape_y": 0.8189,
+ "skull": {
+  "center": [
+   0.0,
+   0.8869400839764106,
+   -0.003104881679127633
+  ],
+  "r": [
+   0.1009,
+   0.113,
+   0.1161
+  ]
+ },
+ "ear_x": 0.0948,
+ "eyes": {
+  "x": 0.0359,
+  "y": 0.8724,
+  "rx": 0.0117,
+  "ry": 0.0144
+ },
+ "mouth_y": 0.8394,
+ "hairline_y": 0.8869,
+ "cheek_y": 0.8624,
+ "cheek_x": 0.1125,
+ "shorts_hem": 0.08,
+ "shoe_top": 0.03,
+ "sandal_top": 0.05,
+ "sleeve_along": 0.1,
+ "hand_along": 9,
+ "waist_y": 0.46,
+ "cuts": [
+  0.06,
+  0.24,
+  0.46
+ ],
+ "rows": [
+  {
+   "y0": 0.24,
+   "y1": 0.5,
+   "cls": "band",
+   "front": true,
+   "zones": [
+    "torso",
+    "leg"
+   ]
+  }
+ ],
+ "hair_above": 0.93,
+ "arm_bands": [
+  [
+   0,
+   0.1,
+   "shirt"
+  ],
+  [
+   0.1,
+   9,
+   "skin"
+  ]
+ ]
+}

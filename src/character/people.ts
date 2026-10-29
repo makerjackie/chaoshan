@@ -99,7 +99,7 @@ async function fetchPeople(url: string): Promise<PeopleData> {
 }
 
 /** Heroes: whole generated characters (art/blender/hero.py), one file each, merged into the people data. */
-export const HEROES = ['player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui', 'granny', 'grandpa', 'mom', 'caoguo', 'uncleA', 'uncleB', 'beefman'] as const;
+export const HEROES = ['player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui', 'granny', 'grandpa', 'mom', 'caoguo', 'uncleA', 'uncleB', 'beefman', 'noodleman', 'captain', 'douhua', 'fanke', 'guoaunt', 'gooseaunt', 'oliveaunt', 'oyster', 'pijiao', 'tangcong', 'teafarmer', 'nana', 'actor'] as const;
 
 export async function loadPeople(url = '/models/people.bin.gz', heroes: readonly string[] = HEROES): Promise<PeopleData | null> {
   try {
