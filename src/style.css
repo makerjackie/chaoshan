@@ -809,3 +809,4 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 }
 /* the end card and other sheets sit over a clear view: hide the clock and the gang strip behind them */
 .has-modal .clock-tag, .has-modal .gang-strip { visibility: hidden; }
+.intro-subtitle { white-space: pre-line; }

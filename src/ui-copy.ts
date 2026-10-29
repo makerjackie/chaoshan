@@ -5,7 +5,7 @@ import { getLanguage } from './i18n';
 export const UI_COPY = {
   // Title screen
   startScreen: { zh: '开始界面', en: 'Title screen' },
-  subtitle: { zh: '锣鼓响啰，阿弟，来去营老爷！天黑前，把英歌队喊齐。', en: 'The gongs are going, A-di. Off to the parade! Round up the yingge troupe before dark.' },
+  subtitle: { zh: '锣鼓响啰，阿弟，来去营老爷！\n天黑前，把英歌队喊齐。', en: 'The gongs are going, A-di. Off to the parade! Round up the yingge troupe before dark.' },
   logoName: { zh: '潮汕小星球', en: 'Chaoshan Little Planet' },
   prepare: { zh: '稍等', en: 'Getting ready' },
   start: { zh: '出门去', en: 'Head out' },
