@@ -783,3 +783,29 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
   .intro-subtitle { font-size: 15.5px; margin-top: 12px; }
 }
 .intro-subtitle { text-wrap: balance; }
+
+/* ----- 批尾添一句: the player's own line for the foot of the letter ----- */
+.essay-ps { margin: 10px auto 12px; width: min(520px, 100%); text-align: left; color: var(--cream); }
+.essay-ps-label { margin: 0 0 8px; font-family: var(--kai); font-size: 15px; color: var(--gold-soft); text-align: center; }
+.essay-ps-to { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.essay-ps-chip { font: 600 14px var(--kai); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--gold-line); background: rgba(31, 19, 14, .75); color: var(--cream); cursor: pointer; }
+.essay-ps-chip.is-on { background: var(--vermilion); border-color: var(--gold); color: #fff6e0; }
+.essay-ps-input { display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; font: 600 17px var(--kai); color: #24407a; background: var(--paper-light); border: 1px solid var(--gold-line); border-radius: 4px; outline: none; }
+.essay-ps-input:focus-visible { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(216, 169, 60, .35); }
+.essay-ps-ideas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; justify-content: center; }
+.essay-ps-idea { font: 500 13.5px var(--kai); padding: 5px 10px; border-radius: 4px; border: 1px dashed var(--gold-line); background: rgba(246, 239, 223, .1); color: var(--cream); cursor: pointer; text-align: left; }
+.essay-ps-idea:hover, .essay-ps-idea:focus-visible { background: rgba(246, 239, 223, .2); }
+@media (max-width: 520px) {
+  .essay-canvas { max-height: calc(100dvh - 330px); }
+  .essay-ps-label { font-size: 13.5px; }
+}
+/* wide screens: the letter on the left, the line and the buttons beside it */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .chapter-card { width: min(1000px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto 1fr; column-gap: 28px; align-items: start; }
+  .chapter-card .essay-preview { grid-column: 1; grid-row: 1 / span 3; }
+  .chapter-card .essay-canvas { max-height: calc(100dvh - 60px); }
+  .chapter-card .chapter-end, .chapter-card .essay-ps, .chapter-card .chapter-actions { grid-column: 2; }
+  .chapter-card .chapter-end { margin-top: 24px; }
+}
+/* the end card and other sheets sit over a clear view: hide the clock and the gang strip behind them */
+.has-modal .clock-tag, .has-modal .gang-strip { visibility: hidden; }

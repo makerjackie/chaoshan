@@ -18,6 +18,8 @@ const RED = '#d23a2f';
 const HAND = `'Kaiti SC', 'STKaiti', 'KaiTi', '楷体', 'BiauKai', 'Noto Serif SC', serif`;
 const SANS = `'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif`;
 const STAMP = `'Courier New', 'Menlo', monospace`;
+/** Marks a column of the player's postscript inside the letter layout. */
+const PS = '\u0001';
 
 /** Copy the live game canvas into a 2D canvas. Call right after rendering. */
 export function snapshotCanvas(source: HTMLCanvasElement, maxEdge = 1600): HTMLCanvasElement {
@@ -116,6 +118,8 @@ export interface EssayContent {
   date: string;
   photo: PostcardPhoto | null;
   caption: string;
+  /** The player's own line at the foot of the letter (又：…), written on the end card. */
+  postscript?: string;
 }
 
 /** The ending letter, laid out like a 侨批 (an overseas-Chinese remittance letter): aged
@@ -148,6 +152,10 @@ export function composeEssay(content: EssayContent): HTMLCanvasElement {
         const chars = Array.from('　' + paragraph);
         for (let i = 0; i < chars.length; i += rows) columns.push(chars.slice(i, i + rows).join(''));
       }
+      if (content.postscript) {
+        const chars = Array.from('又：' + content.postscript);
+        for (let i = 0; i < chars.length; i += rows) columns.push(PS + chars.slice(i, i + rows).join(''));
+      }
       columns.push(content.byline);
       if (columns.length * cell * 1.32 <= W - 140) break;
     }
@@ -161,10 +169,11 @@ export function composeEssay(content: EssayContent): HTMLCanvasElement {
     c.textAlign = 'center'; c.textBaseline = 'middle';
     columns.forEach((column, k) => {
       const x = right - k * pitch - pitch / 2;
-      const title = k === 0, sign = k === columns.length - 1;
-      c.fillStyle = title ? '#8f2e24' : '#26242c';
-      c.font = `${title ? 800 : 500} ${Math.round(cell * (title ? 0.86 : 0.78))}px ${HAND}`;
-      const chars = Array.from(column);
+      const title = k === 0, sign = k === columns.length - 1, ps = column.startsWith(PS);
+      // the postscript is added later in a different ink, a deep blue like a fountain pen
+      c.fillStyle = title ? '#8f2e24' : ps ? '#24407a' : '#26242c';
+      c.font = `${title ? 800 : ps ? 600 : 500} ${Math.round(cell * (title ? 0.86 : 0.78))}px ${HAND}`;
+      const chars = Array.from(ps ? column.slice(PS.length) : column);
       const start = sign ? textBottom - chars.length * cell : textTop;
       chars.forEach((ch, r) => {
         const wobble = Math.sin(k * 7.1 + r * 3.3) * 1.6;
@@ -179,7 +188,7 @@ export function composeEssay(content: EssayContent): HTMLCanvasElement {
     for (; size >= 24; size -= 2) {
       c.font = `500 ${size}px ${HAND}`;
       lines = [];
-      for (const paragraph of [content.title, ...content.paragraphs, content.byline]) {
+      for (const paragraph of [content.title, ...content.paragraphs, ...(content.postscript ? [`P.S. ${content.postscript}`] : []), content.byline]) {
         let line = '';
         for (const word of paragraph.split(' ')) {
           const nextLine = line ? `${line} ${word}` : word;
@@ -233,7 +242,10 @@ export function composeEssay(content: EssayContent): HTMLCanvasElement {
   c.translate(W - 470, H - 220); c.rotate(-.08);
   c.fillStyle = 'rgba(200, 45, 35, .88)'; c.fillRect(-62, -62, 124, 124);
   c.fillStyle = '#f1e4c6'; c.fillRect(-52, -52, 104, 104);
-  c.fillStyle = 'rgba(200, 45, 35, .9)'; c.font = `900 80px ${HAND}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = 'rgba(200, 45, 35, .9)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  // one character fills the seal; a word is shrunk to fit inside it
+  let seal = 80;
+  do { c.font = `900 ${seal}px ${HAND}`; seal -= 4; } while (seal > 20 && c.measureText(content.read).width > 92);
   c.fillText(content.read, 0, 4);
   c.restore();
   c.fillStyle = RED; c.textAlign = 'left'; c.textBaseline = 'alphabetic';

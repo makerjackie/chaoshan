@@ -181,6 +181,12 @@ export function interfaceMarkup(): string {
         <h2 id="chapter-title" class="sr-only" data-story="end.title"></h2>
         <div class="essay-preview"></div>
         <p class="chapter-end" data-story="end.sub"></p>
+        <div class="essay-ps">
+          <p class="essay-ps-label" data-story="end.ps.label"></p>
+          <div class="essay-ps-to" role="group"></div>
+          <input class="essay-ps-input" type="text" maxlength="28" autocomplete="off" enterkeyhint="done">
+          <div class="essay-ps-ideas"></div>
+        </div>
         <div class="chapter-actions">
           <button class="paper-button primary essay-save" type="button" data-story="end.save"></button>
           <button class="paper-button photo-save" type="button" data-story="end.photo"></button>

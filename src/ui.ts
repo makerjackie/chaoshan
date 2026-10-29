@@ -29,9 +29,14 @@ export type JournalStatus = 'locked' | 'available' | 'done';
 export interface JournalEntry { id: string; district: string; title: string; color: string; status: JournalStatus }
 export interface PromptState { subject: string; action: string }
 export interface GangChip { id: string; name: string; color: string; initial: string }
-export interface ChapterEndHandlers { onPostcard(): void; onContinue(): void; onRestart(): void; onSaveEssay(): void; onSavePhoto(): void }
+export interface ChapterEndHandlers { onPostcard(): void; onContinue(): void; onRestart(): void; onSaveEssay(): void; onSavePhoto(): void;
+  /** The player's own line for the foot of the letter changed: recompose the letter. */
+  onPostscript?(text: string): HTMLCanvasElement | void }
 /** A running mini-game takes over E / Space / taps and freezes movement. */
 export interface MinigameInput { press(): void }
+
+type PsWho = 'ama' | 'agong' | 'abo' | 'aba' | 'self';
+const PS_WHO: PsWho[] = ['ama', 'agong', 'abo', 'aba', 'self'];
 
 type ModalName = 'help' | 'journal' | 'settings' | 'reset' | 'credits' | 'chapter' | 'postcard' | 'wardrobe';
 /** Topmost first; Escape and Tab trapping walk this list. */
@@ -505,6 +510,50 @@ export class GameUI {
 
   allowPostcards(handlers: ChapterEndHandlers): void { this.chapterHandlers = handlers; }
 
+  /** 批尾添一句: pick who it is for, take a suggested line or write one; the letter
+   * above is recomposed as you type and saved with the line. */
+  private psWho: PsWho = 'ama';
+  private setupPostscript(): void {
+    const to = this.layer.querySelector<HTMLElement>('.essay-ps-to')!;
+    const ideas = this.layer.querySelector<HTMLElement>('.essay-ps-ideas')!;
+    const input = this.layer.querySelector<HTMLInputElement>('.essay-ps-input')!;
+    let timer = 0;
+    const send = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const canvas = this.chapterHandlers?.onPostscript?.(input.value.replace(/\s+/g, ' ').trim());
+        if (canvas) { canvas.className = 'essay-canvas'; this.essayPreview.replaceChildren(canvas); }
+      }, 160);
+    };
+    const render = () => {
+      to.replaceChildren(...PS_WHO.map(who => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'essay-ps-chip' + (who === this.psWho ? ' is-on' : '');
+        button.setAttribute('aria-pressed', String(who === this.psWho));
+        button.textContent = storyText(`end.ps.to.${who}` as StoryKey);
+        button.addEventListener('click', () => { this.psWho = who; render(); });
+        return button;
+      }));
+      ideas.replaceChildren(...storyText(`end.ps.idea.${this.psWho}` as StoryKey).split('|').map(line => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'essay-ps-idea';
+        button.textContent = line;
+        button.addEventListener('click', () => { input.value = line.slice(0, input.maxLength); send(); });
+        return button;
+      }));
+      input.placeholder = storyText('end.ps.placeholder');
+      // a Chinese line of 28 characters says as much as about 64 letters
+      input.maxLength = getLanguage() === 'en' ? 64 : 28;
+    };
+    input.addEventListener('input', send);
+    // typing here must not walk the player or trigger shortcuts
+    input.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Enter') input.blur(); });
+    render();
+    subscribeLanguage(() => render());
+  }
+
   /** Show a postcard made from a captured game frame (a canvas copy or a Blob). */
   async showPostcard(image: HTMLCanvasElement | Blob, meta: PostcardMeta): Promise<void> {
     const token = ++this.postcardToken;
@@ -596,6 +645,7 @@ export class GameUI {
       else this.onRestart();
     });
     on('.essay-save', () => this.chapterHandlers?.onSaveEssay());
+    this.setupPostscript();
     on('.photo-save', () => this.chapterHandlers?.onSavePhoto());
     on('.chapter-continue', () => this.finishChapter());
     on('.chapter-restart', () => { this.resetFromChapter = true; this.openModal('reset'); });

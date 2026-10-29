@@ -215,6 +215,14 @@ export const STORY_ZH = {
   'end.title': '潮汕小星球',
   'end.sub': '第二天一早，阿鸿坐上了出门的车。灯笼还亮着。',
   'end.save': '保存这封批', 'end.photo': '保存合影', 'end.walk': '再走走', 'end.restart': '重新开始',
+  'end.ps.label': '在批尾，给厝里人添一句（可以不写）',
+  'end.ps.placeholder': '写一句……',
+  'end.ps.to.ama': '阿嬷', 'end.ps.to.agong': '阿公', 'end.ps.to.abo': '阿母', 'end.ps.to.aba': '阿爸', 'end.ps.to.self': '自己',
+  'end.ps.idea.ama': '阿嬷，我想食你煮个糜。|阿嬷，正月我转来同你食茶。|阿嬷，你要食饱，我很快就转来。',
+  'end.ps.idea.agong': '阿公，今年我转来陪你看英歌。|阿公，你教我个字，我都还记得。|阿公，茶我替你冲。',
+  'end.ps.idea.abo': '阿母，我在外面有食饱。|阿母，今年过年我早早转来。|阿母，转来食糜，我听见了。',
+  'end.ps.idea.aba': '阿爸，少食烟，多食茶。|阿爸，营老爷我陪你去。|阿爸，你个肩头我还记得。',
+  'end.ps.idea.self': '唔管行到底块，记得转来。|今年正月，我在潮汕。|胶己人，慢慢行。',
   'photo.caption': '少年英歌队 · 正月',
 } as const;
 
@@ -409,5 +417,13 @@ export const STORY_EN: StoryTable = {
   'end.title': 'Chaoshan Little Planet',
   'end.sub': 'Early next morning Ahong caught the bus out. The lanterns were still lit.',
   'end.save': 'Save the letter', 'end.photo': 'Save the photo', 'end.walk': 'Wander on', 'end.restart': 'Start over',
+  'end.ps.label': 'Add a line for your family at the foot of the letter (optional)',
+  'end.ps.placeholder': 'Write a line…',
+  'end.ps.to.ama': 'Grandma', 'end.ps.to.agong': 'Grandpa', 'end.ps.to.abo': 'Mum', 'end.ps.to.aba': 'Dad', 'end.ps.to.self': 'Myself',
+  'end.ps.idea.ama': 'Grandma, I miss your rice porridge.|Grandma, I\'ll be home this New Year to drink tea with you.|Grandma, eat well — I\'ll be back soon.',
+  'end.ps.idea.agong': 'Grandpa, this year I\'ll come home and watch the yingge with you.|Grandpa, I still remember the characters you taught me.|Grandpa, I\'ll pour the tea for you.',
+  'end.ps.idea.abo': 'Mum, I\'m eating well out here.|Mum, I\'ll be home early this New Year.|Mum, I heard you call me home for dinner.',
+  'end.ps.idea.aba': 'Dad, fewer cigarettes, more tea.|Dad, I\'ll walk the parade with you.|Dad, I still remember riding on your shoulders.',
+  'end.ps.idea.self': 'Wherever you go, remember to come home.|This New Year, I\'m in Chaoshan.|Our own people — go gently.',
   'photo.caption': 'Kids’ yingge troupe · first month',
 };

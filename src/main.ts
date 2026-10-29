@@ -361,11 +361,13 @@ async function boot() {
     setTimeout(() => showEssay(), 8500);
   }
 
+  // the player's own line at the foot of the letter, written on the end card
+  let postscript = '';
   function essayCanvas(): HTMLCanvasElement {
     return composeEssay({
       title: storyText('essay.title'), byline: storyText('essay.class'), paragraphs: director.essay(),
       teacher: storyText('essay.teacher'), read: storyText('essay.read'), date: storyText('essay.date'),
-      photo: groupPhoto, caption: storyText('photo.caption'),
+      photo: groupPhoto, caption: storyText('photo.caption'), postscript,
     });
   }
   const chapterEnd = {
@@ -377,6 +379,7 @@ async function boot() {
     },
     onRestart: () => restartGame(),
     onSaveEssay: () => { void savePostcard(essayCanvas(), 'chaoshan-letter.png', storyText('essay.title')); },
+    onPostscript: (text: string) => { postscript = text.slice(0, 64); return essayCanvas(); },
     onSavePhoto: () => { if (groupPhoto) void ui.showPostcard(groupPhoto, { title: storyText('end.title'), date: STAMP_TEXT, caption: storyText('photo.caption') }); },
   };
   function showEssay() {
