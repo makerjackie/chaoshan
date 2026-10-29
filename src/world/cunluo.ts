@@ -25,7 +25,7 @@ const SIZE: Record<Plot, [number, number]> = {
   x: [3.8, 3.4], s: [4.6, 4.2], j: [2.1, 3.0], l: [2.5, 2.7], g: [2.0, 2.2], t: [1.4, 1.4], k: [2.6, 2.6], n: [2.0, 1.6],
 };
 const ELEMENTS: Element[] = ['metal', 'wood', 'water', 'fire', 'earth'];
-const WALLS: ColorLike[] = [CS.plaster, '#e6dcc6', '#ece6d8', '#ddd2bb', CS.shell, '#e9e2d0'];
+const WALLS: ColorLike[] = [CS.plaster, '#e6dcc6', '#ece6d8', '#ddd2bb', CS.shell, '#e9e2d0', '#bdb9ae', '#c7c1b3'];
 const TILE_FACADES: ColorLike[] = ['#f1efe8', '#e9e4d8', '#e7d9cf', '#d9e2e3', '#efe7cf'];
 export const PAVING = {
   earth: ['#cbbfa6', '#c6b99f', '#d0c4ab'] as ColorLike[],
