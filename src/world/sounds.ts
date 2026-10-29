@@ -65,6 +65,16 @@ export function buildSounds(ctx: Ctx): void {
     b.emitter('clip', up(spot.st_temple.position, 1.2), { clip: 'muyu', reach: 6, level: 0.7, to: 0.56, cycle: [12, 20] });
     b.emitter('templebell', up(spot.st_temple.position, 2), { reach: 14, to: 0.56 });
   }
+  // mahjong in a front room of every other village through the afternoon
+  ZONES.filter(zone => zone.id.startsWith('cun-')).forEach((zone, i) => {
+    if (i % 2 === 0) b.emitter('clip', ground(zone.lat + 1.5, zone.lon - 2, 1), { clip: 'mahjong', reach: 6, level: 0.7, from: 0.2, to: 0.8 });
+  });
+  // scooters going by on the cement roads (silent until the recording has loaded)
+  for (const [lat, lon] of [[3, 25], [5, -40], [-20, 5], [8, -100], [30, 140], [48, 30]] as const) b.emitter('scooter', ground(lat, lon, 0.6), { reach: 12, to: 0.85 });
+  // wind over the tea hill
+  b.emitter('clip', ground(68, -35, 2.5), { clip: 'breeze', reach: 16, level: 0.7 });
+  // a lion dance drumming in the far villages once the festival is on
+  for (const [lat, lon] of [[22, -160], [22, 122]] as const) b.emitter('clip', ground(lat, lon, 1.2), { clip: 'liondance', reach: 15, level: 0.8, from: 0.45, cycle: [40, 30] });
   // once the festival is on, firecrackers crackle in far villages
   for (const [lat, lon] of [[40, -150], [-10, 130], [60, 40], [-20, -110]] as const) {
     b.emitter('clip', ground(lat, lon, 1), { clip: 'firecrackersFar', reach: 26, level: 0.5, from: 0.5, cycle: [12, 50] });

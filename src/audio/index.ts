@@ -47,6 +47,7 @@ export class GameSound {
   private readonly emitters: EmitterField;
   private day = 0;
   private stepClock = 0;
+  private stepSide = 1;
   private wasGrounded = true;
   private airborneVertical = 0;
 
@@ -118,7 +119,12 @@ export class GameSound {
         this.stepClock += frame.dt * (frame.sprinting ? 2.6 : 2.1) * Math.min(1.3, frame.moving);
         if (this.stepClock >= 1) {
           this.stepClock -= 1;
-          this.play('step', 'sfx', gg => this.sfx.footstep(gg, { water: !!frame.water, sprint: !!frame.sprinting }));
+          this.play('step', 'sfx', gg => {
+            // real slipper steps on concrete once they have loaded; splashes and the first steps are synthesized
+            const side = (this.stepSide = -this.stepSide) * 0.12;
+            if (!frame.water && this.emitters.clips.playTake(this.engine, gg, 'step', gg.sfx.input, { gain: frame.sprinting ? 1.2 : 0.9, pan: side })) return;
+            this.sfx.footstep(gg, { water: !!frame.water, sprint: !!frame.sprinting });
+          });
         }
       } else this.stepClock = Math.min(this.stepClock, 0.6);
     });

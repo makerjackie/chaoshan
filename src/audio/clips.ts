@@ -71,6 +71,23 @@ export const CLIPS = {
   grandma: { file: 'grandma-song.mp3', gain: 0.7 },
   /** The wooden fish knocked at the temple. */
   muyu: { file: 'muyu-knocks.mp3', gain: 0.55 },
+
+  // ---- third round (docs/ASSETS.md §1b): village life and the festival
+  /** Mahjong tiles shuffled and slapped down in a village house on a Sunday afternoon. */
+  mahjong: { file: 'mahjong-loop.mp3', gain: 0.6 },
+  /** Lion-dance drums and gongs (Hong Kong), heard from a far village once the festival is on. */
+  liondance: { file: 'liondance-loop.mp3', gain: 0.55 },
+  /** A gentle breeze for the hills. */
+  breeze: { file: 'breeze-loop.mp3', gain: 0.35 },
+  /** A close string of firecrackers crackling. */
+  firecrackerClose: { file: 'firecracker-close.mp3', gain: 0.6 },
+  /** A scooter going by on a country road. */
+  scooter: { file: 'scooter.mp3', gain: 0.5 },
+  /** Plastic slippers on concrete, one step each. */
+  step1: { file: 'step-1.mp3', gain: 0.35 }, step2: { file: 'step-2.mp3', gain: 0.35 },
+  step3: { file: 'step-3.mp3', gain: 0.35 }, step4: { file: 'step-4.mp3', gain: 0.35 },
+  step5: { file: 'step-5.mp3', gain: 0.35 }, step6: { file: 'step-6.mp3', gain: 0.35 },
+  step7: { file: 'step-7.mp3', gain: 0.35 }, step8: { file: 'step-8.mp3', gain: 0.35 },
 } as const;
 export type ClipId = keyof typeof CLIPS;
 
@@ -80,8 +97,10 @@ export const TAKES: Partial<Record<string, ClipId[]>> = {
   goose: ['gooseA', 'gooseB', 'gooseC'], honk: ['gooseA', 'gooseC'],
   pound: ['pound'], teapour: ['teaA', 'teaB'], kitchen: ['wok', 'chop'], frogs: ['frog'],
   dog: ['dogA', 'dogB'], bark: ['dogA', 'dogB'], rooster: ['rooster'], kids: ['kidsLaugh'], giggle: ['giggle'],
-  drum: ['drumHit'], clack: ['clack'], firework: ['firework'], firecracker: ['firecrackerBurst'],
+  drum: ['drumHit'], clack: ['clack'], firework: ['firework'], firecracker: ['firecrackerBurst', 'firecrackerClose'],
   templebell: ['templeBell'], gull: ['gullA', 'gullB'],
+  scooter: ['scooter'],
+  step: ['step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'step7', 'step8'],
 };
 
 interface Entry { state: 'idle' | 'loading' | 'ready' | 'failed'; buffer?: AudioBuffer }

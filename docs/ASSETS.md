@@ -81,6 +81,12 @@ elsewhere (the frogs are from Thailand, the fireworks and firecrackers from Chin
 | `cs/birds-loop.mp3` | 鹊鸲（四喜鸟） · oriental magpie-robin | 田洋、果园（白天） fields and orchards by day | [476338](https://freesound.org/s/476338/) | alexanderweidner | CC0 1.0 | 0–18 s, loop |
 | `cs/bulbul-loop.mp3` | 鹎鸟 · bulbul | 同上 same | [608309](https://freesound.org/s/608309/) | electronut | CC BY 3.0 | 0.5–13 s, loop |
 | `bicycle-bell-cc0.mp3` | 自行车铃 · bicycle bell | 路上 the roads | [188032](https://freesound.org/people/AntumDeluge/sounds/188032/) | AntumDeluge | CC0 1.0 | whole |
+| `cs/mahjong-loop.mp3` | 麻将（浙江上虞乡下的周日下午） · Sunday-afternoon mahjong in a village near Shangyu, Zhejiang | 一半村子的前厅（下午） front rooms in every other village, afternoons | [156668](https://freesound.org/s/156668/) | RTB45 | CC BY 4.0 | 60–100 s, crossfaded loop |
+| `cs/liondance-loop.mp3` | 舞狮锣鼓（香港） · lion-dance drums and gongs (Hong Kong) | 远处村子（节日开始后） far villages once the festival is on | [792545](https://freesound.org/s/792545/) | Jor92 | CC0 1.0 | 20–60 s, crossfaded loop |
+| `cs/breeze-loop.mp3` | 微风 · a gentle breeze | 茶山 the tea hill | [181250](https://freesound.org/s/181250/) | mario1298 | CC0 1.0 | 30–70 s, crossfaded loop |
+| `cs/firecracker-close.mp3` | 近处的一串鞭炮 · a close string of firecrackers | 游行各站、放鞭炮的时候 the parade stations | [867807](https://freesound.org/s/867807/) | CAT-FOX_ALEX | CC0 1.0 | whole, faded |
+| `cs/scooter.mp3` | 摩托车经过 · a scooter going by | 村道 the cement roads | [509522](https://freesound.org/s/509522/) | nickpursehouse | CC0 1.0 | whole |
+| `cs/step-1.mp3 … step-8.mp3` | 拖鞋踩水泥地（八步） · plastic slippers on concrete (eight single steps) | 玩家的脚步 the player's footsteps | [851644](https://freesound.org/s/851644/) | MattSum03 | CC0 1.0 | 0.3 s each at 0.6, 3.0, 5.6, 18.4, 26.1, 33.3, 36.4, 48.3 s |
 
 ### 1c. Teochew words spoken by native speakers (Lingua Libre) — 潮州话词语原声
 
@@ -101,17 +107,19 @@ silent. No recording exists there yet for most of the story's phrases (食茶, �
 | `words/guotiao.mp3` | 潮州粿条 dio5 jiu1 gue2 diao5 · Teochew kway teow | 手帖美食卡（粿条） handbook card | [File:LL-Q36759-Youvalentine-dio5(7)_jiu1](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-dio5(7)_jiu1_gue2(6)_diao5_%E6%BD%AE%E5%B7%9E%E7%B2%BF%E6%A2%9D_-soupe_de_nouilles_ou_de_p%C3%A2tes_de_riz_de_Teochew-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
 | `words/gongfucha.mp3` | 工夫茶 gang1 hu1 de5 · kungfu tea | 词卡（如有） chip, when shown | [File:LL-Q36759-Youvalentine-gang1_hu1_de](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_%E5%B7%A5%E5%A4%AB%E8%8C%B6_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
 | `words/dengrai.mp3` | 转来 deung2 lai5 · come back home | 词卡（如有） chip, when shown | [File:LL-Q36759-Youvalentine-deung2_lai5_](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-deung2_lai5_%E8%BD%89%E4%BE%86_-revenir-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
+| `words/chaoshanhua.mp3` | 潮汕话 dio5 suan1 uê7 · the Teochew language | 对话词卡 dialogue chip | [File:Zh-nan-czhu,_dio5_suan1_uê7.ogg](https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_dio5_suan1_u%C3%AA7.ogg) | Austin Zhang (Wikipedia pronunciation sample) | CC BY-SA 4.0 | silence trimmed |
 
 ### 1d. What is still synthesized — 仍然是合成的声音
 
 The calls of the beef-ball seller, the sugar-onion pancake man and the knife grinder, and mothers calling kids home
 (「转来食糜」), are still sung by the formant voice (`src/audio/era.ts`, `singer.ts`) in Teochew syllables: no usable real
 recording of these calls was found (Bilibili, Freesound, Commons, Internet Archive; see docs/research/sounds.md §1.7).
-The same goes for footsteps, UI sounds, wind and the distant surf (procedural ambience). Every recorded happening keeps
+The same goes for UI sounds, jumps and landings, splashes and the distant surf (procedural ambience); footsteps on land
+are real slipper steps since the third round (synthesized until they load). Every recorded happening keeps
 its synthesized version, which plays until the file has loaded.
 
 Research behind the choices: `docs/research/sounds.md` (dsh/DeepSeek search, 2026-10-28) and the Freesound / Commons
-searches for v2 (2026-10-28).
+searches for v2 (2026-10-28); third round searched by a Claude Haiku helper (2026-10-29: Freesound, Commons, archive.org). Nothing usable was found for 潮州大锣鼓, 英歌, 潮剧 or Teochew street calls under an open license.
 
 ## 2. Music — 背景音乐
 

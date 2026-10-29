@@ -14,7 +14,7 @@ import { ClipBank, CLIPS, type ClipId, type ClipVoice } from './clips';
  * Far emitters cost nothing: no nodes exist for them. */
 
 export type EmitterKind = 'tune' | 'clip' | 'pingpong' | 'frogs' | 'kitchen' | 'skipping' | 'bikebell' | 'crossing' | 'cry' | 'goose' | 'pound' | 'teapour'
-  | 'rooster' | 'dog' | 'kids' | 'templebell' | 'gull';
+  | 'rooster' | 'dog' | 'kids' | 'templebell' | 'gull' | 'scooter';
 
 /** What the world declares (mirrors `WorldEmitter` in contracts.ts). */
 export interface EmitterSpec {
@@ -212,6 +212,7 @@ export class EmitterField {
       case 'kids': return 20 + r * 30;
       case 'templebell': return 40 + r * 40;
       case 'gull': return 3 + r * 9;
+      case 'scooter': return 30 + r * 50;
       default: return 10;
     }
   }

@@ -639,13 +639,90 @@
  },
  {
   "file": null,
-  "title_zh": "脚步、跳、风、海浪远声",
-  "title_en": "footsteps, jumps, wind, distant surf",
+  "title_zh": "跳、风、海浪远声",
+  "title_en": "jumps, wind, distant surf",
   "where": "引擎的程序化环境声 the engine’s procedural ambience",
   "source_url": null,
   "author": "代码合成 synthesized in Web Audio (src/audio/)",
   "license": "project code",
   "kind": "synth-fallback",
   "cut": null
+ },
+ {
+  "file": "/audio/cs/mahjong-loop.mp3",
+  "title_zh": "麻将（浙江上虞乡下的周日下午）",
+  "title_en": "Sunday-afternoon mahjong in a village near Shangyu, Zhejiang",
+  "where": "一半村子的前厅（下午） front rooms in every other village, afternoons",
+  "source_url": "https://freesound.org/s/156668/",
+  "author": "RTB45",
+  "license": "CC BY 4.0",
+  "kind": "open",
+  "cut": "60–100 s, crossfaded loop"
+ },
+ {
+  "file": "/audio/cs/liondance-loop.mp3",
+  "title_zh": "舞狮锣鼓（香港）",
+  "title_en": "lion-dance drums and gongs (Hong Kong)",
+  "where": "远处村子（节日开始后） far villages once the festival is on",
+  "source_url": "https://freesound.org/s/792545/",
+  "author": "Jor92",
+  "license": "CC0 1.0",
+  "kind": "open",
+  "cut": "20–60 s, crossfaded loop"
+ },
+ {
+  "file": "/audio/cs/breeze-loop.mp3",
+  "title_zh": "微风",
+  "title_en": "a gentle breeze",
+  "where": "茶山 the tea hill",
+  "source_url": "https://freesound.org/s/181250/",
+  "author": "mario1298",
+  "license": "CC0 1.0",
+  "kind": "open",
+  "cut": "30–70 s, crossfaded loop"
+ },
+ {
+  "file": "/audio/cs/firecracker-close.mp3",
+  "title_zh": "近处的一串鞭炮",
+  "title_en": "a close string of firecrackers",
+  "where": "游行各站、放鞭炮的时候 the parade stations",
+  "source_url": "https://freesound.org/s/867807/",
+  "author": "CAT-FOX_ALEX",
+  "license": "CC0 1.0",
+  "kind": "open",
+  "cut": "whole, faded"
+ },
+ {
+  "file": "/audio/cs/scooter.mp3",
+  "title_zh": "摩托车经过",
+  "title_en": "a scooter going by",
+  "where": "村道 the cement roads",
+  "source_url": "https://freesound.org/s/509522/",
+  "author": "nickpursehouse",
+  "license": "CC0 1.0",
+  "kind": "open",
+  "cut": "whole"
+ },
+ {
+  "file": "/audio/cs/step-1.mp3",
+  "title_zh": "拖鞋踩水泥地（八步）",
+  "title_en": "plastic slippers on concrete (eight single steps)",
+  "where": "玩家的脚步 the player's footsteps",
+  "source_url": "https://freesound.org/s/851644/",
+  "author": "MattSum03",
+  "license": "CC0 1.0",
+  "kind": "open",
+  "cut": "0.3 s each at 0.6, 3.0, 5.6, 18.4, 26.1, 33.3, 36.4, 48.3 s"
+ },
+ {
+  "file": "/audio/words/chaoshanhua.mp3",
+  "title_zh": "潮汕话 dio5 suan1 uê7",
+  "title_en": "the Teochew language",
+  "where": "对话词卡 dialogue chip",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_dio5_suan1_u%C3%AA7.ogg",
+  "author": "Austin Zhang (Wikipedia pronunciation sample)",
+  "license": "CC BY-SA 4.0",
+  "kind": "word",
+  "cut": "silence trimmed"
  }
 ]

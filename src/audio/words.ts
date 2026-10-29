@@ -16,6 +16,7 @@ export const WORD_RECORDINGS: Record<string, WordRecording> = {
   粿条: { file: 'guotiao.mp3', said: '潮州粿條' },
   工夫茶: { file: 'gongfucha.mp3' },
   转来: { file: 'dengrai.mp3' },
+  潮汕话: { file: 'chaoshanhua.mp3' },
 };
 
 /** Handbook food cards that have a recording of their Teochew name. */
