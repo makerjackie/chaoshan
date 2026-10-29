@@ -50,6 +50,8 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
   for screenshots and the DEV `data-game-state` JSON (see header of scripts/shot.mjs).
   Debug helpers (`teleport`, `recruit`) are for visual checks only, never gameplay evidence;
   `npx tsx scripts/playtest.ts --url <url> --out <dir> [--mobile]` plays the whole story with ordinary keys.
+  Run it against a FROZEN=1 server (`FROZEN=1 npx vite --host 127.0.0.1 --port 4175`) and restart that server after
+  every code change: it does not watch files, so it keeps serving the old modules.
 - `character-preview.html` + `node scripts/cast.mjs <url>/character-preview.html out.png id,id` for character lineups
   (`scripts/cast-close.mjs` for close front/side/gait/cycle sheets);
   `node scripts/essay-shot.mjs <url> out.png [zh|en]` for the ending card; `npx tsx tests/tools/triangles.ts` per zone.
