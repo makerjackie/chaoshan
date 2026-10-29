@@ -3,7 +3,7 @@ import * as P from './parts';
 import type { Character } from '../contracts';
 import type { FriendId } from '../chapter/data';
 import type { Ctx } from './humanoid';
-import { torsoRing, torsoSection } from './humanoid';
+import { sectionOf, torsoRing } from './humanoid';
 import { heroOf } from './modelBody';
 import type { AnimContext } from './animator';
 import type { Pose } from './skin';
@@ -169,18 +169,20 @@ export function yinggeCostume(c: Ctx, id: CostumeId, o: CostumeOptions = {}): vo
   const torso = c.rig.bone('torso');
   const body = c.bone('cosBody', 'torso', [0, 0, 0], 'XYZ');
   if (torso.design) body.design = torso.design.clone();
-  const loose = c.hero ? 0.06 : 0.02;
+  // a measured hero body is hugged closely; the player's loose shirt and modelled bodies need room
+  const loose = c.section ? 0.025 : c.hero ? 0.06 : 0.02;
   const w = c.spec.torso?.w ?? 1;
   torsoRing(c, -0.05, 0.05, SASH, loose, body);
   for (let i = 0; i < 5; i++) {
-    const t = i / 4, y = 0.26 - 0.29 * t, x = (0.1 - 0.2 * t) * w;
-    const [rx, rz] = torsoSection(c.spec, y);
+    const t = i / 4, y = 0.26 - 0.29 * t;
+    const [rx, rz, cz] = sectionOf(c, y);
+    const x = c.section ? (0.62 - 1.24 * t) * rx : (0.1 - 0.2 * t) * w;
     // follow the torso's oval: depth shrinks toward the sides
     const z = rz * Math.sqrt(Math.max(0.2, 1 - (x / (rx + 0.001)) ** 2)) + loose;
-    for (const zs of [1, -1]) c.part(body, P.box(0.075, 0.085, 0.05), SASH, { at: [x, y, (z - 0.012) * zs], rot: [0, 0, -0.62] });
+    for (const zs of [1, -1]) c.part(body, P.box(0.075, 0.085, 0.05), SASH, { at: [x, y, cz + (z - 0.012) * zs], rot: [0, 0, -0.62] });
   }
-  const [, beltZ] = torsoSection(c.spec, -0.05);
-  c.part(body, P.ellipsoid(0.04, 0.04, 0.025, 6, 4), SASH_TIE, { at: [-0.11 * w, -0.05, beltZ + loose + 0.01] });
+  const [beltX, beltZ, beltC] = sectionOf(c, -0.05);
+  c.part(body, P.ellipsoid(0.04, 0.04, 0.025, 6, 4), SASH_TIE, { at: [c.section ? -0.7 * beltX : -0.11 * w, -0.05, beltC + beltZ + loose + 0.01] });
   for (const side of ['L', 'R'] as const) {
     const shin = c.rig.bone(`shin${side}`);
     const wrap = c.bone(`cosShin${side}`, `shin${side}`, [0, 0, 0], 'XYZ');

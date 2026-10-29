@@ -146,6 +146,8 @@ export interface Ctx {
   bone(name: string, parent: string | Bone, rest: readonly [number, number, number], order?: EulerOrder): Bone;
   /** Point on the head ellipsoid at (x, y) in head-local space with outward yaw/pitch. */
   headPoint(x: number, y: number, lift?: number): { at: [number, number, number]; rot: [number, number, number] };
+  /** A generated hero's measured torso: half width, half depth and centre z at torso-design height y. */
+  section?: (y: number) => [number, number, number];
   /** Attachments exposed to other modules. */
   attachments: Record<string, { bone: Bone; offset: Matrix4; object: Object3D }>;
   attach(name: string, bone: string | Bone, at: readonly [number, number, number]): Object3D;
@@ -170,11 +172,19 @@ export function torsoSection(spec: HumanoidSpec, y: number): [number, number] {
   return [r * w, r * d];
 }
 
+/** Half-widths (x, z) and centre z of this character's torso at torso-local height y: the
+ * hero's measured body, else the modelled one. */
+export function sectionOf(c: Ctx, y: number): [number, number, number] {
+  if (c.section) return c.section(y);
+  const [rx, rz] = torsoSection(c.spec, y);
+  return [rx, rz, 0];
+}
+
 /** A thin horizontal ring hugging the torso at height y (stripes, belts, hems). */
 export function torsoRing(c: Ctx, y: number, thickness: number, color: string | number | Color, lift = 0.006, bone: string | Bone = 'torso'): void {
-  const [rx, rz] = torsoSection(c.spec, y);
+  const [rx, rz, cz] = sectionOf(c, y);
   const h = thickness / 2;
-  c.part(bone, P.lathe([{ r: 1, y: h }, { r: 1, y: -h }], 18, rx + lift, rz + lift), color, { at: [0, y, 0] });
+  c.part(bone, P.lathe([{ r: 1, y: h }, { r: 1, y: -h }], 18, rx + lift, rz + lift), color, { at: [0, y, cz] });
 }
 
 /** A cap/hair shell hugging the skull, open below `cutY` (head-local, relative to skull center). */
@@ -336,9 +346,25 @@ export function buildHumanoid(spec: HumanoidSpec, materials: CharacterMaterials)
 
   // design mappings (old proportions -> this body)
   const tw = spec.torso?.w ?? 1;
-  const torsoSy = D.torsoH * (0.262 + 0.12) / 0.428;
-  const torsoDesign = new Matrix4().makeScale(0.675 * D.shoulders ** 0.5, torsoSy, 0.63).premultiply(new Matrix4().makeTranslation(0, -0.12 * D.torsoH + 0.103 * torsoSy, 0));
+  const sections = J ? Object.keys(J).filter(k => /^sec\d+$/.test(k)).map(k => J[k] as unknown as [number, number, number, number]).sort((a, b) => a[0] - b[0]) : [];
+  // a measured hero maps the design torso (bottom -0.103 .. collar 0.325) onto its own hips .. neck
+  const torsoSy = sections.length > 1 ? (J!.head[1] - J!.hips[1] + 0.01) / 0.428 : D.torsoH * (0.262 + 0.12) / 0.428;
+  const lift = sections.length > 1 ? J!.hips[1] - 0.02 - J!.torso[1] + 0.103 * torsoSy : -0.12 * D.torsoH + 0.103 * torsoSy;
+  const torsoDesign = new Matrix4().makeScale(0.675 * D.shoulders ** 0.5, torsoSy, 0.63).premultiply(new Matrix4().makeTranslation(0, lift, 0));
   torso.design = torsoDesign;
+  if (sections.length > 1) {
+    // design height -> game height above the torso joint (torsoDesign is scale then lift)
+    const sx = 0.675 * D.shoulders ** 0.5;
+    ctx.section = (y) => {
+      const gy = J!.torso[1] + torsoSy * y + lift;
+      let k = 1;
+      while (k < sections.length - 1 && sections[k][0] < gy) k++;
+      const [y0, ...a] = sections[k - 1], [y1, ...b] = sections[k];
+      const t = Math.min(1, Math.max(0, (gy - y0) / (y1 - y0 || 1)));
+      const [rx, rz, cz] = a.map((v, i) => v + (b[i] - v) * t);
+      return [rx / sx, rz / 0.63, (cz - J!.torso[2]) / 0.63];
+    };
+  }
   hips.design = new Matrix4().makeTranslation(0, D.waistUp, 0).multiply(torsoDesign).multiply(new Matrix4().makeTranslation(0, -0.03, 0));
   const limbDesign = (r: number, len: number) => new Matrix4().makeScale(r, len, r);
   for (const k of ['L', 'R'] as const) {

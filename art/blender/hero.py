@@ -851,6 +851,23 @@ def straighten(arm, ob):
     people.bind_to(ob, arm)
 
 
+def torso_sections(ob, n=9):
+    """Cross-sections of the torso (arms left out) from the hips to the neck, so belts,
+    sashes and stripes added in the game hug this body: sec<i> = [y, half width, half depth, z centre]."""
+    pts = [O(v.co) for v in ob.data.vertices]
+    pts = [p for p in pts if chain_of(p) == 'torso']
+    y0, y1 = J['hips'][1] - 0.04, J['head'][1] - 0.02
+    out = {}
+    for i in range(n):
+        y = y0 + (y1 - y0) * i / (n - 1)
+        sl = [p for p in pts if abs(p.y - y) < 0.012]
+        if len(sl) < 6:
+            continue
+        zs = [p.z for p in sl]
+        out[f'sec{i}'] = [round(y, 4), round(max(abs(p.x) for p in sl), 4), round((max(zs) - min(zs)) / 2, 4), round((max(zs) + min(zs)) / 2, 4)]
+    return out
+
+
 def bind_joints(arm):
     """Joint positions after straightening (game units), in the people.bin rig format."""
     out = {'root': [0, 0, 0], 'body': [0, 0, 0]}
@@ -885,9 +902,11 @@ def main():
     arm = make_armature()
     weights(ob, arm)
     classify(ob)
+    sections = torso_sections(ob)
     straighten(arm, ob)
     rig = bind_joints(arm)
     rig.update(face)
+    rig.update(sections)
     if 'skull' in CONF:
         rig['skullC'] = [round(c, 5) for c in CONF['skull']['center']]
         rig['skullR'] = [round(c, 5) for c in CONF['skull']['r']]

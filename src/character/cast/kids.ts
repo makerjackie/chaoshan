@@ -424,7 +424,7 @@ export const ahai: HumanoidSpec = {
 
 /** 阿娟: ponytail, red track jacket, jeans, white sneakers; practises with her sticks all day. */
 export const ajuan: HumanoidSpec = {
-  id: 'ajuan', ...KID, scale: 1.0, headScale: 1.08,
+  id: 'ajuan', ...KID, scale: 1.0, headScale: 1.08, hero: 'ajuan',
   skin: SKIN, shirt: '#c8463e', pants: '#3f5f8a', shoes: '#f4f2ea',
   outfit: {
     top: { kind: 'jacket', color: '#c8463e', sleeve: 'long', trim: '#f2efe6', collar: 'mandarin', open: '#f7f4ec' },
