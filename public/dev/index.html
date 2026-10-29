@@ -151,6 +151,7 @@
 <section id="sound">
   <h2>声音来源<small>SOUNDS</small></h2>
   <p class="lead">尽量用真实录音：开放授权的录音优先（CC0、CC BY、CC BY-NC 等，本作非商业），其余是网友在 B 站分享的现场录音片段，逐条注明出处。没有找到真实录音的声音才用合成，并且标了出来。每段录音都可以单独删掉，删了游戏照常运行，会退回合成声音或不出声。</p>
+  <p id="audiosum" style="font-weight:600"></p>
   <div class="tablewrap"><table id="audio"><thead><tr><th></th><th>声音</th><th>在哪里听到</th><th>来源</th><th>授权</th></tr></thead><tbody><tr><td colspan="5">载入中…</td></tr></tbody></table></div>
   <p class="note" style="margin-top:14px">B 站片段的原视频大多没有声明授权方式。正式推广前，会联系上传者取得许可，或者换成自己录的声音。1956 年、1965 年的老唱片已超过 50 年，在中国很可能已进入公有领域（这不是法律意见）。</p>
 </section>
@@ -245,11 +246,15 @@ const KIND = { field: ['现场录音', 'b-field'], open: ['开放授权', 'b-ope
 let playing = null;
 fetch('audio.json').then(r => r.json()).then(list => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const zhOnly = t => String(t ?? '').replace(/\s+[A-Za-z][^\u4e00-\u9fff]*$/, '');
+  const lic = t => /no declared/i.test(t ?? '') ? '未声明授权' : /public domain/i.test(t ?? '') ? '很可能已进入公有领域' : (t ?? '');
+  const count = k => list.filter(a => a.kind === k).length;
+  document.getElementById('audiosum').textContent = `一共 ${list.length} 段：开放授权 ${count('open')} 段，网友现场录音 ${count('field')} 段，老唱片 ${count('archival')} 段，音乐 ${count('music')} 段，仍用合成的 ${count('synth-fallback')} 种。`;
   document.querySelector('#audio tbody').innerHTML = list.map((a, i) => {
     const [label, cls] = KIND[a.kind] ?? [a.kind, 'b-synth'];
     const src = a.source_url ? `<a href="${esc(a.source_url)}" target="_blank" rel="noopener">${esc(a.author || '来源')}</a>` : esc(a.author || '—');
     const btn = a.file ? `<button class="play-btn" data-src="/${esc(a.file.replace(/^\/?(public\/)?/, ''))}" aria-label="播放">▶</button>` : '';
-    return `<tr><td>${btn}</td><td><b>${esc(a.title_zh)}</b><br><span style="color:var(--soft);font-size:12px">${esc(a.title_en)}</span></td><td>${esc(a.where)}</td><td>${src}</td><td><span class="badge ${cls}">${label}</span><br><span style="font-size:12px;color:var(--soft)">${esc(a.license)}</span></td></tr>`;
+    return `<tr><td>${btn}</td><td><b>${esc(a.title_zh)}</b><br><span style="color:var(--soft);font-size:12px">${esc(a.title_en)}</span></td><td>${esc(zhOnly(a.where))}</td><td>${src}</td><td><span class="badge ${cls}">${label}</span><br><span style="font-size:12px;color:var(--soft)">${esc(lic(a.license))}</span></td></tr>`;
   }).join('');
   document.querySelectorAll('.play-btn').forEach(btn => btn.addEventListener('click', () => {
     if (playing && playing.btn === btn) { playing.audio.pause(); btn.classList.remove('on'); btn.textContent = '▶'; playing = null; return; }
