@@ -880,7 +880,76 @@ def bind_joints(arm):
     return out
 
 
+def low_poly(ob, tris):
+    """A copy of the finished hero (same weights, same color slots, same rig) collapsed to about
+    `tris` triangles for characters that are small on screen. The face keeps more of its
+    detail (vertex group `keep`), so the eye and mouth anchors still sit on the surface."""
+    lo = ob.copy()
+    lo.data = ob.data.copy()
+    lo.name = ob.name + '_lo'
+    bpy.context.collection.objects.link(lo)
+    for m in list(lo.modifiers):
+        lo.modifiers.remove(m)
+    me = lo.data
+    keep = lo.vertex_groups.new(name='keep')
+    hc, eyes = CONF['head_center'], CONF['eyes']
+    for v in me.vertices:
+        p = O(v.co)
+        near = math.hypot(p.x, p.y - eyes['y']) < 0.09 and p.z > hc[2] - 0.01
+        if near:
+            keep.add([v.index], 1.0, 'REPLACE')
+    count = sum(len(p.vertices) - 2 for p in me.polygons)
+    from mathutils.bvhtree import BVHTree
+    # color borders are rebuilt below from the full mesh; striped tops need straight cuts again,
+    # which add triangles, so collapse a little further first
+    striped = bool(CONF.get('stripes'))
+    pristine = lo.data.copy()
+    ratio = min(1.0, tris / count)
+    for attempt in range(4 if striped else 1):
+        lo.data = pristine.copy()
+        m = lo.modifiers.new('lo', 'DECIMATE')
+        m.ratio = min(1.0, ratio)
+        m.use_symmetry = True
+        m.symmetry_axis = 'X'
+        m.vertex_group = 'keep'
+        m.invert_vertex_group = True
+        m.vertex_group_factor = 0.5
+        bpy.context.view_layer.objects.active = lo
+        bpy.ops.object.modifier_apply(modifier=m.name)
+        if not striped:
+            break
+        cut_stripes(lo, *STRIPES)
+        now = sum(len(p.vertices) - 2 for p in lo.data.polygons)
+        if abs(now - tris) < tris * 0.06:
+            break
+        ratio *= (tris - (now - ratio * count)) / max(1.0, ratio * count) / 1.0 if False else tris / now
+    # every face takes the color slot of the nearest face of the full mesh
+    full = bmesh.new(); full.from_mesh(ob.data); full.faces.ensure_lookup_table()
+    tree = BVHTree.FromBMesh(full)
+    for poly in lo.data.polygons:
+        hit = tree.find_nearest(poly.center)
+        if hit[2] is not None:
+            poly.material_index = full.faces[hit[2]].material_index
+    full.free()
+    # the face anchors must still lie on this surface
+    bm = bmesh.new(); bm.from_mesh(lo.data)
+    tree = BVHTree.FromBMesh(bm)
+    worst = 0.0
+    for name in ('eyeL', 'eyeR', 'mouth'):
+        x, y = (CONF['eyes']['x'] if name == 'eyeL' else -CONF['eyes']['x'] if name == 'eyeR' else 0.0), (CONF['eyes']['y'] if name != 'mouth' else CONF['mouth_y'])
+        hit = tree.ray_cast(B(x, y, 0.5), B(0, 0, -1))[0]
+        full = FACE_FULL.get(name)
+        if hit is not None and full is not None:
+            worst = max(worst, (O(hit) - Vector(full)).length)
+    bm.free()
+    print('lo face anchor drift (game units)', round(worst, 4))
+    return lo
+
+
 # ----------------------------------------------------------------- main
+FACE_FULL = {}
+
+
 def main():
     ob = load()
     if arg('--auto'):
@@ -893,6 +962,7 @@ def main():
     if not CONF.get('paint_eyes'):
         fill_eyes(ob)
     face = face_points(ob)
+    FACE_FULL.update({k: v for k, v in face.items() if not k.endswith('N')})
     band = CONF.get('band') or (band_range(projector(ob)) if CONF.get('torso_mode', 'band') == 'band' else None)
     if band:
         cut_band(ob, band)
@@ -916,11 +986,17 @@ def main():
     if arg('--render'):
         people.render(arg('--render'))
     D = {'build': f'hero-{NAME}'}
+    lo = low_poly(ob, CONF.get('lo_triangles', 2100))
     blobs = []
     people.export_part(ob, D, blobs, f'hero:{NAME}', [])
     # export_part asks region_of only for the body part; heroes have no hidden skin
     out = os.path.join(ROOT, 'public', 'models', f'hero-{NAME}.bin.gz')
     people.write_bin(out, blobs, {D['build']: rig})
     print('triangles', len(blobs[0][8]) // 3, 'vertices', blobs[0][0]['vertices'])
+    # the low level of detail: its own file, so phones only fetch it for the many bystanders
+    lo_blobs = []
+    people.export_part(lo, D, lo_blobs, f'hero:{NAME}:lo', [])
+    people.write_bin(os.path.join(ROOT, 'public', 'models', f'hero-{NAME}-lo.bin.gz'), lo_blobs, {D['build']: rig})
+    print('lo triangles', len(lo_blobs[0][8]) // 3, 'vertices', lo_blobs[0][0]['vertices'])
 
 main()
