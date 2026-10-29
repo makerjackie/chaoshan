@@ -1,0 +1,15 @@
+{
+  "props": [
+    { "id": "goose", "zh": "狮头鹅", "en": "Lion-head goose", "where": "阿海走丢的「大头」，在蕉林里找到", "facing": 135, "shipped": true },
+    { "id": "stonelion", "zh": "石狮", "en": "Stone lion", "where": "祠堂和老爷宫门口，一对", "facing": 0, "shipped": true },
+    { "id": "redboat", "zh": "红头船", "en": "Red-headed junk", "where": "渔港的地标，结尾在这里送别阿鸿", "facing": 50, "shipped": true },
+    { "id": "censer", "zh": "香炉", "en": "Censer", "where": "老爷宫前", "facing": 0, "shipped": true },
+    { "id": "sedan", "zh": "神轿", "en": "Sedan chair", "where": "营老爷时四个村民抬着跟在英歌队后面；老爷像不出现", "facing": 35, "shipped": true },
+    { "id": "drum", "zh": "大鼓", "en": "Big drum", "where": "祠堂门口，阿公试鼓", "facing": 0, "shipped": true },
+    { "id": "fishboat", "zh": "渔船", "en": "Fishing boat", "where": "渔港和江边", "facing": 230, "shipped": true },
+    { "id": "tricycle", "zh": "三轮车", "en": "Tricycle", "where": "牌坊街口", "facing": 45, "shipped": true },
+    { "id": "ridgedragon", "zh": "屋脊双龙", "en": "Ridge dragons", "where": "没用：生成出来是一团彩色块，屋脊上的双龙改用代码画", "shipped": false },
+    { "id": "luoose", "zh": "挂着的卤鹅", "en": "Hanging braised geese", "where": "没用：模型长出了一块背景板", "shipped": false }
+  ],
+  "people": []
+}

@@ -10,6 +10,7 @@ import { terrainHeight } from '../../src/world/terrain.ts';
 
 const [out = 'map.png', pxArg = '4', box = '-90,90,-180,180'] = process.argv.slice(2);
 const px = Number(pxArg);
+const CLEAN = !!process.env.CLEAN;
 const [lat0, lat1, lon0, lon1] = box.split(',').map(Number);
 const W = Math.round((lon1 - lon0) * px), H = Math.round((lat1 - lat0) * px);
 const world = await createWorld();
@@ -56,11 +57,13 @@ writeFileSync(ppm, Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`), rgb]));
 // overlay: grid every 10°, district names, anchors
 const svg: string[] = [`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}">`, `<image href="${ppm}.png" width="${W}" height="${H}"/>`];
 const X = (lon: number) => (lon - lon0) * px, Y = (lat: number) => (lat1 - lat) * px;
-for (let lo = Math.ceil(lon0 / 10) * 10; lo <= lon1; lo += 10) svg.push(`<line x1="${X(lo)}" y1="0" x2="${X(lo)}" y2="${H}" stroke="#0003"/><text x="${X(lo) + 2}" y="12" font-size="10">${lo}</text>`);
-for (let la = Math.ceil(lat0 / 10) * 10; la <= lat1; la += 10) svg.push(`<line x1="0" y1="${Y(la)}" x2="${W}" y2="${Y(la)}" stroke="#0003"/><text x="2" y="${Y(la) - 2}" font-size="10">${la}</text>`);
-for (const d of DISTRICTS) svg.push(`<text x="${X(d.lon)}" y="${Y(d.lat)}" font-size="14" font-weight="bold" fill="#c00" text-anchor="middle">${d.id}</text>`);
+if (!CLEAN) for (let lo = Math.ceil(lon0 / 10) * 10; lo <= lon1; lo += 10) svg.push(`<line x1="${X(lo)}" y1="0" x2="${X(lo)}" y2="${H}" stroke="#0003"/><text x="${X(lo) + 2}" y="12" font-size="10">${lo}</text>`);
+if (!CLEAN) for (let la = Math.ceil(lat0 / 10) * 10; la <= lat1; la += 10) svg.push(`<line x1="0" y1="${Y(la)}" x2="${W}" y2="${Y(la)}" stroke="#0003"/><text x="2" y="${Y(la) - 2}" font-size="10">${la}</text>`);
+const NAMES: Record<string, string> = { laocuo: '老厝', citang: '祠堂', qilou: '骑楼街', temple: '老爷宫', pagoda: '塔', hanjiang: '韩江', harbor: '渔港', teahill: '茶山', fanke: '番客楼', paifang: '牌坊街', village: '村巷', fields: '田洋' };
+if (CLEAN) for (const [name, la, lo] of [['老街', 9, 104], ['渔村', -8, 183]] as const) svg.push(`<text x="${X(lo)}" y="${Y(la)}" font-size="18" font-weight="bold" fill="#fff" stroke="#2b2724" stroke-width="4" paint-order="stroke" text-anchor="middle" font-family="PingFang SC">${name}</text>`);
+for (const d of DISTRICTS) if (CLEAN) svg.push(`<text x="${X(d.lon)}" y="${Y(d.lat)}" font-size="18" font-weight="bold" fill="#fff" stroke="#2b2724" stroke-width="4" paint-order="stroke" text-anchor="middle" font-family="PingFang SC">${NAMES[d.id] ?? d.id}</text>`); else svg.push(`<text x="${X(d.lon)}" y="${Y(d.lat)}" font-size="14" font-weight="bold" fill="#c00" text-anchor="middle">${d.id}</text>`);
 const ll = (p: Vector3) => { const n = p.clone().normalize(); return [Math.asin(n.y) * 180 / Math.PI, Math.atan2(n.x, n.z) * 180 / Math.PI]; };
-for (const [id, a] of [...Object.entries(world.anchors.spots), ...Object.entries(world.anchors.npcs)]) {
+for (const [id, a] of CLEAN ? [] : [...Object.entries(world.anchors.spots), ...Object.entries(world.anchors.npcs)]) {
   const [la, lo] = ll(a.position);
   svg.push(`<circle cx="${X(lo)}" cy="${Y(la)}" r="3" fill="#00f"/><text x="${X(lo) + 4}" y="${Y(la) + 3}" font-size="9" fill="#00a">${id}</text>`);
 }

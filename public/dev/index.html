@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮汕小星球 · 幕后</title>
+<meta name="description" content="潮汕小星球是怎么做出来的：设计规则、声音来源、3D 模型、图片和工具。">
+<link rel="icon" href="/favicon.svg">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  :root {
+    --paper: #f4efe4; --card: #fbf8f1; --ink: #2b2724; --soft: #6b635a; --line: #d9d0bf;
+    --red: #c8402f; --gold: #c8952f; --green: #2e7d5b; --blue: #2f6f9e;
+    --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
+    --kai: "Kaiti SC", "STKaiti", "KaiTi", var(--serif);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.75 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  a { color: var(--blue); }
+  header { padding: 56px 20px 28px; text-align: center; border-bottom: 1px solid var(--line); background:
+    radial-gradient(circle at 50% 120%, #e9dcc3 0, transparent 60%); }
+  header .seal { display: inline-block; font-family: var(--kai); color: #fff; background: var(--red); padding: 2px 10px; border-radius: 4px; font-size: 14px; letter-spacing: 2px; }
+  h1 { font-family: var(--kai); font-size: clamp(34px, 7vw, 56px); margin: 12px 0 4px; letter-spacing: 4px; }
+  header p { max-width: 640px; margin: 8px auto; color: var(--soft); }
+  header .play { display: inline-block; margin-top: 14px; padding: 10px 22px; border-radius: 999px; background: #f2c94c; color: var(--ink); text-decoration: none; font-weight: 600; border: 1.5px solid var(--ink); }
+  nav { position: sticky; top: 0; z-index: 5; background: rgba(244, 239, 228, 0.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; padding: 8px 12px; text-align: center; }
+  nav a { display: inline-block; margin: 0 4px; padding: 4px 10px; border-radius: 999px; text-decoration: none; color: var(--ink); font-size: 14px; }
+  nav a:hover { background: #e8dfcd; }
+  main { max-width: 1080px; margin: 0 auto; padding: 0 16px 80px; }
+  section { padding: 44px 0 8px; scroll-margin-top: 44px; }
+  h2 { font-family: var(--kai); font-size: 30px; margin: 0 0 6px; }
+  h2 small { font: 14px/1 -apple-system, sans-serif; color: var(--soft); margin-left: 8px; letter-spacing: 1px; }
+  h3 { font-size: 18px; margin: 26px 0 8px; }
+  .lead { color: var(--soft); max-width: 760px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card h4 { margin: 0 0 4px; font-size: 16px; }
+  .card p { margin: 0; color: var(--soft); font-size: 14px; }
+  .rules li { margin: 6px 0; }
+  .swatches { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .swatch { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .swatch i { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); flex: none; }
+  .swatch code { color: var(--soft); }
+  figure { margin: 18px 0; }
+  figure img, figure svg { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; display: block; }
+  figcaption { color: var(--soft); font-size: 13px; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--soft); font-size: 13px; }
+  .tablewrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid currentColor; }
+  .b-open { color: var(--green); } .b-field { color: #a8551f; } .b-archival { color: var(--blue); } .b-music { color: #7a4fa0; } .b-synth { color: var(--soft); }
+  button.play-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--ink); background: #fff; cursor: pointer; font-size: 13px; }
+  button.play-btn.on { background: #f2c94c; }
+  .models { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .model { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .model .view { position: relative; height: 230px; background: linear-gradient(#efe8da, #e2d7c2); }
+  .model model-viewer, .model .view img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .model .view img[hidden] { display: none; }
+  .model .flip { position: absolute; right: 8px; bottom: 8px; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--ink); background: #fff; cursor: pointer; }
+  .model .meta { padding: 10px 14px 14px; }
+  .model .meta b { font-size: 16px; } .model .meta span { color: var(--soft); font-size: 13px; }
+  .model.unused { opacity: .7; }
+  .cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .cards img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 4px 0 10px 40px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; text-align: center; line-height: 26px; font-size: 13px; }
+  .note { background: #fff7e0; border: 1px solid #ecd9a0; border-radius: 12px; padding: 12px 16px; font-size: 14px; }
+  .chip { display: inline-block; background: var(--red); color: #f2c94c; font-family: var(--kai); border-radius: 6px; padding: 0 8px; }
+  .chip small { color: #fff; font-family: -apple-system, sans-serif; font-size: 11px; margin-left: 4px; }
+  footer { text-align: center; color: var(--soft); font-size: 13px; padding: 30px 16px 50px; border-top: 1px solid var(--line); }
+  @media (max-width: 600px) { header { padding-top: 36px; } th:nth-child(5), td:nth-child(5) { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="seal">幕后 · DEV NOTES</span>
+  <h1>潮汕小星球</h1>
+  <p>这一页写给想知道这颗星球怎么做出来的人：设计规则、每一段声音从哪里来、3D 模型怎么生成、用了哪些开源工具。</p>
+  <a class="play" href="/">去星球上走走 →</a>
+</header>
+<nav>
+  <a href="#map">星球地图</a><a href="#rules">设计规则</a><a href="#build">建筑与村落</a><a href="#sound">声音来源</a><a href="#models">3D 模型</a><a href="#people">人物</a><a href="#images">图片</a><a href="#tools">工具与流程</a><a href="#license">授权</a>
+</nav>
+<main>
+
+<section id="map">
+  <h2>星球地图<small>MAP</small></h2>
+  <p class="lead">半径 18 的小星球（第一版是 14）。北边是凤凰山一样的茶山，南边一圈是韩江和田洋，背面是渔港。中间是老家：老厝、祠堂，四周一排排下山虎。</p>
+  <figure><img src="map.webp" alt="潮汕小星球的平面地图" loading="lazy"><figcaption>经纬度展开图：深色块是房子，灰色是石板巷，红色是红砖埕，蓝色是江和海湾，田里一格一格的是稻田、菜地和收割后的稻茬。</figcaption></figure>
+  <div class="grid" id="districts"></div>
+</section>
+
+<section id="rules">
+  <h2>设计规则<small>RULES</small></h2>
+  <h3>一个动作，一个节日</h3>
+  <ul class="rules">
+    <li><b>喊人。</b>站在人家门口、窗下、摊前喊一声「阿X——来去营老爷啰——！」。喊来的人排成一串跟在你身后，就是英歌队的长蛇阵，也是进度条。</li>
+    <li><b>每个人的小麻烦都是一件潮汕的事：</b>捶牛肉丸、追逃跑的狮头鹅、敲骑楼的窗、练英歌对槌、够榕树上的绒球。</li>
+    <li><b>东西都在用、在响。</b>阿嬷在冲工夫茶，牛肉丸店的铁棒在响，卖草粿的阿伯沿路吆喝。不做文化陈列馆，不加科普牌。</li>
+    <li><b>太阳跟着人数走：</b>上午的白亮，到傍晚的金色，再到夜里的花灯和烟花。</li>
+  </ul>
+  <h3>分寸</h3>
+  <ul class="rules">
+    <li>拜老爷、游神、宗族都平视着写：可以有幽默，不嘲笑，不说「迷信」。神轿里的老爷像用绣帘遮着，不能碰、不能拿。</li>
+    <li>英歌脸谱只给孩子画「小花脸」。用词按当地：「营老爷」不是「迎老爷」；「时迁」是引舞，「头槌」是领舞。</li>
+    <li>村子和人物都是虚构的；「潮汕」「汕头」「潮州」「韩江」「凤凰山」可以直接说。建筑和地标是「像」，不是复刻。</li>
+  </ul>
+  <h3>潮汕话词卡</h3>
+  <p>每句台词先出潮汕话，用红色词卡标出，例如 <span class="chip">食未<small>ziah8 bhue7</small></span>：汉字加潮州话拼音（本调，不标连读变调），下一行是普通话。遇到的新词自动收进「潮汕手帖」。</p>
+  <h3>色卡</h3>
+  <p class="lead">低多边形平涂，一条硬明暗交界，影子同色相压暗，细描边。颜色取自潮汕老厝与骑楼。</p>
+  <div class="swatches" id="swatches"></div>
+  <h3>性能预算</h3>
+  <ul class="rules">
+    <li>桌面画面：每帧少于 250 次绘制调用、约 50 万个三角形（含阴影）。整颗星球的静态场景约 30 万个三角形。</li>
+    <li>星球按片区合并成几十个网格。地平线另一侧的片区每帧隐藏（地平线剔除），所以星球大了，每帧画的东西没有跟着翻倍。</li>
+    <li>背景里的房子用「简版」部件：瓦垄稀一点、少几盏灯笼，一座下山虎从约 5000 个三角形降到约 2200 个。</li>
+  </ul>
+</section>
+
+<section id="build">
+  <h2>建筑与村落<small>ARCHITECTURE</small></h2>
+  <p class="lead">房子、街道、桥、船都是代码拼出来的（<code>src/world/cskit.ts</code>、<code>cunluo.ts</code>）。几样部件反复出现，组合出整颗星球。</p>
+  <div class="grid" id="vocab"></div>
+  <h3>梳式布局</h3>
+  <p class="lead">潮汕村子的房子成排、朝同一个方向，像梳子的齿。每排门前一条红砖埕，再一条石板巷；同一排房子之间留一条窄窄的火巷。村口一棵大榕树，树下一座伯公（土地）小庙。</p>
+  <figure>
+    <svg viewBox="0 0 720 300" role="img" aria-label="梳式布局示意图">
+      <rect width="720" height="300" fill="#efe7d6"/>
+      <g font-family="sans-serif" font-size="13" fill="#2b2724">
+        <rect x="40" y="252" width="640" height="26" fill="#c3bdb0"/><text x="300" y="270">石板巷（巷）</text>
+        <g fill="#b0604a"><rect x="70" y="232" width="150" height="20"/><rect x="250" y="232" width="90" height="20"/><rect x="370" y="232" width="150" height="20"/><rect x="550" y="232" width="100" height="20"/></g>
+        <text x="660" y="246" fill="#7a3324" font-size="12">红砖埕</text>
+        <g fill="#6e7472"><rect x="70" y="150" width="150" height="82"/><rect x="250" y="150" width="90" height="82"/><rect x="370" y="150" width="150" height="82"/><rect x="550" y="150" width="100" height="82"/></g>
+        <g fill="#f4efe6" font-size="12"><text x="118" y="196">下山虎</text><text x="270" y="196">竹竿厝</text><text x="418" y="196">下山虎</text><text x="568" y="196">新楼</text></g>
+        <text x="222" y="146" font-size="11" fill="#6b635a">火巷</text>
+        <rect x="40" y="122" width="640" height="22" fill="#c3bdb0"/>
+        <g fill="#6e7472"><rect x="90" y="40" width="150" height="82"/><rect x="270" y="40" width="150" height="82"/><rect x="450" y="40" width="90" height="82"/></g>
+        <g fill="#b0604a"><rect x="90" y="102" width="150" height="20" opacity=".0"/></g>
+        <circle cx="690" cy="180" r="20" fill="#4f7a45"/><text x="664" y="140" font-size="12">榕树</text>
+        <path d="M20 20 L20 70" stroke="#2b2724" stroke-width="2"/><path d="M14 58 L20 70 L26 58" fill="none" stroke="#2b2724" stroke-width="2"/><text x="28" y="50" font-size="12">门朝南</text>
+      </g>
+    </svg>
+    <figcaption>游戏里一个村落块写成一行行字母：<code>x</code> 下山虎、<code>s</code> 四点金、<code>j</code> 竹竿厝、<code>l</code> 新楼、<code>k</code> 石厝、<code>g</code> 菜园、<code>t</code> 果树、<code>n</code> 晒网架。压到路、故事地点或别的房子的格子会自动跳过。</figcaption>
+  </figure>
+</section>
+
+<section id="sound">
+  <h2>声音来源<small>SOUNDS</small></h2>
+  <p class="lead">尽量用真实录音：开放授权的录音优先（CC0、CC BY、CC BY-NC 等，本作非商业），其余是网友在 B 站分享的现场录音片段，逐条注明出处。没有找到真实录音的声音才用合成，并且标了出来。每段录音都可以单独删掉，删了游戏照常运行，会退回合成声音或不出声。</p>
+  <div class="tablewrap"><table id="audio"><thead><tr><th></th><th>声音</th><th>在哪里听到</th><th>来源</th><th>授权</th></tr></thead><tbody><tr><td colspan="5">载入中…</td></tr></tbody></table></div>
+  <p class="note" style="margin-top:14px">B 站片段的原视频大多没有声明授权方式。正式推广前，会联系上传者取得许可，或者换成自己录的声音。1956 年、1965 年的老唱片已超过 50 年，在中国很可能已进入公有领域（这不是法律意见）。</p>
+</section>
+
+<section id="models">
+  <h2>3D 模型<small>MODELS</small></h2>
+  <p class="lead">有「雕塑感」的物件用开源的混元 3D 在笔记本上生成，其余的都由代码搭出来。拖动可以旋转模型，点「概念图」看生成它的那张图。</p>
+  <ol class="steps">
+    <li><b>概念图。</b>用 Codex CLI 的画图工具画一张白底、3/4 视角、低多边形卡通风的单个物件。</li>
+    <li><b>形状。</b>本机运行 Hunyuan3D-2mini（Apple M1 Pro，MPS），每件约 5 分钟，所以没用上局域网里那台 4060Ti。混元的贴图模型只能跑在 CUDA 上，这里没用。</li>
+    <li><b>上色和减面。</b>自己写的脚本 <code>art/hy3d/process.py</code>：先用剪影找出概念图的视角，把颜色投影到看得见的顶点上，量化成几种平涂色，再减到约 4000 个三角形。</li>
+    <li><b>进游戏。</b>每件都有一个代码画的备用版本：模型加载失败时显示备用版本，场景不会缺东西。</li>
+  </ol>
+  <div class="models" id="modelgrid"></div>
+</section>
+
+<section id="people">
+  <h2>人物<small>PEOPLE</small></h2>
+  <p class="lead" id="peoplelead">人物骨架、身体和衣服由仓库里的 Blender 脚本生成（<code>art/blender/people.py</code>），衣服是数据，可以换装；主角来自作者前作《暑假最后一天》。</p>
+  <div class="models" id="peoplegrid"></div>
+</section>
+
+<section id="images">
+  <h2>图片<small>IMAGES</small></h2>
+  <p class="lead">「潮汕手帖」里的 16 张美食卡由 Codex CLI 的画图工具生成，压成 WebP 后一共约 330 KB。招牌、春联、门匾上的字是运行时用系统字体画上去的。</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section id="tools">
+  <h2>工具与流程<small>TOOLS</small></h2>
+  <div class="grid" id="toolgrid"></div>
+  <h3>做一个新地方的步骤</h3>
+  <ol class="steps">
+    <li>用 DeepSeek（dsh）联网调研：文化元素、方言、声音、节日，写成报告，挑出最容易做错的地方。</li>
+    <li>写设计文档：一个核心动作，每个人的小麻烦都是当地的一件事；先定分寸。</li>
+    <li>写共享的建筑部件（屋顶、山墙、门、窗），再写村落和街道的生成器。</li>
+    <li>概念图 → 混元 3D → 上色减面，做出有雕塑感的物件。</li>
+    <li>找真实录音：先找开放授权的，再找网友的现场录音，最后才用合成。</li>
+    <li>自动通关脚本只用普通按键，从开场玩到结尾；截图逐个片区检查。</li>
+  </ol>
+</section>
+
+<section id="license">
+  <h2>授权<small>LICENSES</small></h2>
+  <ul class="rules">
+    <li>混元 3D 生成的模型：Tencent Hunyuan 3D 2.0 Community License（不适用于欧盟、英国和韩国），生成结果可以使用。</li>
+    <li>背景音乐《漫游 · 古筝》来自作者自己的「世界的形状」曲库（Shape Audio Permission 1.0）。</li>
+    <li>开放授权的录音按各自的许可证署名，见上面的声音表。</li>
+    <li>引擎来自作者的前作《暑假最后一天》和 Yarn Planet；第三方代码见仓库里的 THIRD_PARTY_NOTICES.md。</li>
+  </ul>
+</section>
+</main>
+<footer>潮汕小星球 · <a href="/">回到星球</a> · <a href="https://ynot.games/">ynot.games</a></footer>
+
+<script>
+const DISTRICTS = [
+  ['老厝', '出生点。阿嬷家的下山虎：凹肚门楼、厝角头、屋脊嵌瓷；门前阳埕、水井、工夫茶桌。'],
+  ['祠堂', '朝北的三进祠堂、金漆木雕门、石狮、半月池、旗杆夹，大鼓架在门口。'],
+  ['骑楼街', '两排三层骑楼和一座圆顶转角楼：牛肉丸店、粿条店、卤鹅店、侨批局旧址。'],
+  ['老街', '骑楼街往东的低矮店面：杂咸、茶米、老药材、纸料、鱼丸、灯笼、糖葱。'],
+  ['老爷宫', '嵌瓷屋脊的小庙、香炉和潮剧戏台，中间一棵大榕树。'],
+  ['牌坊街', '石板街上几座石牌坊，两边剪纸、花灯、手拉壶、木雕。'],
+  ['塔', '江边的七层八角塔，全星球的地标。'],
+  ['韩江与浮桥', '十五只船连成的浮桥，桥墩上有亭子。'],
+  ['渔港与渔村', '红头船、渔船、蚝壳墙、灯塔；坡上的石厝、晒网架和鱼干。'],
+  ['茶山', '凤凰山一样的梯田茶园、茶寮、炒茶的竹匾。'],
+  ['番客楼', '中西合璧的侨宅：西式拱窗配潮式屋脊。'],
+  ['村落和田洋', '十个村落块按梳式布局排开；南边一大片稻田、菜地、稻茬，像绣花。'],
+];
+document.getElementById('districts').innerHTML = DISTRICTS.map(([t, d]) => `<div class="card"><h4>${t}</h4><p>${d}</p></div>`).join('');
+
+const SWATCHES = [['灰瓦', '#6e7472'], ['白灰墙', '#e9e2d0'], ['贝灰 / 夯土', '#c9bca4'], ['花岗岩', '#b9b4a6'], ['金漆', '#c8952f'], ['漆底', '#2b211c'],
+  ['嵌瓷 红', '#c8402f'], ['嵌瓷 绿', '#2e7d5b'], ['嵌瓷 蓝', '#2f6f9e'], ['嵌瓷 黄', '#e0a62e'], ['骑楼 米黄', '#d9c9a8'], ['骑楼 浅蓝', '#9fb9bd'],
+  ['红砖埕', '#b0604a'], ['石板巷', '#bdb8ab'], ['春联红', '#d6382e'], ['金字', '#f2c94c'], ['榕树', '#4f7a45'], ['江水', '#7fae9a']];
+document.getElementById('swatches').innerHTML = SWATCHES.map(([n, c]) => `<div class="swatch"><i style="background:${c}"></i><span>${n}<br><code>${c}</code></span></div>`).join('');
+
+const VOCAB = [
+  ['下山虎', '三合院：两个厢房向前伸出，山墙对着巷子，中间是凹进去的门楼。村里最常见的房子。'],
+  ['四点金', '四合院：四个角上的房间像四块金，大户人家住。'],
+  ['竹竿厝', '窄长的单开间，山墙朝巷子，屋脊向后伸。'],
+  ['厝角头', '山墙顶的五行样式：金圆、木高、水波、火尖、土平。每座房子随机挑一种。'],
+  ['嵌瓷', '屋脊上用彩色瓷片拼的花和双龙，祠堂和老厝最讲究。'],
+  ['石厝', '海边渔村用花岗岩块砌的矮房子，瓦上压石头防台风。'],
+  ['新楼', '白瓷砖的两三层楼、蓝玻璃窗、红铁门。今天的潮汕村子新旧混在一起。'],
+  ['骑楼', '汕头老城的外廊楼：一楼是拱廊，楼上是彩色窗套和山花。'],
+  ['埕与巷', '门前红砖铺的埕，成排房子之间的石板巷，房子之间的火巷。'],
+  ['田洋', '一格一格的稻田、菜地和稻茬，田埂相连，「种田如绣花」。'],
+];
+document.getElementById('vocab').innerHTML = VOCAB.map(([t, d]) => `<div class="card"><h4>${t}</h4><p>${d}</p></div>`).join('');
+
+const KIND = { field: ['现场录音', 'b-field'], open: ['开放授权', 'b-open'], archival: ['老唱片', 'b-archival'], music: ['音乐', 'b-music'], 'synth-fallback': ['合成', 'b-synth'] };
+let playing = null;
+fetch('audio.json').then(r => r.json()).then(list => {
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.querySelector('#audio tbody').innerHTML = list.map((a, i) => {
+    const [label, cls] = KIND[a.kind] ?? [a.kind, 'b-synth'];
+    const src = a.source_url ? `<a href="${esc(a.source_url)}" target="_blank" rel="noopener">${esc(a.author || '来源')}</a>` : esc(a.author || '—');
+    const btn = a.file ? `<button class="play-btn" data-src="/${esc(a.file.replace(/^\/?(public\/)?/, ''))}" aria-label="播放">▶</button>` : '';
+    return `<tr><td>${btn}</td><td><b>${esc(a.title_zh)}</b><br><span style="color:var(--soft);font-size:12px">${esc(a.title_en)}</span></td><td>${esc(a.where)}</td><td>${src}</td><td><span class="badge ${cls}">${label}</span><br><span style="font-size:12px;color:var(--soft)">${esc(a.license)}</span></td></tr>`;
+  }).join('');
+  document.querySelectorAll('.play-btn').forEach(btn => btn.addEventListener('click', () => {
+    if (playing && playing.btn === btn) { playing.audio.pause(); btn.classList.remove('on'); btn.textContent = '▶'; playing = null; return; }
+    if (playing) { playing.audio.pause(); playing.btn.classList.remove('on'); playing.btn.textContent = '▶'; }
+    const audio = new Audio(btn.dataset.src);
+    audio.play(); btn.classList.add('on'); btn.textContent = '❚❚';
+    audio.onended = () => { btn.classList.remove('on'); btn.textContent = '▶'; playing = null; };
+    playing = { audio, btn };
+  }));
+}).catch(() => { document.querySelector('#audio tbody').innerHTML = '<tr><td colspan="5">声音清单载入失败。</td></tr>'; });
+
+function modelCard(m, dir) {
+  const glb = m.glb ?? (m.shipped ? `/models/hy/${m.id}.glb` : null);
+  const concept = m.concept ?? `concepts/${m.id}.webp`;
+  const view = glb
+    ? `<model-viewer src="${glb}" camera-controls auto-rotate rotation-per-second="18deg" shadow-intensity="0.6" exposure="1.1" interaction-prompt="none" alt="${m.zh}"></model-viewer><img src="${concept}" alt="" hidden><button class="flip">概念图</button>`
+    : `<img src="${concept}" alt="${m.zh}的概念图" loading="lazy">`;
+  return `<div class="model${m.shipped === false ? ' unused' : ''}"><div class="view">${view}</div><div class="meta"><b>${m.zh}</b> <span>${m.en ?? ''}</span><br><span>${m.where ?? ''}</span></div></div>`;
+}
+fetch('models.json').then(r => r.json()).then(data => {
+  document.getElementById('modelgrid').innerHTML = data.props.map(m => modelCard(m)).join('');
+  if (data.people?.length) {
+    document.getElementById('peoplegrid').innerHTML = data.people.map(m => modelCard(m)).join('');
+    if (data.peopleLead) document.getElementById('peoplelead').textContent = data.peopleLead;
+  }
+  document.querySelectorAll('.flip').forEach(btn => btn.addEventListener('click', () => {
+    const view = btn.parentElement, mv = view.querySelector('model-viewer'), img = view.querySelector('img');
+    const showImg = img.hidden;
+    img.hidden = !showImg; mv.style.display = showImg ? 'none' : '';
+    btn.textContent = showImg ? '3D 模型' : '概念图';
+  }));
+});
+
+const FOODS = [['beefball', '牛肉丸'], ['guotiao', '粿条'], ['goose', '卤鹅'], ['tangcong', '糖葱薄饼'], ['oyster', '蚝烙'], ['fishball', '鱼丸'], ['caoguo', '草粿'], ['douhua', '豆花'],
+  ['hongtaoguo', '红桃粿'], ['shuquguo', '鼠曲粿'], ['tianguo', '甜粿'], ['olive', '橄榄'], ['tea', '工夫茶'], ['springroll', '春饼'], ['laoxianghuang', '老香黄'], ['shaguozhou', '砂锅粥']];
+document.getElementById('cards').innerHTML = FOODS.map(([id, n]) => `<figure style="margin:0"><img src="/cards/${id}.webp" alt="${n}" loading="lazy"><figcaption style="text-align:center">${n}</figcaption></figure>`).join('');
+
+const TOOLS = [
+  ['three.js + Vite', '网页 3D 引擎和构建工具（MIT）。'],
+  ['Blender', '人物骨架、身体和衣服用脚本生成（GPL，只用来出模型）。'],
+  ['Hunyuan3D-2mini', '腾讯开源的图生 3D 模型，在本机 MPS 上跑。'],
+  ['Codex CLI', '画概念图和美食卡。'],
+  ['DeepSeek（dsh）', '联网调研：文化、潮汕话、声音、英歌舞、村落布局。'],
+  ['yt-dlp + ffmpeg', '下载公开视频的音轨，截取、降噪、响度归一、压缩。'],
+  ['Whisper', '在长录音里找到说话和吆喝的位置。'],
+  ['Playwright', '自动通关脚本和逐片区截图。'],
+  ['Cloudflare Workers', '静态托管，chaoshan.ynot.games。'],
+];
+document.getElementById('toolgrid').innerHTML = TOOLS.map(([t, d]) => `<div class="card"><h4>${t}</h4><p>${d}</p></div>`).join('');
+</script>
+</body>
+</html>
