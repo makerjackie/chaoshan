@@ -12,6 +12,10 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
 - Architecture is code: Chaoshan parts in `src/world/cskit.ts` (roofs with mosaic ridges, five-element gables, 下山虎,
   四点金, 骑楼 bays, 牌坊, lanterns, couplets). Sculpted props are local Hunyuan3D generations (`art/hy3d/README.md`)
   placed with `placeModel(ctx, name, kit, { height, collider, fallback })` — always give a procedural fallback.
+- Village fabric is generated: `combVillage` in `src/world/cunluo.ts` lays rows of houses in the comb layout from row
+  strings (x 下山虎, s 四点金, j 竹竿厝, l new house, k stone house, g garden, t tree, n net racks), skipping plots on roads,
+  story anchors or existing buildings; background houses use the `lite` builders. Old street: `laojie.ts`; fields: `tianyang`.
+  `npx tsx tests/tools/map.ts out.png` draws a flat map of the planet; `tests/tools/house-cost.ts` prices each builder.
 - Every shipped media file is listed in `docs/ASSETS.md` with its source. The field recordings in `public/audio/cs/` come
   from Bilibili videos without a declared license (the owner asked for them): keep them short, attributed, and removable
   (code must work when a clip is missing). The player is a Tripo3D generation the user paid for; generate further
@@ -21,7 +25,7 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
 - Teochew lines in the story open with a chip `〔潮汕话·peng'im〕` (citation tones, from docs/research/language.md).
 - Use `createToonMaterial` (src/art/toon.ts) for every lit surface. The world is always colored
   (no paper/revival mechanic).
-- Planet center stays at (0,0,0); radial gravity depends on it. Land radius 14.
+- Planet center stays at (0,0,0); radial gravity depends on it. Land radius 18 (`PLANET_RADIUS`; v1 was 14) — never hard-code it.
 - Characters: local +Y feet-to-head, +Z face, origin at the feet. Use `sphereOrientation(normal, forward)`.
   Bodies, garments and kids' hair are modelled in Blender by `art/blender/people.py` (headless:
   `blender -b --factory-startup -P art/blender/people.py`, writes `public/models/people.bin.gz`); `modelBody.ts` refits them to each
@@ -44,8 +48,11 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
 - `character-preview.html` + `node scripts/cast.mjs <url>/character-preview.html out.png id,id` for character lineups
   (`scripts/cast-close.mjs` for close front/side/gait/cycle sheets);
   `node scripts/essay-shot.mjs <url> out.png [zh|en]` for the ending card; `npx tsx tests/tools/triangles.ts` per zone.
+- Zone meshes behind the horizon are hidden every frame (`world/index.ts`); ground cover only near the camera.
+  `LOW_DETAIL` (performance.ts: touch or ≤ 4 GB devices) shortens resident and cover distances.
+  `__debug.sceneStats()` lists visible triangles per mesh kind.
 - Performance budget: < 250 draw calls, < 500k triangles in gameplay views on desktop (full frame: main + shadow +
-  water depth); check `renderStats` in state. Static world < 240k triangles (tests enforce).
+  water depth); check `renderStats` in state. Static world < 330k triangles (tests enforce).
 - Planet overview (M/Tab/globe button): `src/overview/` (globe camera, arrivals, gating) + `src/ui/overview.ts`. Arrivals are
   picked per district with the real capsule (`npx tsx tests/tools/arrivals.ts` prints them); `__debug.arrive(id)` is visual-only.
 - World ambient sounds go through `b.signal(name, point)`; recorded loops are `b.emitter('clip', at, { clip })` (src/audio/clips.ts),
@@ -54,6 +61,11 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
   `src/chapter/soundscape.ts` with a bubble), or an ambient happening. Era content (tunes, calls, kids' names) is one swappable
   `SoundPack` in `src/audio/era.ts`; melodies must be original. `node scripts/sound-check.mjs --url <dev>` renders everything
   offline and fails on NaN, clipping or silence; it cannot tell you whether it sounds good — listen to `release/sound/*.wav`.
+
+## Dev page
+- `public/dev/` is the public behind-the-scenes page (chaoshan.ynot.games/dev/): `index.html`, `audio.json` (every sound
+  with source and license — keep it in sync with docs/ASSETS.md), `models.json` (props and people), `map.webp`
+  (`CLEAN=1 npx tsx tests/tools/map.ts`), concept images.
 
 ## Production
 - Cloudflare Worker `chaoshan`; `chaoshan.ynot.games`. GitHub: private `makerjackie/chaoshan`.
