@@ -20,3 +20,11 @@ cost('roof 5x2 lite', b => tiledRoof(b.kit(b.place(5, 0, 0)), 5, 2, 2, 0.8, 0, 0
 cost('roof no ribs', b => tiledRoof(b.kit(b.place(5, 0, 0)), 5, 2, 2, 0.8, 0, 0, { mosaic: 0, ribs: false }));
 cost('couplets', b => couplets(b.kit(b.place(5, 0, 0)), 0, 0, 0.8, 1.5));
 cost('doorLeaves', b => doorLeaves(b.kit(b.place(5, 0, 0)), 0, 0, 0.8, 1.5));
+import { banyan, tudiShrine } from '../../src/world/foliage.ts';
+import { teaTable, bambooChair, firecrackerPaper } from '../../src/world/village-props.ts';
+import { mulberry32 } from '../../src/world/kit.ts';
+cost('banyan', b => banyan(b.kit(b.place(5, 0, 0)), mulberry32(1), { scale: 1.2, roots: 10 }));
+cost('tudiShrine', b => tudiShrine(b.kit(b.place(5, 0, 0))));
+cost('teaTable', b => teaTable(b.kit(b.place(5, 0, 0))));
+cost('bambooChair', b => bambooChair(b.kit(b.place(5, 0, 0))));
+cost('firecracker', b => firecrackerPaper(b.kit(b.place(5, 0, 0)), mulberry32(1), 0.8, 30));

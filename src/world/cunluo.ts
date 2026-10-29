@@ -5,8 +5,8 @@ import { mulberry32, shade, type ColorLike } from './kit';
 import { GLOW } from './materials';
 import { subDir } from './layout';
 import { bicycle, potPlant } from './props90';
-import { bambooLaundry, kumquatPot, radishTrays, waterJar } from './village-props';
-import { bananaPlant, longan } from './foliage';
+import { bambooChair, bambooLaundry, firecrackerPaper, kumquatPot, radishTrays, teaTable, waterJar } from './village-props';
+import { banyan, bananaPlant, longan, tudiShrine } from './foliage';
 import { tianyang } from './fields';
 
 /** Village fabric (村落): whole blocks of houses in the Chaoshan comb layout (梳式布局).
@@ -44,6 +44,8 @@ export interface VillageSpec {
   yard?: number; lane?: number;
   /** Fire-lane gap between neighbouring plots. */
   gap?: number;
+  /** A banyan and an earth-god shrine at the village mouth (default true). */
+  banyan?: boolean;
 }
 
 /** 竹竿厝: a narrow single-storey house whose gable end (厝角头) faces the lane, the ridge
@@ -257,6 +259,29 @@ export function combVillage(ctx: Ctx, spec: VillageSpec): Placed[] {
     }
     z -= depth + laneW + yard;
   });
+  // lane life: a tea table with bamboo chairs in a forecourt, firecracker paper by a door
+  for (const p of placed) {
+    if (p.plot === 'g' || p.plot === 't' || p.plot === 'n') continue;
+    const roll = r();
+    if (roll < 0.14) {
+      const t = b.on(frame, p.x + (r() - 0.5) * 0.6, p.z + 0.55, r() * 6, 0, spec.zone);
+      teaTable(t);
+      bambooChair(t.at(0.45, 0, 0, -Math.PI / 2));
+      bambooChair(t.at(-0.45, 0, 0, Math.PI / 2));
+    } else if (roll < 0.3) firecrackerPaper(b.on(frame, p.x, p.z + 0.6, 0, 0, spec.zone), r, 0.6, 18);
+  }
+  // the village mouth: a banyan with a little earth-god shrine under it, at the front corner
+  if (placed.length && spec.banyan !== false) {
+    const front = plans[0];
+    const width = front.reduce((s, p) => s + SIZE[p][0], 0) + gap * (front.length - 1);
+    const bx = (r() > 0.5 ? 1 : -1) * (width / 2 + 1.4), bz = yard + laneW + 0.6;
+    const n = subDir(frame, bx, bz);
+    if (ground.pathDistance(n) > 1.2 && !blocked(bx - 1, bx + 1, bz - 1, bz + 1)) {
+      banyan(b.on(frame, bx, bz, r() * 6, 0, spec.zone), r, { scale: 1.1, roots: 10 });
+      tudiShrine(b.on(frame, bx + 0.9, bz + 0.2, Math.PI, 0, spec.zone));
+      ground.paved(frame, bx - 1.2, bx + 1.2, bz - 0.9, bz + 1.0, PAVING.earth, { cell: 0.9, seed: spec.seed + 5, style: { rough: 0.6, halo: 0.3, mottle: 0.5 } });
+    }
+  }
   // keep the wild scatter out of the block
   if (placed.length) ground.clear(subDir(frame, 0, (z + yard) / 2), Math.max(extent, -z / 2) + 0.5);
   // laundry poles in some lanes
