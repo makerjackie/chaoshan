@@ -21,7 +21,7 @@ export function motorbike(k: Kit, color: ColorLike = '#b8322e'): void {
   // parked on the side stand, leaning away from the wall a little
   const b = k.at(0, 0.01, 0, 0, 0, 0.08);
   for (const z of [0.68, -0.66]) {
-    b.s.barrelX(0.26, 0.1, 0, 0.27, z, TIRE, { seg: 6, jitter: 0 });
+    b.s.barrelX(0.26, 0.1, 0, 0.27, z, TIRE, { seg: 10, jitter: 0 });
     b.s.octa(0.075, 0, 0.27, z, CHROME, { scale: [0.35, 1, 1], jitter: 0 });
   }
   // forks, steering head, handlebar, two mirrors
@@ -210,7 +210,7 @@ export function wallIncense(k: Kit): void {
 export function scooter(k: Kit, color: ColorLike = C.plasticBlue): void {
   const b = k.at(0, 0.015, 0, 0, 0, 0.03);
   for (const z of [0.58, -0.52]) {
-    b.s.barrelX(0.21, 0.08, 0, 0.22, z, TIRE, { seg: 6, jitter: 0 });
+    b.s.barrelX(0.21, 0.08, 0, 0.22, z, TIRE, { seg: 10, jitter: 0 });
     b.s.octa(0.075, 0, 0.22, z, CHROME, { scale: [0.3, 1, 1], jitter: 0 });
   }
   // fork, steering column, handlebar, mirrors

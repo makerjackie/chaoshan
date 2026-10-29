@@ -6,7 +6,8 @@ import { GLOW } from './materials';
 import { subDir } from './layout';
 import { northAt } from './frame';
 import { bicycle, potPlant } from './props90';
-import { bambooChair, bambooLaundry, firecrackerPaper, kumquatPot, radishTrays, teaTable, waterJar } from './village-props';
+import { lanternString as flagString } from './strings';
+import { VP, bambooChair, bambooLaundry, firecrackerPaper, kumquatPot, radishTrays, teaTable, waterJar } from './village-props';
 import { banyan, bananaPlant, longan, tudiShrine } from './foliage';
 import { tianyang } from './fields';
 import { brickStack, chickenCoop, firewoodBundle, foamBoxes, motorbike, plasticStools, sandPile, scooter, solarHeater } from './village-life';
@@ -30,6 +31,7 @@ const ELEMENTS: Element[] = ['metal', 'wood', 'water', 'fire', 'earth'];
 const WALLS: ColorLike[] = [CS.plaster, '#e6dcc6', '#ece6d8', '#ddd2bb', CS.shell, '#e9e2d0', '#bdb9ae', '#c7c1b3'];
 /** Painted panels in eave friezes: landscapes and flowers in soft mineral colours. */
 const FRIEZE: ColorLike[] = ['#6f9c8e', '#c97a5a', '#7d93b8', '#d9b45a', '#9cae6a'];
+const BUNTING: ColorLike[] = ['#d6382e', '#f2c94c', '#3f8a66', '#3c6fb4', '#e07a3a', '#f4f0e6'];
 const TILE_FACADES: ColorLike[] = ['#f1efe8', '#e9e4d8', '#e7d9cf', '#d9e2e3', '#efe7cf'];
 export const PAVING = {
   earth: ['#cbbfa6', '#c6b99f', '#d0c4ab'] as ColorLike[],
@@ -274,6 +276,16 @@ export function combVillage(ctx: Ctx, spec: VillageSpec): Placed[] {
       extent = Math.max(extent, Math.abs(x0), Math.abs(x1));
       floor.x0 = Math.min(floor.x0, x0); floor.x1 = Math.max(floor.x1, x1);
       floor.z0 = Math.min(floor.z0, z - depth); floor.z1 = Math.max(floor.z1, z + yard + laneW);
+      // parade-day bunting (彩旗) strung along the lane between two bamboo poles
+      if (x1 - x0 > 4 && r() < 0.75) {
+        const lz = z + yard + laneW / 2;
+        const ends = [x0 + 0.2, x1 - 0.2].map(x => {
+          const pk = b.on(frame, x, lz + laneW / 2 + 0.05, 0, 0, spec.zone);
+          pk.s.rod(0, 0, 0, 0, 2.3, 0, 0.025, VP.bambooDark, { seg: 4, jitter: 0 });
+          return pk.p(0, 2.25, 0);
+        });
+        flagString(ctx, ends[0], ends[1], Math.floor((x1 - x0) / 0.4), { sag: 0.35, size: 0.09, flags: true, colors: BUNTING });
+      }
       // the row's lane (granite slabs) and the brick forecourts
       ground.paved(frame, x0, x1, z + yard, z + yard + laneW, PAVING.granite, { cell: 0.42, stagger: true, seed: spec.seed + ri, style: { rough: 0.12, halo: 0.08, mottle: 0.3 } });
     }

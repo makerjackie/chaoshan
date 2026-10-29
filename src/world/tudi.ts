@@ -8,6 +8,10 @@ import { terrainHeight } from './terrain';
 import { noise3 } from './groundPaint';
 import { bananaPlant, longan } from './foliage';
 import { fieldHut, tianyang } from './fields';
+import { ROADS } from './wild';
+import { smoothLine, sampleLine } from './layout';
+import { utilityPole } from './props90';
+import { wire } from './strings';
 
 /** 土地: the Chaoshan plain is farmed edge to edge — there is no lawn between villages, only
  * paddies, vegetable beds, fish ponds (鱼塘) dug in the low ground, banana patches on the
@@ -20,6 +24,7 @@ const STEP = 3.3;
 
 export function buildLand(ctx: Ctx): void {
   const { ground } = ctx;
+  roadPoles(ctx);
   let seed = 900;
   const dLat = STEP / R * 180 / Math.PI;
   for (let lat = -78, row = 0; lat <= 78; lat += dLat, row++) {
@@ -119,5 +124,30 @@ function orchard(ctx: Ctx, n: Vector3, heading: number, seed: number): void {
     if (terrainHeight(p) < SEA_RADIUS + 0.4 || !ground.isClear(p, 0.5)) continue;
     longan(b.kit(b.placeAt(p, r() * 6)), r, 0.8 + r() * 0.2);
     ground.clear(p, 0.6);
+  }
+}
+
+/** Concrete power poles along the village roads, wires sagging from pole to pole, on
+ * whichever side has room. Placed after the villages so they never cost a house plot. */
+function roadPoles(ctx: Ctx): void {
+  const { b, ground } = ctx;
+  for (const road of ROADS) {
+    if (road.name.startsWith('field') || road.poles) continue;
+    const line = sampleLine(smoothLine(road.points.map(([a, o]) => dir(a, o)), 8), 0.32);
+    let tops: Vector3[] = [];
+    for (let i = 3; i < line.length - 2; i += 16) {
+      const n = line[i], side = new Vector3().crossVectors(n, line[i + 1].clone().sub(n)).normalize();
+      let at: Vector3 | null = null;
+      for (const s of [-1, 1]) {
+        const p = walk(n, side.clone().multiplyScalar(s), road.width / 2 + 0.45);
+        if (terrainHeight(p) > SEA_RADIUS + 0.3 && ground.isClear(p, 0.15)) { at = p; break; }
+      }
+      if (!at) { tops = []; continue; }
+      const k = b.kit(b.placeAt(at, 0));
+      const top = k.p(0, utilityPole(k, 3.1, false), 0);
+      if (tops.length && tops[tops.length - 1].distanceTo(top) < 7) wire(ctx, tops[tops.length - 1], top, 0.3);
+      tops.push(top);
+      ground.clear(at, 0.35);
+    }
   }
 }
