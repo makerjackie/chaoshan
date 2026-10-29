@@ -174,7 +174,7 @@ export const grandpa: HumanoidSpec = {
 
 /** The uncles under the banyan: brewing kungfu tea on a stone bench. */
 export const uncleA: HumanoidSpec = {
-  id: 'uncleA', build: 'elder', scale: 1.08, seat: 0.3,
+  id: 'uncleA', build: 'elder', scale: 1.08, seat: 0.3, hero: 'uncleA', heroColors: { accent: GREY_HAIR },
   skin: TAN, shirt: '#f6f5ef', pants: '#4a4c54', shoes: '#262626',
   outfit: {
     top: { kind: 'singlet', color: '#f6f5ef' },
@@ -187,7 +187,7 @@ export const uncleA: HumanoidSpec = {
 };
 
 export const uncleB: HumanoidSpec = {
-  id: 'uncleB', build: 'elder', scale: 1.1, seat: 0.3,
+  id: 'uncleB', build: 'elder', scale: 1.1, seat: 0.3, hero: 'uncleB', heroColors: { accent: WHITE_HAIR },
   skin: OLD, shirt: '#b9c7d6', pants: '#3f4652', shoes: '#262626',
   outfit: {
     top: { kind: 'shirt', color: '#b9c7d6', sleeve: 'short', collar: 'shirt', buttons: '#e6ebf0', pocket: true },
@@ -198,7 +198,8 @@ export const uncleB: HumanoidSpec = {
   decorate(c) {
     flatTop(c, '#d8d4cc');
     // reading glasses pushed down the nose
-    both(sign => { const e = c.headPoint(sign * 0.095, c.head.cy - 0.005, 0.015); c.ink('head', P.torus(0.05, 0.007, 12, 4), { at: e.at, rot: e.rot }); });
+    if (c.hero) both((sign, side) => c.ink(`eye${side}`, P.torus(0.06, 0.008, 12, 4), { at: [sign * 0.004, -0.02, 0.02], rot: [0, sign * 0.3, 0] }));
+    else both(sign => { const e = c.headPoint(sign * 0.095, c.head.cy - 0.005, 0.015); c.ink('head', P.torus(0.05, 0.007, 12, 4), { at: e.at, rot: e.rot }); });
     teaCup(c);
     face(c);
   },
