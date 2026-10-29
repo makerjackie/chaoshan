@@ -71,7 +71,7 @@ export function jianHouse(k: Kit, o: { w: number; d: number; wall: ColorLike; ga
   const g = k.at(0, P, 0);
   g.s.box(w, H, d, 0, H / 2, -d / 2, o.wall, { jitter: 0.01 });
   g.s.box(w + 0.01, 0.36, d + 0.01, 0, 0.18, -d / 2, CS.granite, { jitter: 0 });
-  tiledRoof(g, w - 0.1, d, H, rise, 0, -d / 2, { ridge: 'z', mosaic: 0, overhang: 0.12, ribStep: 0.34 });
+  tiledRoof(g, w - 0.1, d, H, rise, 0, -d / 2, { ridge: 'z', mosaic: 0, overhang: 0.12, ribStep: 0.22 });
   gableEnd(g, o.gable, w + 0.14, H, rise, 0.1, 0, 0.03, o.wall, true);
   gableEnd(g.at(0, 0, -d, Math.PI), o.gable, w + 0.14, H, rise, 0.1, 0, 0.03, o.wall, true);
   // the painted frieze under the eaves (水车堵): a white band with coloured panels between dark borders
@@ -161,7 +161,7 @@ export function stoneHouse(k: Kit, o: { w: number; d: number; seed: number; coup
   g.s.box(w, H, d, 0, H / 2, -d / 2, stone, { jitter: 0.012 });
   // block courses: thin darker lines around the walls
   for (let i = 1; i < 4; i++) g.s.box(w + 0.012, 0.025, d + 0.012, 0, i * H / 4, -d / 2, shade(stone, -0.18), { jitter: 0 });
-  tiledRoof(g, w, d, H, rise, 0, -d / 2, { mosaic: 0, ribStep: 0.4, overhang: 0.14 });
+  tiledRoof(g, w, d, H, rise, 0, -d / 2, { mosaic: 0, ribStep: 0.24, overhang: 0.14 });
   // stones holding the tiles down
   const r = mulberry32(o.seed);
   for (let i = 0; i < 6; i++) {

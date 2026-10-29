@@ -116,15 +116,16 @@ export function tiledRoof(k: Kit, w: number, d: number, y: number, rise: number,
     const cz = side * half / 2, cy = rise / 2;
     r(kk).s.box(len, 0.07, slab + 0.02, 0, cy + 0.035, cz, side < 0 ? color : shade(color, -0.04), { rot: [side * slope, 0, 0], jitter: 0 });
     if (o.ribs !== false) {
-      const n = Math.max(3, Math.floor(len / (o.ribStep ?? 0.2)));
+      const n = Math.max(3, Math.floor(len / (o.ribStep ?? 0.16)));
       for (let i = 0; i < n; i++) {
         const rx = -len / 2 + (i + 0.5) * len / n;
-        // a round tile rib: a low prism (8 triangles) riding the slab
-        kk.s.gable(0.08, 0.05, slab, rx, cy + 0.06, cz, i % 2 ? CS.tileRib : CS.tileDark, { rot: [side * slope, 0, 0], jitter: 0 });
+        // a row of round cover tiles (筒瓦): a slim open prism riding the slab, its end showing at the eave
+        kk.s.rib(0.06, 0.045, slab, rx, cy + 0.065, cz, i % 3 ? CS.tileRib : CS.tileDark, { rot: [side * slope, side > 0 ? Math.PI : 0, 0], jitter: 0 });
       }
     }
-    // eave board: a thin dark line under the tiles
+    // eave board: a thin dark line under the tiles, and the white lime the tile ends are set in
     kk.s.box(len, 0.08, 0.06, 0, 0.02, side * (half - 0.02), CS.tileDark, { jitter: 0 });
+    kk.s.box(len + 0.01, 0.03, 0.07, 0, 0.075, side * (half - 0.03), CS.white, { rot: [side * slope, 0, 0], jitter: 0 });
   }
   // ridge: a fat grey beam with a white edge line
   kk.s.box(len + 0.04, 0.16, 0.2, 0, rise + 0.08, 0, CS.tileDark, { jitter: 0 });
@@ -279,7 +280,7 @@ export function xiashanhu(k: Kit, o: HouseOptions = {}): { door: [number, number
   // main hall across the back, ridge along X
   g.s.box(w, H, hallD, 0, H / 2, -d + hallD / 2, wall, { jitter: 0.01 });
   g.s.box(w + 0.01, 0.42, hallD + 0.01, 0, 0.21, -d + hallD / 2, CS.granite, { jitter: 0 });
-  const ribStep = o.lite ? 0.34 : 0.2;
+  const ribStep = o.lite ? 0.22 : 0.16;
   tiledRoof(g, w, hallD, H, 0.85, 0, -d + hallD / 2, { mosaic: o.lite ? 1 : 2, swallow: false, ribStep });
   for (const s of [-1, 1]) gableEnd(g.at(s * (w / 2 + 0.02), 0, -d + hallD / 2, s * Math.PI / 2), element, hallD + 0.3, H, 0.85, 0.1, 0, 0, wall, o.lite);
   // two wings reaching forward, ridges along Z, gable ends facing the street
@@ -338,7 +339,7 @@ export function sidianjin(k: Kit, o: HouseOptions = {}): { door: [number, number
   g.s.box(w, H, d, 0, H / 2, -d / 2, wall, { jitter: 0.01 });
   g.s.box(w + 0.01, 0.42, d + 0.01, 0, 0.21, -d / 2, CS.granite, { jitter: 0 });
   const hd = d * 0.3;
-  const ribStep = o.lite ? 0.34 : 0.2;
+  const ribStep = o.lite ? 0.22 : 0.16;
   tiledRoof(g, w, hd, H, 0.8, 0, -hd / 2, { mosaic: o.lite ? 0 : 1, ribStep });
   tiledRoof(g, w, hd, H + 0.15, 0.9, 0, -d + hd / 2, { mosaic: o.lite ? 1 : 2, ribStep });
   for (const s of [-1, 1]) tiledRoof(g, w * 0.22, d - 2 * hd, H - 0.1, 0.5, s * (w / 2 - w * 0.11), -d / 2, { ridge: 'z', mosaic: 0, overhang: 0.12, ribStep });

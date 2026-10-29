@@ -155,6 +155,13 @@ export const GABLE = () => cached('gable', () => {
   const A = [-a, 0, -b], B = [a, 0, -b], C = [a, 0, b], D = [-a, 0, b], R1 = [0, 1, -b], R2 = [0, 1, b];
   return polyPrim([[D, C, R2], [B, A, R1], [C, B, R1, R2], [A, D, R2, R1], [A, B, C, D]]);
 });
+/** A round-tile rib (筒瓦 row) lying on a roof slab: the two slopes of a gable prism and the
+ * end at -Z (the eave), no bottom and no top end. Base 1x1 on y=0, crest height 1 along Z. 5 triangles. */
+export const RIB = () => cached('rib', () => {
+  const a = 0.5, b = 0.5;
+  const A = [-a, 0, -b], B = [a, 0, -b], C = [a, 0, b], D = [-a, 0, b], R1 = [0, 1, -b], R2 = [0, 1, b];
+  return polyPrim([[B, A, R1], [C, B, R1, R2], [A, D, R2, R1]]);
+});
 /** Hip roof: base 1x1, ridge shortened by `inset` on both ends, height 1. */
 export const HIP = (inset: number) => cached(`hip:${inset.toFixed(3)}`, () => {
   const a = 0.5, b = 0.5, r = Math.max(0, b - inset);
@@ -460,6 +467,12 @@ export class Layer {
   gable(w: number, h: number, d: number, x: number, y: number, z: number, color: ColorLike = '#fff', o?: PartOptions): this {
     const r = o?.rot;
     this.put(GABLE(), matrix(x, y, z, r?.[0], r?.[1], r?.[2], w, h, d), color, o);
+    return this;
+  }
+  /** Tile rib: like `gable` without bottom and top end (5 triangles); the -Z end is the eave. */
+  rib(w: number, h: number, d: number, x: number, y: number, z: number, color: ColorLike = '#fff', o?: PartOptions): this {
+    const r = o?.rot;
+    this.put(RIB(), matrix(x, y, z, r?.[0], r?.[1], r?.[2], w, h, d), color, o);
     return this;
   }
   hip(w: number, h: number, d: number, inset: number, x: number, y: number, z: number, color: ColorLike = '#fff', o?: PartOptions): this {
