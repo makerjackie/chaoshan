@@ -1,6 +1,6 @@
 /** Story copy. Simplified Chinese is canonical; English mirrors every key (tests
- * enforce it). Dialogue entries separate lines with `|`. Placeholders: {nick} the
- * name your family calls you, {full} your full name (falls back to {nick}),
+ * enforce it). Dialogue entries separate lines with `|`. Placeholders: {nick} what the
+ * grown-ups call the player (阿弟 / A-di; there is no name entry),
  * {name} a friend, {count}/{total} numbers, {food} a food name.
  * A line may open with a Teochew chip 〔潮汕话·peng'im〕: the UI shows it large with
  * its romanization, the rest of the line is the Mandarin (or English) meaning.
@@ -30,9 +30,9 @@ export const STORY_ZH = {
   'shout.neighbor.1': '〔孥仔·nou5 gian2〕小声点！', 'shout.neighbor.2': '谁家的孥仔啊？', 'shout.neighbor.3': '阿嬷在午睡！', 'shout.neighbor.4': '去祠堂那边喊！',
   'shout.echo': '……啰——……',
   // intro
-  'intro.call': '{nick}——来去营老爷啰——！',
+  'intro.call': '阿弟——来去营老爷啰——！',
   'intro.mom': '去吧去吧！天黑前转来食糜！',
-  'ahong.intro': '〔食未·ziah8 bhuê7〕吃了没？……哎，问着玩的，潮汕人见面都这么说。|跟你讲，今天营老爷，晚上我们少年英歌队要上街打。|可是六个人，到现在就我一个！阿公腰闪了，打不了鼓，让我们天黑前把人叫齐。|你跟我一起去喊。站到人家门口喊一声，人就出来了。先去骑楼街喊阿豪，他家在二楼。',
+  'ahong.intro': '〔食未·ziah8 bhuê7〕阿弟，吃了没？……哎，问着玩的，我们潮汕人见面都这么说。|跟你讲，今天营老爷，锣鼓一响，晚上我们少年英歌队要上街打。|可是六个人，到现在就我一个！阿公腰闪了，打不了鼓，让我们天黑前把人叫齐。|你跟我一起去喊。站到人家门口喊一声，人就出来了。先去骑楼街喊阿豪，他家在二楼。',
   'ahong.gang': '阿豪在骑楼二楼，阿炎在牛肉丸店，阿海准在渔港。|阿娟在祠堂练槌，阿蕊……她最小，多带几个人去找她。',
   'ahong.gang.2': '快点，太阳都往西边走了。',
   'ahong.gang.3': '过完元宵我就去深圳了，在亲戚的厂里做事。……今晚是我最后一次当头槌。',
@@ -157,7 +157,7 @@ export const STORY_ZH = {
   'call.ahai': '阿海——大头食饱未——！', 'reply.ahai': '……我把鹅忘在祠堂了。',
   'call.ajuan': '阿娟——转来食糜啰——！', 'reply.ajuan': '明天见！',
   'call.ahong': '阿鸿——转来收拾行李——！', 'reply.ahong': '……我走啦。记得给我写批。',
-  'call.player.1': '{nick}——转来食糜啰——！', 'call.player.2': '{nick}——砂锅粥要凉啦——！', 'call.player.3': '{full}！！再不转来就不给你留了！',
+  'call.player.1': '{nick}——转来食糜啰——！', 'call.player.2': '{nick}——砂锅粥要凉啦——！', 'call.player.3': '{nick}！！再不转来就不给你留了！',
   // objectives
   'obj.gather': '把英歌队员喊齐（{count}/6）', 'obj.gather.detail': '走到他们跟前，按 E 喊一声。',
   'obj.ahao': '去骑楼街喊阿豪', 'obj.ahao.detail': '他家在骑楼二楼，窗口挂着红灯笼。',
@@ -184,7 +184,7 @@ export const STORY_ZH = {
   'food.shaguozhou': '砂锅粥',
   // ending letter (侨批)
   'essay.title': '寄阿鸿',
-  'essay.class': '{nick} 正月于潮汕',
+  'essay.class': '阿弟 敬上 · 家中平安',
   'essay.open': '阿兄：今天营老爷。一大早，你就在阿嬷家门口喊我出去。',
   'essay.move': '你说少年英歌队六个人，只来了你一个，所以我们要在天黑前把大家都喊出来。',
   'essay.order': '我们先喊了{first}，最后一个来的是{last}。',
@@ -242,7 +242,7 @@ export const STORY_EN: StoryTable = {
   'shout.echo': '…ade—…',
   'intro.call': '{nick}! Come to the parade—!',
   'intro.mom': 'Off you go! Be home for supper before dark!',
-  'ahong.intro': '〔食未·ziah8 bhuê7〕Eaten yet? …Ha, it just means hello here. Everyone says it.|Listen — tonight is the gods’ parade, and our kids’ yingge troupe dances in it.|But there are six of us and only I showed up! Grandpa hurt his back and can’t drum, so we have to round everyone up before dark.|Come with me. Stand at their door, give a shout, and they come out. Start with Ahao on the arcade street — second floor.',
+  'ahong.intro': '〔食未·ziah8 bhuê7〕Eaten yet, A-di? …Ha, it just means hello here. Everyone in Chaoshan says it.|Listen — it’s the gods’ parade today, the gongs are starting up, and our kids’ yingge troupe dances tonight.|But there are six of us and only I showed up! Grandpa hurt his back and can’t drum, so we have to round everyone up before dark.|Come with me. Stand at their door, give a shout, and they come out. Start with Ahao on the arcade street — second floor.',
   'ahong.gang': 'Ahao’s upstairs on the arcade street, Ayan’s at the beef-ball shop, Ahai’s surely at the harbor.|Ajuan is practising at the hall, and Arui… she’s the smallest. Bring a few people to her.',
   'ahong.gang.2': 'Hurry, the sun’s already heading west.',
   'ahong.gang.3': 'After the Lantern Festival I’m off to Shenzhen, to work in a relative’s factory. …Tonight’s my last time leading the troupe.',
@@ -355,7 +355,7 @@ export const STORY_EN: StoryTable = {
   'call.ahai': 'Ahai! Has Big Head eaten—?', 'reply.ahai': '…I left the goose at the hall.',
   'call.ajuan': 'Ajuan! Home for supper—!', 'reply.ajuan': 'See you tomorrow!',
   'call.ahong': 'Ahong! Come home and pack—!', 'reply.ahong': '…I’m off. Write to me.',
-  'call.player.1': '{nick}! Home for supper—!', 'call.player.2': '{nick}! The congee is getting cold—!', 'call.player.3': '{full}!! Home now or there’s none left for you!',
+  'call.player.1': '{nick}! Home for supper—!', 'call.player.2': '{nick}! The congee is getting cold—!', 'call.player.3': '{nick}!! Home now or there’s none left for you!',
   'obj.gather': 'Round up the yingge troupe ({count}/6)', 'obj.gather.detail': 'Walk up to them and press E to call.',
   'obj.ahao': 'Call Ahao on the arcade street', 'obj.ahao.detail': 'He lives upstairs, the window with the red lantern.',
   'obj.hushed': 'Get Ahao out quietly', 'obj.hushed.detail': 'Maybe the kway-teow uncle downstairs has an idea?',
@@ -378,7 +378,7 @@ export const STORY_EN: StoryTable = {
   'food.tianguo': 'sweet kueh', 'food.olive': 'olives', 'food.tea': 'dancong tea', 'food.springroll': 'spring rolls', 'food.laoxianghuang': 'aged finger citron',
   'food.shaguozhou': 'clay-pot congee',
   'essay.title': 'To Ahong',
-  'essay.class': 'from {nick}, first month, Chaoshan',
+  'essay.class': 'Your A-di, all well at home',
   'essay.open': 'Brother: today was the gods’ parade. First thing in the morning you were shouting for me outside Grandma’s door.',
   'essay.move': 'You said only you had turned up of the six in our kids’ troupe, so we had to call everyone out before dark.',
   'essay.order': 'First we called {first}; the last to join was {last}.',

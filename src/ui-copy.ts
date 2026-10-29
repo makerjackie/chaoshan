@@ -5,10 +5,8 @@ import { getLanguage } from './i18n';
 export const UI_COPY = {
   // Title screen
   startScreen: { zh: '开始界面', en: 'Title screen' },
-  subtitle: { zh: '正月营老爷，天黑前把英歌队喊齐。', en: 'Parade day in Chaoshan: round up the yingge troupe before dark.' },
+  subtitle: { zh: '锣鼓响啰，阿弟，来去营老爷！天黑前，把英歌队喊齐。', en: 'The gongs are going, A-di. Off to the parade! Round up the yingge troupe before dark.' },
   logoName: { zh: '潮汕小星球', en: 'Chaoshan Little Planet' },
-  nickLabel: { zh: '厝里人叫你什么？', en: 'What does your family call you?' },
-  fullLabel: { zh: '大名（可不填）', en: 'Full name (optional)' },
   prepare: { zh: '稍等', en: 'Getting ready' },
   start: { zh: '出门去', en: 'Head out' },
   resume: { zh: '接着玩', en: 'Continue' },

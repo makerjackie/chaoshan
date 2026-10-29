@@ -29,7 +29,7 @@ import { getLanguage, languageTag, subscribeLanguage } from './i18n';
 import { gameText } from './game-copy';
 import { StoryDirector, type Action, type Carry, type Shot, type StoryHost } from './chapter/director';
 import { StoryProgress } from './chapter/progress';
-import { playerNick, setPlayerNames, storyText } from './chapter/text';
+import { playerNick, storyText } from './chapter/text';
 import { DISTRICTS, FOODS, FRIENDS, FRIEND_COLORS, dir, type DistrictId, type FriendId, type NpcId, PLANET_RADIUS } from "./chapter/data";
 import { OverviewCamera, OVERVIEW_DISTANCE, type CameraPose } from './overview/camera';
 import { labelFade, labelNormal, nearestStand, overviewRefusal, placeArrival, type Arrival, type StandProbe } from './overview/places';
@@ -145,8 +145,6 @@ async function boot() {
   scene.add(procession.group);
   const progress = new StoryProgress();
   const journey = new JourneyPersistence();
-  setPlayerNames(progress.nickname, progress.fullname);
-  ui.setNames(progress.nickname, progress.fullname);
   ui.setLoadingProgress(70, () => gameText('loadingPaint'));
 
   // ---- capture: the WebGL buffer is not preserved, so the frame loop copies it
@@ -460,9 +458,6 @@ async function boot() {
   }
 
   function start() {
-    const names = ui.names;
-    progress.setNames(names.nick, names.full);
-    setPlayerNames(names.nick, names.full);
     phase = 'arrival';
     resetPlayer(true); ui.setStarted(); ui.setTransition(true);
     follow.arrive(); world.setView(player.renderPosition); sound.start(); sound.ui('start'); void sound.preloadSamples();

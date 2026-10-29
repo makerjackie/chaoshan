@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { STORY_EN, STORY_ZH, type StoryKey } from '../src/chapter/script.ts';
-import { setPlayerNames, storyText } from '../src/chapter/text.ts';
+import { storyText } from '../src/chapter/text.ts';
 import { UI_COPY } from '../src/ui-copy.ts';
 
 const placeholders = (text: string): string[] => (text.match(/\{(\w+)\}/g) ?? []).sort();
@@ -44,22 +44,12 @@ test('every UI copy key has zh and en text with matching placeholders', () => {
   assert.ok(placeholders(UI_COPY.friendsCalled.zh).includes('{count}'));
 });
 
-test('storyText fills {nick} and {full} from setPlayerNames', () => {
-  setPlayerNames('阿宝', '陈阿宝');
-  try {
-    assert.equal(storyText('name.player', {}, 'zh'), '阿宝');
-    assert.equal(storyText('name.player', {}, 'en'), '阿宝');
-    assert.match(storyText('call.player.1', {}, 'zh'), /阿宝/);
-    assert.match(storyText('call.player.3', {}, 'zh'), /陈阿宝/);
-    assert.match(storyText('call.player.3', {}, 'en'), /陈阿宝/);
-    // Character line breaks and explicit values still work.
-    assert.ok(storyText('ahong.intro', {}, 'zh').split('|').length > 1);
-    assert.equal(storyText('shout.at', { name: '阿豪' }, 'zh'), '阿豪——来去营老爷啰——！');
-  } finally {
-    setPlayerNames('', '');
-  }
-  // Empty names fall back to the per-language default, and {full} falls back to {nick}.
+test('the player is always 阿弟 / A-di and {full} follows {nick}', () => {
   assert.equal(storyText('name.player', {}, 'zh'), '阿弟');
-  assert.equal(storyText('name.player', {}, 'en'), 'Adi');
-  assert.ok(storyText('call.player.3', {}, 'zh').includes('阿弟'));
+  assert.equal(storyText('name.player', {}, 'en'), 'A-di');
+  assert.match(storyText('call.player.1', {}, 'zh'), /阿弟/);
+  assert.match(storyText('call.player.3', {}, 'en'), /A-di/);
+  // Character line breaks and explicit values still work.
+  assert.ok(storyText('ahong.intro', {}, 'zh').split('|').length > 1);
+  assert.equal(storyText('shout.at', { name: '阿豪' }, 'zh'), '阿豪——来去营老爷啰——！');
 });

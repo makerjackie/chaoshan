@@ -98,8 +98,6 @@ export class GameUI {
   readonly bubbleLayer: HTMLElement;
   readonly minigameRoot: HTMLElement;
   private readonly flashLayer: HTMLElement;
-  private readonly nickInput: HTMLInputElement;
-  private readonly fullInput: HTMLInputElement;
   private readonly essayPreview: HTMLElement;
   private readonly dialogue: HTMLElement;
   private readonly dialogueName: HTMLElement;
@@ -187,8 +185,6 @@ export class GameUI {
     this.bubbleLayer = element('.bubbles');
     this.minigameRoot = element('.minigame');
     this.flashLayer = element('.photo-flash');
-    this.nickInput = element('.nick-input');
-    this.fullInput = element('.full-input');
     this.essayPreview = element('.essay-preview');
     this.dialogue = element('.dialogue-overlay');
     this.dialogueName = element('.dialogue-name');
@@ -236,9 +232,6 @@ export class GameUI {
     return this.fatalError || !this.started || this.transitioning || this.dialogueOpen || this.modalOpen || this.minigame !== null || this.overviewOpen;
   }
 
-  /** Names typed on the title screen (trimmed, may be empty). */
-  get names(): { nick: string; full: string } { return { nick: this.nickInput.value.trim(), full: this.fullInput.value.trim() }; }
-  setNames(nick: string, full: string): void { this.nickInput.value = nick; this.fullInput.value = full; }
 
   /** The planet overview is showing: the game below is frozen like under a window. */
   get inOverview(): boolean { return this.overviewOpen; }

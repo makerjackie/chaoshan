@@ -21,8 +21,6 @@ export function interfaceMarkup(): string {
       <div class="intro-card paper grid">
         <h1 class="logo" data-copy-aria="logoName">${titleMarkup()}</h1>
         <p class="intro-subtitle" data-copy="subtitle"></p>
-        <label class="name-field"><span data-copy="nickLabel"></span><input class="nick-input" type="text" maxlength="6" autocomplete="off" spellcheck="false" /></label>
-        <label class="name-field small"><span data-copy="fullLabel"></span><input class="full-input" type="text" maxlength="6" autocomplete="off" spellcheck="false" /></label>
         <div class="intro-actions">
           <button class="paper-button primary begin-button" type="button" disabled><span class="begin-label"></span><span class="begin-arrow" aria-hidden="true">→</span></button>
           <div class="load-progress" role="progressbar" data-copy-aria="loadingProgress" aria-valuemin="0" aria-valuemax="100"><span class="load-fill"></span></div>
