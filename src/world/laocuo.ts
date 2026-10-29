@@ -1,4 +1,7 @@
+import { Vector3 } from 'three';
 import type { Ctx, Kit } from './context';
+import { frameRoot, Part } from './context';
+import { supperTable } from './village-life';
 import { CS, lantern, sidianjin, xiashanhu } from './cskit';
 import { GLOW } from './materials';
 import { addHalo } from './halos';
@@ -108,6 +111,13 @@ export function buildLaocuo(ctx: Ctx): void {
   b.npcs.dog = spotAt(1.0, 2.4, -1, 0);
   b.paths.dog = [[1.0, 2.4], [-0.6, 2.9], [-2.0, 2.1], [-0.4, 1.5], [1.8, 1.3], [3.2, 2.2], [2.2, 3.0]].map(([x, z]) => groundAt(subDir(frame, x, z), 0));
   b.paths.dog.push(b.paths.dog[0].clone());
+  // supper laid out in the yard from dusk: the porridge you are called home for
+  const supperFrame = b.frameOn(frame, 1.55, 1.05);
+  const supper = new Part(ctx, frameRoot(ctx, supperFrame), supperFrame, new Vector3(), 71);
+  supperTable(supper.kit);
+  supper.mount();
+  supper.group.visible = false;
+  b.onTime(day => { supper.group.visible = day > 0.6; });
   // supper on the stove behind the walls after dark
   b.emitter('kitchen', house.p(-1.2, 1.4, -1.6), { reach: 8, from: 0.62 });
 }

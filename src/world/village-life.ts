@@ -326,3 +326,41 @@ export function egret(k: Kit, r: () => number): void {
   b.s.cone(0.012 * s, 0.1 * s, 0, ny, nx + 0.08 * s, '#2a2a2a', { seg: 3, rot: [Math.PI / 2 + 0.15, 0, 0], jitter: 0 });
   for (const x of [-0.025, 0.025]) b.s.rod(x * s, 0, 0, x * s, 0.26 * s, 0, 0.007 * s, '#2a2a2a', { seg: 3, jitter: 0, noFooting: true });
 }
+
+/** 食糜: supper on a round table in the yard — a clay pot of rice porridge, braised goose,
+ * a radish omelette (菜脯卵), fish balls, greens, bowls and chopsticks for the family, and a
+ * bare bulb hung over it. Shown from dusk, when the mothers call the kids home. */
+export function supperTable(k: Kit): void {
+  const h = 0.5, R = 0.48;
+  k.s.cyl(R, 0.04, 0, h, 0, '#8a5a3a', { seg: 14, noFooting: true });
+  k.s.cyl(0.06, h, 0, 0, 0, '#5e3c28', { seg: 6 });
+  k.s.cyl(0.24, 0.03, 0, 0, 0, '#5e3c28', { seg: 8 });
+  // low stools round it
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2 + 0.3;
+    k.s.cyl(0.12, 0.3, Math.cos(a) * 0.72, 0, Math.sin(a) * 0.72, i % 2 ? C.plasticRed : C.plasticBlue, { seg: 6, rTop: 0.13 });
+  }
+  const top = h + 0.04;
+  // the porridge pot in the middle, steam-white rice inside
+  k.s.cyl(0.13, 0.13, 0, top, 0, '#6e2c20', { seg: 10, rTop: 0.15, noFooting: true });
+  k.s.cyl(0.14, 0.01, 0, top + 0.12, 0, '#f2eee2', { seg: 10, noFooting: true });
+  k.d.ball(0.06, 0.02, top + 0.22, 0, '#f8f6f0', { detail: 0, scale: [1, 1.6, 1], jitter: 0 });
+  // dishes round the pot
+  const dish = (x: number, z: number, food: string, r = 0.1) => {
+    k.s.cyl(r, 0.015, x, top, z, '#f2efe6', { seg: 8, noFooting: true });
+    k.s.cyl(r * 0.75, 0.025, x, top + 0.015, z, food, { seg: 8, rTop: r * 0.6, noFooting: true });
+  };
+  dish(0.27, 0.05, '#9a5a2e', 0.12);   // braised goose
+  dish(-0.24, 0.14, '#e8b84a');        // radish omelette
+  dish(-0.06, -0.28, '#4f8a3f');       // greens
+  dish(0.12, 0.27, '#efe6d2', 0.09);   // fish balls
+  // bowls and chopsticks at each place
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2 + 0.3, x = Math.cos(a) * 0.38, z = Math.sin(a) * 0.38;
+    k.s.cyl(0.045, 0.04, x, top, z, '#f2efe6', { seg: 7, rTop: 0.055, noFooting: true });
+    k.s.rod(x + 0.05, top + 0.01, z - 0.05, x + 0.1, top + 0.01, z + 0.08, 0.005, '#c9a46a', { seg: 3, jitter: 0, noFooting: true });
+  }
+  // the bulb on its wire above
+  k.s.rod(0, top + 1.25, 0, 0, top + 0.85, 0, 0.006, '#2a2a2a', { seg: 3, jitter: 0, noFooting: true });
+  k.d.ball(0.05, 0, top + 0.82, 0, '#ffe2a0', { glow: GLOW.homePlayer, detail: 0, jitter: 0 });
+}
