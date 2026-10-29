@@ -222,7 +222,8 @@ export async function createWorld(): Promise<World> {
         viewDir.copy(camera.position).normalize();
         for (const zone of zoneMeshes) {
           const angle = Math.acos(Math.min(1, Math.max(-1, zone.dir.dot(viewDir))));
-          const show = angle < reach + zone.spread && !(far && zone.fine);
+          // ground cover (grass, flowers) only near the camera: at a distance it is a few pixels
+          const show = zone.fine ? !far && angle < reach * 0.55 + zone.spread : angle < reach + zone.spread;
           if (zone.mesh.visible !== show) zone.mesh.visible = show;
         }
       }
