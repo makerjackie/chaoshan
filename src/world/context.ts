@@ -32,7 +32,7 @@ export const ZONES: ZoneDef[] = [
   { id: 'cun-e', lat: 32, lon: 36 }, { id: 'cun-w', lat: 34, lon: -36 }, { id: 'cun-sw', lat: -20, lon: -32 },
   { id: 'cun-se', lat: -20, lon: 34 }, { id: 'cun-n', lat: 64, lon: 52 }, { id: 'cun-nw', lat: 38, lon: -82 },
   { id: 'cun-far', lat: 30, lon: -160 }, { id: 'cun-q', lat: -18, lon: 92 }, { id: 'cun-ne', lat: 30, lon: 122 },
-  { id: 'laojie', lat: 3, lon: 105 },
+  { id: 'laojie', lat: 3, lon: 105 }, { id: 'yucun', lat: -16, lon: 183 },
 ];
 
 export interface Zone {

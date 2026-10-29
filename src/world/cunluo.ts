@@ -15,13 +15,14 @@ import { tianyang } from './fields';
  * along the row; narrow fire lanes (火巷) separate the houses within a row. The row plan is
  * a string per row, one token per plot:
  *   x 下山虎 (courtyard house with two front gables), s 四点金, j 竹竿厝 (narrow house, gable to
- *   the lane), l a newer two-storey house in white tiles, g a kitchen garden, t a fruit tree.
+ *   the lane), l a newer two-storey house in white tiles, g a kitchen garden, t a fruit tree,
+ *   k a fishermen's granite house (石厝), n net racks and drying fish.
  * Every plot that would sit on a road, a story spot or an existing building is skipped. */
 
-export type Plot = 'x' | 's' | 'j' | 'l' | 'g' | 't';
+export type Plot = 'x' | 's' | 'j' | 'l' | 'g' | 't' | 'k' | 'n';
 
 const SIZE: Record<Plot, [number, number]> = {
-  x: [3.8, 3.4], s: [4.6, 4.2], j: [2.1, 3.0], l: [2.5, 2.7], g: [2.0, 2.2], t: [1.4, 1.4],
+  x: [3.8, 3.4], s: [4.6, 4.2], j: [2.1, 3.0], l: [2.5, 2.7], g: [2.0, 2.2], t: [1.4, 1.4], k: [2.6, 2.6], n: [2.0, 1.6],
 };
 const ELEMENTS: Element[] = ['metal', 'wood', 'water', 'fire', 'earth'];
 const WALLS: ColorLike[] = [CS.plaster, '#e6dcc6', '#ece6d8', '#ddd2bb', CS.shell, '#e9e2d0'];
@@ -115,6 +116,48 @@ export function louHouse(k: Kit, o: { w: number; d: number; facade: ColorLike; f
   k.c.block(-w / 2, -0.6, -d, w / 2, P + H + 0.9, 0);
 }
 
+/** 石厝: a fishermen's house of granite blocks (the coast near Shantou and Nan'ao): coursed
+ * stone walls, a low grey roof with stones laid on the tiles against typhoons, a small window. */
+export function stoneHouse(k: Kit, o: { w: number; d: number; seed: number; couplet: number }): void {
+  const { w, d } = o;
+  const H = 1.55, rise = 0.5;
+  const stone = ['#a9a69c', '#9f9b90', '#b3afa3'][o.seed % 3];
+  k.s.block(-w / 2 - 0.04, -0.6, -d - 0.04, w / 2 + 0.04, 0.1, 0.04, CS.graniteDark, { jitter: 0.01 });
+  const g = k.at(0, 0.1, 0);
+  g.s.box(w, H, d, 0, H / 2, -d / 2, stone, { jitter: 0.012 });
+  // block courses: thin darker lines around the walls
+  for (let i = 1; i < 4; i++) g.s.box(w + 0.012, 0.025, d + 0.012, 0, i * H / 4, -d / 2, shade(stone, -0.18), { jitter: 0 });
+  tiledRoof(g, w, d, H, rise, 0, -d / 2, { mosaic: 0, ribStep: 0.4, overhang: 0.14 });
+  // stones holding the tiles down
+  const r = mulberry32(o.seed);
+  for (let i = 0; i < 6; i++) {
+    const x = (r() - 0.5) * (w - 0.4), side = r() > 0.5 ? 1 : -1, t = 0.25 + r() * 0.5;
+    g.s.ball(0.07 + r() * 0.04, x, H + rise * (1 - t) + 0.08, -d / 2 + side * t * (d / 2 + 0.14), '#8d897f', { detail: 0, jitter: 0.03 });
+  }
+  const DW = 0.6, DH = 1.2;
+  g.s.frame(DW + 0.14, DH + 0.08, 0.08, 0.08, -0.3, (DH + 0.08) / 2, 0.03, CS.granite);
+  g.s.box(DW, DH, 0.04, -0.3, DH / 2, 0.02, '#5a4433', { jitter: 0 });
+  couplets(g, -0.3, 0.05, DW + 0.14, DH + 0.04, o.couplet);
+  g.d.box(0.32, 0.3, 0.02, w / 2 - 0.5, 1.0, 0.01, CS.window, { glow: GLOW.windows, jitter: 0 });
+  g.s.frame(0.4, 0.38, 0.04, 0.05, w / 2 - 0.5, 1.0, 0.01, CS.granite);
+  k.c.block(-w / 2 - 0.04, -0.6, -d - 0.04, w / 2 + 0.04, H + rise + 0.2, 0.04);
+}
+
+/** Bamboo racks hung with fishing nets, and a tray rack of fish drying in the sun. */
+export function netRacks(k: Kit, r: () => number): void {
+  const pole = '#a88a5c', netc = ['#3f6f6a', '#6a8a5a', '#8a5a4a'][Math.floor(r() * 3)];
+  for (const x of [-0.8, 0, 0.8]) k.s.rod(x, 0, -0.6, x, 1.3, -0.6, 0.025, pole, { seg: 4 });
+  k.s.rod(-0.85, 1.25, -0.6, 0.85, 1.25, -0.6, 0.02, pole, { seg: 4 });
+  // the net: a sagging dark panel with a float line
+  k.s.box(1.6, 0.9, 0.015, 0, 0.78, -0.6, netc, { jitter: 0.04 });
+  for (let i = 0; i < 6; i++) k.d.ball(0.035, -0.7 + i * 0.28, 1.2, -0.58, i % 2 ? '#e8b24a' : '#d24a3a', { detail: 0, jitter: 0 });
+  // drying fish on a bamboo tray on trestles
+  k.s.box(1.4, 0.03, 0.7, 0, 0.55, 0.3, '#c7a76a', { jitter: 0 });
+  for (const x of [-0.6, 0.6]) for (const z of [0.0, 0.6]) k.s.rod(x, 0, z, x, 0.54, z, 0.02, pole, { seg: 3 });
+  for (let i = 0; i < 10; i++) k.s.box(0.18, 0.02, 0.06, -0.55 + (i % 5) * 0.27, 0.58, 0.12 + Math.floor(i / 5) * 0.32, '#cdbfa8', { rot: [0, (r() - 0.5) * 0.6, 0], jitter: 0.01 });
+  k.c.box(1.7, 1.3, 0.2, 0, 0.65, -0.6);
+}
+
 /** Small things by a door: a water jar, a pot, a bicycle, a little door-god niche. */
 function doorstep(k: Kit, w: number, r: () => number): void {
   const x = (r() > 0.5 ? 1 : -1) * (w / 2 - 0.45);
@@ -206,8 +249,10 @@ export function combVillage(ctx: Ctx, spec: VillageSpec): Placed[] {
           break;
         }
         case 't': longan(b.on(frame, cx, z - d / 2, r() * 6, 0, spec.zone), r, 0.85 + r() * 0.2); break;
+        case 'k': stoneHouse(kit, { w, d, seed: spec.seed + placed.length, couplet }); break;
+        case 'n': netRacks(b.on(frame, cx, z - d / 2, 0, 0, spec.zone), r); break;
       }
-      if (plot !== 'g' && plot !== 't') doorstep(kit, w, r);
+      if (plot !== 'g' && plot !== 't' && plot !== 'n') doorstep(kit, w, r);
       placed.push(p);
     }
     z -= depth + laneW + yard;
@@ -235,6 +280,8 @@ export function buildCunluo(ctx: Ctx): void {
   combVillage(ctx, { zone: 'cun-far', lat: 22, lon: -160, facing: 180, seed: 47, rows: ['x j x', 'l x j', 'x g'] });
   combVillage(ctx, { zone: 'cun-q', lat: -10, lon: 92, facing: 0, seed: 48, rows: ['x j l x', 't x j'] });
   combVillage(ctx, { zone: 'cun-ne', lat: 22, lon: 122, facing: 200, seed: 49, rows: ['j x j', 'x l x'] });
+  // the fishermen's hamlet above the harbor bay: granite houses, nets and drying fish
+  combVillage(ctx, { zone: 'yucun', lat: -27, lon: 183, facing: 185, seed: 50, rows: ['k n k k', 'k k n k', 'n k k'], yard: 0.7, lane: 0.8, gap: 0.5 });
 
   // 田洋: the patchwork of fields south of the river and in the open country
   let seed = 500;

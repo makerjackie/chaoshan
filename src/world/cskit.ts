@@ -236,6 +236,17 @@ export function goldPanel(k: Kit, w: number, h: number, x: number, y: number, z:
   }
 }
 
+/** Small high windows with stone grilles on a back wall facing -Z at z, and a weathered band. */
+function backWindows(k: Kit, w: number, h: number, z: number, glow?: number): void {
+  const b = k.at(0, 0, z, Math.PI);
+  for (const s of [-1, 1]) {
+    const x = s * w * 0.27;
+    b.d.box(0.3, 0.3, 0.02, x, h * 0.66, 0.01, CS.window, { glow: glow ?? GLOW.windows, jitter: 0 });
+    b.s.frame(0.38, 0.38, 0.04, 0.05, x, h * 0.66, 0.01, CS.granite);
+  }
+  b.s.box(w + 0.01, 0.22, 0.02, 0, 0.52, 0.005, '#c9c0ac', { jitter: 0 });
+}
+
 export interface HouseOptions {
   /** Width across the front and depth back from it (world units). */
   w?: number;
@@ -284,6 +295,8 @@ export function xiashanhu(k: Kit, o: HouseOptions = {}): { door: [number, number
     g.s.frame(0.38, 0.38, 0.04, 0.05, cx, wingH * 0.7, 0.085, CS.granite);
     if (!o.lite) for (let i = 0; i < 3; i++) g.s.box(0.025, 0.3, 0.025, cx - 0.09 + i * 0.09, wingH * 0.7, 0.1, CS.granite, { jitter: 0 });
   }
+  // the plain back wall: two small high grilled windows and a weathered band above the plinth
+  backWindows(g, w, H, -d, o.glow);
   // the recessed doorway wall between the wings, set back 0.42
   const inner = w - 2 * wing;
   const R = 0.42, DH = 1.5, DW = 0.82;
@@ -333,6 +346,7 @@ export function sidianjin(k: Kit, o: HouseOptions = {}): { door: [number, number
   for (const s of [-1, 1]) for (const zz of [-hd / 2, -d + hd / 2]) gableEnd(g.at(s * (w / 2 + 0.02), 0, zz, s * Math.PI / 2), element, hd + 0.3, H, 0.8, 0.1, 0, 0, wall, o.lite);
   // flat inner courtyard top so the open sky-well does not show a box lid
   g.s.box(w * 0.54, 0.06, d - 2 * hd - 0.1, 0, H + 0.03, -d / 2, CS.tileDark, { jitter: 0 });
+  backWindows(g, w, H, -d, o.glow);
   // recessed front door
   const R = 0.36, DH = 1.55, DW = 0.86;
   g.s.box(DW + 0.9, H + 0.02, R, 0, H / 2, -R / 2 + 0.01, CS.plasterShade, { jitter: 0 });
