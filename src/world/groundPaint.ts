@@ -46,7 +46,7 @@ interface Shape extends Required<Omit<PaintStyle, 'group'>> {
 /** Cast concrete: crisp edges, little dust around it. */
 export const CAST: PaintStyle = { rough: 0.12, halo: 0.22, mottle: 0.5 };
 
-const tA = new Vector3();
+const tA = new Vector3(), tB = new Vector3(), tC = new Vector3();
 
 /** Local tangent-plane coordinates (world units along the surface) of n around `up`. */
 function local(n: Vector3, up: Vector3, ax: Vector3, az: Vector3, out: [number, number]): [number, number] {
@@ -106,7 +106,7 @@ export class GroundPaint {
     if (!group) {
       const parts: Shape[] = [];
       group = Object.assign({ ...shape }, {
-        parts, points: [] as Vector3[],
+        parts, points: [] as Vector3[], pattern: undefined,
         sd: (n: Vector3) => { let best = Infinity; for (const part of parts) best = Math.min(best, part.sd(n)); return best; },
         near: (dir: Vector3, angle: number) => {
           const fns = parts.map(part => nearOf(part, dir, angle)).filter((f): f is (n: Vector3) => number => !!f);
@@ -117,6 +117,15 @@ export class GroundPaint {
       });
       this.groups.set(style.group, group);
       this.shapes.push(group);
+    }
+    if (shape.pattern && !group.pattern) {
+      // a patterned group takes the pattern of whichever part is nearest
+      const parts = group.parts, fallback = group.color;
+      group.pattern = (n: Vector3) => {
+        let best = Infinity, pick: Shape | null = null;
+        for (const part of parts) { const d = part.sd(n); if (d < best) { best = d; pick = part; } }
+        return pick?.pattern ? pick.pattern(n) : fallback;
+      };
     }
     group.parts.push(shape);
     group.points.push(...points);
@@ -141,16 +150,20 @@ export class GroundPaint {
     this.add(this.style(color, style, up, Math.cos(margin / R), sd), style, [up], 1);
   }
 
-  /** Band of `width` along a polyline of unit directions. */
-  ribbon(line: Vector3[], width: number, color: Color, style: PaintStyle = {}): void {
-    type Seg = { a: Vector3; b: Vector3; m: Vector3 | null; mid: Vector3; reach: number };
+  /** Band of `width` along a polyline of unit directions. `joints` (world units) cuts it into
+   * cast-concrete slabs: dark saw-cut joints across, dirtier edges. */
+  ribbon(line: Vector3[], width: number, color: Color, style: PaintStyle & { joints?: number } = {}): void {
+    type Seg = { a: Vector3; b: Vector3; m: Vector3 | null; mid: Vector3; reach: number; start: number; len: number };
     const segs: Seg[] = [];
     const half = width / 2;
+    let run = 0;
     for (let i = 0; i + 1 < line.length; i++) {
       const a = line[i].clone().normalize(), b = line[i + 1].clone().normalize();
       const m = new Vector3().crossVectors(a, b);
       const mid = a.clone().add(b).normalize();
-      segs.push({ a, b, m: m.lengthSq() > 1e-18 ? m.normalize() : null, mid, reach: Math.acos(Math.min(1, a.dot(mid))) + (half + 1) / R });
+      const len = Math.acos(Math.min(1, a.dot(b))) * R;
+      segs.push({ a, b, m: m.lengthSq() > 1e-18 ? m.normalize() : null, mid, reach: Math.acos(Math.min(1, a.dot(mid))) + (half + 1) / R, start: run, len });
+      run += len;
     }
     const p = new Vector3(), c = new Vector3();
     // small angles: chord lengths and |n·m| stand in for arcs (error well under a millimetre)
@@ -172,6 +185,28 @@ export class GroundPaint {
     const sd = sdOf(segs);
     const cap = capFor(line.map(v => v.clone().normalize()), half + 1);
     const shape = this.style(color, style, cap.dir, cap.cos, sd);
+    if (style.joints) {
+      const step = style.joints, out = new Color(), edge = color.clone().multiplyScalar(0.86);
+      shape.pattern = n => {
+        // nearest segment: distance along the road and across it
+        let best = Infinity, along = 0;
+        for (const s of segs) {
+          const d = n.distanceToSquared(s.a) + n.distanceToSquared(s.b);
+          if (d < best) {
+            best = d;
+            tB.subVectors(s.b, s.a);
+            const t = Math.min(1, Math.max(0, tC.subVectors(n, s.a).dot(tB) / Math.max(1e-12, tB.lengthSq())));
+            along = s.start + t * s.len;
+          }
+        }
+        const across = -sd(n) / half;
+        const slab = Math.floor(along / step), f = along / step - slab;
+        const cut = Math.min(f, 1 - f) * step;
+        out.copy(color).multiplyScalar(0.97 + 0.06 * hash3(slab, 3, 17));
+        out.lerp(edge, 1 - Math.min(1, across / 0.25));
+        return out.multiplyScalar(cut < 0.018 ? 0.78 : 1);
+      };
+    }
     shape.near = (dir, angle) => {
       const list = segs.filter(s => Math.acos(Math.min(1, Math.max(-1, s.mid.dot(dir)))) < s.reach + angle);
       return list.length ? sdOf(list) : null;

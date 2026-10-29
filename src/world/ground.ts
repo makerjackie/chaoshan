@@ -42,7 +42,7 @@ export class Ground {
   }
 
   /** Ribbon along a polyline of unit directions. */
-  ribbon(line: Vector3[], width: number, color: ColorLike | ((i: number, j: number) => ColorLike), o: { lift?: number; strips?: number; register?: boolean; glow?: number; decal?: boolean; style?: PaintStyle } = {}): void {
+  ribbon(line: Vector3[], width: number, color: ColorLike | ((i: number, j: number) => ColorLike), o: { lift?: number; strips?: number; register?: boolean; glow?: number; decal?: boolean; style?: PaintStyle & { joints?: number } } = {}): void {
     const lift = o.lift ?? 0.03;
     const strips = o.strips ?? Math.max(1, Math.round(width / 0.3));
     if (o.register !== false) this.lines.push({ points: line, width });

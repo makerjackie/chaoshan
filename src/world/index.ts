@@ -31,6 +31,7 @@ import { buildRoads, buildWild } from './wild';
 import { buildSigns, resetSigns } from './signs';
 import { buildCunluo } from './cunluo';
 import { buildLaojie } from './laojie';
+import { buildLand } from './tudi';
 import { buildSounds } from './sounds';
 import { loadModels, resetModels } from './models';
 
@@ -87,6 +88,7 @@ export async function createWorld(): Promise<World> {
   buildCunluo(ctx);
   buildRiver(ctx);
   buildHarbor(ctx);
+  buildLand(ctx);
   buildWild(ctx);
   buildSounds(ctx);
   buildSigns(ctx);

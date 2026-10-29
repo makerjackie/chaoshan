@@ -113,7 +113,7 @@ function oliveTree(k: Kit, r: Rand, scale = 1): void {
 }
 
 /** 田寮: a field hut on a raised earth floor, thatched roof, bench, hoe and bamboo hat. */
-function fieldHut(k: Kit): void {
+export function fieldHut(k: Kit): void {
   k.s.box(1.4, 0.18, 1.1, 0, 0.09, 0, '#a08060', { jitter: 0.02 });
   for (const x of [-0.6, 0.6]) for (const z of [-0.45, 0.45]) k.s.rod(x, 0.15, z, x, 1.2, z, 0.04, '#8a6a42', { seg: 4 });
   // a low woven back screen only, so the hut stays open to the fields
@@ -131,7 +131,7 @@ function fieldHut(k: Kit): void {
 }
 
 /** A scarecrow in a bamboo hat and a faded blue jacket. */
-function scarecrow(k: Kit): void {
+export function scarecrow(k: Kit): void {
   k.s.rod(0, 0, 0, 0, 1.35, 0, 0.025, '#8a6a42', { seg: 4 });
   k.s.rod(-0.42, 1.0, 0, 0.42, 1.0, 0, 0.02, '#8a6a42', { seg: 4 });
   k.s.box(0.36, 0.42, 0.16, 0, 0.92, 0, '#5d7d9a', { jitter: 0.04 });

@@ -1,5 +1,5 @@
-import { Color, DoubleSide, ShaderMaterial, UniformsLib, UniformsUtils, Vector3, type Side } from 'three';
-import { dir } from '../chapter/data';
+import { Color, DoubleSide, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, Vector3, type Side } from 'three';
+import { dir, PLANET_RADIUS, SEA_RADIUS } from '../chapter/data';
 import { revivalGlsl, revivalUniforms } from './revival';
 import { shadowFragmentDeclarations, shadowVertexDeclarations, shadowVertexPosition } from '../shadow-glsl';
 
@@ -8,7 +8,7 @@ export const PALETTE = {
   ink: '#2a2c3a',
   paper: '#ece6d8',
   shadowTint: '#8d8fd0',
-  grass: '#8fbd6c', grassLight: '#a8c77c', sand: '#ead8a8', path: '#d8c6a2', rock: '#a3a8b5',
+  grass: '#93b26c', grassLight: '#abb97c', sand: '#ead8a8', path: '#d8c6a2', rock: '#a3a8b5',
   water: '#4fb8c9', roofTerracotta: '#e0705a', roofTeal: '#4aa39a', roofMustard: '#e8b84a',
   wallCream: '#f6ead2', wallPink: '#f2b8a8', wallBlue: '#9fd0e6', wood: '#b07a4f',
   leaf: '#5fae6a', leafLight: '#79c27a', blossom: '#f5a9c0', lantern: '#ff8a5c',
@@ -214,6 +214,48 @@ const fragmentShader = /* glsl */ `
   #endif
   #ifdef USE_GROUNDPAINT
     uniform samplerCube uGroundPaint;
+    // x: sea radius, y: land radius
+    uniform vec2 uFarm;
+    float farmHash(vec2 id) { return fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453); }
+    vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
+    // Farmland: the patchwork under everything that is not painted. A cube projection gives
+    // flat coordinates (about world units); blocks of 7 bounded by ditches each lay out their
+    // plots at their own angle, plots are divided by earth bunds, and each plot has a winter look.
+    vec4 farmland(vec3 gp, float level) {
+      vec3 p = normalize(gp), a = abs(p);
+      vec2 uv = a.x >= a.y && a.x >= a.z ? p.yz / a.x : a.y >= a.z ? p.xz / a.y : p.xy / a.z;
+      uv *= uFarm.y;
+      vec2 block = floor(uv / 7.0);
+      vec2 inBlock = uv - (block + 0.5) * 7.0;
+      float angle = (farmHash(block + 3.1) - 0.5) * 1.1;
+      float ca = cos(angle), sa = sin(angle);
+      vec2 q = vec2(ca * inBlock.x - sa * inBlock.y, sa * inBlock.x + ca * inBlock.y);
+      vec2 size = vec2(1.7, 1.25) * (0.85 + 0.3 * farmHash(block + 9.7));
+      vec2 id = floor(q / size), f = fract(q / size) * size;
+      float edge = min(min(f.x, size.x - f.x), min(f.y, size.y - f.y));
+      float aa = fwidth(q.x) + fwidth(q.y);
+      float pick = farmHash(id + block * 17.0);
+      vec3 plot; float rows = 0.0;
+      if (pick < 0.2) plot = srgb(vec3(0.66, 0.77, 0.74));            // flooded, sky in the water
+      else if (pick < 0.38) { plot = srgb(vec3(0.37, 0.54, 0.29)); rows = 0.5; }  // mustard greens in ridges
+      else if (pick < 0.55) { plot = srgb(vec3(0.78, 0.71, 0.5)); rows = 0.2; }   // rice stubble
+      else if (pick < 0.7) { plot = srgb(vec3(0.6, 0.46, 0.34)); rows = 0.35; }   // tilled earth
+      else if (pick < 0.85) { plot = srgb(vec3(0.58, 0.7, 0.38)); rows = 0.4; }   // radish and garlic
+      else plot = srgb(vec3(0.55, 0.64, 0.38));                        // fallow, weedy
+      float stripe = abs(fract(q.x / 0.22 + pick * 3.0) - 0.5) * 2.0;
+      plot *= 1.0 - rows * 0.45 * smoothstep(0.55, 0.85, stripe);
+      plot *= 0.94 + 0.12 * farmHash(id * 3.3 + block);
+      vec3 bund = srgb(vec3(0.64, 0.55, 0.42));
+      plot = mix(bund, plot, smoothstep(0.045, 0.045 + aa, edge));
+      // ditches between the blocks
+      vec2 bf = abs(inBlock) - 3.5 + 0.12;
+      float ditch = smoothstep(-aa, aa, max(bf.x, bf.y));
+      plot = mix(plot, srgb(vec3(0.42, 0.5, 0.42)), ditch);
+      float h = length(gp);
+      float band = smoothstep(uFarm.x + 0.22, uFarm.x + 0.36, h) * (1.0 - smoothstep(uFarm.y + 0.6, uFarm.y + 0.95, h));
+      float patches = smoothstep(0.32, 0.42, unNoise3(gp * 0.09 + 4.0));
+      return vec4(plot, band * level * patches);
+    }
   #endif
   void main() {
     #ifdef USE_NEARFADE
@@ -252,6 +294,8 @@ const fragmentShader = /* glsl */ `
       {
         // grass: slow light/dark drifts plus a fine meadow grain, then the painted ground on top
         vec3 gp = vWorldPosition;
+        vec4 farm = farmland(gp, smoothstep(0.94, 0.985, dot(normalize(vNormal), normalize(gp))));
+        base = mix(base, farm.rgb, farm.a);
         float drift = unNoise3(gp * 0.33) * 0.55 + unNoise3(gp * 1.05 + 7.0) * 0.3 + unNoise3(gp * 3.7 + 2.0) * 0.15;
         base *= vec3(0.93 + 0.14 * drift, 0.94 + 0.12 * drift, 0.93 + 0.1 * drift);
         vec4 paint = textureCube(uGroundPaint, normalize(gp));
@@ -301,6 +345,7 @@ export function createToonMaterial(options: ToonOptions = {}): ShaderMaterial {
       uHatch: { value: options.hatch ?? 1 },
       uNearFade: { value: options.nearFade ?? 0 },
       uGroundPaint: { value: null },
+      uFarm: { value: new Vector2(SEA_RADIUS, PLANET_RADIUS) },
     },
     vertexShader,
     fragmentShader,

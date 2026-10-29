@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { dir, SEA_RADIUS } from '../chapter/data';
+import { dir, PLANET_RADIUS, SEA_RADIUS } from '../chapter/data';
 import type { Ctx, Kit } from './context';
 import { bambooClump, bananaPlant, banyan, bush, flowerPatch, grassTuft, kapok, longan, meadowPatch, rockCluster, roundTree, tudiShrine } from './foliage';
 import { dirtColor } from './ground';
@@ -27,6 +27,9 @@ function roadTree(ctx: Ctx, at: Vector3, r: () => number): void {
 }
 
 export interface RoadSpec { name: string; points: [number, number][]; width: number; poplars?: boolean; poles?: boolean }
+
+/** Cast-concrete village road, a little dusty. */
+const CEMENT = '#c4bfb3';
 
 export const ROADS: RoadSpec[] = [
   { name: 'laocuo-qilou', width: 0.9, points: [[2, 7], [2, 20], [3, 34], [4, 45]] },
@@ -91,7 +94,9 @@ export function buildRoads(ctx: Ctx): void {
   for (const [a, o] of [[-37, 12], [-36, -14], [-33, 38], [-62, 26], [-60, 60]]) b.emitter('frogs', lift(a, o, 0.2), { reach: 9, from: 0.7 });
   for (const road of ROADS) {
     const line = sampleLine(smoothLine(road.points.map(([a, o]) => dir(a, o)), 8), 0.32);
-    ground.ribbon(line, road.width, dirtColor, { lift: 0.02, style: { group: 'roads', layer: 0 } });
+    // 村道: the roads between the places are cast concrete (村村通), the field tracks stay earth
+    if (road.name.startsWith('field') || road.name === 'bridge-south' || road.name === 'citang-teahill') ground.ribbon(line, road.width, dirtColor, { lift: 0.02, style: { group: 'roads', layer: 0 } });
+    else ground.ribbon(line, road.width, CEMENT, { lift: 0.02, style: { group: 'cement', layer: 0, rough: 0.15, halo: 0.25, mottle: 0.45, joints: 1.15 } });
     const every = road.poplars ? 11 : 12;
     for (let i = 3; i < line.length - 3; i += every) {
       const n = line[i], next = line[i + 1];
@@ -215,11 +220,12 @@ export function buildWild(ctx: Ctx): void {
   }
   scatterPlanet(ctx, 4, { margin: 1.0, minHeight: SEA_RADIUS + 0.5 }, k => haystack(k, r));
   scatterPlanet(ctx, 2, { margin: 1.0, minHeight: SEA_RADIUS + 0.5 }, k => brokenWall(k, r));
-  scatterPlanet(ctx, 60, { margin: 0.5, minHeight: SEA_RADIUS + 0.4 }, k => bush(k, r, { berries: r() > 0.85 ? C.red : null }));
-  scatterPlanet(ctx, 60, { margin: 0.35, minHeight: SEA_RADIUS + 0.4 }, k => meadowPatch(k, r, 0.7));
-  scatterPlanet(ctx, 30, { margin: 0.35, minHeight: SEA_RADIUS + 0.4 }, k => flowerPatch(k, r, 6, 0.4, ['#f6e27a', '#f3efe0', '#c9a0e0', '#f2a0a0']));
-  scatterPlanet(ctx, 10, { margin: 0.6, minHeight: SEA_RADIUS + 0.3 }, k => rockCluster(k, r, 3 + Math.floor(r() * 3), 0.6, 0.35));
-  scatterPlanet(ctx, 1400, { margin: 0.1, minHeight: SEA_RADIUS + 0.26, attempts: 4 }, k => grassTuft(k, r, r() > 0.7 ? C.leafMid : C.leafLight));
+  scatterPlanet(ctx, 40, { margin: 0.5, minHeight: SEA_RADIUS + 0.4 }, k => bush(k, r, { berries: r() > 0.85 ? C.red : null }));
+  scatterPlanet(ctx, 25, { margin: 0.35, minHeight: SEA_RADIUS + 0.4 }, k => meadowPatch(k, r, 0.7));
+  scatterPlanet(ctx, 12, { margin: 0.35, minHeight: SEA_RADIUS + 0.4 }, k => flowerPatch(k, r, 6, 0.4, ['#f6e27a', '#f3efe0', '#e8d9a0']));
+  // rocks only up on the hills: the plain is all worked soil
+  scatterPlanet(ctx, 6, { margin: 0.6, minHeight: PLANET_RADIUS + 0.9 }, k => rockCluster(k, r, 3 + Math.floor(r() * 3), 0.6, 0.35, '#a99c8c'));
+  scatterPlanet(ctx, 800, { margin: 0.1, minHeight: SEA_RADIUS + 0.26, attempts: 4 }, k => grassTuft(k, r, r() > 0.6 ? '#a3ad64' : r() > 0.5 ? C.leafMid : '#c2b97a'));
   // sunflowers along the vegetable plot by the river
   scatterDisc(ctx, dir(-26.5, -12), 1.6, 7, { margin: 0.1, minHeight: SEA_RADIUS + 0.3 }, k => {
     k.s.rod(0, 0, 0, 0, 1.2, 0, 0.02, '#6f9f4a', { seg: 4 });
@@ -242,7 +248,7 @@ function roadEdges(ctx: Ctx): void {
     let carry = r() * 0.55;
     for (let i = 0; i + 1 < line.points.length; i++) {
       const a = line.points[i], c = line.points[i + 1];
-      const length = Math.acos(Math.min(1, a.dot(c))) * 14;
+      const length = Math.acos(Math.min(1, a.dot(c))) * PLANET_RADIUS;
       for (; carry < length; carry += 0.4 + r() * 0.3) {
         const t = carry / length;
         if (r() < 0.3) continue;

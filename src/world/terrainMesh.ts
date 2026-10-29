@@ -4,6 +4,7 @@ import { PLANET_RADIUS, SEA_RADIUS } from '../chapter/data';
 import { PALETTE } from '../art/toon';
 import { shade, toColor } from './kit';
 import { terrainHeight, WADE_DEPTH } from './terrain';
+import { noise3 } from './groundPaint';
 
 /** Terrain shell (smooth shaded, stored non-indexed) with biome vertex colors,
  * a chunked render split for frustum culling, and the invisible walls that
@@ -39,6 +40,8 @@ export function buildTerrain(detail: number, hooks: PaintHook[]): TerrainBuild {
   const wet = shade(PALETTE.sand, -0.16), rock = toColor(PALETTE.rock);
   const seabed = shade(PALETTE.sand, -0.28);
   const meadow = shade(PALETTE.grass, -0.07);
+  // winter in the Chaoshan plain: dry yellowed weeds and patches of bare red earth (赤红壤)
+  const fallow = toColor('#b8b27e'), soil = toColor('#b98b68');
   const face = new Vector3(), up = new Vector3(), color = new Color();
   for (let i = 0; i < position.count; i++) {
     v.fromBufferAttribute(position, i);
@@ -54,6 +57,13 @@ export function buildTerrain(detail: number, hooks: PaintHook[]): TerrainBuild {
     else if (height < SEA_RADIUS + 0.23) color.copy(sand).lerp(grass, (height - SEA_RADIUS - 0.11) / 0.12 * 0.8);
     else color.copy(grass).lerp(light, Math.min(1, Math.max(0, 0.5 + 0.5 * n + 0.35 * m)));
     if (height >= SEA_RADIUS + 0.23 && m < -0.55) color.lerp(meadow, 0.5);
+    if (height >= SEA_RADIUS + 0.23) {
+      const w = up.x * PLANET_RADIUS, y = up.y * PLANET_RADIUS, z = up.z * PLANET_RADIUS;
+      const dry = noise3(w * 0.32, y * 0.32, z * 0.32), bare = noise3(w * 0.55 + 11, y * 0.55, z * 0.55);
+      color.lerp(fallow, Math.min(0.75, Math.max(0, (dry - 0.42) * 2.2)));
+      // bare earth shows most on the slopes
+      color.lerp(soil, Math.min(0.7, Math.max(0, (bare - 0.6) * 2.6 + (0.97 - slope) * 4)));
+    }
     if (slope < 0.8 && height > SEA_RADIUS + 0.4) color.lerp(rock, Math.min(1, (0.8 - slope) * 6));
     if (height > PLANET_RADIUS + 2.55) color.lerp(rock, 0.45);
     for (const hook of hooks) hook(up, height, color);
