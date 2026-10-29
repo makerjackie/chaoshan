@@ -82,7 +82,7 @@
   <a class="play" href="/">去星球上走走 →</a>
 </header>
 <nav>
-  <a href="#map">星球地图</a><a href="#rules">设计规则</a><a href="#build">建筑与村落</a><a href="#ground">地面</a><a href="#sound">声音来源</a><a href="#models">3D 模型</a><a href="#people">人物</a><a href="#images">图片</a><a href="#tools">工具与流程</a><a href="#license">授权</a>
+  <a href="#map">星球地图</a><a href="#rules">设计规则</a><a href="#build">建筑与村落</a><a href="#ground">地面</a><a href="#sound">声音来源</a><a href="#models">3D 模型</a><a href="#people">人物</a><a href="#images">图片</a><a href="#method">做法</a><a href="#tools">工具与流程</a><a href="#license">授权</a>
 </nav>
 <main>
 
@@ -200,6 +200,17 @@
   <h2>图片<small>IMAGES</small></h2>
   <p class="lead">「潮汕手帖」里的 16 张美食卡由 Codex CLI 的画图工具生成，压成 WebP 后一共约 330 KB。招牌、春联、门匾上的字是运行时用系统字体画上去的。</p>
   <div class="cards" id="cards"></div>
+</section>
+
+<section id="method">
+  <h2>做法<small>METHOD</small></h2>
+  <ul class="rules">
+    <li><b>先看画面再动手。</b>固定机位的截图脚本每轮改动前后各拍一遍，拼成对比图。</li>
+    <li><b>能画在着色器里的，不做成模型。</b>整颗星球的田洋是地形着色器里的一个函数，不占三角形；走近才看得到的田埂、秧苗、白鹭才是模型。</li>
+    <li><b>预算靠测试守住。</b>整个世界不超过 38 万个三角形；省三角形靠更便宜的部件（5 个三角形的瓦垄）和简版房子，不靠删细节。</li>
+    <li><b>分工。</b>Claude 负责规划、整合和看图；找声音交给 Claude Haiku，人物交给一个 Claude 分身，门口小道具交给 DeepSeek。</li>
+    <li><b>「老家」的感觉来自日常：</b>水泥地、摩托车、泡沫箱种葱、绿琉璃栏杆、村前池塘、写着村名的牌坊、门口的拜老爷桌。</li>
+  </ul>
 </section>
 
 <section id="tools">
