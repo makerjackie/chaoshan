@@ -10,6 +10,7 @@ import type { SoundEvent, SoundFrame, UiSound, Voice } from './types';
 import { Babble } from './voice';
 import { EmitterField, type EmitterDebug, type EmitterSpec } from './emitters';
 import type { CallId } from './era';
+import { setWordsEnabled } from './words';
 
 export type { SoundFrame, UiSound, Voice, SoundEvent } from './types';
 export { SOUND_EVENTS } from './types';
@@ -61,6 +62,7 @@ export class GameSound {
     this.babble = new Babble(this.engine);
     this.summer = new SummerAudio(this.engine, this.synth, this.music);
     this.emitters = new EmitterField(this.engine, this.synth);
+    this.summer.clips = this.emitters.clips;
   }
 
   get enabled(): boolean { return this.engine.enabled; }
@@ -70,7 +72,7 @@ export class GameSound {
 
   /** Call from a user gesture (the start button). Creates and resumes the audio context. */
   start(): void { this.guard(() => this.engine.start()); }
-  setEnabled(enabled: boolean): void { this.guard(() => this.engine.setEnabled(enabled)); }
+  setEnabled(enabled: boolean): void { setWordsEnabled(enabled); this.guard(() => this.engine.setEnabled(enabled)); }
   setPaused(paused: boolean): void { this.guard(() => this.engine.setPaused(paused)); }
   dispose(): void { this.guard(() => { this.ambience.stop(this.engine.live()); this.babble.stop(); this.emitters.stopAll(); this.engine.dispose(); }); }
 

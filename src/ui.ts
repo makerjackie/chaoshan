@@ -1,4 +1,5 @@
 import { chipElement, splitTeochew, type TeochewWord } from './ui/teochew';
+import { FOOD_WORDS, hasWordRecording, playWord } from './audio/words';
 
 export interface Handbook { foods: { id: string; name: string; image: string; tasted: boolean }[]; words: TeochewWord[] }
 import { FRIENDS } from './chapter/data';
@@ -775,6 +776,13 @@ export class GameUI {
         const caption = document.createElement('figcaption');
         caption.textContent = food.tasted ? food.name : '？';
         card.append(img, caption);
+        const said = FOOD_WORDS[food.id];
+        if (food.tasted && said && hasWordRecording(said)) {
+          // tap a tasted card to hear its name said in Teochew
+          card.classList.add('teo-audible');
+          card.title = `▶ ${said}`;
+          card.addEventListener('click', () => playWord(said));
+        }
         grid.append(card);
       }
       foods.append(fh, grid);

@@ -3,6 +3,8 @@
  * romanization (tone digits as superscripts), and the rest of the line as the
  * meaning. Every chip shown is reported once to `onWord` (the handbook's word list). */
 
+import { hasWordRecording, playWord, WORD_RECORDINGS } from '../audio/words';
+
 export interface TeochewWord { han: string; rom: string }
 
 const CHIP = /〔([^·〕]+)·([^〕]+)〕/;
@@ -36,6 +38,22 @@ export function chipElement(word: TeochewWord, className = 'teo-chip'): HTMLElem
     else rom.append(part);
   }
   chip.append(han, rom);
+  // a native speaker's recording of the word, when there is one: tap the chip to hear it
+  if (hasWordRecording(word.han)) {
+    chip.classList.add('teo-audible');
+    const said = WORD_RECORDINGS[word.han].said;
+    chip.title = said ? `▶ ${said}` : '▶';
+    chip.setAttribute('role', 'button');
+    chip.tabIndex = 0;
+    const play = (event: Event) => { event.stopPropagation(); event.preventDefault(); playWord(word.han); };
+    chip.addEventListener('click', play);
+    chip.addEventListener('keydown', event => { if (event.key === 'Enter') play(event); });
+    const icon = document.createElement('i');
+    icon.className = 'teo-play';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '♪';
+    chip.append(icon);
+  }
   if (!seen.has(word.han)) { seen.add(word.han); listener?.(word); }
   return chip;
 }

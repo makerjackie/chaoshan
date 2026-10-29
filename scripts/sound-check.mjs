@@ -36,6 +36,7 @@ for (const report of reports) {
   if (numbers.windowMaxDb < -40 && numbers.peak < 0.05) problems.push('too quiet');
   if (numbers.windowMaxDb > -6) problems.push('too loud');
   if (Math.abs(numbers.dc) > 0.01) problems.push('DC offset');
+  if (numbers.seam !== undefined && numbers.seam > 18) problems.push(`loop seam ${numbers.seam.toFixed(0)} dB`);
   if (problems.length) failed = true;
   rows.push({ ...numbers, problems });
   console.log(`${report.id.padEnd(16)} peak ${numbers.peak.toFixed(2)}  rms ${numbers.rmsDb.toFixed(1)} dB  1s max ${numbers.windowMaxDb.toFixed(1)} / min ${numbers.windowMinDb.toFixed(1)}  active ${(numbers.active * 100).toFixed(0)}%  centroid ${numbers.centroid.toFixed(0)} Hz  <150Hz ${(numbers.low * 100).toFixed(0)}%  >5k ${(numbers.high * 100).toFixed(0)}%  ${problems.join(', ')}`);

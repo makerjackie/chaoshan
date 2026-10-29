@@ -1,7 +1,8 @@
 import type { AudioEngine, Graph } from './engine';
 
-/** Field recordings of Chaoshan (public/audio/cs/*.mp3, sources in docs/ASSETS.md):
- * street calls, yingge drums, gongs, firecrackers, opera, the zheng. They are fetched
+/** Field recordings (public/audio/cs/*.mp3, sources in docs/ASSETS.md and public/dev/audio.json):
+ * street calls, yingge drums, gongs, firecrackers, opera, the zheng, and the openly licensed
+ * everyday sounds (geese, wok, roosters, frogs, harbor, birds). They are fetched
  * only when something near the listener wants them and played through the same
  * distance/pan rules as the synthesized emitters. A clip that is missing or still
  * loading simply stays silent (calls fall back to the formant singer). */
@@ -27,8 +28,61 @@ export const CLIPS = {
   zheng: { file: 'zheng-loop.mp3', gain: 0.6 },
   /** Chaozhou string ensemble 弦诗乐. */
   xianshi: { file: 'xianshi-loop.mp3', gain: 0.6 },
+
+  // ---- one-shot recordings for the little happenings and story cues (docs/ASSETS.md §1b)
+  gooseA: { file: 'goose-a.mp3', gain: 0.8 },
+  gooseB: { file: 'goose-b.mp3', gain: 0.8 },
+  gooseC: { file: 'goose-c.mp3', gain: 0.8 },
+  /** Meat pounded on a block with heavy bars (the beef-ball shop). */
+  pound: { file: 'pound.mp3', gain: 0.7 },
+  /** Kungfu tea: kettle water, the pour round the cups (two takes). */
+  teaA: { file: 'tea-a.mp3', gain: 1.4 },
+  teaB: { file: 'tea-b.mp3', gain: 1.4 },
+  wok: { file: 'wok.mp3', gain: 0.55 },
+  chop: { file: 'chop.mp3', gain: 1.0 },
+  frog: { file: 'frog.mp3', gain: 0.6 },
+  dogA: { file: 'dog-a.mp3', gain: 0.55 },
+  dogB: { file: 'dog-b.mp3', gain: 0.5 },
+  rooster: { file: 'rooster.mp3', gain: 0.6 },
+  kidsLaugh: { file: 'kids-laugh.mp3', gain: 0.5 },
+  giggle: { file: 'giggle.mp3', gain: 0.6 },
+  /** A single stroke of the big yingge drum and two hardwood sticks struck together (the band game). */
+  drumHit: { file: 'drum-hit.mp3', gain: 0.9 },
+  clack: { file: 'clack.mp3', gain: 0.55 },
+  firework: { file: 'firework.mp3', gain: 0.6 },
+  templeBell: { file: 'temple-bell.mp3', gain: 0.5 },
+  gullA: { file: 'gull-a.mp3', gain: 0.5 },
+  gullB: { file: 'gull-b.mp3', gain: 0.5 },
+
+  // ---- ambient beds (loops) for the villages, the old street, the fields and the harbor
+  chickens: { file: 'chickens-loop.mp3', gain: 0.7 },
+  street: { file: 'street-loop.mp3', gain: 0.45 },
+  market: { file: 'market-loop.mp3', gain: 0.6 },
+  /** A hawker's recorded loudspeaker call in Teochew. */
+  hawker: { file: 'hawker-loop.mp3', gain: 0.6 },
+  harbor: { file: 'harbor-loop.mp3', gain: 0.8 },
+  waves: { file: 'waves-loop.mp3', gain: 0.9 },
+  engine: { file: 'engine-loop.mp3', gain: 0.45 },
+  birds: { file: 'birds-loop.mp3', gain: 0.5 },
+  bulbul: { file: 'bulbul-loop.mp3', gain: 0.6 },
+  frogs: { file: 'frogs-loop.mp3', gain: 0.5 },
+  firecrackersFar: { file: 'firecrackers-far.mp3', gain: 0.3 },
+  /** A Teochew grandma singing a children's song to the little ones. */
+  grandma: { file: 'grandma-song.mp3', gain: 0.7 },
+  /** The wooden fish knocked at the temple. */
+  muyu: { file: 'muyu-knocks.mp3', gain: 0.55 },
 } as const;
 export type ClipId = keyof typeof CLIPS;
+
+/** Recorded takes for the world's little happenings (emitters.ts) and story cues (summer.ts);
+ * one is picked at random, the synthesized version plays while none has loaded. */
+export const TAKES: Partial<Record<string, ClipId[]>> = {
+  goose: ['gooseA', 'gooseB', 'gooseC'], honk: ['gooseA', 'gooseC'],
+  pound: ['pound'], teapour: ['teaA', 'teaB'], kitchen: ['wok', 'chop'], frogs: ['frog'],
+  dog: ['dogA', 'dogB'], bark: ['dogA', 'dogB'], rooster: ['rooster'], kids: ['kidsLaugh'], giggle: ['giggle'],
+  drum: ['drumHit'], clack: ['clack'], firework: ['firework'], firecracker: ['firecrackerBurst'],
+  templebell: ['templeBell'], gull: ['gullA', 'gullB'],
+};
 
 interface Entry { state: 'idle' | 'loading' | 'ready' | 'failed'; buffer?: AudioBuffer }
 
@@ -51,6 +105,18 @@ export class ClipBank {
   }
 
   ready(id: ClipId): AudioBuffer | null { const e = this.entries.get(id); return e?.state === 'ready' ? e.buffer! : null; }
+
+  /** Play one loaded take of a happening or cue (`TAKES[kind]`), asking for the others.
+   * Null when none has loaded yet: the caller synthesizes it instead. */
+  playTake(engine: AudioEngine, g: Graph, kind: string, destination: AudioNode, o: { gain?: number; pan?: number; random?: () => number } = {}): ClipVoice | null {
+    const takes = TAKES[kind];
+    if (!takes) return null;
+    for (const id of takes) this.want(g.ctx, id);
+    const loaded = takes.filter(id => this.ready(id));
+    if (!loaded.length) return null;
+    const id = loaded[Math.floor((o.random ?? Math.random)() * loaded.length) % loaded.length];
+    return this.play(engine, g, id, destination, { gain: o.gain, pan: o.pan });
+  }
 
   /** Play a clip once (or looped) into `destination` through a gain and a panner.
    * Returns the nodes so callers can fade them, or null when the clip isn't ready. */
