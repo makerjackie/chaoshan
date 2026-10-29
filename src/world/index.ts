@@ -129,7 +129,8 @@ export async function createWorld(): Promise<World> {
   loadModels();
 
   // Terrain, chunked for culling; one full copy for collision.
-  const terrain = buildTerrain(46, paint);
+  // facets grow a little with the radius (46 subdivisions at radius 18): the painted ground carries the detail
+  const terrain = buildTerrain(Math.round(46 * Math.sqrt(PLANET_RADIUS / 18)), paint);
   // roads, yards and paving painted into one cube texture the terrain samples
   mats.terrain.uniforms.uGroundPaint.value = ground.paint.bake();
   for (const chunk of terrain.chunks) {

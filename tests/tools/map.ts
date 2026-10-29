@@ -56,7 +56,7 @@ function farmland(n: Vector3, h: number): [number, number, number, number] {
   if (toCanal < 0.14) c = [102, 133, 120];
   const band = h > SEA_RADIUS + 0.3 && h < PLANET_RADIUS + 0.75 ? 1 : 0;
   const caps = Math.abs(n.y) < 0.98 ? 1 : 0;
-  const patches = noise3(n.x * R * 0.07 + 4, n.y * R * 0.07, n.z * R * 0.07) > 0.31 ? 1 : 0;
+  const patches = noise3(n.x * R * 0.07 + 4, n.y * R * 0.07, n.z * R * 0.07) > 0.21 ? 1 : 0;
   return [c[0], c[1], c[2], band * patches * caps];
 }
 const ray = new Ray();

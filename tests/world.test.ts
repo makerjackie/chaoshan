@@ -61,7 +61,8 @@ test('colliders and stats describe the whole world', async () => {
   assert.equal(stats.colliders, world.colliderMeshes.length);
   assert.ok(stats.staticTriangles > 0);
   // the planet is now fully built out (twelve places); only about a third of it is ever in view
-  assert.ok(stats.staticTriangles < 330000, `staticTriangles ${stats.staticTriangles}`);
+  // radius 22: half again the land of radius 18; horizon culling keeps each frame's share about the same
+  assert.ok(stats.staticTriangles < 460000, `staticTriangles ${stats.staticTriangles}`);
   assert.ok(stats.terrainTriangles > 0);
   assert.ok(stats.structureTriangles > 0);
 });
@@ -94,6 +95,6 @@ test('static scenery is merged under the draw and triangle budgets', async () =>
   assert.ok(meshes <= 190, `${meshes} world meshes`);
   // zone meshes beyond the horizon are hidden each frame (world/index.ts), so only nearby zones draw
   // twelve districts plus the procedural stand-ins for the Hunyuan props (hidden once the GLBs load)
-  assert.ok(triangles < 380000, `${Math.round(triangles)} world triangles`);
-  assert.ok(world.stats().staticTriangles < 330000);
+  assert.ok(triangles < 530000, `${Math.round(triangles)} world triangles`);
+  assert.ok(world.stats().staticTriangles < 460000);
 });

@@ -264,7 +264,7 @@ const fragmentShader = /* glsl */ `
       float band = smoothstep(uFarm.x + 0.22, uFarm.x + 0.36, h) * (1.0 - smoothstep(uFarm.y + 0.6, uFarm.y + 0.95, h));
       // near the poles the grid pinches: leave the caps to the meadow
       float caps = 1.0 - smoothstep(0.975, 0.99, abs(p.y));
-      float patches = smoothstep(0.26, 0.36, unNoise3(gp * 0.07 + 4.0));
+      float patches = smoothstep(0.16, 0.26, unNoise3(gp * 0.07 + 4.0));
       return vec4(plot, band * level * patches * caps);
     }
   #endif

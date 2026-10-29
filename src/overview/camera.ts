@@ -1,5 +1,6 @@
 import { Matrix4, Quaternion, Vector3, type PerspectiveCamera } from 'three';
 import { sphereTangent } from '../sphere';
+import { PLANET_RADIUS } from '../chapter/data';
 
 /** The globe camera of the planet overview. It always looks at the planet centre from
  * `distance`, oriented by a quaternion: dragging turns that quaternion about the camera's own
@@ -11,7 +12,8 @@ export interface CameraPose { position: Vector3; quaternion: Quaternion }
 
 const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-export const OVERVIEW_DISTANCE = { min: 31, max: 75, start: 54 };
+/** Scaled with the planet radius (tuned at 18: 31 / 75 / 54). */
+export const OVERVIEW_DISTANCE = { min: 31 * PLANET_RADIUS / 18, max: 75 * PLANET_RADIUS / 18, start: 54 * PLANET_RADIUS / 18 };
 
 function slerpDirection(a: Vector3, b: Vector3, t: number, out: Vector3): Vector3 {
   const dot = Math.min(1, Math.max(-1, a.dot(b)));

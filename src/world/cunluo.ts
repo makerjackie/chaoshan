@@ -1,13 +1,16 @@
 import { Vector3 } from 'three';
+import { dir, PLANET_RADIUS, SEA_RADIUS } from '../chapter/data';
+import { terrainHeight } from './terrain';
+import { ROADS } from './wild';
 import type { Ctx, Kit } from './context';
 import { CS, couplets, doorLeaves, gableEnd, paifang, sidianjin, tiledRoof, xiashanhu, type Element } from './cskit';
 import { mulberry32, shade, type ColorLike } from './kit';
 import { GLOW } from './materials';
-import { subDir } from './layout';
-import { northAt } from './frame';
+import { sampleLine, smoothLine, subDir } from './layout';
+import { makeFrame, northAt } from './frame';
 import { bicycle, potPlant } from './props90';
 import { lanternString as flagString } from './strings';
-import { glowLantern } from './town-kit';
+import { glowLantern, lowShop } from './town-kit';
 import { VP, bambooChair, bambooLaundry, firecrackerPaper, kumquatPot, radishTrays, teaTable, waterJar } from './village-props';
 import { banyan, bananaPlant, longan, tudiShrine } from './foliage';
 import { brickStack, chickenCoop, firewoodBundle, foamBoxes, motorbike, plasticStools, sandPile, scooter, offeringTable, solarHeater } from './village-life';
@@ -430,9 +433,75 @@ export function buildCunluo(ctx: Ctx): void {
   combVillage(ctx, { zone: 'cun-nw', name: '林厝寨', lat: 30, lon: -82, facing: 160, seed: 46, rows: ['j x l', 'x j x', 'g x'] });
   combVillage(ctx, { zone: 'cun-far', name: '仙门乡', lat: 22, lon: -160, facing: 180, seed: 47, rows: ['x j x', 'l x j', 'x g'] });
   combVillage(ctx, { zone: 'cun-q', name: '下洋', lat: -10, lon: 92, facing: 0, seed: 48, rows: ['x j l x', 't x j'] });
+  // filling the open ground between the hall, the arcade street, the archways and the pagoda
+  combVillage(ctx, { zone: 'cun-m', name: '新厝埕', lat: 24, lon: 42, facing: 180, seed: 51, rows: ['x j l x', 'j x x j', 'l j x'] });
+  combVillage(ctx, { zone: 'cun-p', name: '塔脚', lat: 40, lon: 98, facing: 200, seed: 52, rows: ['j x j', 'x l x'] });
+  combVillage(ctx, { zone: 'cun-t', name: '宫前', lat: 20, lon: -84, facing: 160, seed: 53, rows: ['x j x', 'j l j'] });
   combVillage(ctx, { zone: 'cun-ne', name: '龙池', lat: 22, lon: 122, facing: 200, seed: 49, rows: ['j x j', 'x l x'] });
   // the fishermen's hamlet above the harbor bay: granite houses, nets and drying fish
   combVillage(ctx, { zone: 'yucun', name: '海角村', lat: -27, lon: 183, facing: 185, seed: 50, rows: ['k n k k', 'k k n k', 'n k k'], yard: 0.7, lane: 0.8, gap: 0.5, floor: PAVING.earth, pond: false });
 
+  // the roads between the places grow into village streets, so the town reads as one
+  streetFrontage(ctx, 'laocuo-qilou', 601);
+  streetFrontage(ctx, 'laocuo-temple', 602);
+  streetFrontage(ctx, 'laocuo-citang', 603);
+  streetFrontage(ctx, 'qilou-paifang', 604);
+  streetFrontage(ctx, 'temple-fanke', 605, { to: 0.6 });
+  streetFrontage(ctx, 'pagoda-harbor', 606, { from: 0.3, to: 0.7 });
   // 田洋 itself is painted by the terrain shader on the latitude/longitude grid (art/toon.ts farmland())
+}
+
+const SHOP_SIGNS = ['小卖部', '理发', '五金', '粿条', '修车', '茶米', '杂咸', '鱼丸', '药材', '照相', '裁缝', '粮油'];
+
+/** 街村: a village street — houses and little shops lined up along both sides of a road,
+ * facing it across a strip of concrete and red brick, the way Chaoshan villages grow along
+ * the roads between them. Plots that would hit a building, a story spot, another road or a
+ * village block are skipped. */
+export function streetFrontage(ctx: Ctx, roadName: string, seed: number, o: { from?: number; to?: number } = {}): void {
+  const { b, ground } = ctx;
+  const road = ROADS.find(r => r.name === roadName);
+  if (!road) return;
+  const r = mulberry32(seed);
+  const line = sampleLine(smoothLine(road.points.map(([a, lo]) => dir(a, lo)), 8), 0.32);
+  // existing buildings (collider centroids) as directions
+  const P = b.structures.positions;
+  const others: Vector3[] = [];
+  for (let i = 0; i < P.length; i += 9) others.push(new Vector3(P[i] + P[i + 3] + P[i + 6], P[i + 1] + P[i + 4] + P[i + 7], P[i + 2] + P[i + 5] + P[i + 8]).normalize());
+  const anchors = [...Object.values(b.spots), ...Object.values(b.npcs), ...(b.spawn ? [b.spawn] : [])].map(a => a!.normal);
+  const R = PLANET_RADIUS;
+  const lengths = [0];
+  for (let i = 1; i < line.length; i++) lengths.push(lengths[i - 1] + line[i - 1].angleTo(line[i]) * R);
+  const total = lengths[lengths.length - 1];
+  const at = (s: number): number => { let i = 0; while (i < lengths.length - 2 && lengths[i + 1] < s) i++; return i; };
+  for (const side of [-1, 1]) {
+    let s = (o.from ?? 0.08) * total + r() * 0.6;
+    const end = (o.to ?? 0.92) * total;
+    while (s < end) {
+      const roll = r();
+      const kind = roll < 0.4 ? 'l' : roll < 0.75 ? 'j' : 'shop';
+      const w = kind === 'l' ? 2.5 : kind === 'j' ? 2.1 : 1.8, d = kind === 'l' ? 2.7 : kind === 'j' ? 3.0 : 1.8;
+      const i = at(s + w / 2);
+      const n = line[i], along = line[Math.min(line.length - 1, i + 1)].clone().sub(line[Math.max(0, i - 1)]).normalize();
+      const frame = makeFrame(n.clone().multiplyScalar(R), along);
+      const off = road.width / 2 + 0.75;
+      const centre = subDir(frame, side * (off + d / 2), 0);
+      const radius = Math.max(w, d) / 2;
+      const hits = others.some(q => q.angleTo(centre) * R < radius + 0.25);
+      const nearAnchor = anchors.some(a => a.angleTo(centre) * R < radius + 1.2);
+      if (hits || nearAnchor || terrainHeight(centre) < SEA_RADIUS + 0.35 || ground.pathDistance(subDir(frame, side * (off + d), 0)) < 0.3) { s += 1.0; continue; }
+      const k = b.on(frame, side * off, 0, side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      const wall = WALLS[Math.floor(r() * WALLS.length)];
+      if (kind === 'l') louHouse(k, { w, d, facade: TILE_FACADES[Math.floor(r() * TILE_FACADES.length)], floors: r() > 0.6 ? 3 : 2, couplet: Math.floor(r() * 4), seed: seed + Math.round(s * 10) });
+      else if (kind === 'j') jianHouse(k, { w, d, wall, gable: ELEMENTS[Math.floor(r() * ELEMENTS.length)], couplet: Math.floor(r() * 4), door: r() > 0.5 ? CS.doorRed : CS.door });
+      else lowShop(k, { w, d, h: 1.6, wall, sign: SHOP_SIGNS[Math.floor(r() * SHOP_SIGNS.length)], wares: 'none' });
+      // the strip in front: old concrete to the road, a brick forecourt by the door
+      ground.paved(frame, side > 0 ? road.width / 2 : -(off + d + 0.3), side > 0 ? off + d + 0.3 : -road.width / 2, -w / 2 - 0.3, w / 2 + 0.3, PAVING.cement, { cell: 1.3, seed: seed + i, style: { rough: 0.5, halo: 0.35, mottle: 0.6, layer: -1 } });
+      if (kind !== 'shop') ground.paved(frame, side > 0 ? road.width / 2 + 0.15 : -off, side > 0 ? off : -road.width / 2 - 0.15, -w / 2 + 0.05, w / 2 - 0.05, PAVING.brick, { cell: 0.26, seed: seed + i * 3, style: { rough: 0.08, halo: 0.04, mottle: 0.25 } });
+      if (kind !== 'shop' && r() < 0.7) doorstep(k, w, r);
+      else if (r() < 0.3) offeringTable(b.on(frame, side * (off - 0.35), 0, side > 0 ? -Math.PI / 2 : Math.PI / 2), r);
+      ground.clear(centre, radius);
+      others.push(centre);
+      s += w + 0.35 + (r() < 0.2 ? 1.2 : 0);
+    }
+  }
 }
