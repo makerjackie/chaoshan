@@ -81,6 +81,14 @@
   ],
   "people": [
     {
+      "id": "player",
+      "zh": "你（玩家）",
+      "en": "You",
+      "where": "十岁的男孩，回老家过正月，穿新棉服；整个故事跟着你走",
+      "concept": "people/player.webp",
+      "glb": null
+    },
+    {
       "id": "ahong",
       "zh": "阿鸿",
       "en": "Ahong",
@@ -183,7 +191,111 @@
       "where": "大榕树下的石凳，冲工夫茶",
       "concept": "people/uncleB.webp",
       "glb": null
+    },
+    {
+      "id": "noodleman",
+      "zh": "粿条店阿叔",
+      "en": "Kway-teow shop uncle",
+      "where": "老街骑楼里的粿条店，白T恤、深色围裙，手里拿着长勺",
+      "concept": "people/noodleman.webp",
+      "glb": null
+    },
+    {
+      "id": "gooseaunt",
+      "zh": "卤鹅店阿姨",
+      "en": "Braised-goose aunt",
+      "where": "老街骑楼里的卤鹅店，橙红衬衫、红围裙，手里拿着斩鹅的刀",
+      "concept": "people/gooseaunt.webp",
+      "glb": null
+    },
+    {
+      "id": "guoaunt",
+      "zh": "做粿的阿姆",
+      "en": "Kueh-making aunt",
+      "where": "村口巷子里做粿的小店，红围裙，手里是刻花的粿印",
+      "concept": "people/guoaunt.webp",
+      "glb": null
+    },
+    {
+      "id": "tangcong",
+      "zh": "糖葱薄饼阿伯",
+      "en": "Sugar-onion pancake elder",
+      "where": "老街上的糖葱薄饼摊，白布帽、白围裙，手里卷着薄饼",
+      "concept": "people/tangcong.webp",
+      "glb": null
+    },
+    {
+      "id": "pijiao",
+      "zh": "侨批局的老批脚",
+      "en": "Old qiaopi letter carrier",
+      "where": "老街的侨批局，蓝衬衫，斜挎布袋，送海外寄回来的信和汇款",
+      "concept": "people/pijiao.webp",
+      "glb": null
+    },
+    {
+      "id": "oyster",
+      "zh": "蚝烙阿姆",
+      "en": "Oyster-omelette aunt",
+      "where": "渔港的蚝烙摊，卷发、米色围裙，手里拿着铲子",
+      "concept": "people/oyster.webp",
+      "glb": null
+    },
+    {
+      "id": "captain",
+      "zh": "老船长",
+      "en": "Old captain",
+      "where": "渔港边，海魂衫、鸭舌帽、长筒胶靴，在补渔网",
+      "concept": "people/captain.webp",
+      "glb": null
+    },
+    {
+      "id": "oliveaunt",
+      "zh": "卖橄榄的阿姆",
+      "en": "Olive seller",
+      "where": "塔下台阶旁，戴斗笠坐着，腿上一篮橄榄",
+      "concept": "people/oliveaunt.webp",
+      "glb": null
+    },
+    {
+      "id": "teafarmer",
+      "zh": "茶农阿叔",
+      "en": "Tea farmer",
+      "where": "茶山的茶棚，竹笠加毛巾，卷起的袖子，浅竹篮里是刚采的茶叶",
+      "concept": "people/teafarmer.webp",
+      "glb": null
+    },
+    {
+      "id": "douhua",
+      "zh": "卖豆花的阿兄",
+      "en": "Tofu-pudding seller",
+      "where": "路上挑着扁担卖豆花，两只木桶，白T恤、蓝长裤",
+      "concept": "people/douhua.webp",
+      "glb": null
+    },
+    {
+      "id": "fanke",
+      "zh": "番客阿公",
+      "en": "Fanke grandpa",
+      "where": "番客楼门前，在暹罗待了六十年，白衬衫、奶白巴拿马帽，拄手杖，听古筝",
+      "concept": "people/fanke.webp",
+      "glb": null
+    },
+    {
+      "id": "actor",
+      "zh": "戏台上的花旦",
+      "en": "Opera actress",
+      "where": "戏台边，粉色盘扣上衣、蓝长裙、头戴珠花，水袖垂过手",
+      "concept": "people/actor.webp",
+      "glb": null
+    },
+    {
+      "id": "nana",
+      "zh": "阿豪阿嬷",
+      "en": "Ahao's nana",
+      "where": "骑楼二楼窗边，灰色卷发、粉色盘扣衫，伸出食指放到嘴边「嘘——」",
+      "concept": "people/nana.webp",
+      "glb": null
     }
   ],
-  "peopleLead": "人物先用 Codex 画一张正面 A 字站姿的设定图，再在本机用开源的混元 3D（Hunyuan3D-2mini）生成形状；自己写的 Blender 脚本自动找出关节、眼睛和头的大小，按设定图给衣服分色、在衣摆处切出直线，绑上骨骼后进游戏。英歌队的头带、花脸、彩带和英歌槌由代码按每个人的身材画上去。"
+  "peopleLead": "人物（玩家和二十多位村民、摊主都这样做）先用 Codex 画一张正面 A 字站姿的设定图，再在本机用开源的混元 3D（Hunyuan3D-2mini）生成形状；自己写的 Blender 脚本自动找出关节、眼睛和头的大小，按设定图给衣服分色、在衣摆处切出直线，绑上骨骼后进游戏。英歌队的头带、花脸、彩带和英歌槌由代码按每个人的身材画上去。"
 }
