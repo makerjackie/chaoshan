@@ -30,7 +30,7 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
 - Teochew lines in the story open with a chip `〔潮汕话·peng'im〕` (citation tones, from docs/research/language.md).
 - Use `createToonMaterial` (src/art/toon.ts) for every lit surface. The world is always colored
   (no paper/revival mechanic).
-- Planet center stays at (0,0,0); radial gravity depends on it. Land radius 18 (`PLANET_RADIUS`; v1 was 14) — never hard-code it.
+- Planet center stays at (0,0,0); radial gravity depends on it. Land radius 22 (`PLANET_RADIUS`; v1 was 14, v2 18) — never hard-code it.
 - Characters: local +Y feet-to-head, +Z face, origin at the feet. Use `sphereOrientation(normal, forward)`.
   Bodies, garments and kids' hair are modelled in Blender by `art/blender/people.py` (headless:
   `blender -b --factory-startup -P art/blender/people.py`, writes `public/models/people.bin.gz`); `modelBody.ts` refits them to each
@@ -57,7 +57,9 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
   `LOW_DETAIL` (performance.ts: touch or ≤ 4 GB devices) shortens resident and cover distances.
   `__debug.sceneStats()` lists visible triangles per mesh kind.
 - Performance budget: < 250 draw calls, < 500k triangles in gameplay views on desktop (full frame: main + shadow +
-  water depth); check `renderStats` in state. Static world < 330k triangles (tests enforce).
+  water depth); check `renderStats` in state (the parade view is over: ~840k with the Hunyuan cast). Static world < 460k triangles and
+  the whole world < 530k (tests enforce; they scale with the land area). Roads between places grow village streets
+  (`streetFrontage` in cunluo.ts).
 - Planet overview (M/Tab/globe button): `src/overview/` (globe camera, arrivals, gating) + `src/ui/overview.ts`. Arrivals are
   picked per district with the real capsule (`npx tsx tests/tools/arrivals.ts` prints them); `__debug.arrive(id)` is visual-only.
 - World ambient sounds go through `b.signal(name, point)`; recorded loops are `b.emitter('clip', at, { clip })` (src/audio/clips.ts),
