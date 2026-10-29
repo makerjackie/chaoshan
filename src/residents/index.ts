@@ -1,3 +1,4 @@
+import { LOW_DETAIL } from '../performance';
 import { Group, Quaternion, Vector3, type Mesh } from 'three';
 import { NPC_PLACEMENTS, dir, type NpcId, type NpcPlacement } from '../chapter/data';
 import type { Character, CharacterPose, Gesture, Resident, ResidentMode, ResidentsContext, SurfaceAnchor, World } from '../contracts';
@@ -23,9 +24,9 @@ const inverse = new Quaternion();
 /** Beyond this chord distance (the far side of the planet) nobody is animated. */
 const AWAKE_DISTANCE = 18;
 /** Past the horizon (seen from the follow camera) residents are not drawn at all. */
-const DRAW_DISTANCE = 16.5;
+const DRAW_DISTANCE = LOW_DETAIL ? 11 : 16.5;
 /** Residents farther than this cast no shadow: their shadow is a few pixels, their mesh ~8k triangles. */
-const SHADOW_DISTANCE = 9;
+const SHADOW_DISTANCE = LOW_DETAIL ? 5 : 9;
 
 function fallbackAnchor(world: World, placement: NpcPlacement): SurfaceAnchor {
   const normal = dir(placement.lat, placement.lon);
@@ -220,7 +221,7 @@ class Brain {
     const id = r.id;
     toPlayer.subVectors(ctx.playerPosition, r.position);
     const distance = toPlayer.length();
-    this.group.visible = distance < DRAW_DISTANCE || r.mode !== 'home';
+    this.group.visible = ctx.farView ? distance < 4 : distance < DRAW_DISTANCE || r.mode !== 'home';
     const cast = distance < SHADOW_DISTANCE || r.mode !== 'home';
     if (cast !== this.casting) {
       this.casters ??= this.collectCasters();

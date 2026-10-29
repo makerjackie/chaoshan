@@ -159,6 +159,8 @@ export interface ResidentsContext {
   speaking: boolean;
   /** 0..1 time of day; residents yawn at dusk, look up at the lamps. */
   day: number;
+  /** Camera far above the planet (title, overview): only residents near the player are drawn. */
+  farView?: boolean;
 }
 
 export interface FxFrame {

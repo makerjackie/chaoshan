@@ -711,6 +711,18 @@ async function boot() {
   if (import.meta.env.DEV) {
     // Debug-only helpers for screenshots. Never count them as gameplay evidence.
     (window as unknown as { __debug: unknown }).__debug = {
+      /** Visible triangles per mesh-name prefix (what a frame spends its triangles on). */
+      sceneStats() {
+        const out: Record<string, number> = {};
+        scene.traverseVisible(o => {
+          const m = o as Mesh;
+          if (!m.isMesh || !m.geometry) return;
+          const g = m.geometry, n = (g.index ? g.index.count : g.getAttribute('position')?.count ?? 0) / 3;
+          const key = (m.name || m.parent?.name || 'unnamed').split(':')[0];
+          out[key] = (out[key] ?? 0) + Math.round(n * ((m as unknown as { count?: number }).count ?? 1));
+        });
+        return Object.entries(out).sort((a, b) => b[1] - a[1]).slice(0, 25);
+      },
       fireworks: (count = 3, lat?: number, lon?: number) => host.fireworks?.(lat === undefined ? player.position.clone().addScaledVector(follow.forward, 7) : dir(lat, lon!).multiplyScalar(world.radius), count),
       /** Drop any held cinematic shot (the intro holds the camera at the start). */
       release() { cinematic.release(); shotHeld = false; },
@@ -757,6 +769,8 @@ async function boot() {
     if (document.hidden) { requestAnimationFrame(frame); return; }
     time += dt;
     const day = director.day;
+    // far views (title, planet overview) leave out residents away from the player: a few pixels each
+    if (phase === 'title' || overviewState !== 'closed') for (const resident of residentList) resident.group.visible = resident.present && resident.position.distanceTo(player.position) < 4;
     if (phase !== 'title' && overviewState !== 'closed') overviewFrame(dt);
     else if (phase !== 'title') {
       // ---- player
@@ -788,7 +802,7 @@ async function boot() {
         if (director.phase === 'done') setTimeout(() => showEssay(), 1200);
       }
       director.update(dt, player.position);
-      updateResidents(residentList, { time, dt, playerPosition: player.position, talkingId: conversation?.id, speaking: ui.dialogueSpeaking, day });
+      updateResidents(residentList, { time, dt, playerPosition: player.position, talkingId: conversation?.id, speaking: ui.dialogueSpeaking, day, farView: camera.position.length() > PLANET_RADIUS + 16 });
       // anyone standing right in front of the lens fades out instead of filling the screen
       for (const resident of residentList) {
         const d = resident.focusPosition.distanceTo(camera.position);

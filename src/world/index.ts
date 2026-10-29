@@ -1,3 +1,4 @@
+import { LOW_DETAIL } from '../performance';
 import { DoubleSide, Group, Mesh, MeshBasicMaterial, Ray, SphereGeometry, Vector3 } from 'three';
 import { acceleratedRaycast, computeBoundsTree, type MeshBVH } from 'three-mesh-bvh';
 import {
@@ -142,7 +143,8 @@ export async function createWorld(): Promise<World> {
   /** Casters that only need shadows while their zone is near the sunlit side (see update). */
   const casters: { mesh: Mesh; dir: Vector3 }[] = [];
   /** Every zone mesh, for horizon culling: the planet hides the far side from the follow camera. */
-  const zoneMeshes: { mesh: Mesh; dir: Vector3; spread: number; fine: boolean }[] = [];
+  const zoneMeshes: { mesh: Mesh; dir: Vector3; spread: number; fine: boolean; detail: boolean }[] = [];
+  let daylight = true;
   for (const zone of b.zones) {
     for (const [collector, material, name] of [[zone.solid, mats.solid, 'Solid'], [zone.detail, mats.detail, 'Detail'], [zone.foliage, mats.foliage, 'Foliage'], [zone.small, mats.small, 'Small']] as const) {
       const geometry = collector.build();
@@ -155,7 +157,7 @@ export async function createWorld(): Promise<World> {
       geometry.computeBoundingSphere();
       const sphere = geometry.boundingSphere!;
       const centre = sphere.center.length();
-      zoneMeshes.push({ mesh, dir: sphere.center.clone().normalize(), spread: centre > sphere.radius ? Math.asin(sphere.radius / centre) : Math.PI, fine: material === mats.small });
+      zoneMeshes.push({ mesh, dir: sphere.center.clone().normalize(), spread: centre > sphere.radius ? Math.asin(sphere.radius / centre) : Math.PI, fine: material === mats.small, detail: material === mats.detail });
     }
   }
 
@@ -223,7 +225,9 @@ export async function createWorld(): Promise<World> {
         for (const zone of zoneMeshes) {
           const angle = Math.acos(Math.min(1, Math.max(-1, zone.dir.dot(viewDir))));
           // ground cover (grass, flowers) only near the camera: at a distance it is a few pixels
-          const show = zone.fine ? !far && angle < reach * 0.55 + zone.spread : angle < reach + zone.spread;
+          // and the small glowing details (windows, lanterns) vanish at title distance in daylight
+          const show = zone.fine ? !far && angle < reach * (LOW_DETAIL ? 0.4 : 0.55) + zone.spread
+            : zone.detail && far && daylight ? false : angle < reach + zone.spread;
           if (zone.mesh.visible !== show) zone.mesh.visible = show;
         }
       }
@@ -232,7 +236,7 @@ export async function createWorld(): Promise<World> {
       const near = camera && camera.position.length() < PLANET_RADIUS + 16;
       if (near) viewDir.copy(camera!.position).normalize();
       for (const caster of casters) {
-        const cast = caster.dir.dot(sun) > -0.05 && (!near || caster.dir.dot(viewDir) > 0.5);
+        const cast = caster.dir.dot(sun) > -0.05 && (near ? caster.dir.dot(viewDir) > 0.5 : !LOW_DETAIL);
         if (caster.mesh.castShadow !== cast) caster.mesh.castShadow = cast;
       }
       debugCamera?.();
@@ -240,7 +244,7 @@ export async function createWorld(): Promise<World> {
     drainSignals() { return b.signals.splice(0); },
     emitters: b.emitters,
     event(id: WorldEvent, instant: boolean) { for (const run of b.hooks.events[id] ?? []) run(instant); },
-    setTime(value) { for (const run of b.hooks.time) run(value); },
+    setTime(value) { daylight = value < 0.55; for (const run of b.hooks.time) run(value); },
     setHomeLight(id, on) {
       const state = homeLevels.get(HOME_CHANNEL[id]);
       if (state) state.target = on ? 1 : 0;

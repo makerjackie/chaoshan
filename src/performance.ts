@@ -30,3 +30,8 @@ export class AdaptiveQuality {
     return this.ratio;
   }
 }
+
+/** Phones, tablets and low-memory machines draw less: nearer resident and ground-cover
+ * distances and no far scenery details. Decided once at startup. */
+export const LOW_DETAIL = typeof navigator !== 'undefined' && typeof matchMedia !== 'undefined' && (
+  matchMedia('(pointer: coarse)').matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
