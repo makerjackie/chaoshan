@@ -2,7 +2,7 @@ import { Matrix4 } from 'three';
 import * as P from '../parts';
 import { both } from './common';
 import type { Ctx, HumanoidSpec } from '../humanoid';
-import { skullShell, torsoSection } from '../humanoid';
+import { sectionOf, skullShell } from '../humanoid';
 import type { GestureFn } from '../animator';
 import type { Bone } from '../skin';
 import { buzzCut, flatTop, sideParting } from './kids';
@@ -139,7 +139,7 @@ const sip: GestureFn = (g, a) => {
 /** 阿公: Grandpa, the old drummer who hurt his back: bald with a white fringe, a grey
  * Mao-collar jacket, a medicated plaster on his back, the red drumsticks in his hand. */
 export const grandpa: HumanoidSpec = {
-  id: 'grandpa', build: 'elder', scale: 1.1,
+  id: 'grandpa', build: 'elder', scale: 1.1, hero: 'grandpa', heroColors: { accent: WHITE_HAIR },
   skin: OLD, shirt: '#7e8590', pants: '#3c4048', shoes: '#2a2a30',
   outfit: {
     top: { kind: 'jacket', color: '#7e8590', sleeve: 'long', collar: 'mandarin', buttons: '#5d636d', pocket: true, hem: -0.08 },
@@ -151,7 +151,7 @@ export const grandpa: HumanoidSpec = {
   decorate(c) {
     balding(c, WHITE_HAIR);
     // the medicated plaster (膏药) square on his lower back, slightly crooked
-    const [, z] = torsoSection(c.spec, 0.02);
+    const [, z] = sectionOf(c, 0.02);
     c.part('torso', P.box(0.11, 0.09, 0.01), '#f2ead6', { at: [0.03, 0.03, -z - 0.03], rot: [0, 0, 0.12] });
     c.part('torso', P.box(0.05, 0.04, 0.012), '#7a4a32', { at: [0.03, 0.03, -z - 0.032], rot: [0, 0, 0.12] });
     // two red drumsticks with knobbed ends in the right hand
@@ -372,7 +372,7 @@ export const pijiao: HumanoidSpec = {
   decorate(c) {
     balding(c, WHITE_HAIR);
     // satchel: strap from the left shoulder to a cloth bag on the right hip
-    const [, z] = torsoSection(c.spec, 0.1);
+    const [, z] = sectionOf(c, 0.1);
     for (let k = 0; k < 6; k++) {
       const t = k / 5;
       c.part('torso', P.box(0.04, 0.07, 0.012), '#8a6a45', { at: [0.11 - 0.24 * t, 0.29 - 0.33 * t, z + 0.02 - 0.03 * Math.abs(0.5 - t)], rot: [0, 0, -0.62] });

@@ -25,7 +25,8 @@ const CURLS: [number, number, number][] = [
 function decorate(c: Ctx): void {
   const { head } = c;
 
-  // short dark perm: a close shell plus a dozen little curls
+  // short dark perm: a close shell plus a dozen little curls (a generated hero has its own)
+  if (c.hero) { c.attach('head', 'head', [0, head.cy, 0]); c.attach('hand', 'handR', [0, -0.05, 0]); return; }
   skullShell(c, y => (y > 0.15 ? HAIR_LIGHT : HAIR), { grow: 0.018, cutY: 0.025, seg: 18 });
   for (const [x, y, r] of CURLS) {
     const point = c.headPoint(x, head.cy + y, 0.004);
@@ -40,7 +41,7 @@ function decorate(c: Ctx): void {
 }
 
 export const mom: HumanoidSpec = {
-  id: 'mom', build: 'adult', scale: 1.16,
+  id: 'mom', build: 'adult', scale: 1.16, hero: 'mom', heroColors: { stripe: APRON, accent: HAIR },
   skin: SKIN, shirt: BLOUSE, pants: PANTS, shoes: SLIPPER,
   outfit: {
     top: { kind: 'shirt', color: BLOUSE, sleeve: 'long', collar: 'shirt', buttons: DOT, trim: BLOUSE_DARK, flowers: { petal: DOT, center: DOT } },
