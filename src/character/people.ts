@@ -1,3 +1,5 @@
+import { LOW_DETAIL } from '../performance';
+
 /** Bodies and garments modelled in Blender (art/blender/people.py -> public/models/people.bin.gz).
  *
  * Each part is a skinned mesh in the bind pose of a canonical child or adult
@@ -101,7 +103,14 @@ async function fetchPeople(url: string): Promise<PeopleData> {
 /** Heroes: whole generated characters (art/blender/hero.py), one file each, merged into the people data. */
 export const HEROES = ['player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui', 'granny', 'grandpa', 'mom', 'caoguo', 'uncleA', 'uncleB', 'beefman', 'noodleman', 'captain', 'douhua', 'fanke', 'guoaunt', 'gooseaunt', 'oliveaunt', 'oyster', 'pijiao', 'tangcong', 'teafarmer', 'nana', 'actor'] as const;
 
-export async function loadPeople(url = '/models/people.bin.gz', heroes: readonly string[] = HEROES): Promise<PeopleData | null> {
+/** Heroes that are always drawn in full detail: the player and the gang (the six kids). */
+export const FULL_DETAIL_HEROES: readonly string[] = ['player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui'];
+
+/** Which hero files to fetch: both levels of detail, or (phones) the low one for everybody and
+ * the full one only for the player and the gang, so a phone does not download what it never draws. */
+export type HeroDetail = 'both' | 'bystanders-low';
+
+export async function loadPeople(url = '/models/people.bin.gz', heroes: readonly string[] = HEROES, detail: HeroDetail = LOW_DETAIL ? 'bystanders-low' : 'both'): Promise<PeopleData | null> {
   try {
     loaded = await fetchPeople(url);
   } catch (error) {
@@ -110,10 +119,15 @@ export async function loadPeople(url = '/models/people.bin.gz', heroes: readonly
     return null;
   }
   await Promise.all(heroes.map(async name => {
-    try {
-      mergePeople(loaded!, await fetchPeople(`/models/hero-${name}.bin.gz`));
-    } catch (error) {
-      console.warn(`hero ${name} not loaded`, error);
+    const full = detail === 'both' || FULL_DETAIL_HEROES.includes(name);
+    for (const lo of [false, true]) {
+      if (!lo && !full) continue;
+      try {
+        mergePeople(loaded!, await fetchPeople(`/models/hero-${name}${lo ? '-lo' : ''}.bin.gz`));
+      } catch (error) {
+        // a missing low variant only means the full mesh is used everywhere
+        if (!lo) console.warn(`hero ${name} not loaded`, error);
+      }
     }
   }));
   return loaded;

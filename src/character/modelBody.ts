@@ -230,11 +230,12 @@ export function buildHeroBody(b: { rig: Rig; skin: SkinBuilder; part: PeoplePart
   return top;
 }
 
-/** The hero part and rig for a spec, when loaded. */
-export function heroOf(name: string | undefined): { part: PeoplePart; rig: Record<string, [number, number, number]> } | null {
+/** The hero's parts (full detail and/or the low-poly variant, whichever were loaded) and rig for a spec. */
+export function heroOf(name: string | undefined): { part: PeoplePart | null; lo: PeoplePart | null; rig: Record<string, [number, number, number]> } | null {
   const data = people();
   if (!name || !data) return null;
-  const part = data.parts.get(`hero-${name}|hero:${name}`);
+  const part = data.parts.get(`hero-${name}|hero:${name}`) ?? null;
+  const lo = data.parts.get(`hero-${name}|hero:${name}:lo`) ?? null;
   const rig = data.rigs[`hero-${name}`];
-  return part && rig ? { part, rig } : null;
+  return (part || lo) && rig ? { part, lo, rig } : null;
 }

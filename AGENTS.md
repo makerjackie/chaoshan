@@ -39,6 +39,9 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
   Keep each person ≲ 6.5k triangles (a hero ≲ 8.5k). Heroes (`spec.hero`): `blender -b --factory-startup -P art/blender/hero.py -- --hero <name>`
   reads `art/heroes/<name>/hero.json` (`--auto <png>` measures joints, skull, eyes and face anchors; color zones are written by hand; the old Tripo player in `art/tripo/` had joints placed on a `--look` grid render) and writes
   `public/models/hero-<name>.bin.gz` with its own rig; the outfit only recolors it, the game draws its eyes and mouth.
+  `hero.py` also writes `public/models/hero-<name>-lo.bin.gz` (~2.1k triangles, part `hero:<name>:lo`, same rig, weights and color slots; face kept dense, slots re-read from the full mesh, stripes re-cut):
+  a separate file so phones fetch full meshes only for the player and the six kids (`FULL_DETAIL_HEROES`, `loadPeople`'s `'bystanders-low'`). `spec.lod` (`'full'` default for `createCharacter`, `'low'`, `'auto'` = both meshes + `setDetail`)
+  picks it; residents are `'low'` on LOW_DETAIL (except the gang, shown full while `follow`ing or talked to) and switch at 7/8.5 units from the player on desktop. Regenerate every hero after changing hero.py.
 - Physics/camera rules: keep real 3D capsule collision against the full collider set,
   parallel-transport headings, keep render pose separate from physics pose. The ground is faceted: the capsule sticks
   down creases (`stickToGround`), and animation "airborne" needs a real drop (player.ts), never one lost-contact tick.

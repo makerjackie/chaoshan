@@ -140,7 +140,8 @@ export interface Raw {
   c?: number[];
 }
 
-export type ChannelName = 'body' | 'ink' | 'thread';
+/** 'bodyHi' / 'bodyLo' are a hero's two levels of detail (only one is drawn, see Character.setDetail). */
+export type ChannelName = 'body' | 'ink' | 'thread' | 'bodyHi' | 'bodyLo';
 
 class Channel {
   /** Position in the first bone's local space. */
@@ -408,6 +409,9 @@ export class SkinMesh {
       geometry.attributes.normal.needsUpdate = true;
     }
   }
+
+  /** Forget the last skinned pose (call when the mesh was not updated for a while and is shown again). */
+  invalidate(): void { this.first = true; }
 
   dispose(): void { this.mesh.geometry.dispose(); }
 }

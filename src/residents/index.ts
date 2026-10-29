@@ -2,7 +2,8 @@ import { LOW_DETAIL } from '../performance';
 import { Group, Quaternion, Vector3, type Mesh } from 'three';
 import { NPC_PLACEMENTS, dir, type NpcId, type NpcPlacement } from '../chapter/data';
 import type { Character, CharacterPose, Gesture, Resident, ResidentMode, ResidentsContext, SurfaceAnchor, World } from '../contracts';
-import { createCharacter } from '../character';
+import { createCharacter, type DetailCharacter } from '../character';
+import { FULL_DETAIL_HEROES } from '../character/people';
 import { Random, clamp, damp } from '../character/animator';
 import { advanceOnSphere, sphereOrientation, sphereTangent, turnHeading } from '../sphere';
 import { createMarker } from './marker';
@@ -28,6 +29,13 @@ const DRAW_DISTANCE = LOW_DETAIL ? 11 : 16.5;
 /** Residents farther than this cast no shadow: their shadow is a few pixels, their mesh ~8k triangles. */
 const SHADOW_DISTANCE = LOW_DETAIL ? 5 : 9;
 
+/** Heroes are ~8k triangles each; a resident this far from the player is small on screen, so the low-poly
+ * mesh (~2k) stands in. Hysteresis keeps the switch from flickering at the border. */
+const FULL_DETAIL_NEAR = 7;
+const FULL_DETAIL_FAR = 8.5;
+/** Phones draw the low mesh for everybody except the gang (the six kids, while following) and whoever is being talked to. */
+const LOW_POLY_ONLY = LOW_DETAIL;
+
 function fallbackAnchor(world: World, placement: NpcPlacement): SurfaceAnchor {
   const normal = dir(placement.lat, placement.lon);
   const sampled = world.sampleRadius(normal);
@@ -41,7 +49,7 @@ type CycleState = { on: boolean; until: number };
 class Brain {
   readonly group = new Group();
   readonly resident: Resident;
-  readonly character: Character;
+  readonly character: DetailCharacter;
   readonly profile: Profile;
   readonly marker: Mesh;
   readonly normal = new Vector3();
@@ -59,6 +67,7 @@ class Brain {
   /** Meshes that cast a shadow when near (filled on first use: shadows are set up after spawning). */
   private casters: Mesh[] | null = null;
   private casting = true;
+  private full = true;
   private override: { gesture: Gesture; until: number } | null = null;
   private popT = 1;
   private afterPop: Gesture | null = null;
@@ -78,7 +87,9 @@ class Brain {
   constructor(private readonly world: World, readonly placement: NpcPlacement, anchor: SurfaceAnchor) {
     const id = placement.id;
     this.profile = PROFILES[id];
-    this.character = createCharacter(id);
+    // phones only ever fetch the full mesh of the gang; everybody else is built low-poly
+    this.character = createCharacter(id, { lod: LOW_POLY_ONLY && !FULL_DETAIL_HEROES.includes(id) ? 'low' : 'auto' });
+    if (this.character.switchable && LOW_POLY_ONLY) { this.full = false; this.character.setDetail(false); }
     this.rng = new Random(0.17 + NPC_PLACEMENTS.findIndex(p => p.id === id) * 0.09);
     this.group.name = `Resident:${id}`;
     this.group.add(this.character.group);
@@ -229,6 +240,12 @@ class Brain {
       this.casting = cast;
     }
     const talking = ctx.talkingId === id;
+    if (this.character.switchable) {
+      const full = LOW_POLY_ONLY
+        ? r.mode === 'follow' || talking
+        : r.mode !== 'home' || talking || distance < (this.full ? FULL_DETAIL_FAR : FULL_DETAIL_NEAR);
+      if (full !== this.full) { this.full = full; this.character.setDetail(full); }
+    }
 
     if (talking && !this.wasTalking && this.sitK < 0.5) this.local('nod', 0.9);
     if (!talking && this.wasTalking && profile.farewell && distance < 4 && r.mode === 'home') this.local('wave', 1.5);
