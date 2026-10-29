@@ -32,7 +32,7 @@ interface Rigged {
 }
 
 function riggedHumanoid(id: HumanoidId, variant?: Partial<HumanoidSpec>): Rigged {
-  const build = buildHumanoid(variant ? { ...SPECS[id], ...variant } : SPECS[id], characterMaterials());
+  const build = buildHumanoid({ ...SPECS[id], lod: 'full', ...variant }, characterMaterials());
   const animator = new HumanoidAnimator(build);
   return {
     rig: build.rig, meshes: build.meshes, height: build.height,
@@ -52,12 +52,29 @@ function riggedDog(): Rigged {
   };
 }
 
-/** `variant` overrides spec fields (other players wear different jackets). */
-export function createCharacter(id: NpcId | 'player', variant?: Partial<HumanoidSpec>): Character {
+/** A character that may carry two meshes of a hero (built with `lod: 'auto'`, the default). */
+export interface DetailCharacter extends Character {
+  /** Show the full-detail (true) or low-poly (false) body; a no-op for characters built with one level. */
+  setDetail(full: boolean): void;
+  /** True when both levels were built, so `setDetail` does something. */
+  readonly switchable: boolean;
+}
+
+/** `variant` overrides spec fields (other players wear different jackets); `variant.lod` picks the hero mesh. */
+export function createCharacter(id: NpcId | 'player', variant?: Partial<HumanoidSpec>): DetailCharacter {
   const group = new Group();
   group.name = `Character:${id}`;
   const rigged = id === 'dog' ? riggedDog() : riggedHumanoid(id, variant);
   for (const skin of rigged.meshes) group.add(skin.mesh);
+  const hi = rigged.meshes.filter(skin => skin.channel === 'bodyHi');
+  const lo = rigged.meshes.filter(skin => skin.channel === 'bodyLo');
+  const switchable = hi.length > 0 && lo.length > 0;
+  let showFull = true;
+  const applyDetail = () => {
+    for (const skin of hi) { const was = skin.mesh.visible; skin.mesh.visible = showFull; if (showFull && !was) skin.invalidate(); }
+    for (const skin of lo) { const was = skin.mesh.visible; skin.mesh.visible = !showFull; if (!showFull && !was) skin.invalidate(); }
+  };
+  if (switchable) applyDetail();
   const contact = new ContactShadow(rigged.rig, rigged.height);
   group.add(contact.mesh);
   if (import.meta.env?.DEV) group.userData.animator = rigged.animator;
@@ -72,10 +89,18 @@ export function createCharacter(id: NpcId | 'player', variant?: Partial<Humanoid
     syncs.push(() => { object.matrix.multiplyMatrices(entry.bone.world, entry.offset); object.matrixWorldNeedsUpdate = true; });
     (attachments as Record<string, Object3D>)[name] = object;
   }
-  const character: Character = {
+  const character: DetailCharacter = {
     group,
     height: rigged.height,
     attachments,
+    switchable,
+    setDetail(full: boolean) {
+      if (!switchable || full === showFull) return;
+      showFull = full;
+      applyDetail();
+      // the new mesh must cast the same shadow as the old one
+      for (const skin of full ? hi : lo) skin.mesh.castShadow = (full ? lo : hi)[0].mesh.castShadow;
+    },
     update(pose: CharacterPose) {
       let look: Vector3 | null = null;
       if (pose.lookAt) {
@@ -84,13 +109,16 @@ export function createCharacter(id: NpcId | 'player', variant?: Partial<Humanoid
         look = lookLocal;
       }
       rigged.step(pose, look);
-      for (const skin of rigged.meshes) skin.update();
+      for (const skin of rigged.meshes) if (skin.mesh.visible || !switchable || (skin.channel !== 'bodyHi' && skin.channel !== 'bodyLo')) skin.update();
       contact.update();
       for (const sync of syncs) sync();
       // The follow camera fades the avatar out when a wall pulls it very close.
       const visibility = group.userData.cameraVisibility as number | undefined;
       if (visibility !== undefined) {
-        for (const skin of rigged.meshes) skin.mesh.visible = visibility > 0.12;
+        for (const skin of rigged.meshes) {
+          if (switchable && (skin.channel === 'bodyHi' || skin.channel === 'bodyLo')) skin.mesh.visible = visibility > 0.12 && (skin.channel === 'bodyHi') === showFull;
+          else skin.mesh.visible = visibility > 0.12;
+        }
         contact.mesh.visible = visibility > 0.12;
       }
     },

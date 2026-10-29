@@ -1,3 +1,5 @@
+import { LOW_DETAIL } from '../performance';
+
 /** Bodies and garments modelled in Blender (art/blender/people.py -> public/models/people.bin.gz).
  *
  * Each part is a skinned mesh in the bind pose of a canonical child or adult
@@ -101,25 +103,49 @@ async function fetchPeople(url: string): Promise<PeopleData> {
 /** Heroes: whole generated characters (art/blender/hero.py), one file each, merged into the people data. */
 export const HEROES = ['player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui', 'granny', 'grandpa', 'mom', 'caoguo', 'uncleA', 'uncleB', 'beefman', 'noodleman', 'captain', 'douhua', 'fanke', 'guoaunt', 'gooseaunt', 'oliveaunt', 'oyster', 'pijiao', 'tangcong', 'teafarmer', 'nana', 'actor'] as const;
 
-export async function loadPeople(url = '/models/people.bin.gz', heroes: readonly string[] = HEROES): Promise<PeopleData | null> {
-  try {
-    loaded = await fetchPeople(url);
-  } catch (error) {
-    console.warn('people.bin not loaded; using procedural bodies', error);
-    loaded = null;
-    return null;
-  }
+/** Heroes that are always drawn in full detail: the player and the gang (the six kids). */
+export const FULL_DETAIL_HEROES: readonly string[] = ['player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui'];
+
+/** Which hero files to fetch: both levels of detail, or (phones) the low one for everybody and
+ * the full one only for the player and the gang, so a phone does not download what it never draws. */
+export type HeroDetail = 'both' | 'bystanders-low';
+
+/** Every named person and the player are heroes, so the game starts from their own files (each carries the
+ * bone and slot tables). `people.bin.gz` (generic bodies, garments, hair: 550 KB) is only the fallback for a
+ * hero that failed to load, and for the character preview without heroes; it is not fetched otherwise. */
+export async function loadPeople(url = '/models/people.bin.gz', heroes: readonly string[] = HEROES, detail: HeroDetail = LOW_DETAIL ? 'bystanders-low' : 'both'): Promise<PeopleData | null> {
+  const base: PeopleData = { bones: [], slots: [], regions: [], rigs: {}, parts: new Map() };
+  let failed = heroes.length === 0;
   await Promise.all(heroes.map(async name => {
-    try {
-      mergePeople(loaded!, await fetchPeople(`/models/hero-${name}.bin.gz`));
-    } catch (error) {
-      console.warn(`hero ${name} not loaded`, error);
+    const full = detail === 'both' || FULL_DETAIL_HEROES.includes(name);
+    for (const lo of [false, true]) {
+      if (!lo && !full) continue;
+      try {
+        mergePeople(base, await fetchPeople(`/models/hero-${name}${lo ? '-lo' : ''}.bin.gz`));
+      } catch (error) {
+        // a missing low variant only means the full mesh is used everywhere
+        if (!lo) { failed = true; console.warn(`hero ${name} not loaded`, error); }
+      }
     }
+    if (!base.parts.has(`hero-${name}|hero:${name}`) && !base.parts.has(`hero-${name}|hero:${name}:lo`)) failed = true;
   }));
+  if (failed || !base.bones.length) {
+    try {
+      const generic = await fetchPeople(url);
+      if (!base.bones.length) { base.bones = generic.bones; base.slots = generic.slots; base.regions = generic.regions; }
+      for (const [key, part] of generic.parts) if (!base.parts.has(key)) base.parts.set(key, part);
+      for (const [key, rig] of Object.entries(generic.rigs)) base.rigs[key] ??= rig;
+    } catch (error) {
+      console.warn('people.bin not loaded; using procedural bodies', error);
+      if (!base.bones.length) { loaded = null; return null; }
+    }
+  }
+  loaded = base;
   return loaded;
 }
 
 export function mergePeople(into: PeopleData, from: PeopleData): void {
+  if (!into.bones.length) { into.bones = from.bones; into.slots = from.slots; into.regions = from.regions; }
   for (const [key, part] of from.parts) into.parts.set(key, part);
   Object.assign(into.rigs, from.rigs);
 }

@@ -1,3 +1,4 @@
+import { LOW_DETAIL } from './performance';
 import { BoxGeometry, Group, Mesh, Vector3 } from 'three';
 import { createToonMaterial } from './art/toon';
 import { createCharacter } from './character';
@@ -34,7 +35,7 @@ export function createProcession(gang: Gang): Procession {
   sedan.add(stand);
   void loadModelMesh('sedan', 1.35).then(mesh => { if (mesh) { sedan.remove(stand); sedan.add(mesh); } });
   const bearers: { character: Character; side: number; along: number }[] = BEARERS.map(b => {
-    const character = createCharacter(b.id, { shirt: b.shirt });
+    const character = createCharacter(b.id, { shirt: b.shirt, lod: LOW_DETAIL ? 'low' : 'full' });
     group.add(character.group);
     return { character, side: b.side, along: b.along };
   });

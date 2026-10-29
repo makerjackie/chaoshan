@@ -103,6 +103,8 @@ export interface HumanoidSpec {
   reach?: number;
   /** Always colored (player). */
   alive?: boolean;
+  /** Which mesh of a hero to build: 'full', the low-poly 'low' one, or 'auto' = both (Character.setDetail picks). */
+  lod?: 'full' | 'low' | 'auto';
   noNose?: boolean;
   /** No white highlight in the eyes (sleepy or squinting faces). */
   noCatchlight?: boolean;
@@ -408,10 +410,13 @@ export function buildHumanoid(spec: HumanoidSpec, materials: CharacterMaterials)
   let heroTop = 0;
   if (hero) {
     const band = outfit.top.bands?.[0]?.[2] ?? outfit.top.stripes?.color ?? outfit.top.trim ?? outfit.top.color;
-    heroTop = buildHeroBody({
-      rig, skin, part: hero.part, channel: 'body',
-      colors: { skin: spec.skin, main: outfit.top.color, stripe: band, second: outfit.bottom.color, sole: outfit.shoes.color, accent: '#2b2420', button: '#2a2224', ...spec.heroColors },
-    });
+    const lod = spec.lod ?? 'auto';
+    const full = hero.part && (lod !== 'low' || !hero.lo) ? hero.part : null;
+    const low = hero.lo && (lod !== 'full' || !hero.part) ? hero.lo : null;
+    const colors = { skin: spec.skin, main: outfit.top.color, stripe: band, second: outfit.bottom.color, sole: outfit.shoes.color, accent: '#2b2420', button: '#2a2224', ...spec.heroColors };
+    const both = !!(full && low);
+    if (full) heroTop = buildHeroBody({ rig, skin, part: full, channel: both ? 'bodyHi' : 'body', colors });
+    if (low) heroTop = Math.max(heroTop, buildHeroBody({ rig, skin, part: low, channel: both ? 'bodyLo' : 'body', colors }));
   }
   const modelled = hero || buildModelBody({
     rig, skin, dims: D, build: spec.build === 'elder' || spec.build === 'adult' ? 'adult' : 'child', skinColor: spec.skin, outfit, channel: 'body',
@@ -469,6 +474,8 @@ export function buildHumanoid(spec: HumanoidSpec, materials: CharacterMaterials)
   const bounds = new Sphere(new Vector3(0, top * 0.5 * spec.scale + reach * 0.5, 0), radius + reach * 0.5);
   const meshes = skin.build({
     body: spec.alive ? materials.player : materials.body,
+    bodyHi: spec.alive ? materials.player : materials.body,
+    bodyLo: spec.alive ? materials.player : materials.body,
     ink: materials.ink,
     thread: materials.thread,
   }, bounds);
