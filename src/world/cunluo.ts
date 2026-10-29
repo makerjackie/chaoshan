@@ -7,6 +7,7 @@ import { subDir } from './layout';
 import { northAt } from './frame';
 import { bicycle, potPlant } from './props90';
 import { lanternString as flagString } from './strings';
+import { glowLantern } from './town-kit';
 import { VP, bambooChair, bambooLaundry, firecrackerPaper, kumquatPot, radishTrays, teaTable, waterJar } from './village-props';
 import { banyan, bananaPlant, longan, tudiShrine } from './foliage';
 import { tianyang } from './fields';
@@ -397,7 +398,10 @@ export function combVillage(ctx: Ctx, spec: VillageSpec): Placed[] {
     for (const gx of [pondX + pondW / 2 + 1.4, pondX - pondW / 2 - 1.4, 0]) {
       const at = subDir(frame, gx, gz);
       if (blocked(gx - 1.3, gx + 1.3, gz - 0.5, gz + 0.5) || ground.pathDistance(at) < 0.6) continue;
-      paifang(b.on(frame, gx, gz, 0, 0, spec.zone), spec.name, { w: 2.1, h: 2.5, bays: 1 });
+      const gate = b.on(frame, gx, gz, 0, 0, spec.zone);
+      paifang(gate, spec.name, { w: 2.1, h: 2.5, bays: 1 });
+      // a pair of red lanterns under the beam, lit at night
+      for (const s of [-1, 1]) glowLantern(gate, s * 0.55, 1.9, 0, 0.13, 0.12, GLOW.lamps);
       ground.clear(at, 1.3);
       break;
     }
