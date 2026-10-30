@@ -28,6 +28,16 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
 - Tone (DESIGN §3): gods' parades and ancestor halls are written with respect and humour, never as superstition;
   the deity in the sedan is never shown or interactive. Village and people are fictional; Chaoshan places may be named.
 - Teochew lines in the story open with a chip `〔潮汕话·peng'im〕` (citation tones, from docs/research/language.md).
+- Painted detail comes from one atlas (`public/textures/world-atlas.webp`, `scripts/build-atlas.mjs` from `art/textures/`,
+  rects in `src/world/atlas-rects.ts`): leaf cards (`src/world/cards.ts`: `CROSS`, `LEAF`, `crownCards`, `cardCrown` in foliage.ts)
+  on the foliage layer and wall/floor decals (`decal(layer, name, w, h, x, y, z)`) on any layer. Geometry without `uv`
+  samples the white corner, so plain parts cost nothing; the materials alpha-test at 0.5 and leaf shadows are cut out.
+  New paintings: add to `art/textures/PROMPT.md`, generate with the Codex CLI, add to `ITEMS` and rerun the script.
+- Kits draw in flat tangent frames; `kit.bent()` (narrow buildings in a row: arcade bays, old-street shops) bends the
+  geometry onto the sphere so neighbours meet. Long near-level faces sag under the bend, so don't bend wide houses.
+  `npx tsx tests/tools/zfight.ts` lists coplanar overlapping faces (flicker) by source line.
+- The farmland fades into beaten earth inside `b.towns` (village blocks) and district cores, and into grass and red
+  earth on hills (`HILLS` in terrain.ts; tudi.ts plants orchards on rises).
 - Use `createToonMaterial` (src/art/toon.ts) for every lit surface. The world is always colored
   (no paper/revival mechanic).
 - Planet center stays at (0,0,0); radial gravity depends on it. Land radius 22 (`PLANET_RADIUS`; v1 was 14, v2 18) — never hard-code it.

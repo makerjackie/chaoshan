@@ -156,6 +156,7 @@ Korea); outputs may be used, see `THIRD_PARTY_NOTICES.md`.
 | Files | What | Source |
 |---|---|---|
 | `public/cards/*.webp` | 16 food cards and 14 thing cards (物件) in the collection book | drawn with the Codex CLI image tool (OpenAI gpt-image) from prompts written for this game, 2026-10-28 (things: 2026-10-29); originals in `art/cards/` |
+| `public/textures/world-atlas.webp` | the world atlas: leaf cards (banana leaf, cane top, banyan and longan clumps, bamboo spray, kapok branch, 三角梅, grass) and building decals (嵌瓷 ridge and gable, 檐下彩画, 金漆木雕, stone and round grille windows, red door, wooden shutters, shop interior, 花砖 floor) | painted with the Codex CLI image tool (OpenAI gpt-image) from `art/textures/PROMPT.md`, 2026-10-29; originals `art/textures/*.webp`, packed by `scripts/build-atlas.mjs` |
 | `art/concepts/*.webp` | concept art for the 3D props | same tool |
 | `public/og.jpg` | link preview | in-game screenshot |
 | `public/favicon.svg` | icon | drawn for this game |
