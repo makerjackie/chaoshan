@@ -934,6 +934,7 @@ export class StoryDirector {
         { key: 'paifang', at: spots.st_paifang.position, who: ['arui', 'ahao', 'ajuan'] },
         { key: 'village', at: npc.guoaunt.position, who: ['ahai', 'ajuan', 'ahong'] },
         { key: 'fields', at: spots.goose.position, who: ['ahong', 'ayan', 'ahai'] },
+        { key: 'caishichang', at: spots.market.position, who: ['ahong', 'ajuan', 'ahao'] },
       ];
       for (const place of places) {
         if (this.banterSeen.has(place.key) || place.at.distanceTo(playerPosition) > 4.5) continue;

@@ -22,6 +22,7 @@ export const PLACE_FOCUS: Record<DistrictId, { kind: 'spot'; id: SpotId } | { ki
   paifang: { kind: 'spot', id: 'st_paifang' },
   village: { kind: 'npc', id: 'guoaunt' },
   fields: { kind: 'spot', id: 'goose' },
+  caishichang: { kind: 'spot', id: 'market' },
 };
 
 export function focusAnchor(anchors: WorldAnchors, district: DistrictId): SurfaceAnchor {

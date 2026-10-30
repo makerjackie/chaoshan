@@ -13,7 +13,7 @@ export function dir(lat: number, lon: number): Vector3 {
   return new Vector3(Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b));
 }
 
-export type DistrictId = 'laocuo' | 'citang' | 'qilou' | 'temple' | 'pagoda' | 'hanjiang' | 'harbor' | 'teahill' | 'fanke' | 'paifang' | 'village' | 'fields';
+export type DistrictId = 'laocuo' | 'citang' | 'qilou' | 'temple' | 'pagoda' | 'hanjiang' | 'harbor' | 'teahill' | 'fanke' | 'paifang' | 'village' | 'fields' | 'caishichang';
 
 export interface DistrictDef { id: DistrictId; lat: number; lon: number; /** angular radius in degrees */ extent: number }
 export const DISTRICTS: readonly DistrictDef[] = [
@@ -29,6 +29,7 @@ export const DISTRICTS: readonly DistrictDef[] = [
   { id: 'paifang', lat: 31.5, lon: 86, extent: 14 },
   { id: 'village', lat: -1, lon: -172, extent: 18 },
   { id: 'fields', lat: -66, lon: 30, extent: 40 },
+  { id: 'caishichang', lat: 8, lon: 31.5, extent: 6 },
 ];
 
 /** The six members of the kids' yingge troupe you call out, in story order. */
@@ -99,7 +100,7 @@ export const NPC_PLACEMENTS: readonly NpcPlacement[] = [
 
 export type SpotId =
   | 'home_door' | 'pole' | 'under_ahao' | 'goose' | 'drill' | 'stack' | 'pompom' | 'photo' | 'farewell' | 'tea'
-  | 'st_temple' | 'st_paifang' | 'st_qilou' | 'st_bridge' | 'st_citang';
+  | 'st_temple' | 'st_paifang' | 'st_qilou' | 'st_bridge' | 'st_citang' | 'market';
 
 export interface AnchorHint { lat: number; lon: number; note: string }
 export const SPOT_HINTS: Record<SpotId, AnchorHint> = {
@@ -113,6 +114,7 @@ export const SPOT_HINTS: Record<SpotId, AnchorHint> = {
   pompom: { lat: 9.6, lon: -54, note: 'the red pompom caught in the banyan branch' },
   photo: { lat: 24.6, lon: 0, note: 'hall steps: face painting and the group photo' },
   farewell: { lat: -27, lon: 152, note: 'end of the quay beside the red-headed junk: ahong watches the water' },
+  market: { lat: 8, lon: 31.5, note: 'the morning wet market (菜市场): the aisle between the stalls, facing the road' },
   st_temple: { lat: 7, lon: -56, note: 'parade station 1: the temple square' },
   st_paifang: { lat: 28, lon: 76, note: 'parade station 2: under the first stone archway' },
   st_qilou: { lat: 4, lon: 62, note: 'parade station 3: middle of the arcade street' },

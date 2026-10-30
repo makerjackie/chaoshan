@@ -50,6 +50,11 @@ export function buildSounds(ctx: Ctx): void {
   b.emitter('clip', ground(3, 92, 1.4), { clip: 'street', reach: 12, level: 0.8 });
   b.emitter('clip', ground(2.5, 112, 1.4), { clip: 'market', reach: 12, level: 0.9 });
   b.emitter('clip', ground(3, 86, 1.6), { clip: 'hawker', reach: 10, level: 0.8, cycle: [15, 35], to: 0.9 });
+  // the morning wet market: haggling voices (recorded crowd, daytime only), hens and a goose in the cages
+  if (spot.market) {
+    b.emitter('clip', up(spot.market.position, 1.4), { clip: 'market', reach: 10, level: 0.8, to: 0.6 });
+    b.emitter('clip', up(spot.market.position, 0.4), { clip: 'chickens', reach: 6, level: 0.5, to: 0.6 });
+  }
   // the harbor: the bay lapping, boats idling, gulls over the quay
   b.emitter('clip', ground(-28, 156, 1), { clip: 'harbor', reach: 14 });
   for (const [lat, lon] of [[-36, 150], [-44, 164], [-38, 128]] as const) b.emitter('clip', ground(lat, lon, 0.3), { clip: 'waves', reach: 11 });
