@@ -1,6 +1,5 @@
 import { Vector3, type Scene, type Mesh, type ShaderMaterial, type DirectionalLight } from 'three';
 import { parallelTransport, sphereTangent } from './sphere';
-import { toonShared } from './art/toon';
 
 /** Keep the same local sunlight direction on both sides of the planet. A fixed
  * world-space light makes the palette turn dark halfway through exploration. */
@@ -21,7 +20,7 @@ export function createPlanetLighting(scene: Scene, sunlight?: DirectionalLight) 
   // the palette shaders. Camera orbit and character yaw cannot rotate its map.
   if (sunlight) lights.add(sunlight.position);
   const right=new Vector3(),target=new Vector3(),heading=new Vector3(),previousNormal=new Vector3();
-  let initialized=false;
+  let initialized=false, hour=12;
   const seedFrame = (normal: Vector3,forward: Vector3) => {
     heading.copy(sphereTangent(normal,forward));
     previousNormal.copy(normal);
@@ -29,11 +28,16 @@ export function createPlanetLighting(scene: Scene, sunlight?: DirectionalLight) 
   };
   const aim = (position: Vector3,normal: Vector3) => {
     right.crossVectors(heading,normal).normalize();
-    // At dusk the sun sinks toward the horizon: lower light, longer shadows (uDusk peaks around .65).
-    const dusk = Math.min(1,Math.max(0,toonShared.uDusk.value/.65));
-    target.copy(position).addScaledVector(normal,56-26*dusk).addScaledVector(right,-29).addScaledVector(heading,29+8*dusk);
+    // Sun travels from east to west; at night its opposite supplies a low moonlight.
+    const angle = (hour - 6) / 12 * Math.PI;
+    const height = Math.sin(angle);
+    const side = -Math.cos(angle);
+    target.copy(position).addScaledVector(normal, 8 + 48 * Math.max(0, height))
+      .addScaledVector(right, 42 * side).addScaledVector(heading, 18);
+
   };
   return {
+    setHour(value: number) { hour = value; },
     /** Restart and pose restore discard the previous journey's transported
      * orientation and light position before the first visible gameplay frame. */
     reset(position: Vector3,normal: Vector3,forward: Vector3) {
