@@ -57,13 +57,13 @@
  {
   "file": "/audio/cs/yingge-loop.mp3",
   "title_zh": "英歌锣鼓",
-  "title_en": "yingge drums and cymbals",
+  "title_en": "yingge drums and gongs (Puning troupe performing in Zhongshan, 2024)",
   "where": "祠堂练鼓、营老爷落鼓点 hall practice, parade stations",
-  "source_url": "https://www.bilibili.com/video/BV1MC4y1F7eZ",
-  "author": "普宁水供塘英歌",
-  "license": "no declared license (Bilibili upload, used with attribution; ask before wider promotion)",
-  "kind": "field",
-  "cut": "20–36 s, crossfaded loop"
+  "source_url": "https://commons.wikimedia.org/wiki/File:%E5%8C%97%E9%97%A8%E8%8B%B1%E6%AD%8C%E8%88%9E_Yingge_Dance_in_Zhongshan.webm",
+  "author": "水餃喵 (Wikimedia Commons)",
+  "license": "CC BY-SA 4.0",
+  "kind": "open",
+  "cut": "audio 10.0–34.96 s, high-passed 140 Hz, 0.25 s crossfade loop"
  },
  {
   "file": "/audio/cs/drum-hit.mp3",
@@ -614,39 +614,6 @@
   "license": "CC0 1.0",
   "kind": "word",
   "cut": "silence trimmed"
- },
- {
-  "file": null,
-  "title_zh": "牛肉丸、糖葱薄饼、磨铰剪、傍晚喊孩子转来食糜的叫卖声",
-  "title_en": "the beef-ball, sugar-onion pancake and knife-grinder calls, and mothers calling kids home at dusk",
-  "where": "找不到可用的真实潮汕话录音，用共振峰歌声按潮汕话音节唱出 no usable real Teochew recording found; a formant voice sings the syllables",
-  "source_url": null,
-  "author": "代码合成 synthesized in Web Audio (src/audio/)",
-  "license": "project code",
-  "kind": "synth-fallback",
-  "cut": null
- },
- {
-  "file": null,
-  "title_zh": "英歌队的喊声、自行车以外的小音效、界面音",
-  "title_en": "the troupe’s shouts, UI clicks and small game cues",
-  "where": "游戏音效 game feedback",
-  "source_url": null,
-  "author": "代码合成 synthesized in Web Audio (src/audio/)",
-  "license": "project code",
-  "kind": "synth-fallback",
-  "cut": null
- },
- {
-  "file": null,
-  "title_zh": "跳、风、海浪远声",
-  "title_en": "jumps, wind, distant surf",
-  "where": "引擎的程序化环境声 the engine’s procedural ambience",
-  "source_url": null,
-  "author": "代码合成 synthesized in Web Audio (src/audio/)",
-  "license": "project code",
-  "kind": "synth-fallback",
-  "cut": null
  },
  {
   "file": "/audio/cs/mahjong-loop.mp3",

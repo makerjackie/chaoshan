@@ -4,13 +4,13 @@ import type { AudioEngine, Graph } from './engine';
  * street calls, yingge drums, gongs, firecrackers, opera, the zheng, and the openly licensed
  * everyday sounds (geese, wok, roosters, frogs, harbor, birds). They are fetched
  * only when something near the listener wants them and played through the same
- * distance/pan rules as the synthesized emitters. A clip that is missing or still
- * loading simply stays silent (calls fall back to the formant singer). */
+ * distance/pan rules. This is the game's only sound source besides the registered samples:
+ * nothing is synthesized, so a clip that is missing or still loading simply stays silent. */
 
 export const CLIPS = {
   /** 「豆花——草粿——」 a grass-jelly seller's call (two takes). */
   caoguoA: { file: 'caoguo-a.mp3', gain: 1.0 },
-  caoguoB: { file: 'caoguo-b.mp3', gain: 1.0 },
+  caoguoB: { file: 'caoguo-b.mp3', gain: 0.75 },
   /** 「豆花～草粿～」 a seller's loudspeaker call (Douyin, three takes). */
   douhuaA: { file: 'douhua-a.mp3', gain: 0.5 },
   douhuaB: { file: 'douhua-b.mp3', gain: 0.5 },
@@ -51,7 +51,7 @@ export const CLIPS = {
   kidsLaugh: { file: 'kids-laugh.mp3', gain: 0.5 },
   giggle: { file: 'giggle.mp3', gain: 0.6 },
   /** A single stroke of the big yingge drum and two hardwood sticks struck together (the band game). */
-  drumHit: { file: 'drum-hit.mp3', gain: 0.9 },
+  drumHit: { file: 'drum-hit.mp3', gain: 0.5 },
   clack: { file: 'clack.mp3', gain: 0.55 },
   firework: { file: 'firework.mp3', gain: 0.6 },
   templeBell: { file: 'temple-bell.mp3', gain: 0.5 },
@@ -87,16 +87,16 @@ export const CLIPS = {
   firecrackerClose: { file: 'firecracker-close.mp3', gain: 0.6 },
   /** A scooter going by on a country road. */
   scooter: { file: 'scooter.mp3', gain: 0.5 },
-  /** Plastic slippers on concrete, one step each. */
-  step1: { file: 'step-1.mp3', gain: 0.35 }, step2: { file: 'step-2.mp3', gain: 0.35 },
-  step3: { file: 'step-3.mp3', gain: 0.35 }, step4: { file: 'step-4.mp3', gain: 0.35 },
-  step5: { file: 'step-5.mp3', gain: 0.35 }, step6: { file: 'step-6.mp3', gain: 0.35 },
-  step7: { file: 'step-7.mp3', gain: 0.35 }, step8: { file: 'step-8.mp3', gain: 0.35 },
+  /** Plastic slippers on concrete, one step each. Gain 0.125 = the old 0.35 minus 9 dB (too loud while walking). */
+  step1: { file: 'step-1.mp3', gain: 0.125 }, step2: { file: 'step-2.mp3', gain: 0.125 },
+  step3: { file: 'step-3.mp3', gain: 0.125 }, step4: { file: 'step-4.mp3', gain: 0.125 },
+  step5: { file: 'step-5.mp3', gain: 0.125 }, step6: { file: 'step-6.mp3', gain: 0.125 },
+  step7: { file: 'step-7.mp3', gain: 0.125 }, step8: { file: 'step-8.mp3', gain: 0.125 },
 } as const;
 export type ClipId = keyof typeof CLIPS;
 
-/** Recorded takes for the world's little happenings (emitters.ts) and story cues (summer.ts);
- * one is picked at random, the synthesized version plays while none has loaded. */
+/** Recorded takes for the world's little happenings (emitters.ts) and story cues (cues.ts);
+ * one is picked at random; while none has loaded the happening is silent. */
 export const TAKES: Partial<Record<string, ClipId[]>> = {
   goose: ['gooseA', 'gooseB', 'gooseC'], honk: ['gooseA', 'gooseC'],
   pound: ['pound'], teapour: ['teaA', 'teaB'], kitchen: ['wok', 'chop'], frogs: ['frog'],
@@ -130,15 +130,15 @@ export class ClipBank {
   ready(id: ClipId): AudioBuffer | null { const e = this.entries.get(id); return e?.state === 'ready' ? e.buffer! : null; }
 
   /** Play one loaded take of a happening or cue (`TAKES[kind]`), asking for the others.
-   * Null when none has loaded yet: the caller synthesizes it instead. */
-  playTake(engine: AudioEngine, g: Graph, kind: string, destination: AudioNode, o: { gain?: number; pan?: number; random?: () => number } = {}): ClipVoice | null {
+   * Null when none has loaded yet (the caller stays silent). */
+  playTake(engine: AudioEngine, g: Graph, kind: string, destination: AudioNode, o: { gain?: number; pan?: number; random?: () => number; rate?: number } = {}): ClipVoice | null {
     const takes = TAKES[kind];
     if (!takes) return null;
     for (const id of takes) this.want(g.ctx, id);
     const loaded = takes.filter(id => this.ready(id));
     if (!loaded.length) return null;
     const id = loaded[Math.floor((o.random ?? Math.random)() * loaded.length) % loaded.length];
-    return this.play(engine, g, id, destination, { gain: o.gain, pan: o.pan });
+    return this.play(engine, g, id, destination, { gain: o.gain, pan: o.pan, rate: o.rate });
   }
 
   /** Play a clip once (or looped) into `destination` through a gain and a panner.

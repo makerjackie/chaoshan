@@ -9,8 +9,8 @@ where it came from.
 Everything listed here is also in the machine-readable manifest `public/dev/audio.json` (file, title, where it plays,
 source, author, license, kind), which the /dev page reads. All files are mono MP3 (32 kHz, 48–64 kb/s), high-passed,
 loudness-normalized to about −20 LUFS; loops are re-cut with an equal-power crossfade at the loop point, and
-`node scripts/sound-check.mjs` checks every file's level and loop seam. Code works when any file is missing: a clip falls
-back to the synthesized version or to silence. Source WAVs are not committed (`art/sound-src/`, ignored); the cut list
+levels were measured with ffmpeg `volumedetect` (§1d). **Nothing in the game is synthesized**: every
+sound is one of these recordings, and code works when any file is missing (that sound is simply silent). Source WAVs are not committed (`art/sound-src/`, ignored); the cut list
 is in each table's last column.
 
 ### 1a. Chaoshan field recordings (Bilibili, Douyin) and archival records — 潮汕现场录音与老唱片
@@ -30,7 +30,6 @@ replace the files.
 | `cs/dingding.mp3` | 叮叮糖：敲铁片和叫卖 · ding-ding candy: iron plate and call | 村巷里的叮叮糖 the candy man in the lanes | [BV1Ee4y1Z7L4](https://www.bilibili.com/video/BV1Ee4y1Z7L4) | 城子生活 | no declared license | 0–10.5 s |
 | `cs/maiya.mp3` | 麦芽糖换旧货 · malt candy for scrap | 后路收旧货的 the scrap man on the back road | [BV1Ae4y1b7eq](https://www.bilibili.com/video/BV1Ae4y1b7eq) | 树妖饮浮生丷 | no declared license | 0–11.5 s |
 | `cs/hawker-loop.mp3` | 扩音喇叭里的潮汕话吆喝 · a hawker’s loudspeaker call in Teochew | 老街西头 the west end of the old street | [BV1vJ4m1u7w2](https://www.bilibili.com/video/BV1vJ4m1u7w2) | 爱吃朝天椒的喵酱 | no declared license | 0–14.84 s, loop |
-| `cs/yingge-loop.mp3` | 英歌锣鼓 · yingge drums and cymbals | 祠堂练鼓、营老爷落鼓点 hall practice, parade stations | [BV1MC4y1F7eZ](https://www.bilibili.com/video/BV1MC4y1F7eZ) | 普宁水供塘英歌 | no declared license | 20–36 s, crossfaded loop |
 | `cs/drum-hit.mp3` | 英歌大鼓一击 · one stroke of the yingge drum | 打英歌小游戏的鼓点 the band game’s beat | [BV1MC4y1F7eZ](https://www.bilibili.com/video/BV1MC4y1F7eZ) | 普宁水供塘英歌 | no declared license | 8.66–9.28 s |
 | `cs/daluogu-loop.mp3` | 潮州大锣鼓《喜乐登楼》 · Chaozhou big gongs and drums | 老爷宫、祠堂落鼓点 temple and hall stations | [BV1zw411o7YL](https://www.bilibili.com/video/BV1zw411o7YL) | 陈优秀记录潮汕 | no declared license | 30–55 s, crossfaded loop |
 | `cs/firecracker-loop.mp3` | 营老爷鞭炮 · firecrackers at a 营老爷 | 落鼓点 the parade stations | [BV1pr421s7UR](https://www.bilibili.com/video/BV1pr421s7UR) | JJ_YY__ | no declared license | 20–32 s, crossfaded loop |
@@ -90,6 +89,7 @@ elsewhere (the frogs are from Thailand, the fireworks and firecrackers from Chin
 | `cs/firecracker-close.mp3` | 近处的一串鞭炮 · a close string of firecrackers | 游行各站、放鞭炮的时候 the parade stations | [867807](https://freesound.org/s/867807/) | CAT-FOX_ALEX | CC0 1.0 | whole, faded |
 | `cs/scooter.mp3` | 摩托车经过 · a scooter going by | 村道 the cement roads | [509522](https://freesound.org/s/509522/) | nickpursehouse | CC0 1.0 | whole |
 | `cs/step-1.mp3 … step-8.mp3` | 拖鞋踩水泥地（八步） · plastic slippers on concrete (eight single steps) | 玩家的脚步 the player's footsteps | [851644](https://freesound.org/s/851644/) | MattSum03 | CC0 1.0 | 0.3 s each at 0.6, 3.0, 5.6, 18.4, 26.1, 33.3, 36.4, 48.3 s |
+| `cs/yingge-loop.mp3` | 英歌锣鼓 · yingge drums and gongs, 48 beats at 0.52 s (a Puning troupe performing in Zhongshan, 2024-10-01) | 祠堂练鼓、营老爷落鼓点 hall practice, parade stations | [File:北门英歌舞 Yingge Dance in Zhongshan.webm](https://commons.wikimedia.org/wiki/File:%E5%8C%97%E9%97%A8%E8%8B%B1%E6%AD%8C%E8%88%9E_Yingge_Dance_in_Zhongshan.webm) | 水餃喵 (Wikimedia Commons, own work) | CC BY-SA 4.0 | audio of 10.0–34.96 s, high-passed at 140 Hz, 0.25 s crossfade loop; replaces the earlier Bilibili yingge loop |
 
 ### 1c. Teochew words spoken by native speakers (Lingua Libre) — 潮州话词语原声
 
@@ -112,17 +112,23 @@ silent. No recording exists there yet for most of the story's phrases (食茶, �
 | `words/dengrai.mp3` | 转来 deung2 lai5 · come back home | 词卡（如有） chip, when shown | [File:LL-Q36759-Youvalentine-deung2_lai5_](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-deung2_lai5_%E8%BD%89%E4%BE%86_-revenir-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
 | `words/chaoshanhua.mp3` | 潮汕话 dio5 suan1 uê7 · the Teochew language | 对话词卡 dialogue chip | [File:Zh-nan-czhu,_dio5_suan1_uê7.ogg](https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_dio5_suan1_u%C3%AA7.ogg) | Austin Zhang (Wikipedia pronunciation sample) | CC BY-SA 4.0 | silence trimmed |
 
-### 1d. What is still synthesized — 仍然是合成的声音
+### 1d. Silent on purpose, and loudness — 不再合成的声音与响度
 
-The calls of the beef-ball seller, the sugar-onion pancake man and the knife grinder, and mothers calling kids home
-(「转来食糜」), are still sung by the formant voice (`src/audio/era.ts`, `singer.ts`) in Teochew syllables: no usable real
-recording of these calls was found (Bilibili, Freesound, Commons, Internet Archive; see docs/research/sounds.md §1.7).
-The same goes for UI sounds, jumps and landings, splashes and the distant surf (procedural ambience); footsteps on land
-are real slipper steps since the third round (synthesized until they load). Every recorded happening keeps
-its synthesized version, which plays until the file has loaded.
+The game used to synthesize some sounds with WebAudio (music-box melodies, a formant "voice" singing street calls and
+dialogue babble, UI clicks, jump/land thumps, splashes, a procedural sea and wind, cricket and cicada beds, a radio
+"story", the gang theme, and stand-ins for cues such as coins, a train horn or a factory bell). They sounded odd and
+were all removed (2026-10-29): a sound plays only if a recording above exists, otherwise it is silent. Silent now:
+UI clicks, jump, landing, splashes (no footstep in water), dialogue voices, the shouted "—ah—!", the popcorn, melon,
+bicycle-vendor and "come home for supper" calls (their speech bubbles remain), coins, pops, card slaps, the level-crossing
+and train sounds, the factory bell, the arcade cabinet, skipping rope, ping-pong, the procedural sea and wind, crickets
+and cicadas (the recorded waves, breeze, birds and frogs stay).
+
+Footsteps are the real slipper clips (`cs/step-1…8.mp3`) with `gain 0.125` (was 0.35, −9 dB), plus a light random level,
+pitch (±6 %) and side per step; they sit under the ambience. The drum stroke (−5 dB) and the second grass-jelly call
+(−2.5 dB) were also turned down.
 
 Research behind the choices: `docs/research/sounds.md` (dsh/DeepSeek search, 2026-10-28) and the Freesound / Commons
-searches for v2 (2026-10-28); third round searched by a Claude Haiku helper (2026-10-29: Freesound, Commons, archive.org). Nothing usable was found for 潮州大锣鼓, 英歌, 潮剧 or Teochew street calls under an open license.
+searches for v2 (2026-10-28); third round searched by a Claude Haiku helper (2026-10-29: Freesound, Commons, archive.org). Nothing usable was found for 潮州大锣鼓, 潮剧 or Teochew street calls under an open license; the yingge loop is now an openly licensed Commons recording (Commons search by Teochew/Chaozhou/yingge keywords, 2026-10-29).
 
 ## 2. Music — 背景音乐
 

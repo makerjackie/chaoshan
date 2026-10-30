@@ -1,23 +1,20 @@
-import { VoiceBudget, mulberry32 } from './theory';
+import { VoiceBudget, mulberry32 } from './util';
 import { SampleBank } from './samples';
 
-/** WebAudio plumbing: lazy context, master chain, buses, generated reverb, noise and pluck
- * buffers, run-state (enabled / paused / autoplay-locked). Never throws: if the browser has no
+/** WebAudio plumbing: lazy context, master chain, buses, a generated room reverb (an effect, not a
+ * sound of its own), run-state (enabled / paused / autoplay-locked). Never throws: if the browser has no
  * AudioContext (or the constructor throws) every accessor just reports "not live". */
 
 export interface Bus { input: GainNode }
-export type NoiseColor = 'white' | 'pink' | 'brown';
 
 export interface Graph {
   ctx: AudioContext;
   master: GainNode;
-  /** One-shot effects (steps, pickups, UI, chimes). */
+  /** One-shot recordings (steps, story cues). */
   sfx: Bus;
-  /** Music-box notes, twinkles, finale melody. Has a soft echo. */
-  music: Bus;
-  /** Sea and wind beds. Ducked while menus/dialogue are open. */
+  /** Recorded ambience beds and world happenings. Ducked while menus/dialogue are open. */
   ambient: Bus;
-  /** Dialogue babble. */
+  /** Recorded street calls. */
   speech: Bus;
   /** Anything connected here is convolved with the generated room. */
   reverbIn: GainNode;
@@ -29,8 +26,8 @@ export interface EngineOptions {
 }
 
 export const MASTER_LEVEL = 0.8;
-const BUS_LEVEL = { sfx: 0.9, music: 0.8, ambient: 0.62, speech: 0.7 };
-const BUS_WET = { sfx: 0.16, music: 0.34, ambient: 0.3, speech: 0.07 };
+const BUS_LEVEL = { sfx: 0.9, ambient: 0.62, speech: 0.7 };
+const BUS_WET = { sfx: 0.16, ambient: 0.3, speech: 0.07 };
 
 function userHasActivated(): boolean {
   const nav = typeof navigator === 'undefined' ? undefined : navigator as Navigator & { userActivation?: { hasBeenActive: boolean } };
@@ -56,8 +53,6 @@ export class AudioEngine {
   private offline = false;
   private resumeToken = 0;
   private unlockArmed = false;
-  private readonly noises = new Map<NoiseColor, AudioBuffer>();
-  private readonly plucks = new Map<number, AudioBuffer>();
 
   constructor(private readonly options: EngineOptions = {}) {}
 
@@ -185,82 +180,10 @@ export class AudioEngine {
       return { input };
     };
     const sfx = makeBus(BUS_LEVEL.sfx, BUS_WET.sfx);
-    const music = makeBus(BUS_LEVEL.music, BUS_WET.music);
     const ambient = makeBus(BUS_LEVEL.ambient, BUS_WET.ambient);
     const speech = makeBus(BUS_LEVEL.speech, BUS_WET.speech);
 
-    // Soft music-box echo: dark feedback delay returning into the master.
-    const echoSend = ctx.createGain(); echoSend.gain.value = 0.2;
-    const echo = ctx.createDelay(1); echo.delayTime.value = 0.31;
-    const echoTone = ctx.createBiquadFilter(); echoTone.type = 'lowpass'; echoTone.frequency.value = 2400;
-    const feedback = ctx.createGain(); feedback.gain.value = 0.3;
-    const echoOut = ctx.createGain(); echoOut.gain.value = 0.8;
-    music.input.connect(echoSend).connect(echo);
-    echo.connect(echoTone).connect(feedback).connect(echo);
-    echoTone.connect(echoOut).connect(master);
-
-    return { ctx, master, sfx, music, ambient, speech, reverbIn };
-  }
-
-  // ---------------------------------------------------------------- buffers
-  /** Shared looping-friendly noise (4 s). Cached per colour. */
-  noise(color: NoiseColor): AudioBuffer | null {
-    const ctx = this.ctx;
-    if (!ctx) return null;
-    const cached = this.noises.get(color);
-    if (cached) return cached;
-    const length = Math.floor(ctx.sampleRate * 4);
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    const rng = mulberry32(color === 'white' ? 11 : color === 'pink' ? 23 : 37);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0, peak = 0;
-    for (let i = 0; i < length; i++) {
-      const white = rng() * 2 - 1;
-      let value = white;
-      if (color === 'pink') {
-        b0 = 0.99886 * b0 + white * 0.0555179; b1 = 0.99332 * b1 + white * 0.0750759; b2 = 0.969 * b2 + white * 0.153852;
-        b3 = 0.8665 * b3 + white * 0.3104856; b4 = 0.55 * b4 + white * 0.5329522; b5 = -0.7616 * b5 - white * 0.016898;
-        value = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362; b6 = white * 0.115926;
-      } else if (color === 'brown') {
-        last = (last + 0.02 * white) / 1.02; value = last * 3.5;
-      }
-      data[i] = value;
-      peak = Math.max(peak, Math.abs(value));
-    }
-    const scale = 0.9 / (peak || 1);
-    for (let i = 0; i < length; i++) data[i] *= scale;
-    // Cross-fade the loop seam so looping beds never click.
-    const fade = Math.floor(ctx.sampleRate * 0.05);
-    for (let i = 0; i < fade; i++) {
-      const mix = i / fade;
-      data[length - fade + i] = data[length - fade + i] * (1 - mix) + data[i] * mix;
-    }
-    this.noises.set(color, buffer);
-    return buffer;
-  }
-
-  /** Karplus-Strong plucked string at roughly `frequency` (cached by rounded pitch). */
-  pluck(frequency: number): AudioBuffer | null {
-    const ctx = this.ctx;
-    if (!ctx) return null;
-    const key = Math.round(frequency);
-    const cached = this.plucks.get(key);
-    if (cached) return cached;
-    const rate = ctx.sampleRate;
-    const length = Math.floor(rate * 1.4);
-    const period = Math.max(2, Math.round(rate / key));
-    const buffer = ctx.createBuffer(1, length, rate);
-    const data = buffer.getChannelData(0);
-    const rng = mulberry32(key);
-    let smooth = 0;
-    for (let i = 0; i < period; i++) { smooth += ((rng() * 2 - 1) - smooth) * 0.55; data[i] = smooth; }
-    for (let i = period; i < length; i++) data[i] = 0.5 * (data[i - period] + data[i - period + 1]) * 0.9965;
-    let peak = 0;
-    for (let i = 0; i < length; i++) peak = Math.max(peak, Math.abs(data[i]));
-    const scale = 0.9 / (peak || 1);
-    for (let i = 0; i < length; i++) data[i] *= scale;
-    this.plucks.set(key, buffer);
-    return buffer;
+    return { ctx, master, sfx, ambient, speech, reverbIn };
   }
 }
 
