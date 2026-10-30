@@ -1,0 +1,12 @@
+import React from 'react'
+import { Composition } from 'remotion'
+import { Film, TOTAL } from './Film'
+import { Cover } from './Cover'
+
+export const Root: React.FC = () => (
+  <>
+    <Composition id="Promo" component={Film} durationInFrames={TOTAL} fps={30} width={3840} height={2160} />
+    <Composition id="Cover" component={Cover} durationInFrames={1} fps={30} width={3840} height={2160} />
+    <Composition id="Cover34" component={Cover} durationInFrames={1} fps={30} width={1440} height={1920} defaultProps={{ tall: true }} />
+  </>
+)

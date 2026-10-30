@@ -1,0 +1,11 @@
+{
+  "name": "chaoshan-promo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture": "node tools/capture.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Promo renders/chaoshan-promo-raw.mp4 --crf=14 --concurrency=4",
+    "finish": "bash tools/finish.sh"
+  }
+}

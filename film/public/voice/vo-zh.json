@@ -1,0 +1,1092 @@
+{
+  "model": "seed-tts-2.0",
+  "speaker": "zh_male_liufei_uranus_bigtts",
+  "text": "锣鼓一响——胶己人，营老爷啦！这是一颗潮汕小星球，绕一圈，只要几分钟。早上起来，阿嬷先喊你：来坐，食茶。骑楼底下跑一圈，牛肉丸是手捶的，豆花草粿在巷口叫。把六个孥仔一个个喊出来，凑一支少年英歌队。走进阿嬷的下山虎：天井、大厅、八仙桌，挂历还停在那一年。菜市场、田园犬、田里的白鹭，都是记忆里的样子。尝遍十六样潮汕味，捡齐老物件。天一黑，画上英歌脸，跟着灯笼去游神！潮汕小星球，打开浏览器就能玩。",
+  "direction": "这是一支好玩的游戏宣传片旁白，像跟老乡朋友安利一款家乡小游戏：自然亲切，带着笑意和一点调皮，节奏明快，句子之间有呼吸，不要播音腔，不要一字一顿。",
+  "audio_params": {
+    "format": "pcm",
+    "sample_rate": 48000,
+    "speech_rate": 0,
+    "loudness_rate": 0,
+    "enable_subtitle": true
+  },
+  "additions": {
+    "post_process": {
+      "pitch": 0
+    },
+    "context_texts": [
+      "这是一支好玩的游戏宣传片旁白，像跟老乡朋友安利一款家乡小游戏：自然亲切，带着笑意和一点调皮，节奏明快，句子之间有呼吸，不要播音腔，不要一字一顿。"
+    ]
+  },
+  "sentences": [
+    {
+      "phonemes": [],
+      "text": "锣鼓一响——胶己人，营老爷啦！",
+      "words": [
+        {
+          "confidence": 0.74844635,
+          "endTime": 0.325,
+          "startTime": 0.075,
+          "word": "锣"
+        },
+        {
+          "confidence": 0.9009093,
+          "endTime": 0.525,
+          "startTime": 0.325,
+          "word": "鼓"
+        },
+        {
+          "confidence": 0.92707884,
+          "endTime": 0.635,
+          "startTime": 0.525,
+          "word": "一"
+        },
+        {
+          "confidence": 0.8604024,
+          "endTime": 0.875,
+          "startTime": 0.635,
+          "word": "响"
+        },
+        {
+          "confidence": 0.65244937,
+          "endTime": 0.905,
+          "startTime": 0.875,
+          "word": "—"
+        },
+        {
+          "confidence": 0.48765334,
+          "endTime": 1.005,
+          "startTime": 0.945,
+          "word": "—"
+        },
+        {
+          "confidence": 0.96805155,
+          "endTime": 1.595,
+          "startTime": 1.335,
+          "word": "胶"
+        },
+        {
+          "confidence": 0.8408938,
+          "endTime": 1.745,
+          "startTime": 1.595,
+          "word": "己"
+        },
+        {
+          "confidence": 0.9684054,
+          "endTime": 2.065,
+          "startTime": 1.745,
+          "word": "人，"
+        },
+        {
+          "confidence": 0.89889574,
+          "endTime": 2.455,
+          "startTime": 2.295,
+          "word": "营"
+        },
+        {
+          "confidence": 0.9371753,
+          "endTime": 2.765,
+          "startTime": 2.455,
+          "word": "老"
+        },
+        {
+          "confidence": 0.55789113,
+          "endTime": 2.805,
+          "startTime": 2.765,
+          "word": "爷"
+        },
+        {
+          "confidence": 0.84096897,
+          "endTime": 3.065,
+          "startTime": 2.805,
+          "word": "啦！"
+        }
+      ]
+    },
+    {
+      "phonemes": [],
+      "text": "这是一颗潮汕小星球，绕一圈，只要几分钟。",
+      "words": [
+        {
+          "confidence": 0.9209064,
+          "endTime": 3.5150416,
+          "startTime": 3.4000416,
+          "word": "这"
+        },
+        {
+          "confidence": 0.9372305,
+          "endTime": 3.6450415,
+          "startTime": 3.5150416,
+          "word": "是"
+        },
+        {
+          "confidence": 0.84555984,
+          "endTime": 3.7650416,
+          "startTime": 3.6450415,
+          "word": "一"
+        },
+        {
+          "confidence": 0.88698983,
+          "endTime": 3.9750416,
+          "startTime": 3.7650416,
+          "word": "颗"
+        },
+        {
+          "confidence": 0.8628793,
+          "endTime": 4.3350415,
+          "startTime": 3.9750416,
+          "word": "潮"
+        },
+        {
+          "confidence": 0.8513795,
+          "endTime": 4.5550413,
+          "startTime": 4.3350415,
+          "word": "汕"
+        },
+        {
+          "confidence": 0.96046674,
+          "endTime": 4.745042,
+          "startTime": 4.5550413,
+          "word": "小"
+        },
+        {
+          "confidence": 0.85631526,
+          "endTime": 4.9450417,
+          "startTime": 4.745042,
+          "word": "星"
+        },
+        {
+          "confidence": 0.958415,
+          "endTime": 5.2550416,
+          "startTime": 4.9450417,
+          "word": "球，"
+        },
+        {
+          "confidence": 0.8931511,
+          "endTime": 5.7950416,
+          "startTime": 5.535042,
+          "word": "绕"
+        },
+        {
+          "confidence": 0.8626294,
+          "endTime": 5.8950415,
+          "startTime": 5.7950416,
+          "word": "一"
+        },
+        {
+          "confidence": 0.9219883,
+          "endTime": 6.1150417,
+          "startTime": 5.8950415,
+          "word": "圈，"
+        },
+        {
+          "confidence": 0.96057004,
+          "endTime": 6.535042,
+          "startTime": 6.3650417,
+          "word": "只"
+        },
+        {
+          "confidence": 0.8309421,
+          "endTime": 6.6850414,
+          "startTime": 6.535042,
+          "word": "要"
+        },
+        {
+          "confidence": 0.92461836,
+          "endTime": 6.8750415,
+          "startTime": 6.6850414,
+          "word": "几"
+        },
+        {
+          "confidence": 0.9259518,
+          "endTime": 7.0950413,
+          "startTime": 6.8750415,
+          "word": "分"
+        },
+        {
+          "confidence": 0.9790195,
+          "endTime": 7.3050413,
+          "startTime": 7.0950413,
+          "word": "钟。"
+        }
+      ]
+    },
+    {
+      "phonemes": [],
+      "text": "早上起来，阿嬷先喊你：来坐，食茶。",
+      "words": [
+        {
+          "confidence": 0.82503515,
+          "endTime": 7.715083,
+          "startTime": 7.6200833,
+          "word": "早"
+        },
+        {
+          "confidence": 0.89438117,
+          "endTime": 7.845083,
+          "startTime": 7.715083,
+          "word": "上"
+        },
+        {
+          "confidence": 0.84429467,
+          "endTime": 8.015083,
+          "startTime": 7.845083,
+          "word": "起"
+        },
+        {
+          "confidence": 0.9755249,
+          "endTime": 8.225083,
+          "startTime": 8.015083,
+          "word": "来，"
+        },
+        {
+          "confidence": 0.3858251,
+          "endTime": 8.575084,
+          "startTime": 8.545083,
+          "word": "阿"
+        },
+        {
+          "confidence": 0.7295988,
+          "endTime": 8.765083,
+          "startTime": 8.575084,
+          "word": "嬷"
+        },
+        {
+          "confidence": 0.93385535,
+          "endTime": 8.955084,
+          "startTime": 8.765083,
+          "word": "先"
+        },
+        {
+          "confidence": 0.69664,
+          "endTime": 9.205084,
+          "startTime": 8.955084,
+          "word": "喊"
+        },
+        {
+          "confidence": 0.30451557,
+          "endTime": 9.235084,
+          "startTime": 9.205084,
+          "word": "你："
+        },
+        {
+          "confidence": 0.96265346,
+          "endTime": 9.895083,
+          "startTime": 9.655084,
+          "word": "来"
+        },
+        {
+          "confidence": 0.8820452,
+          "endTime": 10.3150835,
+          "startTime": 10.0650835,
+          "word": "坐，"
+        },
+        {
+          "confidence": 0.88014466,
+          "endTime": 10.785084,
+          "startTime": 10.505083,
+          "word": "食"
+        },
+        {
+          "confidence": 0.83598673,
+          "endTime": 11.075083,
+          "startTime": 10.785084,
+          "word": "茶。"
+        }
+      ]
+    },
+    {
+      "phonemes": [],
+      "text": "骑楼底下跑一圈，牛肉丸是手捶的，豆花草粿在巷口叫。",
+      "words": [
+        {
+          "confidence": 0.87819,
+          "endTime": 11.705125,
+          "startTime": 11.505125,
+          "word": "骑"
+        },
+        {
+          "confidence": 0.91904926,
+          "endTime": 11.885125,
+          "startTime": 11.705125,
+          "word": "楼"
+        },
+        {
+          "confidence": 0.9263851,
+          "endTime": 12.015125,
+          "startTime": 11.885125,
+          "word": "底"
+        },
+        {
+          "confidence": 0.86657804,
+          "endTime": 12.145124,
+          "startTime": 12.015125,
+          "word": "下"
+        },
+        {
+          "confidence": 0.91724867,
+          "endTime": 12.425125,
+          "startTime": 12.145124,
+          "word": "跑"
+        },
+        {
+          "confidence": 0.9327259,
+          "endTime": 12.505125,
+          "startTime": 12.425125,
+          "word": "一"
+        },
+        {
+          "confidence": 0.97558576,
+          "endTime": 12.735125,
+          "startTime": 12.505125,
+          "word": "圈，"
+        },
+        {
+          "confidence": 0.888711,
+          "endTime": 13.245125,
+          "startTime": 13.055124,
+          "word": "牛"
+        },
+        {
+          "confidence": 0.9300915,
+          "endTime": 13.405125,
+          "startTime": 13.245125,
+          "word": "肉"
+        },
+        {
+          "confidence": 0.9026556,
+          "endTime": 13.575125,
+          "startTime": 13.405125,
+          "word": "丸"
+        },
+        {
+          "confidence": 0.9543528,
+          "endTime": 13.715125,
+          "startTime": 13.575125,
+          "word": "是"
+        },
+        {
+          "confidence": 0.9701394,
+          "endTime": 13.955125,
+          "startTime": 13.715125,
+          "word": "手"
+        },
+        {
+          "confidence": 0.95949715,
+          "endTime": 14.225124,
+          "startTime": 13.955125,
+          "word": "捶"
+        },
+        {
+          "confidence": 0.9192164,
+          "endTime": 14.435125,
+          "startTime": 14.225124,
+          "word": "的，"
+        },
+        {
+          "confidence": 0.9209569,
+          "endTime": 14.895124,
+          "startTime": 14.705125,
+          "word": "豆"
+        },
+        {
+          "confidence": 0.91435826,
+          "endTime": 15.095125,
+          "startTime": 14.895124,
+          "word": "花"
+        },
+        {
+          "confidence": 0.8444877,
+          "endTime": 15.355125,
+          "startTime": 15.095125,
+          "word": "草"
+        },
+        {
+          "confidence": 0.91225827,
+          "endTime": 15.635124,
+          "startTime": 15.355125,
+          "word": "粿"
+        },
+        {
+          "confidence": 0.98531586,
+          "endTime": 15.8151245,
+          "startTime": 15.685125,
+          "word": "在"
+        },
+        {
+          "confidence": 0.9472182,
+          "endTime": 16.065125,
+          "startTime": 15.8151245,
+          "word": "巷"
+        },
+        {
+          "confidence": 0.9773868,
+          "endTime": 16.275124,
+          "startTime": 16.065125,
+          "word": "口"
+        },
+        {
+          "confidence": 0.94818616,
+          "endTime": 16.515125,
+          "startTime": 16.275124,
+          "word": "叫。"
+        }
+      ]
+    },
+    {
+      "phonemes": [],
+      "text": "把六个孥仔一个个喊出来，凑一支少年英歌队。",
+      "words": [
+        {
+          "confidence": 0.8623194,
+          "endTime": 17.045166,
+          "startTime": 16.940166,
+          "word": "把"
+        },
+        {
+          "confidence": 0.9825471,
+          "endTime": 17.245167,
+          "startTime": 17.045166,
+          "word": "六"
+        },
+        {
+          "confidence": 0.9820337,
+          "endTime": 17.355167,
+          "startTime": 17.245167,
+          "word": "个"
+        },
+        {
+          "confidence": 0.9201775,
+          "endTime": 17.555166,
+          "startTime": 17.355167,
+          "word": "孥"
+        },
+        {
+          "confidence": 0.93792504,
+          "endTime": 17.795166,
+          "startTime": 17.555166,
+          "word": "仔"
+        },
+        {
+          "confidence": 0.860748,
+          "endTime": 17.945166,
+          "startTime": 17.795166,
+          "word": "一"
+        },
+        {
+          "confidence": 0.9632935,
+          "endTime": 18.095167,
+          "startTime": 17.945166,
+          "word": "个"
+        },
+        {
+          "confidence": 0.8938013,
+          "endTime": 18.225166,
+          "startTime": 18.095167,
+          "word": "个"
+        },
+        {
+          "confidence": 0.88399124,
+          "endTime": 18.435167,
+          "startTime": 18.225166,
+          "word": "喊"
+        },
+        {
+          "confidence": 0.94461346,
+          "endTime": 18.605167,
+          "startTime": 18.435167,
+          "word": "出"
+        },
+        {
+          "confidence": 0.98058176,
+          "endTime": 18.805166,
+          "startTime": 18.605167,
+          "word": "来，"
+        },
+        {
+          "confidence": 0.8895086,
+          "endTime": 19.205166,
+          "startTime": 18.985167,
+          "word": "凑"
+        },
+        {
+          "confidence": 0.93176967,
+          "endTime": 19.305166,
+          "startTime": 19.205166,
+          "word": "一"
+        },
+        {
+          "confidence": 0.9415723,
+          "endTime": 19.445168,
+          "startTime": 19.305166,
+          "word": "支"
+        },
+        {
+          "confidence": 0.8347342,
+          "endTime": 19.775166,
+          "startTime": 19.445168,
+          "word": "少"
+        },
+        {
+          "confidence": 0.9358131,
+          "endTime": 19.955166,
+          "startTime": 19.775166,
+          "word": "年"
+        },
+        {
+          "confidence": 0.90518475,
+          "endTime": 20.105167,
+          "startTime": 19.955166,
+          "word": "英"
+        },
+        {
+          "confidence": 0.8971719,
+          "endTime": 20.265167,
+          "startTime": 20.105167,
+          "word": "歌"
+        },
+        {
+          "confidence": 0.86835545,
+          "endTime": 20.445168,
+          "startTime": 20.265167,
+          "word": "队。"
+        }
+      ]
+    },
+    {
+      "phonemes": [],
+      "text": "走进阿嬷的下山虎：天井、大厅、八仙桌，挂历还停在那一年。",
+      "words": [
+        {
+          "confidence": 0.5125061,
+          "endTime": 20.93521,
+          "startTime": 20.860209,
+          "word": "走"
+        },
+        {
+          "confidence": 0.8475589,
+          "endTime": 21.10521,
+          "startTime": 20.93521,
+          "word": "进"
+        },
+        {
+          "confidence": 0.55951154,
+          "endTime": 21.305208,
+          "startTime": 21.26521,
+          "word": "阿"
+        },
+        {
+          "confidence": 0.84419894,
+          "endTime": 21.495209,
+          "startTime": 21.305208,
+          "word": "嬷"
+        },
+        {
+          "confidence": 0.9601795,
+          "endTime": 21.565208,
+          "startTime": 21.495209,
+          "word": "的"
+        },
+        {
+          "confidence": 0.97975713,
+          "endTime": 21.725208,
+          "startTime": 21.565208,
+          "word": "下"
+        },
+        {
+          "confidence": 0.89305896,
+          "endTime": 21.915209,
+          "startTime": 21.725208,
+          "word": "山"
+        },
+        {
+          "confidence": 0.25735417,
+          "endTime": 21.94521,
+          "startTime": 21.915209,
+          "word": "虎："
+        },
+        {
+          "confidence": 0.8026413,
+          "endTime": 22.68521,
+          "startTime": 22.455208,
+          "word": "天"
+        },
+        {
+          "confidence": 0.18803255,
+          "endTime": 22.895208,
+          "startTime": 22.865208,
+          "word": "井、"
+        },
+        {
+          "confidence": 0.9222387,
+          "endTime": 23.325209,
+          "startTime": 23.135208,
+          "word": "大"
+        },
+        {
+          "confidence": 0.30528134,
+          "endTime": 23.505209,
+          "startTime": 23.475208,
+          "word": "厅、"
+        },
+        {
+          "confidence": 0.96541256,
+          "endTime": 23.925209,
+          "startTime": 23.745209,
+          "word": "八"
+        },
+        {
+          "confidence": 0.93036455,
+          "endTime": 24.145208,
+          "startTime": 23.925209,
+          "word": "仙"
+        },
+        {
+          "confidence": 0.81746197,
+          "endTime": 24.375208,
+          "startTime": 24.145208,
+          "word": "桌，"
+        },
+        {
+          "confidence": 0.8874646,
+          "endTime": 24.925209,
+          "startTime": 24.705208,
+          "word": "挂"
+        },
+        {
+          "confidence": 0.94575596,
+          "endTime": 25.185207,
+          "startTime": 24.925209,
+          "word": "历"
+        },
+        {
+          "confidence": 0.96933573,
+          "endTime": 25.435207,
+          "startTime": 25.235209,
+          "word": "还"
+        },
+        {
+          "confidence": 0.900651,
+          "endTime": 25.665209,
+          "startTime": 25.435207,
+          "word": "停"
+        },
+        {
+          "confidence": 0.96383464,
+          "endTime": 25.815208,
+          "startTime": 25.665209,
+          "word": "在"
+        },
+        {
+          "confidence": 0.8534358,
+          "endTime": 25.94521,
+          "startTime": 25.815208,
+          "word": "那"
+        },
+        {
+          "confidence": 0.84996307,
+          "endTime": 26.09521,
+          "startTime": 25.94521,
+          "word": "一"
+        },
+        {
+          "confidence": 0.9539335,
+          "endTime": 26.385208,
+          "startTime": 26.09521,
+          "word": "年。"
+        }
+      ]
+    },
+    {
+      "phonemes": [],
+      "text": "菜市场、田园犬、田里的白鹭，都是记忆里的样子。",
+      "words": [
+        {
+          "confidence": 0.86751825,
+          "endTime": 26.97525,
+          "startTime": 26.84025,
+          "word": "菜"
+        },
+        {
+          "confidence": 0.7931416,
+          "endTime": 27.12525,
+          "startTime": 26.97525,
+          "word": "市"
+        },
+        {
+          "confidence": 0.230567,
+          "endTime": 27.15525,
+          "startTime": 27.12525,
+          "word": "场、"
+        },
+        {
+          "confidence": 0.91121215,
+          "endTime": 27.81525,
+          "startTime": 27.60525,
+          "word": "田"
+        },
+        {
+          "confidence": 0.6223676,
+          "endTime": 28.37525,
+          "startTime": 27.81525,
+          "word": "园"
+        },
+        {
+          "confidence": 0.46790457,
+          "endTime": 28.40525,
+          "startTime": 28.37525,
+          "word": "犬、"
+        },
+        {
+          "confidence": 0.9161132,
+          "endTime": 28.88525,
+          "startTime": 28.64525,
+          "word": "田"
+        },
+        {
+          "confidence": 0.94692886,
+          "endTime": 29.01525,
+          "startTime": 28.88525,
+          "word": "里"
+        },
+        {
+          "confidence": 0.98239034,
+          "endTime": 29.12525,
+          "startTime": 29.01525,
+          "word": "的"
+        },
+        {
+          "confidence": 0.96810085,
+          "endTime": 29.33525,
+          "startTime": 29.12525,
+          "word": "白"
+        },
+        {
+          "confidence": 0.97589034,
+          "endTime": 29.56525,
+          "startTime": 29.33525,
+          "word": "鹭，"
+        },
+        {
+          "confidence": 0.9709491,
+          "endTime": 29.925251,
+          "startTime": 29.79525,
+          "word": "都"
+        },
+        {
+          "confidence": 0.962672,
+          "endTime": 30.11525,
+          "startTime": 29.925251,
+          "word": "是"
+        },
+        {
+          "confidence": 0.8880289,
+          "endTime": 30.39525,
+          "startTime": 30.11525,
+          "word": "记"
+        },
+        {
+          "confidence": 0.8532224,
+          "endTime": 30.505249,
+          "startTime": 30.39525,
+          "word": "忆"
+        },
+        {
+          "confidence": 0.9352062,
+          "endTime": 30.63525,
+          "startTime": 30.505249,
+          "word": "里"
+        },
+        {
+          "confidence": 0.9460104,
+          "endTime": 30.79525,
+          "startTime": 30.63525,
+          "word": "的"
+        },
+        {
+          "confidence": 0.9123752,
+          "endTime": 30.96525,
+          "startTime": 30.79525,
+          "word": "样"
+        },
+        {
+          "confidence": 0.88858354,
+          "endTime": 31.13525,
+          "startTime": 30.96525,
+          "word": "子。"
+        }
+      ]
+    },
+    {
+      "phonemes": [],
+      "text": "尝遍十六样潮汕味，捡齐老物件。",
+      "words": [
+        {
+          "confidence": 0.55283207,
+          "endTime": 31.744293,
+          "startTime": 31.669292,
+          "word": "尝"
+        },
+        {
+          "confidence": 0.9085092,
+          "endTime": 31.904293,
+          "startTime": 31.744293,
+          "word": "遍"
+        },
+        {
+          "confidence": 0.9388683,
+          "endTime": 32.154293,
+          "startTime": 31.904293,
+          "word": "十"
+        },
+        {
+          "confidence": 0.92741024,
+          "endTime": 32.354294,
+          "startTime": 32.154293,
+          "word": "六"
+        },
+        {
+          "confidence": 0.92186195,
+          "endTime": 32.48429,
+          "startTime": 32.354294,
+          "word": "样"
+        },
+        {
+          "confidence": 0.95492935,
+          "endTime": 32.704292,
+          "startTime": 32.48429,
+          "word": "潮"
+        },
+        {
+          "confidence": 0.719619,
+          "endTime": 32.904293,
+          "startTime": 32.704292,
+          "word": "汕"
+        },
+        {
+          "confidence": 0.98067033,
+          "endTime": 33.134293,
+          "startTime": 32.904293,
+          "word": "味，"
+        },
+        {
+          "confidence": 0.92224276,
+          "endTime": 33.64429,
+          "startTime": 33.384293,
+          "word": "捡"
+        },
+        {
+          "confidence": 0.82934386,
+          "endTime": 33.884293,
+          "startTime": 33.64429,
+          "word": "齐"
+        },
+        {
+          "confidence": 0.91774446,
+          "endTime": 34.12429,
+          "startTime": 33.884293,
+          "word": "老"
+        },
+        {
+          "confidence": 0.9289001,
+          "endTime": 34.294292,
+          "startTime": 34.12429,
+          "word": "物"
+        },
+        {
+          "confidence": 0.9731051,
+          "endTime": 34.494293,
+          "startTime": 34.294292,
+          "word": "件。"
+        }
+      ]
+    },
+    {
+      "phonemes": [],
+      "text": "天一黑，画上英歌脸，跟着灯笼去游神！",
+      "words": [
+        {
+          "confidence": 0.4993846,
+          "endTime": 35.004333,
+          "startTime": 34.929333,
+          "word": "天"
+        },
+        {
+          "confidence": 0.5913624,
+          "endTime": 35.044334,
+          "startTime": 35.004333,
+          "word": "一"
+        },
+        {
+          "confidence": 0.9603532,
+          "endTime": 35.33433,
+          "startTime": 35.044334,
+          "word": "黑，"
+        },
+        {
+          "confidence": 0.9510816,
+          "endTime": 35.694332,
+          "startTime": 35.49433,
+          "word": "画"
+        },
+        {
+          "confidence": 0.6852263,
+          "endTime": 35.844334,
+          "startTime": 35.694332,
+          "word": "上"
+        },
+        {
+          "confidence": 0.79241216,
+          "endTime": 36.074333,
+          "startTime": 35.844334,
+          "word": "英"
+        },
+        {
+          "confidence": 0.824517,
+          "endTime": 36.254333,
+          "startTime": 36.074333,
+          "word": "歌"
+        },
+        {
+          "confidence": 0.8227114,
+          "endTime": 36.574333,
+          "startTime": 36.254333,
+          "word": "脸，"
+        },
+        {
+          "confidence": 0.972848,
+          "endTime": 36.974335,
+          "startTime": 36.824333,
+          "word": "跟"
+        },
+        {
+          "confidence": 0.9484271,
+          "endTime": 37.104332,
+          "startTime": 36.974335,
+          "word": "着"
+        },
+        {
+          "confidence": 0.8586846,
+          "endTime": 37.31433,
+          "startTime": 37.104332,
+          "word": "灯"
+        },
+        {
+          "confidence": 0.88145566,
+          "endTime": 37.474335,
+          "startTime": 37.31433,
+          "word": "笼"
+        },
+        {
+          "confidence": 0.90793145,
+          "endTime": 37.754333,
+          "startTime": 37.544334,
+          "word": "去"
+        },
+        {
+          "confidence": 0.9397688,
+          "endTime": 37.964333,
+          "startTime": 37.754333,
+          "word": "游"
+        },
+        {
+          "confidence": 0.9020041,
+          "endTime": 38.294334,
+          "startTime": 37.964333,
+          "word": "神！"
+        }
+      ]
+    },
+    {
+      "phonemes": [],
+      "text": "锣鼓一响——胶己人，营老爷啦！这是一颗潮汕小星球，绕一圈，只要几分钟。早上起来，阿嬷先喊你：来坐，食茶。骑楼底下跑一圈，牛肉丸是手捶的，豆花草粿在巷口叫。把六个孥仔一个个喊出来，凑一支少年英歌队。走进阿嬷的下山虎：天井、大厅、八仙桌，挂历还停在那一年。菜市场、田园犬、田里的白鹭，都是记忆里的样子。尝遍十六样潮汕味，捡齐老物件。天一黑，画上英歌脸，跟着灯笼去游神！潮汕小星球，打开浏览器就能玩。",
+      "words": []
+    },
+    {
+      "phonemes": [],
+      "text": "潮汕小星球，打开浏览器就能玩。",
+      "words": [
+        {
+          "confidence": 0.4895941,
+          "endTime": 38.804375,
+          "startTime": 38.729374,
+          "word": "潮"
+        },
+        {
+          "confidence": 0.8279619,
+          "endTime": 38.964375,
+          "startTime": 38.804375,
+          "word": "汕"
+        },
+        {
+          "confidence": 0.9479454,
+          "endTime": 39.134373,
+          "startTime": 38.964375,
+          "word": "小"
+        },
+        {
+          "confidence": 0.8871673,
+          "endTime": 39.324375,
+          "startTime": 39.134373,
+          "word": "星"
+        },
+        {
+          "confidence": 0.94813025,
+          "endTime": 39.624374,
+          "startTime": 39.324375,
+          "word": "球，"
+        },
+        {
+          "confidence": 0.9598828,
+          "endTime": 40.084373,
+          "startTime": 39.884373,
+          "word": "打"
+        },
+        {
+          "confidence": 0.9892252,
+          "endTime": 40.304375,
+          "startTime": 40.084373,
+          "word": "开"
+        },
+        {
+          "confidence": 0.97229654,
+          "endTime": 40.504375,
+          "startTime": 40.304375,
+          "word": "浏"
+        },
+        {
+          "confidence": 0.8012676,
+          "endTime": 40.644375,
+          "startTime": 40.504375,
+          "word": "览"
+        },
+        {
+          "confidence": 0.91747785,
+          "endTime": 40.964375,
+          "startTime": 40.644375,
+          "word": "器"
+        },
+        {
+          "confidence": 0.7819178,
+          "endTime": 41.344376,
+          "startTime": 41.124374,
+          "word": "就"
+        },
+        {
+          "confidence": 0.7935212,
+          "endTime": 41.434372,
+          "startTime": 41.344376,
+          "word": "能"
+        },
+        {
+          "confidence": 0.26121074,
+          "endTime": 41.464375,
+          "startTime": 41.434372,
+          "word": "玩。"
+        }
+      ]
+    }
+  ],
+  "usage": null,
+  "logid": "202610301433185D450AEFA4E799C43E0C"
+}

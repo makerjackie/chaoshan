@@ -1,0 +1,8 @@
+node_modules
+footage
+footage-draft
+renders
+public/footage
+public/voice/*.wav
+public/music/*.wav
+public/sfx
