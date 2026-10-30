@@ -14,6 +14,7 @@ const ICON: Record<string, string> = {
   fanke: svg('<path d="M4.500 20V9.500L12 4l7.500 5.500V20"/><path d="M4.500 20h15M8.500 12.500h2M13.500 12.500h2M10.500 20v-4h3v4"/>'),
   paifang: svg('<path d="M4 9h16M5.500 6.500h13M7 9v11M17 9v11M12 9v3"/><path d="M4 20h16"/>'),
   village: svg('<path d="M3 12.500 7 9l4 3.500M5 12v6.500h4V12"/><path d="M12 14l4.500-3.800 4 3.800M14 13.500V19h5.500v-5.500"/>'),
+  caishichang: svg('<path d="M4 10h16l-1.6 9.5H5.6z"/><path d="M8.5 10 10.5 5M15.5 10l-2-5"/><path d="M9 14v2.5M12 14v2.5M15 14v2.5"/>'),
   fields: svg('<path d="M3.500 8c2.500-1.200 4-1.200 6.500 0s4 1.200 6.500 0M3.500 13c2.500-1.200 4-1.200 6.500 0s4 1.200 6.500 0M3.500 18c2.500-1.200 4-1.200 6.500 0s4 1.200 6.500 0"/>'),
 };
 export const placeIcon = (id: string): string => ICON[id] ?? PIN;
