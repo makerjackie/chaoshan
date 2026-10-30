@@ -1,6 +1,7 @@
+import { decal } from './cards';
 import { Shape } from 'three';
 import type { Kit } from './context';
-import { mix, shade, shapePrim, type ColorLike } from './kit';
+import { shade, shapePrim, type ColorLike } from './kit';
 import { GLOW } from './materials';
 import { addHalo } from './halos';
 import { sign } from './signs';
@@ -148,30 +149,10 @@ export function tiledRoof(k: Kit, w: number, d: number, y: number, rise: number,
     }
   }
   if (mosaic === 2) {
-    // a flaming pearl in the middle and two dragons (long scaled bodies) curling toward it
-    kk.d.ball(0.08, 0, rise + 0.3, 0, CS.red, { detail: 1, jitter: 0 });
-    for (let q = 0; q < 3; q++) kk.d.cone(0.025, 0.1, (q - 1) * 0.05, rise + 0.36, 0, CS.yellow, { seg: 4, jitter: 0, rot: [0, 0, (1 - q) * 0.4] });
-    for (const s of [-1, 1]) dragon(kk, s, len, rise);
+    // 嵌瓷 on the ridge: two phoenixes over peonies in broken porcelain, painted on both faces
+    const mw = Math.min(len * 0.7, 2.8), mh = mw / 3;
+    for (const s of [-1, 1]) decal(kk.s, 'qianci-ridge', mw, mh, 0, rise + 0.16 + mh / 2, s * 0.006, { rot: [0, s > 0 ? 0 : Math.PI, 0] });
   }
-}
-
-/** A mosaic dragon lying along a ridge, its head toward the middle (s = side). */
-function dragon(k: Kit, s: number, len: number, rise: number): void {
-  // a sinuous body of short tilted links riding the ridge, green scales with a yellow belly line
-  const segs = 10;
-  const head = 0.22, tail = Math.min(len / 2 - 0.15, 1.6);
-  const at = (t: number) => [s * (head + (tail - head) * t), rise + 0.2 + 0.09 * Math.sin(t * Math.PI * 3)] as const;
-  for (let i = 0; i < segs; i++) {
-    const [x0, y0] = at(i / segs), [x1, y1] = at((i + 1) / segs);
-    const r = 0.05 * (1 - 0.5 * i / segs);
-    k.d.rod(x0, y0, 0, x1, y1, 0, r, i % 2 ? CS.green : shade(CS.green, 0.12), { seg: 5, jitter: 0 });
-    if (i % 2 === 0) k.d.cone(0.02, 0.07, x0, y0 + r, 0, CS.red, { seg: 3, jitter: 0 });
-  }
-  // head: a blunt snout, gold horn, white whisker
-  k.d.box(0.13, 0.09, 0.09, s * (head - 0.04), rise + 0.22, 0, CS.green, { jitter: 0 });
-  k.d.ball(0.025, s * (head - 0.08), rise + 0.26, 0.04, CS.white, { detail: 0, jitter: 0 });
-  k.d.ball(0.025, s * (head - 0.08), rise + 0.26, -0.04, CS.white, { detail: 0, jitter: 0 });
-  k.d.rod(s * head, rise + 0.25, 0, s * (head + 0.05), rise + 0.36, 0, 0.012, CS.yellow, { seg: 3, jitter: 0 });
 }
 
 /** A red round lantern hanging from a short cord at (x, y, z): gold caps, a tassel, glowing at night. */
@@ -206,35 +187,24 @@ export function couplets(k: Kit, x: number, z: number, w: number, h: number, var
   sign(k, top, w * 0.86, 0.18, x, h + 0.14, z + 0.014, { bg: CS.couplet, fg: CS.coupletInk, font: 'kai', weight: 700 });
 }
 
-/** A pair of painted door leaves (门神 colors: red ground, a gold-armoured figure as blocks),
- * `w` wide, `h` tall, on a wall face at z. */
+/** A pair of red door leaves `w` wide, `h` tall, on a wall face at z. With `gods` (the main
+ * doors) they carry the painted leaves: brass rings and rows of studs (no door gods drawn);
+ * otherwise plain leaves with a brass ring each. */
 export function doorLeaves(k: Kit, x: number, z: number, w: number, h: number, color: ColorLike = CS.doorRed, gods = true): void {
   for (const s of [-1, 1]) {
-    const cx = x + s * w / 4;
-    k.s.box(w / 2 - 0.02, h, 0.05, cx, h / 2, z + 0.025, color, { jitter: 0 });
-    // brass knocker ring
-    k.d.ball(0.035, x + s * 0.06, h * 0.5, z + 0.06, CS.goldBright, { detail: 0, jitter: 0 });
-    if (gods) {
-      // a door god: helmet, face, armour, a long weapon
-      const fy = h * 0.55;
-      k.s.box(w * 0.3, h * 0.42, 0.012, cx, fy, z + 0.056, mix(color, '#000', 0.2), { jitter: 0 });
-      k.s.box(w * 0.16, h * 0.08, 0.014, cx, fy + h * 0.15, z + 0.06, s < 0 ? '#e6b07a' : '#3b3b44', { jitter: 0 });
-      k.s.box(w * 0.2, h * 0.05, 0.014, cx, fy + h * 0.21, z + 0.062, CS.goldBright, { jitter: 0 });
-      k.s.box(w * 0.26, h * 0.2, 0.014, cx, fy - h * 0.02, z + 0.062, CS.gold, { jitter: 0 });
-      k.s.box(w * 0.024, h * 0.5, 0.014, cx + s * w * 0.12, fy, z + 0.064, CS.lacquer, { jitter: 0 });
-    }
+    k.s.box(w / 2 - 0.02, h, 0.05, x + s * w / 4, h / 2, z + 0.025, color, { jitter: 0 });
+    if (!gods) k.d.ball(0.035, x + s * 0.06, h * 0.5, z + 0.06, CS.goldBright, { detail: 0, jitter: 0 });
   }
+  if (gods) decal(k.s, 'red-door', w, h, x, h / 2, z + 0.054);
 }
 
 /** A black-and-gold carved panel (金漆木雕): lacquer ground with raised gold scrollwork. */
 export function goldPanel(k: Kit, w: number, h: number, x: number, y: number, z: number): void {
   k.s.box(w, h, 0.04, x, y, z, CS.lacquer, { jitter: 0 });
   k.s.frame(w, h, 0.05, 0.035, x, y, z + 0.005, CS.gold);
-  const n = Math.max(2, Math.round(w / 0.22));
-  for (let i = 0; i < n; i++) {
-    const px = x - w / 2 + (i + 0.5) * w / n;
-    k.d.ball(Math.min(0.06, h * 0.22), px, y + (i % 2 ? 0.03 : -0.03) * h * 4, z + 0.03, i % 3 ? CS.gold : CS.goldBright, { detail: 0, scale: [1.3, 0.8, 0.4], jitter: 0 });
-  }
+  // the painted carving (pavilions, peonies, scrolls), repeated so it keeps its proportions
+  const iw = w - 0.07, ih = h - 0.07, n = Math.max(1, Math.round(iw / ih / 2));
+  for (let i = 0; i < n; i++) decal(k.s, 'carved-panel', iw / n, ih, x - iw / 2 + (i + 0.5) * iw / n, y, z + 0.021);
 }
 
 /** Small high windows with stone grilles on a back wall facing -Z at z, and a weathered band. */
@@ -292,9 +262,9 @@ export function xiashanhu(k: Kit, o: HouseOptions = {}): { door: [number, number
     tiledRoof(g, wing, wd, wingH, 0.6, cx, -wd / 2, { ridge: 'z', mosaic: o.lite ? 0 : 1, overhang: 0.16, ribStep });
     gableEnd(g, element, wing + 0.24, wingH, 0.6, 0.12, cx, 0.02, wall, o.lite);
     // a small window high in the gable end
-    g.d.box(0.3, 0.3, 0.02, cx, wingH * 0.7, 0.09, CS.window, { glow: o.glow ?? GLOW.windows, jitter: 0 });
-    g.s.frame(0.38, 0.38, 0.04, 0.05, cx, wingH * 0.7, 0.085, CS.granite);
-    if (!o.lite) for (let i = 0; i < 3; i++) g.s.box(0.025, 0.3, 0.025, cx - 0.09 + i * 0.09, wingH * 0.7, 0.1, CS.granite, { jitter: 0 });
+    // a carved granite grille window, and the mosaic flower at the top of the gable (厝角头)
+    decal(g.s, 'stone-window', 0.4, 0.4, cx, wingH * 0.7, 0.092);
+    if (!o.lite) decal(g.s, 'gable-qianci', wing * 0.66, wing * 0.44, cx, wingH + 0.1, 0.095);
   }
   // the plain back wall: two small high grilled windows and a weathered band above the plinth
   backWindows(g, w, H, -d, o.glow);
@@ -312,7 +282,12 @@ export function xiashanhu(k: Kit, o: HouseOptions = {}): { door: [number, number
   g.s.frame(DW + 0.24, DH + 0.14, 0.1, 0.12, 0, (DH + 0.14) / 2, -R + 0.1, CS.granite);
   doorLeaves(g, 0, -R + 0.06, DW, DH);
   if (o.lite) g.s.box(inner * 0.7, 0.32, 0.04, 0, DH + 0.42, -R + 0.1, CS.lacquer, { jitter: 0 });
-  else goldPanel(g, inner * 0.7, 0.32, 0, DH + 0.42, -R + 0.1);
+  else goldPanel(g, inner * 0.7, 0.26, 0, DH + 0.34, -R + 0.1);
+  // 门肚: the painted band at the top of the doorway wall, landscapes and birds-and-flowers in frames
+  {
+    const fh = 0.26, n = Math.max(1, Math.floor((inner - 0.2) / (fh * 3)));
+    for (let i = 0; i < n; i++) decal(g.s, 'eave-frieze', fh * 3, fh, (i - (n - 1) / 2) * fh * 3, 2.09, -R + 0.083);
+  }
   g.s.box(inner + 0.3, 0.08, 0.5, 0, 2.3, -R + 0.12, CS.tileDark, { rot: [0.25, 0, 0], jitter: 0 });
   if (!o.lite) for (let i = 0; i < 7; i++) g.s.box(0.05, 0.05, 0.5, -inner / 2 - 0.1 + (i + 0.5) * (inner + 0.2) / 7, 2.34, -R + 0.12, CS.tileRib, { rot: [0.25, 0, 0], jitter: 0 });
   couplets(g, 0, -R + 0.11, DW + 0.24, DH + 0.1, o.couplet ?? 0);
@@ -415,11 +390,18 @@ export function qilouBay(k: Kit, o: BayOptions = {}): { walk: [number, number, n
   // walkway ceiling and floor tiles
   k.s.box(w, 0.12, depth + 0.24, 0, H1 + 0.06, -depth / 2, color, { jitter: 0 });
   k.s.box(w, 0.05, depth, 0, 0.02, -depth / 2 - 0.12, '#c8bfae', { jitter: 0, noFooting: true });
+  // Nanyang cement tiles (花砖) on the walkway
+  if (!o.lite) {
+    const t = depth / 2, nx = Math.max(1, Math.round(w / t));
+    for (let i = 0; i < nx; i++) for (let j = 0; j < 2; j++) decal(k.s, 'tile-floor', w / nx, t, -w / 2 + (i + 0.5) * w / nx, 0.046, -0.12 - (j + 0.5) * t, { rot: [-Math.PI / 2, 0, 0] });
+  }
   // shop front at the back of the walkway: wooden folding doors, a counter, a sign
   const sf = k.at(0, 0, -depth - 0.12);
   sf.s.box(w, H1, 0.1, 0, H1 / 2, -0.05, shade(color, -0.06), { jitter: 0 });
-  sf.d.box(w - 0.5, H1 - 0.45, 0.02, 0, (H1 - 0.45) / 2 + 0.05, 0.01, '#4a3a30', { glow: o.glow ?? GLOW.windows, jitter: 0 });
-  if (!o.lite) for (let i = 0; i < 5; i++) sf.s.box(0.025, H1 - 0.45, 0.03, -(w - 0.5) / 2 + (i + 0.5) * (w - 0.5) / 5, (H1 - 0.45) / 2 + 0.05, 0.02, CS.timber, { jitter: 0 });
+  // looking into the shop: shelves of jars, biscuit tins and baskets, lit at night
+  decal(sf.d, 'shop-interior', w - 0.5, H1 - 0.45, 0, (H1 - 0.45) / 2 + 0.05, 0.012, { glow: o.glow ?? GLOW.windows });
+  // the folding doors stacked open at both sides
+  if (!o.lite) for (const i of [0, 1, 3, 4]) sf.s.box(0.06, H1 - 0.45, 0.04, (i < 2 ? -1 : 1) * ((w - 0.5) / 2 - 0.04 - (i % 3 === 0 ? 0 : 0.07)), (H1 - 0.45) / 2 + 0.05, 0.03, CS.timber, { jitter: 0 });
   if (o.shop) {
     sf.s.box(w - 0.2, 0.3, 0.05, 0, H1 - 0.2, 0.03, o.shopColor ?? CS.lacquer, { jitter: 0 });
     sign(sf, o.shop, w - 0.3, 0.24, 0, H1 - 0.2, 0.06, { bg: (o.shopColor ?? CS.lacquer) as string, fg: CS.goldBright, font: 'kai', weight: 800 });

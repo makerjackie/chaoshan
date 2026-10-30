@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
-import { cached, type Prim } from './kit';
+import { cached, type ColorLike, type Layer, type PartOptions, type Prim } from './kit';
+import { ATLAS, type AtlasName } from './atlas-rects';
 
 /** Leaf cards: flat or gently curved quads that show a painting of the world atlas (a banana
  * leaf, a spray of cane leaves, a clump of banyan leaves). Alpha-tested and drawn on the
@@ -101,4 +102,18 @@ export function crownCards(r: () => number, count: number, rx: number, ry: numbe
     quad(out, p, p.map(([x, y, z]) => soft(x, y, z, 0, -ry * 0.3, 0, 0.25)), [[0, 0], [1, 0], [1, 1], [0, 1]]);
   }
   return prim(out.pos, out.nor, out.uv);
+}
+
+/** A flat panel x, y -0.5..0.5 facing +Z (a painted decal on a wall, or laid on a floor). */
+export const PANEL = () => cached('card:panel', () => {
+  const out = { pos: [] as number[], nor: [] as number[], uv: [] as number[] };
+  const p = [[-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, 0.5, 0], [-0.5, 0.5, 0]];
+  quad(out, p, p.map(() => [0, 0, 1]), [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  return prim(out.pos, out.nor, out.uv);
+});
+
+/** A painting of the atlas on a wall: `w` by `h` centred at (x, y, z), facing +Z (turn it with
+ * `rot`). Put it a few millimetres proud of the surface it sits on. */
+export function decal(layer: Layer, name: AtlasName, w: number, h: number, x: number, y: number, z: number, o: PartOptions & { color?: ColorLike } = {}): void {
+  layer.shape(PANEL(), w, h, 1, x, y, z, o.color ?? '#ffffff', { jitter: 0, ...o, tex: ATLAS[name] });
 }
