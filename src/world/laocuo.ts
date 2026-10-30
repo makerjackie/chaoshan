@@ -1,8 +1,6 @@
-import { Vector3 } from 'three';
 import type { Ctx, Kit } from './context';
-import { frameRoot, Part } from './context';
-import { supperTable } from './village-life';
-import { CS, lantern, sidianjin, xiashanhu } from './cskit';
+import { CS, lantern, sidianjin } from './cskit';
+import { buildHome, HOME } from './laocuo-inside';
 import { GLOW } from './materials';
 import { addHalo } from './halos';
 import { placeModel } from './models';
@@ -15,11 +13,14 @@ import {
   bambooChair, clayStove, firecrackerPaper, kumquatPot, radishTrays, stoneWell, teaTable, VP, waterJar,
 } from './village-props';
 
-/** Granny's old house (阿嬷家): a 下山虎 facing south over its granite front yard (阳埕),
+/** Granny's old house (阿嬷家): a walk-in 下山虎 (laocuo-inside.ts) facing south over its granite front yard (阳埕),
  * where she brews kungfu tea at a low table; a stone well, radish drying on bamboo trays,
  * kumquat pots for the new year, a tricycle, spent firecracker paper. Ahong's family lives
  * in the 四点金 next door to the east. Frame: origin at the front face of granny's house
  * (lat 8.4, lon 0), +Z south into the yard, +X east. */
+
+/** The house is wider than the old 4.4 and its door sits a little west, clear of the 四点金 next door. */
+const DOOR_X = -0.25;
 
 export function buildLaocuo(ctx: Ctx): void {
   const { b, ground } = ctx;
@@ -36,30 +37,17 @@ export function buildLaocuo(ctx: Ctx): void {
   ground.clear(subDir(frame, -0.6, 1.6), 3.5);
   ground.clear(subDir(frame, 3.0, 1.2), 2.2);
   ground.clear(subDir(frame, 4.9, -1.8), 3.6);
+  ground.clear(subDir(frame, DOOR_X, -HOME.d / 2), 3.9);
 
-  // ---- granny's 下山虎
-  const house = at(0, 0);
-  xiashanhu(house, { w: 4.4, d: 2.8, gable: 'metal', couplet: 0 });
-  // the doorway lamp inside the recess: lit once you are home at night
-  house.d.box(0.5, 0.18, 0.02, 0, 1.95, -0.3, '#ffd48a', { glow: GLOW.homePlayer, jitter: 0 });
-  addHalo(house.p(0, 1.95, -0.2), 0.7, GLOW.homePlayer);
-  // the ancestral hall's back wall stands half a step behind granny's: garden walls close the
-  // gap at both ends so nobody (or the camera) gets wedged in it
-  for (const s of [-1, 1]) {
-    const end = at(s * 2.55, -3.1);
-    end.s.box(0.75, 1.7, 0.7, 0, 0.85, 0, CS.plaster, { jitter: 0.01 });
-    end.s.box(0.76, 0.4, 0.71, 0, 0.2, 0, CS.granite, { jitter: 0 });
-    end.s.box(0.85, 0.08, 0.8, 0, 1.74, 0, CS.tileDark, { jitter: 0 });
-    end.c.box(0.75, 1.9, 0.7, 0, 0.95, 0);
-  }
-  house.c.block(-2.3, -0.6, -3.45, 2.3, 2.6, -2.8);
+  // ---- granny's 下山虎: big enough to walk in (the rooms, the hall and the roof cutaway live in laocuo-inside.ts)
+  buildHome(ctx, frame, DOOR_X, 'metal');
   // spawn facing the house: the follow camera starts in the yard with granny's house behind you, not over her roof
-  b.spawn = spotAt(0, 1.7, 0, -1);
-  b.spots.home_door = spotAt(0, 0.55, 0, 1);
-  b.npcs.mom = spotAt(0.55, 0.42, -0.3, 1);
-  kumquatPot(at(-1.35, 0.32), r, 1.05);
-  kumquatPot(at(1.35, 0.32), r, 1.05);
-  waterJar(at(-1.85, 0.4));
+  b.spawn = spotAt(DOOR_X, 1.7, 0, -1);
+  b.spots.home_door = spotAt(DOOR_X, 0.62, 0, 1);
+  b.npcs.mom = spotAt(DOOR_X + 0.62, 0.5, -0.3, 1);
+  kumquatPot(at(DOOR_X - 1.4, 0.32), r, 1.05);
+  kumquatPot(at(DOOR_X + 1.4, 0.32), r, 1.05);
+  waterJar(at(-2.1, 0.4));
 
   // ---- the kungfu-tea corner, west side of the yard: granny in her bamboo chair
   const table = at(-1.75, 1.15);
@@ -89,8 +77,8 @@ export function buildLaocuo(ctx: Ctx): void {
   cracker.c.cyl(0.05, 2.0, 0, 0, 0, undefined, { seg: 4 });
 
   // ---- a longan tree and banana clumps west of the house, a red-flowered kapok far side
-  fruitTree(at(-3.5, -0.9), r, '#b48a4a', 1.15);
-  for (const [x, z] of [[-3.4, 0.9], [-3.9, -2.3]] as const) bananaClump(at(x, z, r() * 3), r);
+  fruitTree(at(-3.75, -0.5), r, '#b48a4a', 1.15);
+  for (const [x, z] of [[-3.4, 0.9], [-3.95, -2.6]] as const) bananaClump(at(x, z, r() * 3), r);
   for (let i = 0; i < 16; i++) {
     const n = subDir(frame, (r() - 0.5) * 9, 3.0 + r() * 1.4);
     if (!ground.isClear(n, 0.15)) continue;
@@ -111,15 +99,7 @@ export function buildLaocuo(ctx: Ctx): void {
   b.npcs.dog = spotAt(1.0, 2.4, -1, 0);
   b.paths.dog = [[1.0, 2.4], [-0.6, 2.9], [-2.0, 2.1], [-0.4, 1.5], [1.8, 1.3], [3.2, 2.2], [2.2, 3.0]].map(([x, z]) => groundAt(subDir(frame, x, z), 0));
   b.paths.dog.push(b.paths.dog[0].clone());
-  // supper laid out in the yard from dusk: the porridge you are called home for
-  const supperFrame = b.frameOn(frame, 1.55, 1.05);
-  const supper = new Part(ctx, frameRoot(ctx, supperFrame), supperFrame, new Vector3(), 71);
-  supperTable(supper.kit);
-  supper.mount();
-  supper.group.visible = false;
-  b.onTime(day => { supper.group.visible = day > 0.6; });
-  // supper on the stove behind the walls after dark
-  b.emitter('kitchen', house.p(-1.2, 1.4, -1.6), { reach: 8, from: 0.62 });
+  // supper is laid on the eight-immortals table in the hall from dusk (laocuo-inside.ts)
 }
 
 /** A clump of banana plants: three stems with big ragged leaves. */

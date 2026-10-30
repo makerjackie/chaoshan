@@ -341,6 +341,14 @@ export class StoryDirector {
     this.host.dialogue(() => this.name(id), () => storyLines(key), VOICE[id], () => { this.progress.flag(`seen:${key}`); after?.(); this.onChange(); }, resident);
   }
 
+  /** The first step into granny's house: she calls in from her tea table in the yard (no camera move). */
+  enteredHome(): void {
+    const phase = this.phase;
+    if (this.busy || phase === 'intro' || phase === 'calls' || phase === 'done' || this.progress.has('seen:granny.inside')) return;
+    this.progress.flag('seen:granny.inside');
+    this.host.dialogue(() => this.name('granny'), () => storyLines('granny.inside'), VOICE.granny, () => this.onChange());
+  }
+
   /** Kungfu tea at granny's table: pour round the three cups, then the last drops. */
   private playTea(): void {
     this.busy = true;
