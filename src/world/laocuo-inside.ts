@@ -402,7 +402,7 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): { yard: nu
     const lx = s * (DW / 2 + 0.03), lz = dz0 - DW / 4 - 0.01;
     g.s.box(0.05, DH - 0.02, DW / 2 - 0.02, lx, FW + DH / 2, lz, CS.doorRed, { jitter: 0, noFooting: true });
     g.s.box(0.012, DH * 0.42, DW * 0.3, lx + s * 0.03, FW + DH * 0.56, lz, shade(CS.doorRed, -0.2), { jitter: 0, noFooting: true });
-    g.s.box(0.014, DH * 0.2, DW * 0.26, lx + s * 0.032, FW + DH * 0.54, lz, CS.gold, { jitter: 0, noFooting: true });
+    g.s.box(0.014, DH * 0.2, DW * 0.26, lx + s * 0.037, FW + DH * 0.54, lz, CS.gold, { jitter: 0, noFooting: true });
     g.d.ball(0.035, lx + s * 0.04, FW + DH * 0.5, lz + DW / 4 - 0.07, CS.goldBright, { detail: 0, jitter: 0 });
   }
   // the inside of the door wall: the heaven-and-earth censer on a little shelf (天地父母), red paper behind
@@ -472,7 +472,7 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): { yard: nu
   }
   for (const s of [-1, 1]) g.s.block(s * (WX - IT / 2) - (s > 0 ? 0.12 : 0), FT, ROW, s * (WX - IT / 2) + (s < 0 ? 0.12 : 0), FW, -R - T, CS.graniteDark, { jitter: 0, noFooting: true });
   g.s.block(-WX + IT / 2, FT, -R - T - 0.12, WX - IT / 2, FW, -R - T, CS.graniteDark, { jitter: 0, noFooting: true });
-  g.s.block(-WX + IT / 2, FT, ROW, WX - IT / 2, FH - 0.1, ROW + 0.18, CS.granite, { jitter: 0, noFooting: true });
+  g.s.block(-WX + IT / 2, FT, ROW, WX - IT / 2, FH - 0.09, ROW + 0.18, CS.granite, { jitter: 0, noFooting: true });
   g.s.block(-WX + IT / 2, 0, ROW - 0.03, WX - IT / 2, FH - 0.01, ROW, CS.graniteDark, { jitter: 0, noFooting: true });
   g.c.block(-WX + IT / 2, FT, ROW, WX - IT / 2, FH - 0.1, ROW + 0.18);
 
@@ -551,7 +551,7 @@ function courtyard(g: KitT, r: () => number): void {
   const wash = g.at(-WI + 0.5, FT, zb + 0.32);
   wash.s.box(0.3, 0.2, 0.26, 0, 0.1, 0, '#c94f5a', { jitter: 0 });
   wash.s.cyl(0.2, 0.08, 0, 0.2, 0, '#c4c8cc', { seg: 10, rTop: 0.24, noFooting: true });
-  wash.s.cyl(0.21, 0.01, 0, 0.27, 0, '#7fa6b8', { seg: 10, noFooting: true });
+  wash.s.cyl(0.21, 0.01, 0, 0.262, 0, '#7fa6b8', { seg: 10, noFooting: true });
   wash.s.box(0.18, 0.36, 0.03, 0.2, 0.2, -0.12, '#c9a46a', { rot: [0.25, 0, -0.35], jitter: 0, noFooting: true });
   // pot plants along the far corner and the hall step: orchid, aloe, a jasmine, a rubber plant
   const pots: [number, number, 'tall' | 'aloe' | 'bush' | 'orchid'][] = [[WI - 0.18, zb + 0.22, 'tall'], [-WI + 0.14, zb + 0.18, 'orchid'], [WI - 0.14, zb + 1.02, 'aloe']];
@@ -561,7 +561,7 @@ function courtyard(g: KitT, r: () => number): void {
     const p = g.at(x, FT, z);
     const big = kind === 'tall';
     p.s.cyl(big ? 0.15 : 0.11, big ? 0.24 : 0.16, 0, 0, 0, kind === 'orchid' ? '#2f6f9e' : '#9a5a3a', { seg: 8, rTop: big ? 0.17 : 0.13 });
-    p.s.cyl(big ? 0.15 : 0.11, 0.02, 0, big ? 0.22 : 0.15, 0, '#5a4030', { seg: 8, noFooting: true });
+    p.s.cyl(big ? 0.15 : 0.11, 0.02, 0, big ? 0.214 : 0.134, 0, '#5a4030', { seg: 8, noFooting: true });
     const top = big ? 0.24 : 0.16;
     if (kind === 'tall') {
       p.s.rod(0, top, 0, 0.02, top + 0.7, 0, 0.02, '#6b5a3a', { seg: 4, jitter: 0, noFooting: true });
@@ -671,7 +671,7 @@ function hall(g: KitT, r: () => number): void {
   const sh = at.at(0, th + 0.06, -0.04);
   const sw = 0.92 * (PL.altar / 1.55), shh = 0.7 * Math.sqrt(PL.orn), sd = 0.28 * PL.orn;
   sh.s.box(sw, 0.06, sd, 0, 0.03, 0, P.lacquer, { jitter: 0, noFooting: true });
-  sh.s.box(sw, shh, 0.03, 0, shh / 2, -sd / 2 + 0.015, P.lacquerDark, { jitter: 0, noFooting: true });
+  sh.s.box(sw, shh, 0.03, 0, shh / 2, -sd / 2 + 0.018, P.lacquerDark, { jitter: 0, noFooting: true });
   for (const s of [-1, 1]) sh.s.box(0.08, shh, sd, s * (sw / 2 - 0.04), shh / 2, 0, P.lacquer, { jitter: 0, noFooting: true });
   sh.s.box(sw + 0.1, 0.1, sd + 0.04, 0, shh + 0.05, 0.01, P.lacquer, { jitter: 0, noFooting: true });
   sh.s.box(sw + 0.18, 0.05, sd + 0.08, 0, shh + 0.12, 0.01, P.gold, { jitter: 0, noFooting: true });

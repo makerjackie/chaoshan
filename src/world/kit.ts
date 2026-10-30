@@ -460,7 +460,7 @@ export const FIT = { enabled: false, noFix: false, trace: false, records: [] as 
 function caller(): string {
   const lines = (new Error().stack ?? '').split('\n');
   for (const line of lines) {
-    const m = line.match(/src\/world\/([a-z0-9]+)\.ts:(\d+)/i);
+    const m = line.match(/src\/world\/([a-z0-9-]+)\.ts:(\d+)/i);
     if (m && m[1] !== 'kit' && m[1] !== 'context') return `${m[1]}.ts:${m[2]}`;
   }
   return '?';
