@@ -34,7 +34,10 @@ import { playerNick, storyText } from './chapter/text';
 import { DISTRICTS, FOODS, FRIENDS, FRIEND_COLORS, dir, type DistrictId, type FriendId, type NpcId, PLANET_RADIUS } from "./chapter/data";
 import { OverviewCamera, OVERVIEW_DISTANCE, type CameraPose } from './overview/camera';
 import { labelFade, labelNormal, nearestStand, overviewRefusal, placeArrival, type Arrival, type StandProbe } from './overview/places';
-import type { OverviewTag } from './ui/overview';
+import type { OverviewTag, PlaceRow } from './ui/overview';
+import { BADGES, BADGE_IDS, FOOD_MEMORY, THINGS, book, earnedBadges, foodDistrict, foodOwner, pick, placeStats, type ThingDef } from './chapter/collection';
+import { Collectibles } from './collect';
+import { placeIcon } from './ui/place-icons';
 import { uiCopy } from './ui-copy';
 import type { StoryKey } from './chapter/script';
 import type { Gesture, Resident } from './contracts';
@@ -380,7 +383,7 @@ async function boot() {
     },
     onRestart: () => restartGame(),
     onSaveEssay: () => { void savePostcard(essayCanvas(), 'chaoshan-letter.png', storyText('essay.title')); },
-    onPostscript: (text: string) => { postscript = text.slice(0, 64); return essayCanvas(); },
+    onPostscript: (text: string) => { postscript = text.slice(0, 64); if (postscript.trim() && !postscriptDone) { postscriptDone = true; checkBadges(); } return essayCanvas(); },
     onSavePhoto: () => { if (groupPhoto) void ui.showPostcard(groupPhoto, { title: storyText('end.title'), date: STAMP_TEXT, caption: storyText('photo.caption') }); },
   };
   function showEssay() {
@@ -405,6 +408,7 @@ async function boot() {
     if (!result) return;
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const saved = await saveClip(result.blob, `chaoshan-${stamp}.${result.extension}`, storyText('end.title'));
+    if (saved) { clipDone = true; progress.flag('clip.saved'); checkBadges(); }
     if (saved === 'downloaded') ui.showNotice(() => uiCopy('recordSaved'), 4);
     else if (saved === 'shared') ui.showNotice(() => uiCopy('recordShared'), 3);
   }
@@ -424,6 +428,50 @@ async function boot() {
     ui.flash(); sound.ui('shutter');
   };
 
+  // ---- collection book: world pickups, badges, places walked into
+  const collectibles = new Collectibles(scene, { collision: player.physics.collision, sampleRadius: normal => world.sampleRadius(normal), isWater: point => world.isWater(point) }, world.radius, id => progress.hasThing(id));
+  let toastFree = 0;
+  /** Collection toasts wait for each other so one never covers another before it was read. */
+  function toast(text: () => string) {
+    const now = performance.now(), wait = Math.max(0, toastFree - now);
+    toastFree = now + wait + 3300;
+    if (wait <= 0) ui.showNotice(text, 3.2); else setTimeout(() => ui.showNotice(text, 3.2), wait);
+  }
+  const districtDirs = DISTRICTS.map(district => ({ id: district.id, normal: dir(district.lat, district.lon), cos: Math.cos(district.extent * Math.PI / 180) }));
+  let nightSteps = 0, postscriptDone = false, clipDone = false, lastNight: Vector3 | null = null, visitElapsed = 0;
+  function checkBadges(): void {
+    const earned = earnedBadges({
+      flags: flag => progress.has(flag), recruited: progress.recruited.length, things: progress.things.length,
+      visited: progress.visited.length, districts: DISTRICTS.length, badges: progress.badges,
+      nightSteps, postscript: postscriptDone, clip: clipDone || progress.has('clip.saved'),
+    });
+    for (const id of earned) {
+      if (!progress.earn(id)) continue;
+      const def = BADGES.find(item => item.id === id)!;
+      sound.ui('start');
+      toast(() => book('badgeEarned', { name: pick(def.name) }));
+    }
+  }
+  collectibles.onFound = (thing: ThingDef) => {
+    if (!progress.collect(thing.id)) return;
+    sound.ui('open');
+    toast(() => book('thingFound', { name: pick(thing.name) }));
+    checkBadges();
+    refreshHud();
+  };
+  ui.onBookSeen = keys => { progress.markSeen(keys); refreshHud(); };
+  function trackPlaces(dt: number): void {
+    visitElapsed += dt;
+    if (visitElapsed < 0.5) return;
+    visitElapsed = 0;
+    for (const district of districtDirs) if (player.normal.dot(district.normal) > district.cos && progress.visit(district.id)) checkBadges();
+    if (director.phase === 'done') {
+      if (lastNight) nightSteps += Math.min(8, lastNight.distanceTo(player.position));
+      lastNight = player.position.clone();
+      if (nightSteps >= 24) checkBadges();
+    }
+  }
+
   director.restore();
   director.onChange = () => { refreshHud(); savePose(); };
   // every Teochew word shown in a chip goes into the handbook's word list
@@ -442,8 +490,20 @@ async function boot() {
     const objective = director.objective(player.position);
     ui.setObjective(objective.title, objective.detail);
     ui.setJournal(director.journal());
+    checkBadges();
+    const owner = (id: typeof FOODS[number]) => foodOwner(id);
     ui.setHandbook({
-      foods: FOODS.map(id => ({ id, name: storyText(`food.${id}` as StoryKey), image: `${import.meta.env.BASE_URL}cards/${id}.webp`, tasted: progress.has(`ate.${id}`) })),
+      foods: FOODS.map(id => {
+        const who = owner(id);
+        return { id, name: storyText(`food.${id}` as StoryKey), image: `${import.meta.env.BASE_URL}cards/${id}.webp`, got: progress.has(`ate.${id}`),
+          memory: pick(FOOD_MEMORY[id]), isNew: progress.has(`ate.${id}`) && !progress.isSeen(`food:${id}`), audible: true,
+          hint: who ? `${storyText(`place.${foodDistrict(id)}` as StoryKey)} · ${book('foodHint', { who: storyText(`name.${who}` as StoryKey) })}` : book('foodHintHome') };
+      }),
+      things: THINGS.map(thing => ({ id: thing.id, name: pick(thing.name), image: `${import.meta.env.BASE_URL}cards/${thing.id}.webp`, got: progress.hasThing(thing.id),
+        memory: pick(thing.memory), isNew: progress.hasThing(thing.id) && !progress.isSeen(`thing:${thing.id}`),
+        hint: `${storyText(`place.${thing.district}` as StoryKey)} · ${pick(thing.hint)}` })),
+      badges: BADGES.map(badge => ({ id: badge.id, name: pick(badge.name), got: progress.hasBadge(badge.id), hidden: !!badge.hidden,
+        how: progress.hasBadge(badge.id) && badge.secret ? pick(badge.secret) : pick(badge.how), isNew: progress.hasBadge(badge.id) && !progress.isSeen(`badge:${badge.id}`) })),
       words: progress.flagList.filter(flag => flag.startsWith('word.')).map(flag => { const [han, rom] = flag.slice(5).split('|'); return { han, rom }; }),
     });
     ui.setGang(gang.ids.map(id => ({ id, name: storyText(`name.${id}`), color: FRIEND_COLORS[id as FriendId], initial: (getLanguage() === 'zh' ? Array.from(storyText(`name.${id}`)).slice(-1)[0] : storyText(`name.${id}`)[0]) ?? '·' })));
@@ -548,7 +608,11 @@ async function boot() {
     return out;
   };
   let overviewMarkers = [] as ReturnType<typeof markerTags>;
-  const refreshOverviewTags = () => { overviewMarkers = markerTags(); ui.overview.setTags(overviewMarkers.map(item => item.tag)); };
+  const placeRows = (): PlaceRow[] => {
+    const stats = placeStats(DISTRICTS.map(item => item.id), id => progress.hasThing(id), id => progress.has(`ate.${id}`));
+    return placeLabels.map(label => ({ key: label.id, text: storyText(`place.${label.id}` as StoryKey), icon: placeIcon(label.id), things: stats[label.id].things, foods: stats[label.id].foods }));
+  };
+  const refreshOverviewTags = () => { overviewMarkers = markerTags(); ui.overview.setTags(overviewMarkers.map(item => item.tag)); ui.overview.setPlaces(placeRows()); };
   function openOverview() {
     const refusal = overviewRefusalNow();
     if (refusal) {
@@ -602,6 +666,12 @@ async function boot() {
     else if (overviewState === 'closed') openOverview();
   };
   ui.overview.onGo = key => travel(key);
+  // picking a place in the list turns the globe to it (the tag lights up there)
+  ui.overview.onPick = key => {
+    const label = placeLabels.find(item => item.id === key);
+    if (!label || overviewState !== 'open') return;
+    overview.flyToGlobe(camera, label.normal, Math.min(overview.distance, OVERVIEW_DISTANCE.start), 0.7);
+  };
   const overviewRay = new Raycaster();
   overviewRay.firstHitOnly = true;
   function tapGround(clientX: number, clientY: number) {
@@ -645,6 +715,7 @@ async function boot() {
   let overviewDrag = 0, pinch = 0;
   const pressOverview = (event: PointerEvent, onGround: boolean) => {
     if (!ui.inOverview || overviewState !== 'open') return;
+    if ((event.target as Element | null)?.closest?.('.overview-places')) return;
     overviewPointers.set(event.pointerId, { x: event.clientX, y: event.clientY, onGround });
     if (onGround) renderer.domElement.setPointerCapture(event.pointerId);
     if (overviewPointers.size === 1) overviewDrag = 0;
@@ -745,6 +816,16 @@ async function boot() {
         });
         return Object.entries(out).sort((a, b) => b[1] - a[1]).slice(0, 25);
       },
+      collect: {
+        list: () => collectibles.describe(),
+        pick: (id: string) => { const spot = collectibles.find(id); if (spot) collectibles.onFound(spot.thing); },
+        badges: () => ({ earned: [...progress.badges], all: BADGE_IDS, visited: [...progress.visited], nightSteps }),
+        at: (id: string, back = 1.2) => { const spot = collectibles.find(id); if (!spot) return; const n = spot.normal; const p = spot.position;
+          const lat = Math.asin(n.y) * 180 / Math.PI, lon = Math.atan2(n.x, n.z) * 180 / Math.PI;
+          const side = new Vector3().crossVectors(n, new Vector3(0, 1, 0)).normalize().multiplyScalar(back);
+          const from = p.clone().add(side).normalize();
+          (window as unknown as { __debug: { teleport(a: number, b: number, c?: number, d?: number): void } }).__debug.teleport(Math.asin(from.y) * 180 / Math.PI, Math.atan2(from.x, from.z) * 180 / Math.PI, lat, lon); },
+      },
       fireworks: (count = 3, lat?: number, lon?: number) => host.fireworks?.(lat === undefined ? player.position.clone().addScaledVector(follow.forward, 7) : dir(lat, lon!).multiplyScalar(world.radius), count),
       /** Drop any held cinematic shot (the intro holds the camera at the start). */
       release() { cinematic.release(); shotHeld = false; },
@@ -837,11 +918,14 @@ async function boot() {
       activeAction = null;
       if (phase === 'playing' && !ui.blocked && !cinematic.active) {
         let best = Infinity;
-        for (const action of director.actions(player.position)) {
+        for (const action of [...director.actions(player.position), ...(overviewState === 'closed' ? collectibles.actions(player.position) : [])]) {
           const d = action.position.distanceTo(player.position) + (action.disabled ? 0.5 : 0) - (action.priority ?? 0);
           if (d < best) { best = d; activeAction = action; }
         }
       }
+      collectibles.setEnabled(overviewState === 'closed' && phase === 'playing' && !cinematic.active);
+      collectibles.update(time, player.position, camera);
+      if (phase === 'playing') trackPlaces(dt);
       ui.setPrompt(activeAction ? { subject: activeAction.subject, action: activeAction.action } : null);
 
       hudElapsed += dt;

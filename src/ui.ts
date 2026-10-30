@@ -1,7 +1,13 @@
 import { chipElement, splitTeochew, type TeochewWord } from './ui/teochew';
 import { FOOD_WORDS, hasWordRecording, playWord } from './audio/words';
 
-export interface Handbook { foods: { id: string; name: string; image: string; tasted: boolean }[]; words: TeochewWord[] }
+import { renderBadges, renderCards, type BookBadge, type BookItem } from './ui/book';
+import { book } from './chapter/collection';
+export interface Handbook { foods: BookItem[]; things: BookItem[]; badges: BookBadge[]; words: TeochewWord[] }
+type BookTab = 'notes' | 'foods' | 'things' | 'badges';
+const BOOK_TABS: { id: BookTab; key: 'tabHandbook' | 'tabFoods' | 'tabThings' | 'tabBadges' }[] = [
+  { id: 'notes', key: 'tabHandbook' }, { id: 'foods', key: 'tabFoods' }, { id: 'things', key: 'tabThings' }, { id: 'badges', key: 'tabBadges' },
+];
 import { FRIENDS } from './chapter/data';
 import type { StoryKey } from './chapter/script';
 import { storyText } from './chapter/text';
@@ -133,6 +139,14 @@ export class GameUI {
   private started = false;
   private ready = false;
   private handbook: Handbook | null = null;
+  private bookTab: BookTab = 'notes';
+  private bookPick: Partial<Record<BookTab, string>> = {};
+  private bookSignature = '';
+  private unseenKeys: string[] = [];
+  private readonly bookTabs: HTMLElement;
+  private readonly unseenBadge: HTMLElement;
+  /** Entries (`food:id`, `thing:id`, `badge:id`) the player has now looked at in the book. */
+  onBookSeen: (keys: string[]) => void = () => {};
   private currentDialogue: { lines: string[]; index: number; action: string; onFinish: () => void; onCancel: () => void; characters: string[]; lineStarted: number; revealed: boolean } | null = null;
   private transitioning = false;
   private hasSavedProgress = false;
@@ -211,6 +225,8 @@ export class GameUI {
     this.journalList = element('.journal-list');
     this.journalCount = element('.journal-count');
     this.journalNote = element('.journal-note');
+    this.bookTabs = element('.book-tabs');
+    this.unseenBadge = element('.unseen-badge');
     this.soundSwitch = element('.sound-switch');
     this.guidesSwitch = element('.guides-switch');
     this.postcardPreview = element('.postcard-preview');
@@ -777,79 +793,116 @@ export class GameUI {
     node.replaceChildren(text.slice(0, index), link, text.slice(index + name.length));
   }
 
-  /** Foods tasted and Teochew words heard, shown under the troupe in the handbook. */
+  /** The collection book: foods tasted, things found, badges, and Teochew words heard. */
   setHandbook(handbook: Handbook): void {
     this.handbook = handbook;
+    const keys = [
+      ...handbook.foods.filter(item => item.got && item.isNew).map(item => `food:${item.id}`),
+      ...handbook.things.filter(item => item.got && item.isNew).map(item => `thing:${item.id}`),
+      ...handbook.badges.filter(item => item.got && item.isNew).map(item => `badge:${item.id}`),
+    ];
+    this.unseenKeys = keys;
+    this.unseenBadge.hidden = keys.length === 0;
+    this.unseenBadge.textContent = String(keys.length);
+    // refreshHud calls this twice a second: only rebuild the sheet when something it shows changed
+    const signature = JSON.stringify([getLanguage(), this.journalEntries, handbook, this.bookTab, this.bookPick]);
+    if (signature === this.bookSignature) return;
+    this.bookSignature = signature;
     this.renderJournal();
   }
 
+  private tabKeys(tab: BookTab): string[] {
+    const mine = (prefix: string) => this.unseenKeys.filter(key => key.startsWith(prefix));
+    return tab === 'foods' ? mine('food:') : tab === 'things' ? mine('thing:') : tab === 'badges' ? mine('badge:') : [];
+  }
+  /** Looking at a tab is what makes its new entries old. */
+  private flushSeen(tab: BookTab): void {
+    const keys = this.tabKeys(tab);
+    if (keys.length) { this.unseenKeys = this.unseenKeys.filter(key => !keys.includes(key)); this.onBookSeen(keys); }
+  }
+  private setBookTab(tab: BookTab): void {
+    if (tab === this.bookTab) return;
+    this.flushSeen(this.bookTab);
+    this.bookTab = tab;
+    this.bookSignature = '';
+    if (this.handbook) this.setHandbook(this.handbook);
+  }
+
   private renderJournal(): void {
+    const tab = this.bookTab;
     const done = this.journalEntries.filter(entry => entry.status === 'done').length;
-    this.journalCount.textContent = uiCopy('journalCount', { count: done, total: this.journalEntries.length || FRIENDS.length });
-    const groups = new Map<string, JournalEntry[]>();
-    for (const entry of this.journalEntries) groups.set(entry.district, [...(groups.get(entry.district) ?? []), entry]);
+    const bookData = this.handbook;
+    const count = (n: number, total: number, key: 'foods' | 'things' | 'badges') => book(key, { count: n, total });
+    this.journalCount.textContent = tab === 'foods' && bookData ? count(bookData.foods.filter(f => f.got).length, bookData.foods.length, 'foods')
+      : tab === 'things' && bookData ? count(bookData.things.filter(f => f.got).length, bookData.things.length, 'things')
+      : tab === 'badges' && bookData ? count(bookData.badges.filter(f => f.got).length, bookData.badges.length, 'badges')
+      : uiCopy('journalCount', { count: done, total: this.journalEntries.length || FRIENDS.length });
+    this.bookTabs.replaceChildren(...BOOK_TABS.map(item => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `book-tab${item.id === tab ? ' on' : ''}`;
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-selected', String(item.id === tab));
+      button.textContent = book(item.key);
+      if (this.tabKeys(item.id).length) { const dot = document.createElement('i'); dot.className = 'tab-dot'; button.append(dot); }
+      button.addEventListener('click', () => this.setBookTab(item.id));
+      return button;
+    }));
     const fragment = document.createDocumentFragment();
-    for (const [district, entries] of groups) {
-      const section = document.createElement('section');
-      section.className = 'journal-group';
-      const heading = document.createElement('h3');
-      heading.textContent = district;
-      const list = document.createElement('ul');
-      for (const entry of entries) {
-        const item = document.createElement('li');
-        item.className = `journal-entry ${entry.status}`;
-        item.style.setProperty('--thread', entry.color);
-        const dot = document.createElement('span');
-        dot.className = 'thread-dot';
-        dot.setAttribute('aria-hidden', 'true');
-        const title = document.createElement('span');
-        title.className = 'entry-title';
-        title.textContent = entry.title;
-        const status = document.createElement('span');
-        status.className = 'entry-status';
-        status.textContent = uiCopy(entry.status === 'done' ? 'statusDone' : entry.status === 'available' ? 'statusAvailable' : 'statusLocked');
-        item.append(dot, title, status);
-        list.append(item);
-      }
-      section.append(heading, list);
-      fragment.append(section);
-    }
-    const book = this.handbook;
-    if (book) {
-      const foods = document.createElement('section');
-      foods.className = 'journal-group handbook-foods';
-      const fh = document.createElement('h3');
-      fh.textContent = uiCopy('handbookFoods', { count: book.foods.filter(food => food.tasted).length, total: book.foods.length });
-      const grid = document.createElement('div');
-      grid.className = 'food-grid';
-      for (const food of book.foods) {
-        const card = document.createElement('figure');
-        card.className = `food-card${food.tasted ? ' tasted' : ''}`;
-        const img = document.createElement('img');
-        img.src = food.image; img.alt = food.tasted ? food.name : '？'; img.loading = 'lazy';
-        const caption = document.createElement('figcaption');
-        caption.textContent = food.tasted ? food.name : '？';
-        card.append(img, caption);
-        const said = FOOD_WORDS[food.id];
-        if (food.tasted && said && hasWordRecording(said)) {
-          // tap a tasted card to hear its name said in Teochew
-          card.classList.add('teo-audible');
-          card.title = `▶ ${said}`;
-          card.addEventListener('click', () => playWord(said));
+    const pickIn = (items: { id: string; got: boolean; isNew: boolean }[]) =>
+      this.bookPick[tab] ?? items.find(item => item.got && item.isNew)?.id ?? items.find(item => item.got)?.id ?? null;
+    const choose = (id: string) => { this.bookPick[tab] = id; this.bookSignature = ''; if (this.handbook) this.setHandbook(this.handbook); };
+    if (tab === 'foods' && bookData) {
+      fragment.append(renderCards(bookData.foods, pickIn(bookData.foods), id => {
+        choose(id);
+        const food = bookData.foods.find(item => item.id === id);
+        const said = FOOD_WORDS[id];
+        if (food?.got && said && hasWordRecording(said)) playWord(said);
+      }, 'food'));
+    } else if (tab === 'things' && bookData) {
+      fragment.append(renderCards(bookData.things, pickIn(bookData.things), choose, 'thing'));
+    } else if (tab === 'badges' && bookData) {
+      fragment.append(renderBadges(bookData.badges, pickIn(bookData.badges), choose));
+    } else {
+      const groups = new Map<string, JournalEntry[]>();
+      for (const entry of this.journalEntries) groups.set(entry.district, [...(groups.get(entry.district) ?? []), entry]);
+      for (const [district, entries] of groups) {
+        const section = document.createElement('section');
+        section.className = 'journal-group';
+        const heading = document.createElement('h3');
+        heading.textContent = district;
+        const list = document.createElement('ul');
+        for (const entry of entries) {
+          const item = document.createElement('li');
+          item.className = `journal-entry ${entry.status}`;
+          item.style.setProperty('--thread', entry.color);
+          const dot = document.createElement('span');
+          dot.className = 'thread-dot';
+          dot.setAttribute('aria-hidden', 'true');
+          const title = document.createElement('span');
+          title.className = 'entry-title';
+          title.textContent = entry.title;
+          const status = document.createElement('span');
+          status.className = 'entry-status';
+          status.textContent = uiCopy(entry.status === 'done' ? 'statusDone' : entry.status === 'available' ? 'statusAvailable' : 'statusLocked');
+          item.append(dot, title, status);
+          list.append(item);
         }
-        grid.append(card);
+        section.append(heading, list);
+        fragment.append(section);
       }
-      foods.append(fh, grid);
-      const words = document.createElement('section');
-      words.className = 'journal-group handbook-words';
-      const wh = document.createElement('h3');
-      wh.textContent = uiCopy('handbookWords', { count: book.words.length });
-      const list = document.createElement('div');
-      list.className = 'word-list';
-      for (const word of book.words) list.append(chipElement(word, 'teo-chip teo-inline'));
-      if (!book.words.length) { const empty = document.createElement('p'); empty.className = 'word-empty'; empty.textContent = uiCopy('handbookWordsEmpty'); list.append(empty); }
-      words.append(wh, list);
-      fragment.append(foods, words);
+      if (bookData) {
+        const words = document.createElement('section');
+        words.className = 'journal-group handbook-words';
+        const wh = document.createElement('h3');
+        wh.textContent = uiCopy('handbookWords', { count: bookData.words.length });
+        const list = document.createElement('div');
+        list.className = 'word-list';
+        for (const word of bookData.words) list.append(chipElement(word, 'teo-chip teo-inline'));
+        if (!bookData.words.length) { const empty = document.createElement('p'); empty.className = 'word-empty'; empty.textContent = uiCopy('handbookWordsEmpty'); list.append(empty); }
+        words.append(wh, list);
+        fragment.append(words);
+      }
     }
     this.journalList.replaceChildren(fragment);
   }
@@ -934,6 +987,7 @@ export class GameUI {
   }
 
   private closeModal(name: ModalName): void {
+    if (name === 'journal' && !this.modals.journal.hidden) this.flushSeen(this.bookTab);
     this.modals[name].hidden = true;
     this.layer.classList.toggle('has-modal', this.modalOpen);
     this.clearInput();

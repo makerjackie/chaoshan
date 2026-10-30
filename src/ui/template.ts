@@ -52,7 +52,7 @@ export function interfaceMarkup(): string {
         <button class="icon-button photo-button" type="button" data-copy-aria="photoOpen" data-copy-title="photoShortcut">${ICONS.camera}</button>
         <button class="icon-button record-button" type="button" data-copy-aria="recordOpen" data-copy-title="recordShortcut">${ICONS.record}<span class="record-time" aria-hidden="true"></span></button>
         <button class="icon-button help-button" type="button" data-copy-aria="helpOpen" data-copy-title="help">${ICONS.help}</button>
-        <button class="icon-button journal-button" type="button" data-copy-aria="journalOpen" data-copy-title="journalShortcut">${ICONS.journal}</button>
+        <button class="icon-button journal-button" type="button" data-copy-aria="journalOpen" data-copy-title="journalShortcut">${ICONS.book}<i class="unseen-badge" hidden></i></button>
         <button class="icon-button wardrobe-button" type="button" data-copy-aria="wardrobeOpen" data-copy-title="wardrobeShortcut">${ICONS.shirt}</button>
         <button class="icon-button settings-button" type="button" data-copy-aria="settingsOpen" data-copy-title="settings">${ICONS.settings}</button>
       </div>
@@ -114,6 +114,7 @@ export function interfaceMarkup(): string {
         ${close('journalClose', 'sheet-close journal-close')}
         <h2 id="journal-title" data-copy="journalTitle"></h2>
         <p class="journal-count"></p>
+        <div class="book-tabs" role="tablist"></div>
         <div class="journal-list"></div>
         <p class="journal-note"></p>
       </div>

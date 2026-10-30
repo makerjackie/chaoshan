@@ -14,10 +14,18 @@ export interface StorySave {
   scores: { cards?: number; band?: number; seekSeconds?: number; firstFound?: FriendId; lastFound?: FriendId };
   nickname: string;
   fullname: string;
+  /** Collection book (all optional in old saves): 物件 picked up, 徽章 earned, districts walked into,
+   * and the book entries (`food:id`, `thing:id`, `badge:id`) the player has already looked at. */
+  things: string[];
+  badges: string[];
+  visited: string[];
+  seen: string[];
 }
 
+const strings = (value: unknown, limit = 200): string[] => Array.isArray(value)
+  ? [...new Set(value.filter((item: unknown): item is string => typeof item === 'string' && item.length > 0 && item.length < 64))].slice(0, limit) : [];
 const isFriend = (value: unknown): value is FriendId => FRIENDS.includes(value as FriendId);
-const fresh = (): StorySave => ({ version: 2, recruited: [], found: [], flags: [], scores: {}, nickname: '', fullname: '' });
+const fresh = (): StorySave => ({ version: 2, recruited: [], found: [], flags: [], scores: {}, nickname: '', fullname: '', things: [], badges: [], visited: [], seen: [] });
 
 export function parseStorySave(raw: string | null): StorySave | null {
   if (!raw) return null;
@@ -39,6 +47,7 @@ export function parseStorySave(raw: string | null): StorySave | null {
       },
       nickname: typeof value.nickname === 'string' ? value.nickname.slice(0, 8) : '',
       fullname: typeof value.fullname === 'string' ? value.fullname.slice(0, 8) : '',
+      things: strings(value.things), badges: strings(value.badges), visited: strings(value.visited), seen: strings(value.seen, 400),
     };
   } catch { return null; }
 }
@@ -67,6 +76,22 @@ export class StoryProgress {
   get scores(): Readonly<StorySave['scores']> { return this.state.scores; }
   get nickname(): string { return this.state.nickname; }
   get fullname(): string { return this.state.fullname; }
+  get things(): readonly string[] { return this.state.things; }
+  get badges(): readonly string[] { return this.state.badges; }
+  get visited(): readonly string[] { return this.state.visited; }
+  hasThing(id: string): boolean { return this.state.things.includes(id); }
+  hasBadge(id: string): boolean { return this.state.badges.includes(id); }
+  /** True the first time (so the caller can celebrate it). */
+  collect(id: string): boolean { if (this.hasThing(id)) return false; this.state.things.push(id); this.persist(); return true; }
+  earn(id: string): boolean { if (this.hasBadge(id)) return false; this.state.badges.push(id); this.persist(); return true; }
+  visit(district: string): boolean { if (this.state.visited.includes(district)) return false; this.state.visited.push(district); this.persist(); return true; }
+  isSeen(key: string): boolean { return this.state.seen.includes(key); }
+  markSeen(keys: readonly string[]): void {
+    const fresh = keys.filter(key => !this.state.seen.includes(key));
+    if (!fresh.length) return;
+    this.state.seen.push(...fresh);
+    this.persist();
+  }
   get hasProgress(): boolean { return this.state.flags.length > 0 || this.state.recruited.length > 0; }
   has(flag: string): boolean { return this.state.flags.includes(flag); }
   flag(flag: string): void { if (!this.has(flag)) { this.state.flags.push(flag); this.persist(); } }
