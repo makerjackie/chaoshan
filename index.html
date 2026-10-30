@@ -29,8 +29,49 @@
     <meta name="twitter:image" content="https://chaoshan.ynot.games/og-v3.jpg" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <style>
+      #first-load { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #fbf2d9, #e7d7b7); color: #38251b; font-family: KaiTi, STKaiti, serif; transition: opacity .8s ease, visibility .8s; }
+      #first-load.done { opacity: 0; visibility: hidden; pointer-events: none; }
+      .load-scene { width: min(84vw, 360px); text-align: center; }
+      .load-kicker { color: #9c3527; font-size: 13px; letter-spacing: .32em; font-weight: bold; }
+      .load-title { margin: 7px 0 2px; font-size: clamp(36px, 9vw, 50px); letter-spacing: .12em; color: #38251b; text-shadow: 1px 2px #d6aa5c; }
+      .load-english { font: 700 10px/1.4 ui-monospace, monospace; letter-spacing: .25em; color: #806048; }
+      .load-art { width: 100%; margin: 20px auto 4px; display: block; overflow: visible; }
+      .load-orbit { transform-origin: 180px 150px; animation: orbit 18s linear infinite; }
+      .load-wave { animation: wave 2.8s ease-in-out infinite alternate; }
+      @keyframes orbit { to { transform: rotate(360deg); } }
+      @keyframes wave { to { transform: translateX(5px); } }
+      .load-bottom { display: flex; align-items: center; gap: 12px; margin: 8px auto 0; max-width: 260px; }
+      .load-track { height: 3px; background: #cbb895; flex: 1; overflow: hidden; }
+      .load-track i { display: block; width: var(--first-progress, 0%); height: 100%; background: #ad3b2c; transition: width .4s ease; }
+      .load-percent { color: #9c3527; font: 700 12px ui-monospace, monospace; min-width: 3em; text-align: right; }
+      .load-message { min-height: 2em; margin: 14px 0 0; color: #755543; font-size: 14px; }
+      @media (prefers-reduced-motion: reduce) { #first-load, .load-track i { transition: none; } .load-orbit, .load-wave { animation: none; } }
+    </style>
   </head>
   <body>
+    <div id="first-load" role="status" aria-live="polite">
+      <div class="load-scene">
+        <div class="load-kicker">正月 · 营老爷 · 晴</div>
+        <h1 class="load-title">潮汕小星球</h1>
+        <div class="load-english">CHAOSHAN LITTLE PLANET</div>
+        <svg class="load-art" viewBox="0 0 360 300" aria-hidden="true">
+          <circle cx="180" cy="150" r="102" fill="none" stroke="#be9d67" stroke-width="1" stroke-dasharray="2 7" />
+          <circle cx="180" cy="150" r="78" fill="#e0d2ac" stroke="#49362a" stroke-width="3" />
+          <path d="M107 158 Q138 143 157 154 T221 148 T252 151 M111 177 Q143 163 171 177 T246 172 M130 201 Q164 190 194 199 T226 194" fill="none" stroke="#a6a77d" stroke-width="3" />
+          <path d="M126 139 V118 L180 95 L234 118 V139" fill="#f5e8ca" stroke="#49362a" stroke-width="3" stroke-linejoin="round" />
+          <path d="M119 119 Q130 119 133 109 L180 90 L227 109 Q230 119 241 119 L234 123 L180 102 L126 123 Z" fill="#605a4d" stroke="#49362a" stroke-width="3" stroke-linejoin="round" />
+          <path d="M165 146 V121 H195 V146 M171 146 V125 H189 V146" fill="#a13d2c" stroke="#49362a" stroke-width="2" />
+          <path d="M145 132 h9 m52 0 h9" stroke="#ad3b2c" stroke-width="4" />
+          <g class="load-wave" fill="none" stroke="#8e9f8a" stroke-width="2"><path d="M85 236 q12 -6 24 0 t24 0 M228 236 q12 -6 24 0 t24 0" /></g>
+          <g class="load-orbit"><g transform="translate(180 48)"><path d="M-20 1 L22 1 L15 10 L-14 10 Z" fill="#96392b" stroke="#49362a" stroke-width="2"/><path d="M0 1 V-25 M2 -23 Q18 -15 16 -4 H2 Z" fill="#f5e8ca" stroke="#49362a" stroke-width="2"/><path d="M-20 1 l5 -6 3 6" fill="#c33e2e" /></g></g>
+          <circle cx="91" cy="90" r="3" fill="#b43d2e"/><circle cx="270" cy="202" r="3" fill="#b43d2e"/>
+        </svg>
+        <div class="load-bottom"><div class="load-track"><i></i></div><span class="load-percent">0%</span></div>
+        <p class="load-message">小星球正在醒来……</p>
+      </div>
+    </div>
+    <script>try { if ((localStorage.getItem('chaoshan:language:v1') || (navigator.language.startsWith('zh') ? 'zh' : 'en')) === 'en') document.querySelector('.load-message').textContent = 'The little planet is waking up…'; } catch (_) {}</script>
     <div id="world"></div>
     <div id="ui"></div>
     <script type="module" src="/src/main.ts"></script>

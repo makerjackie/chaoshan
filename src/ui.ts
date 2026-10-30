@@ -330,6 +330,11 @@ export class GameUI {
     this.loadingCopy = message;
     this.ready = ready;
     this.loadText.textContent = resolveCopy(message);
+    const firstLoad = document.querySelector<HTMLElement>('#first-load');
+    if (firstLoad) {
+      firstLoad.querySelector<HTMLElement>('.load-message')!.textContent = resolveCopy(message);
+      if (ready) { firstLoad.classList.add('done'); setTimeout(() => firstLoad.remove(), 900); }
+    }
     this.startButton.disabled = !ready;
     this.refreshStartLabel();
     this.newJourneyButton.disabled = !ready;
@@ -340,10 +345,14 @@ export class GameUI {
     if (detail !== undefined) {
       this.loadingCopy = detail;
       this.loadText.textContent = resolveCopy(detail);
+      const message = document.querySelector<HTMLElement>('#first-load .load-message');
+      if (message) message.textContent = resolveCopy(detail);
     }
     this.loadingProgress.classList.toggle('indeterminate', percent === null);
     if (percent === null) { this.loadingProgress.removeAttribute('aria-valuenow'); return; }
     const value = Math.min(100, Math.max(0, Math.round(percent)));
+    const firstLoad = document.querySelector<HTMLElement>('#first-load');
+    if (firstLoad) { firstLoad.style.setProperty('--first-progress', `${value}%`); firstLoad.querySelector<HTMLElement>('.load-percent')!.textContent = `${value}%`; }
     this.loadingProgress.setAttribute('aria-valuenow', String(value));
     this.loadingProgress.style.setProperty('--progress', `${value}%`);
   }
@@ -766,6 +775,8 @@ export class GameUI {
     this.refreshStartLabel();
     this.refreshSwitches();
     this.loadText.textContent = resolveCopy(this.loadingCopy);
+    const firstMessage = document.querySelector<HTMLElement>('#first-load .load-message');
+    if (firstMessage) firstMessage.textContent = resolveCopy(this.loadingCopy);
     this.setPersistenceStatus(this.persistenceAvailable);
     this.renderJournal();
     this.overview?.refreshCopy();

@@ -547,6 +547,7 @@ async function boot() {
 
   function start() {
     phase = 'arrival';
+    camera.clearViewOffset();
     resetPlayer(true); ui.setStarted(); ui.setTransition(true);
     follow.arrive(); world.setView(player.renderPosition); sound.start(); sound.ui('start'); void sound.preloadSamples();
     if (!(progress.persistenceAvailable && journey.persistenceAvailable)) ui.showNotice(() => gameText('saveUnavailable'), 6);
@@ -781,8 +782,11 @@ async function boot() {
   const titleNormal = dir(14, 4);
   const titleTangent = sphereTangent(titleNormal, new Vector3(1, 0, 0));
   const titleCamera = () => {
+    const width = worldHost.clientWidth, height = worldHost.clientHeight;
+    if (camera.aspect >= 1 && width > 760) camera.setViewOffset(width, height, -Math.min(width * .16, 240), 0, width, height);
+    else if (camera.view?.enabled) camera.clearViewOffset();
     const direction = titleNormal.clone().addScaledVector(titleTangent, -.2).normalize().applyAxisAngle(new Vector3(0, 1, 0), Math.sin(time * .07) * .35);
-    camera.position.copy(direction).multiplyScalar(world.radius * (camera.aspect < .8 ? 4.3 : 3.1));
+    camera.position.copy(direction).multiplyScalar(world.radius * (camera.aspect < .8 ? 4.3 : camera.aspect >= 1 && width > 760 ? Math.max(3.4, 3.8 + (1.6 - camera.aspect) * 2.6) : 3.1));
     camera.up.copy(new Vector3(0, 1, 0).projectOnPlane(direction).normalize()); camera.lookAt(0, camera.aspect < .8 ? -2.5 : 0, 0);
   };
 
