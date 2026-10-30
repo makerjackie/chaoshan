@@ -68,7 +68,7 @@ export function panOf(at: Vector3, listener: EmitterListener): number {
 export const MAX_CLIPS = 5;
 
 /** Street calls that have field recordings (picked in turn); the rest are silent. */
-const CALL_CLIPS: Partial<Record<CallId, ClipId[]>> = { knife: ['caoguoA', 'caoguoB'], douhua: ['douhuaA', 'douhuaB', 'douhuaC'], icepop: ['dingding'], junk: ['maiya'] };
+const CALL_CLIPS: Partial<Record<CallId, ClipId[]>> = { knife: ['caoguoA', 'caoguoB'], douhua: ['douhuaA', 'douhuaB', 'douhuaC', 'douhuaD'], icepop: ['dingding'], junk: ['maiya', 'junkHorn'] };
 
 interface Ambient { clock: number; busyUntil: number }
 

@@ -1,3 +1,4 @@
+import { decal } from './cards';
 import { Matrix4, Mesh, Vector3, type ShaderMaterial } from 'three';
 import { createToonMaterial } from '../art/toon';
 import type { Ctx, Kit as KitT } from './context';
@@ -301,10 +302,9 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
     gableEnd(w, element, wing + 0.24, WH, WING_RISE, T, cx, -T / 2, wall);
     w.c.block(cx - wing / 2, 0, -T, cx + wing / 2, WH, 0);
     g.s.box(wing + 0.02, 0.42, 0.02, cx, 0.21, 0.01, CS.granite, { jitter: 0 });
-    // the small window high in the gable end, grilled
-    g.d.box(0.3, 0.3, 0.02, cx, WH * 0.72, 0.01, CS.window, { glow: GLOW.windows, jitter: 0, noFooting: true });
-    g.s.frame(0.38, 0.38, 0.04, 0.05, cx, WH * 0.72, 0.01, CS.granite);
-    for (let i = 0; i < 3; i++) g.s.box(0.025, 0.3, 0.025, cx - 0.09 + i * 0.09, WH * 0.72, 0.02, CS.granite, { jitter: 0, noFooting: true });
+    // the small window high in the gable end, a carved granite grille; the mosaic flower at the gable top
+    decal(g.s, 'stone-window', 0.42, 0.42, cx, WH * 0.72, 0.014);
+    decal(g.s, 'gable-qianci', wing * 0.66, wing * 0.44, cx, WH + 0.1, 0.016);
     // the same window from inside: a deep sill and a timber frame
     g.d.box(0.3, 0.3, 0.02, cx, WH * 0.72, -T - 0.005, '#3a4048', { glow: GLOW.windows, jitter: 0, noFooting: true });
     g.s.frame(0.4, 0.4, 0.03, 0.05, cx, WH * 0.72, -T - 0.01, P.timber);
@@ -327,6 +327,14 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
   g.s.frame(DW + 0.24, DH + 0.14, 0.1, 0.12, 0, FW + (DH + 0.14) / 2 - 0.07, dz1 + 0.03, CS.granite);
   g.s.box(DW, 0.05, T + 0.04, 0, FW + 0.025, (dz0 + dz1) / 2, CS.granite, { jitter: 0, noFooting: true });
   goldPanel(g, (WX * 2 - IT) * 0.7, 0.3, 0, FW + DH + 0.42, dz1 + 0.04);
+  // 门肚: the painted band above the gold panel, under the little roof
+  {
+    const y0 = FW + DH + 0.6, fh = Math.min(0.3, DOORWALL - 0.14 - y0);
+    if (fh > 0.14) {
+      const n = Math.max(1, Math.floor((WX * 2 - IT - 0.2) / (fh * 3)));
+      for (let i = 0; i < n; i++) decal(g.s, 'eave-frieze', fh * 3, fh, (i - (n - 1) / 2) * fh * 3, y0 + fh / 2, dz1 + 0.012);
+    }
+  }
   r.s.box(WX * 2 + 0.3, 0.08, 0.6, 0, DOORWALL - 0.02, dz1 + 0.18, CS.tileDark, { rot: [0.25, 0, 0], jitter: 0 });
   for (let i = 0; i < 8; i++) r.s.box(0.05, 0.05, 0.6, -WX - 0.1 + (i + 0.5) * (WX * 2 + 0.2) / 8, DOORWALL + 0.02, dz1 + 0.18, CS.tileRib, { rot: [0.25, 0, 0], jitter: 0 });
   couplets(g, 0, dz1 + 0.05, DW + 0.24, FW + DH + 0.1, 0);

@@ -702,5 +702,27 @@
   "license": "no declared license (Douyin upload, used with attribution at the owner's request; ask before wider promotion)",
   "kind": "field",
   "cut": "four calls, re-paired into three takes"
+ },
+ {
+  "file": "/audio/cs/douhua-d.mp3",
+  "title_zh": "「豆花——草粿——」潮汕话街头吆喝",
+  "title_en": "tofu-pudding and grass-jelly call in Teochew",
+  "where": "卖豆花的阿兄 the tofu-pudding seller",
+  "source_url": "https://www.douyin.com/video/6960665499290144041",
+  "author": "陈煥通",
+  "license": "no declared license (Douyin upload, used with attribution at the owner's request; ask before wider promotion)",
+  "kind": "field",
+  "cut": "0–9 s, loudness-normalized"
+ },
+ {
+  "file": "/audio/cs/junk-horn.mp3",
+  "title_zh": "收旧货的喇叭",
+  "title_en": "scrap buyer's loudspeaker",
+  "where": "收废品的三轮车 the junk collector",
+  "source_url": "https://www.douyin.com/video/7075179258124963076",
+  "author": "朱哥数码商行",
+  "license": "no declared license (Douyin upload, used with attribution at the owner's request; ask before wider promotion)",
+  "kind": "field",
+  "cut": "23.1–31.5 s (the loudspeaker only), loudness-normalized"
  }
 ]

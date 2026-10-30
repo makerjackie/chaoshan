@@ -15,10 +15,14 @@ export const CLIPS = {
   douhuaA: { file: 'douhua-a.mp3', gain: 0.5 },
   douhuaB: { file: 'douhua-b.mp3', gain: 0.5 },
   douhuaC: { file: 'douhua-c.mp3', gain: 0.5 },
+  /** 「豆花——草粿——」 called in Teochew by a street seller (Douyin, 陈煥通). */
+  douhuaD: { file: 'douhua-d.mp3', gain: 0.75 },
   /** The ding-ding-candy man striking his iron plate, calling. */
   dingding: { file: 'dingding.mp3', gain: 0.9 },
   /** Malt-candy seller (麦芽糖). */
   maiya: { file: 'maiya.mp3', gain: 0.9 },
+  /** A scrap buyer's loudspeaker reciting what he takes (Mandarin, Douyin, 朱哥数码商行). */
+  junkHorn: { file: 'junk-horn.mp3', gain: 0.55 },
   /** Yingge troupe drums and cymbals (loop). */
   yingge: { file: 'yingge-loop.mp3', gain: 0.8 },
   /** Chaozhou big gongs and drums (loop). */
