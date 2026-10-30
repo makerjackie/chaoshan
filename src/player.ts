@@ -119,7 +119,7 @@ export class Player {
     this.speed = this.physics.velocity.clone().addScaledVector(this.normal, -this.physics.velocity.dot(this.normal)).length();
     // Physics runs at 60 Hz. Higher refresh rates have render frames without
     // a physics tick; retained resolved speed keeps walk animation continuous.
-    this.moving = Math.min(1.75, this.speed / 2.4);
+    this.moving = Math.min(2.3, this.speed / 2.4);
     if (magnitude > 0.01 && this.speed > 0.001) {
       this.forward.copy(turnHeading(this.forward, this.movementDirection, this.normal, 1 - Math.exp(-delta * 15)));
     }
