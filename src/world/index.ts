@@ -2,11 +2,11 @@ import { LOW_DETAIL } from '../performance';
 import { DoubleSide, Group, Mesh, MeshBasicMaterial, MeshDepthMaterial, Ray, RGBADepthPacking, SphereGeometry, Vector3 } from 'three';
 import { acceleratedRaycast, computeBoundsTree, type MeshBVH } from 'three-mesh-bvh';
 import {
-  dir, NPC_PLACEMENTS, PLANET_RADIUS, SEA_RADIUS, SPAWN, SPOT_HINTS, type FriendId, type NpcId, type SpotId,
+  dir, DISTRICTS, NPC_PLACEMENTS, PLANET_RADIUS, SEA_RADIUS, SPAWN, SPOT_HINTS, type FriendId, type NpcId, type SpotId,
 } from '../chapter/data';
 import type { SurfaceAnchor, World, WorldAnchors, WorldEvent } from '../contracts';
 import { createWaterMaterial } from '../art/water';
-import { toonShared } from '../art/toon';
+import { setTowns, toonShared } from '../art/toon';
 import { sphereTangent } from '../sphere';
 import { Builder, type Ctx } from './context';
 import { installDebugCamera } from './debug';
@@ -142,6 +142,9 @@ export async function createWorld(): Promise<World> {
   const terrain = buildTerrain(Math.round(46 * Math.sqrt(PLANET_RADIUS / 18)), paint);
   // roads, yards and paving painted into one cube texture the terrain samples
   mats.terrain.uniforms.uGroundPaint.value = (await bakedGround) ?? ground.paint.bake();
+  // no field patchwork in the middle of a place: the districts' cores and the village blocks
+  const cores = DISTRICTS.filter(d => !['fields', 'hanjiang', 'teahill'].includes(d.id)).map(d => ({ dir: dir(d.lat, d.lon), radius: d.extent * Math.PI / 180 * PLANET_RADIUS * 0.62 }));
+  setTowns(mats.terrain, [...cores, ...b.towns]);
   await atlas;
   for (const chunk of terrain.chunks) {
     const mesh = new Mesh(chunk, mats.terrain);

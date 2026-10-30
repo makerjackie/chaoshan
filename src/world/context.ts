@@ -106,6 +106,9 @@ export class Builder {
   readonly paths: Record<string, Vector3[]> = {};
   spawn?: SurfaceAnchor;
   readonly hooks: Hooks = { events: {}, updaters: [], time: [], homes: {} };
+  /** Built-up places (village blocks): the terrain shader fades the field patchwork into
+   * beaten earth inside them (`uTowns` in toon.ts). Radius in world units. */
+  readonly towns: { dir: Vector3; radius: number }[] = [];
   /** Rectangles/discs where the sea wall must stay open (piers, quays). */
   readonly openings: ((p: Vector3) => boolean)[] = [];
   readonly random: () => number;

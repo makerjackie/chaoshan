@@ -1,4 +1,4 @@
-import { Color, DoubleSide, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, Vector3, type Side } from 'three';
+import { Color, DoubleSide, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, Vector3, Vector4, type Side } from 'three';
 import { dir, PLANET_RADIUS, SEA_RADIUS } from '../chapter/data';
 import { revivalGlsl, revivalUniforms } from './revival';
 import { shadowFragmentDeclarations, shadowVertexDeclarations, shadowVertexPosition } from '../shadow-glsl';
@@ -66,6 +66,9 @@ export interface ToonOptions {
 /** Hatching axes: pencil stripes are small circles around these two points of the
  * planet (plus a slope term for walls). The points sit in open sea and on the
  * unimportant back side, where the bull's-eye pattern would not be noticed. */
+/** Built-up places the field patchwork fades out of (see `setTowns`). */
+export const MAX_TOWNS = 40;
+
 const HATCH_AXES = [dir(-38, 0), dir(-55, -80)];
 const glslVec3 = (v: Vector3) => `vec3(${v.x.toFixed(5)}, ${v.y.toFixed(5)}, ${v.z.toFixed(5)})`;
 
@@ -230,6 +233,9 @@ const fragmentShader = /* glsl */ `
     uniform samplerCube uGroundPaint;
     // x: sea radius, y: land radius
     uniform vec2 uFarm;
+    // built-up places: xyz the centre direction, w cos of the inner radius; uTownOut cos of the outer
+    uniform vec4 uTowns[${MAX_TOWNS}];
+    uniform float uTownOut[${MAX_TOWNS}];
     float farmHash(vec2 id) { return fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453); }
     vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
     // Farmland: the patchwork under everything that is not painted. Laid out on the
@@ -279,6 +285,16 @@ const fragmentShader = /* glsl */ `
       // near the poles the grid pinches: leave the caps to the meadow
       float caps = 1.0 - smoothstep(0.975, 0.99, abs(p.y));
       float patches = smoothstep(0.16, 0.26, unNoise3(gp * 0.07 + 4.0));
+      // inside villages and around the temples: beaten earth with weedy patches, no fields
+      float town = 0.0;
+      for (int i = 0; i < ${MAX_TOWNS}; i++) town = max(town, smoothstep(uTownOut[i], uTowns[i].w, dot(p, uTowns[i].xyz)));
+      if (town > 0.0) {
+        float n1 = unNoise3(gp * 0.55 + 3.0), n2 = unNoise3(gp * 2.3 + 9.0);
+        vec3 earth = mix(srgb(vec3(0.69, 0.62, 0.5)), srgb(vec3(0.6, 0.53, 0.42)), smoothstep(0.35, 0.75, n2));
+        earth = mix(earth, srgb(vec3(0.55, 0.62, 0.4)), smoothstep(0.55, 0.8, n1) * 0.7);
+        plot = mix(plot, earth, town);
+        patches = mix(patches, 1.0, town);
+      }
       return vec4(plot, band * level * patches * caps);
     }
   #endif
@@ -379,6 +395,8 @@ export function createToonMaterial(options: ToonOptions = {}): ShaderMaterial {
       uGroundPaint: { value: null },
       uAtlas: { value: options.atlas ?? null },
       uFarm: { value: new Vector2(SEA_RADIUS, PLANET_RADIUS) },
+      uTowns: { value: Array.from({ length: MAX_TOWNS }, () => new Vector4(0, 0, 0, 2)) },
+      uTownOut: { value: new Array(MAX_TOWNS).fill(1.5) },
     },
     vertexShader,
     fragmentShader,
@@ -396,6 +414,19 @@ export function createToonMaterial(options: ToonOptions = {}): ShaderMaterial {
   material.userData.castShadow = options.castShadow ?? true;
   material.userData.noOutline = !!options.noOutline;
   return material;
+}
+
+/** Built-up places for the terrain: inside `radius` (world units, from the centre direction)
+ * the field patchwork gives way to beaten earth, fading out over `fade` beyond it. */
+export function setTowns(material: ShaderMaterial, towns: { dir: Vector3; radius: number }[], fade = 1.8): void {
+  const R = PLANET_RADIUS;
+  const list = towns.slice(0, MAX_TOWNS);
+  if (towns.length > MAX_TOWNS) console.warn(`${towns.length} towns, only ${MAX_TOWNS} fit`);
+  list.forEach((t, i) => {
+    const n = t.dir.clone().normalize();
+    material.uniforms.uTowns.value[i].set(n.x, n.y, n.z, Math.cos(t.radius / R));
+    material.uniforms.uTownOut.value[i] = Math.cos((t.radius + fade) / R);
+  });
 }
 
 /** Linear-space color for vertex/instance color attributes. */

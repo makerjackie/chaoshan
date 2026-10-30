@@ -411,6 +411,8 @@ export function combVillage(ctx: Ctx, spec: VillageSpec): Placed[] {
   // no lawn inside a village: one floor of old concrete and beaten earth under the whole block,
   // below the roads and every other paving
   if (placed.length) ground.paved(frame, floor.x0 - 0.7, floor.x1 + 0.7, floor.z0 - 0.6, floor.z1 + 0.5, spec.floor ?? PAVING.cement, { cell: 1.3, seed: spec.seed, style: { rough: 0.6, halo: 0.45, mottle: 0.7, layer: -1 } });
+  // and no field patchwork showing between the houses around it
+  if (placed.length) b.towns.push({ dir: subDir(frame, (floor.x0 + floor.x1) / 2, (floor.z0 + floor.z1) / 2), radius: Math.hypot(floor.x1 - floor.x0, floor.z1 - floor.z0) / 2 + 0.6 });
   // keep the wild scatter out of the block
   if (placed.length) ground.clear(subDir(frame, 0, (z + yard) / 2), Math.max(extent, -z / 2) + 0.5);
   // laundry poles in some lanes
