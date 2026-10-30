@@ -804,6 +804,18 @@ function kitchen(g: KitT, r: () => number): void {
   mould.s.box(0.06, 0.16, 0.025, 0, -0.2, 0, '#8a5a3a', { jitter: 0, noFooting: true });
   mould.s.ball(0.07, 0, 0.02, 0.012, '#5e3824', { detail: 0, scale: [1, 1.15, 0.2], jitter: 0 });
   mould.s.cone(0.03, 0.05, 0, 0.1, 0.014, '#5e3824', { seg: 3, jitter: 0 });
+  // a shelf on the back wall: fish sauce (鱼露), soy, a jar of lard, the salt pot, a garlic braid below
+  const shelf = k.at(wx + 0.75, 1.62, ROW + IT / 2 + 0.09);
+  shelf.s.box(0.62, 0.025, 0.16, 0, 0, 0, P.timber, { jitter: 0, noFooting: true });
+  for (const sx of [-0.25, 0.25]) shelf.s.box(0.02, 0.1, 0.12, sx, -0.06, -0.02, P.timberDark, { jitter: 0, noFooting: true });
+  const bottles: [number, number, number, ColorLike][] = [[-0.22, 0.2, 0.035, '#6a3a1e'], [-0.13, 0.17, 0.03, '#2e2420'], [0.0, 0.1, 0.055, '#f2efe6'], [0.14, 0.08, 0.05, '#c9b38a'], [0.23, 0.16, 0.03, '#3f7a45']];
+  for (const [bx, bh, br, col] of bottles) {
+    shelf.s.cyl(br, bh, bx, 0.012, 0, col, { seg: 6, noFooting: true });
+    if (bh > 0.12) shelf.s.cyl(br * 0.4, 0.04, bx, 0.012 + bh, 0, col, { seg: 5, noFooting: true });
+  }
+  shelf.s.box(0.06, 0.04, 0.003, -0.22, 0.1, 0.036, '#f2c94c', { jitter: 0, noFooting: true });
+  k.s.rod(wx + 1.0, 1.55, ROW + IT / 2 + 0.04, wx + 1.0, 1.2, ROW + IT / 2 + 0.04, 0.006, C.rope, { seg: 3, jitter: 0, noFooting: true });
+  for (let i = 0; i < 5; i++) k.s.ball(0.035, wx + 1.0 + (i % 2 ? 0.025 : -0.025), 1.5 - i * 0.065, ROW + IT / 2 + 0.06, '#efe6d2', { detail: 0, jitter: 0.04 });
   // the mesh-door food cupboard (菜橱) against the inner wall at the back
   const cb = k.at(ix - 0.19, 0, -1.98, -Math.PI / 2);
   cb.s.box(0.72, 1.12, 0.36, 0, 0.56, 0, '#8a5a3a', { jitter: 0 });
@@ -928,6 +940,18 @@ function bedrooms(g: KitT, r: () => number): void {
       thermos(dt, 0.22, 0.68, 0.04);
       dt.c.box(0.7, 0.7, 0.36, 0, 0.35, 0);
     }
+    // a landscape print on the inner wall (山水: blue hills, a river, red sun; no figures)
+    const pr = k.at(inner + s * 0.006, 0, -3.85, s * Math.PI / 2);
+    pr.s.box(0.5, 0.36, 0.01, 0, 1.55, 0, '#e8e0c8', { jitter: 0, noFooting: true });
+    pr.s.box(0.44, 0.1, 0.012, 0, 1.43, 0.002, '#7fb0b8', { jitter: 0, noFooting: true });
+    for (let i = 0; i < 3; i++) pr.s.blade(0.2 + i * 0.04, 0.17 - i * 0.03, -0.12 + i * 0.12, 1.47, 0.008, i % 2 ? '#5f8a6a' : '#3f6a5a', { jitter: 0 });
+    pr.s.cyl(0.035, 0.01, 0.15, 1.64, 0.008, '#d6382e', { seg: 8, rot: [Math.PI / 2, 0, 0], noFooting: true });
+    pr.s.frame(0.52, 0.38, 0.016, 0.025, 0, 1.55, 0.004, '#4d2e1d');
+    if (s < 0) {
+      const fan = k.at(outer + 0.012, 0, -3.05, Math.PI / 2);
+      fan.s.cyl(0.13, 0.01, 0, 1.45, 0, '#d8c48a', { seg: 10, rot: [Math.PI / 2, 0, 0], noFooting: true });
+      fan.s.rod(0, 1.32, 0.01, 0, 1.15, 0.01, 0.012, VP.bambooDark, { seg: 3, jitter: 0, noFooting: true });
+    }
     // the bedroom bulb
     const bx = cx, bz = -3.85;
     k.s.rod(bx, HH - FH + 0.2, bz, bx, 1.95, bz, 0.005, '#222', { seg: 3, jitter: 0, noFooting: true });
@@ -959,16 +983,29 @@ function canopyBed(k: KitT, quilt: ColorLike, side: number): void {
   k.s.frame(L - 0.04, 0.2, 0.045, 0.03, 0, H - 0.13, Wd / 2 + 0.003, P.gold);
   for (let i = 0; i < 5; i++) k.s.ball(0.035, -L / 2 + 0.18 + i * (L - 0.36) / 4, H - 0.13, Wd / 2 + 0.02, i % 2 ? P.goldBright : P.gold, { detail: 0, scale: [1.4, 0.8, 0.4], jitter: 0 });
   // mosquito net: back and ends above the panels, the front gathered at the posts on hooks
-  k.s.box(L - 0.04, H - deck - 0.55, 0.008, 0, deck + 0.5 + (H - deck - 0.55) / 2, -Wd / 2 + 0.02, P.net, { jitter: 0, noFooting: true });
-  for (const x of [-L / 2, L / 2]) k.s.box(0.008, H - deck - 0.55, Wd - 0.04, x - Math.sign(x) * 0.02, deck + 0.5 + (H - deck - 0.55) / 2, 0, P.net, { jitter: 0, noFooting: true });
+  const nh = H - deck - 0.55, ny = deck + 0.5 + nh / 2;
+  k.s.box(L - 0.04, nh, 0.008, 0, ny, -Wd / 2 + 0.02, P.net, { jitter: 0, noFooting: true });
+  for (const x of [-L / 2, L / 2]) k.s.box(0.008, nh, Wd - 0.04, x - Math.sign(x) * 0.02, ny, 0, P.net, { jitter: 0, noFooting: true });
+  // soft pleats in the gauze, a darker hem along the top
+  for (let i = 0; i < 9; i++) k.s.box(0.035, nh, 0.012, -L / 2 + 0.1 + i * (L - 0.2) / 8, ny, -Wd / 2 + 0.03, '#dfe3e0', { jitter: 0, noFooting: true });
+  for (const x of [-L / 2, L / 2]) for (let i = 0; i < 5; i++) k.s.box(0.012, nh, 0.035, x - Math.sign(x) * 0.03, ny, -Wd / 2 + 0.12 + i * (Wd - 0.24) / 4, '#dfe3e0', { jitter: 0, noFooting: true });
+  k.s.box(L, 0.05, 0.012, 0, H - 0.06, -Wd / 2 + 0.03, '#b8c4c8', { jitter: 0, noFooting: true });
+  // gold trim on the panelled back and ends
+  k.s.frame(L - 0.08, 0.42, 0.04, 0.025, 0, deck + 0.25, -Wd / 2 + 0.02, P.gold);
   for (const x of [-L / 2 + 0.1, L / 2 - 0.1]) {
     k.s.taper(x, H - 0.25, Wd / 2 - 0.04, x - Math.sign(x) * 0.02, deck + 0.3, Wd / 2 - 0.05, 0.045, 0.025, P.net, { seg: 5, jitter: 0, noFooting: true });
     k.s.rod(x, deck + 0.75, Wd / 2 - 0.02, x - Math.sign(x) * 0.08, deck + 0.75, Wd / 2 - 0.02, 0.008, CS.goldBright, { seg: 3, jitter: 0, noFooting: true });
   }
   // the straw mat, a folded quilt and pillows
   k.s.box(L - 0.06, 0.04, Wd - 0.06, 0, deck + 0.02, 0, P.mat, { jitter: 0, noFooting: true });
+  // the red cotton quilt with big peonies (大红花被), folded at the foot
   k.s.box(0.5, 0.12, 0.42, side * 0.3, deck + 0.1, -0.12, quilt, { jitter: 0.01, noFooting: true });
-  for (let i = 0; i < 4; i++) k.s.box(0.07, 0.004, 0.07, side * 0.3 + (i - 1.5) * 0.11, deck + 0.163, -0.12 + (i % 2) * 0.1, P.quiltFlower, { rot: [0, 0.7, 0], jitter: 0, noFooting: true });
+  for (let i = 0; i < 4; i++) {
+    const fx = side * 0.3 + (i - 1.5) * 0.11, fz = -0.2 + (i % 2) * 0.16;
+    k.s.ball(0.045, fx, deck + 0.16, fz, i % 2 ? '#f2a0b0' : P.quiltFlower, { detail: 0, scale: [1, 0.15, 1], jitter: 0 });
+    k.s.box(0.06, 0.004, 0.025, fx + 0.05, deck + 0.163, fz + 0.03, '#3f8a4a', { rot: [0, 0.6, 0], jitter: 0, noFooting: true });
+  }
+  k.s.box(0.5, 0.025, 0.42, side * 0.3, deck + 0.04, -0.12, '#f2efe6', { jitter: 0, noFooting: true });
   for (const z of [-0.18, 0.12]) k.s.box(0.18, 0.08, 0.3, -side * 0.48, deck + 0.08, z * 0.6, '#f4efe2', { jitter: 0, noFooting: true });
   // the low step in front (脚踏)
   k.s.box(L * 0.8, 0.12, 0.24, 0, 0.06, Wd / 2 + 0.16, wood, { jitter: 0 });
