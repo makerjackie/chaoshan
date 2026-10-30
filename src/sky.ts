@@ -74,6 +74,8 @@ const fragmentShader = /* glsl */ `
   ${noiseGlsl}
   uniform float uGlobalLife, uTime, uDusk, uTitle, uNight;
   uniform vec3 uUp, uEast, uNorth, uSunDir, uSunShown, uPaper;
+  uniform vec3 uHorizon, uMid, uTop;
+  uniform float uSunVisible, uMoonVisible;
   varying vec3 vWorld;
   varying vec4 vClip;
   varying vec2 vProjection;
@@ -159,18 +161,7 @@ const fragmentShader = /* glsl */ `
       float aa = pixelAngle;
 
       float t = smoothstep(-0.06, 0.62, el);
-      // A flat, painted summer sky: one dusty teal field that only pales near the horizon.
-      vec3 dayHorizon = ${rgb(0xb2d9cf)}, dayMid = ${rgb(0x8ccbc7)}, dayTop = ${rgb(0x6db7c2)};
-      vec3 day = mix(mix(dayHorizon, dayMid, smoothstep(0.0, 0.18, softBands(t, 4.0, 0.4))),
-        dayTop, smoothstep(0.3, 0.9, softBands(t, 4.0, 0.4)));
-      vec3 paperSky = mix(${rgb(0xf1ede4)}, ${rgb(0xdcdcd4)}, smoothstep(0.0, 1.0, t));
-      vec3 duskHorizon = ${rgb(0xffb08a)}, duskMid = ${rgb(0xd58ab0)}, duskTop = ${rgb(0x4d4f9e)};
-      vec3 dusk = mix(mix(duskHorizon, duskMid, smoothstep(0.0, 0.42, t)), duskTop, smoothstep(0.3, 1.0, t));
-      vec3 sky = mix(paperSky, day, skyLife);
-      sky = mix(sky, dusk, uDusk);
-      // finale night: deep indigo with a faint glow at the horizon
-      vec3 night = mix(mix(${rgb(0x3a3f78)}, ${rgb(0x1c2050)}, smoothstep(0.0, 0.4, t)), ${rgb(0x0c0e26)}, smoothstep(0.3, 1.0, t));
-      sky = mix(sky, night, uNight);
+      vec3 sky = mix(mix(uHorizon, uMid, smoothstep(0.0, 0.42, t)), uTop, smoothstep(0.3, 1.0, t));
 
       // pencil strokes in the paper sky, fading as color arrives
       float sketchy = (1.0 - skyLife) * smoothstep(0.1, 0.6, el) * (1.0 - smoothstep(0.68, 0.92, el));
@@ -184,15 +175,21 @@ const fragmentShader = /* glsl */ `
       float sunRadius = 0.052;
       float sunAA = pixelAngle;
       float halo = exp(-sunAngle * 6.0) * 0.16 + exp(-sunAngle * 16.0) * 0.22;
-      sky += mix(${rgb(0xffe9a8)}, ${rgb(0xff9a62)}, uDusk) * halo * (0.25 + 0.75 * skyLife) * (1.0 - uNight);
+      sky += mix(${rgb(0xffe9a8)}, ${rgb(0xff9a62)}, uDusk) * halo * (0.25 + 0.75 * skyLife) * uSunVisible;
       float sunDisc = 1.0 - smoothstep(sunRadius - sunAA, sunRadius + sunAA, sunAngle);
       vec3 sunColor = mix(${rgb(0xfff6c8)}, ${rgb(0xffc066)}, uDusk);
-      sky = mix(sky, mix(uPaper, sunColor, skyLife), sunDisc * (1.0 - uNight));
+      sky = mix(sky, mix(uPaper, sunColor, skyLife), sunDisc * uSunVisible);
       float sunRing = (1.0 - smoothstep(0.0, sunAA * 1.8, abs(sunAngle - sunRadius))) * (1.0 - skyLife * 0.85);
       sky = mix(sky, graphite(), sunRing * 0.7);
 
+      // The moon shares the sky draw and sits opposite the sun's path.
+      float moonAngle = acos(clamp(dot(rd, uSunShown), -1.0, 1.0));
+      float moon = 1.0 - smoothstep(0.038 - pixelAngle, 0.038 + pixelAngle, moonAngle);
+      sky += vec3(0.32, 0.37, 0.55) * exp(-moonAngle * 18.0) * uMoonVisible * 0.16;
+      sky = mix(sky, vec3(0.91, 0.91, 0.82), moon * uMoonVisible);
+
       // stars at dusk
-      float starAmount = max(smoothstep(0.3, 0.65, uDusk), uNight) * smoothstep(0.05, 0.6, el);
+      float starAmount = uNight * smoothstep(0.05, 0.6, el);
       if (starAmount > 0.01) {
         vec3 sp = rd * 46.0;
         vec3 cell = floor(sp);
@@ -294,6 +291,8 @@ export function createPlanetSky() {
       uSunDir: { value: new Vector3(-0.4, 0.8, 0.45).normalize() },
       uSunShown: { value: new Vector3(-0.4, 0.8, 0.45).normalize() },
       uPaper: toonShared.uPaper,
+      uHorizon: { value: new Color() }, uMid: { value: new Color() }, uTop: { value: new Color() },
+      uSunVisible: { value: 1 }, uMoonVisible: { value: 0 },
     },
     vertexShader,
     fragmentShader,
@@ -343,8 +342,29 @@ export function createPlanetSky() {
 
   const orientation = new PlanetSkyOrientation();
   const east = new Vector3(), up = new Vector3(), north = new Vector3(), sun = new Vector3();
-  const sunFlat = new Vector3(), sunHorizon = new Vector3();
-  let title = 1, lastTime = 0;
+  let title = 1, lastTime = 0, hour = 12;
+  // Keyframes wrap at midnight; interpolated colors keep every transition continuous.
+  const palette = [
+    [0, 0x293957, 0x182747, 0x0c1731], [4.5, 0x3a4568, 0x202e51, 0x111d39],
+    [6, 0xf2bdad, 0xa8b9cb, 0x6d96b3], [7.5, 0xf5ddbb, 0xb8d9df, 0x79b6d2],
+    [12, 0xd8e9e5, 0x9fd1e1, 0x64a9cf], [16.5, 0xf3d4ac, 0xb9cfcd, 0x79afc4],
+    [18, 0xffaa78, 0xd98faa, 0x716da7], [19, 0x9e859f, 0x596c98, 0x293d6a],
+    [21, 0x354668, 0x202f50, 0x101b36], [24, 0x293957, 0x182747, 0x0c1731],
+  ];
+  const colorA = new Color(), colorB = new Color();
+  function setHour(value: number) {
+    hour = ((value % 24) + 24) % 24;
+    const next = palette.findIndex(frame => frame[0] > hour);
+    const a = palette[next - 1], b = palette[next];
+    let t = (hour - a[0]) / (b[0] - a[0]); t = t * t * (3 - 2 * t);
+    for (const [i, name] of ['uHorizon', 'uMid', 'uTop'].entries()) {
+      material.uniforms[name].value.copy(colorA.setHex(a[i + 1])).lerp(colorB.setHex(b[i + 1]), t);
+    }
+    const fade = (x: number, lo: number, hi: number) => Math.min(1, Math.max(0, (x - lo) / (hi - lo)));
+    material.uniforms.uSunVisible.value = fade(hour, 5.5, 6.2) * (1 - fade(hour, 18.2, 19));
+    material.uniforms.uMoonVisible.value = 1 - fade(hour, 5.4, 6.5) + fade(hour, 18.4, 19.4);
+  }
+  setHour(hour);
 
   // Tiny distant worlds: a separate instanced-quad draw (keeps this shader small and cheap).
   const bodies = createSkyBodies();
@@ -356,6 +376,7 @@ export function createPlanetSky() {
   const api = {
     mesh,
     reset(normal: Vector3, forward: Vector3) { orientation.reset(normal, forward); },
+    setHour,
     setDusk(amount: number) { toonShared.uDusk.value = Math.min(1, Math.max(0, amount)); },
     update(time: number, normal?: Vector3, forward?: Vector3) {
       const dt = Math.min(0.1, Math.max(0, time - lastTime)); lastTime = time;
@@ -375,11 +396,8 @@ export function createPlanetSky() {
         uniforms.uNorth.value.copy(north);
         sun.copy(toonShared.uLightPosition.value).addScaledVector(normal, -15).normalize();
         uniforms.uSunDir.value.copy(sun);
-        // the drawn sun sinks toward the horizon at dusk (the light itself stays put)
-        sunFlat.copy(sun).addScaledVector(uniforms.uUp.value, -sun.dot(uniforms.uUp.value));
-        if (sunFlat.lengthSq() < 1e-8) sunFlat.copy(east);
-        sunHorizon.copy(sunFlat.normalize()).multiplyScalar(Math.cos(0.06)).addScaledVector(uniforms.uUp.value, Math.sin(0.06));
-        uniforms.uSunShown.value.copy(sun).lerp(sunHorizon, Math.min(1, toonShared.uDusk.value * 1.2)).normalize();
+        // Follow the light direction, including its low morning and evening arcs.
+        uniforms.uSunShown.value.copy(sun);
         bodies.setSun(sun);
         bodies.updateGame(east, north, uniforms.uUp.value, 1 - title);
       }

@@ -87,7 +87,8 @@ async function boot() {
   renderer.domElement.setAttribute('aria-label', gameText('canvas'));
   document.querySelector('#world')!.replaceChildren(renderer.domElement);
   const camera = new PerspectiveCamera(45, innerWidth / innerHeight, .1, 200);
-  scene.add(new HemisphereLight('#fff5df', '#537d76', 2));
+  const ambientLight = new HemisphereLight('#fff5df', '#537d76', 2);
+  scene.add(ambientLight);
   const sunlight = new DirectionalLight('#fff0d5', 2.1);
   sunlight.position.copy(toonShared.uLightPosition.value);
   scene.add(sunlight);
@@ -837,6 +838,7 @@ async function boot() {
   renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
   addEventListener('pagehide', () => savePose());
 
+  let freeHour: number | null = null, debugHour: number | null = null;
   if (import.meta.env.DEV) {
     // Debug-only helpers for screenshots. Never count them as gameplay evidence.
     (window as unknown as { __debug: unknown }).__debug = {
@@ -906,13 +908,16 @@ async function boot() {
         return { player: local(player.position), camera: local(camera.position) };
       },
       recruit(id: FriendId) { progress.flag('intro'); progress.recruit(id); gang.join(id, residents.get(id)!); refreshHud(); },
-      day(value: number) { director.dayOverride = value < 0 ? null : value; },
+      day(value: number) { director.dayOverride = value < 0 ? null : value; debugHour = null; },
+      hour(value: number) { debugHour = Number.isFinite(value) ? ((value % 24) + 24) % 24 : null; },
       orbit(dx: number, dy: number) { follow.orbit(dx, dy); },
       zoom(delta: number) { follow.zoom(delta); },
       ui, sound, follow, camera, player, world, director, gang, residents, progress, overview,
     };
   }
 
+  const ambientDayColor = new Color('#fff5df'), ambientNightColor = new Color('#aabddd');
+  const sunDayColor = new Color('#fff0d5'), sunNightColor = new Color('#9bb3df');
   let lastTime = performance.now();
   let saveElapsed = 0, hudElapsed = 0, fireworkClock = 4;
   let frames = 0, frameSeconds = 0, fps = 0, lastEvidence = 0;
@@ -925,6 +930,19 @@ async function boot() {
     time += dt;
     setSkinView(camera);
     const day = director.day;
+    if (director.phase === 'done' && phase !== 'title') freeHour = ((freeHour ?? 21) + dt / 35) % 24;
+    else freeHour = null;
+    const hour = debugHour ?? freeHour ?? (9 + day * 12);
+    const nightLevel = Math.max(1 - smoothstep(5.3, 6.7, hour), smoothstep(18.5, 20, hour));
+    // Existing sound and glow hooks expect the story's 0..1 scale.
+    const environmentDay = 0.5 + nightLevel * 0.5;
+    lighting.setHour(hour);
+    if (phase !== 'title') {
+      ambientLight.intensity = 2 - nightLevel * 0.85;
+      ambientLight.color.copy(ambientDayColor).lerp(ambientNightColor, nightLevel);
+      sunlight.intensity = 2.1 - nightLevel * 1.3;
+      sunlight.color.copy(sunDayColor).lerp(sunNightColor, nightLevel);
+    }
     // far views (title, planet overview) leave out residents away from the player: a few pixels each
     if (phase === 'title' || overviewState !== 'closed') for (const resident of residentList) resident.group.visible = resident.present && resident.position.distanceTo(player.position) < 4;
     if (phase !== 'title' && overviewState !== 'closed') overviewFrame(dt);
@@ -1003,8 +1021,7 @@ async function boot() {
       sound.update({ dt, moving: player.moving, grounded: player.grounded, sprinting: ui.input.sprint,
         water: world.isWater(player.position), active: phase === 'playing' && !ui.blocked,
         listener: { position: player.renderPosition, forward: follow.forward, normal: player.renderNormal } });
-      sound.setDay(day, player.position);
-      ui.setClock(day);
+
       // the train sounds its horn when it passes near you
       const loco = world.anchors.paths.train?.[0];
       if (loco && loco.distanceTo(player.position) < 7) host.sound.cue('train', loco);
@@ -1024,16 +1041,18 @@ async function boot() {
     } else titleCamera();
 
     // ---- time of day
-    const dusk = smoothstep(0.1, 0.85, day) * 0.78;
-    const night = smoothstep(0.78, 1.0, day) * 0.95;
-    sky.setDusk(dusk); fx.setDusk(dusk);
+    const dusk = Math.max(smoothstep(15.5, 18, hour) * (1 - smoothstep(19, 20.5, hour)),
+      smoothstep(5.1, 6.1, hour) * (1 - smoothstep(7, 8.5, hour))) * 0.78;
+    const night = nightLevel * 0.95;
+    sky.setHour(hour); sky.setDusk(dusk); fx.setDusk(dusk);
     toonShared.uNight.value = night;
     toonShared.uFocus.value.copy(player.position).addScaledVector(player.normal, 0.7);
-    world.setTime(day);
+    world.setTime(phase === 'title' ? 0.02 : environmentDay);
+    if (phase !== 'title') { sound.setDay(environmentDay, player.position); ui.setClock(hour); }
 
     sky.update(time, phase !== 'title' ? player.renderNormal : undefined, player.renderForward);
     fireworks.update(time);
-    fx.update({ time, dt, playerPosition: phase !== 'title' ? player.renderPosition : undefined, playerNormal: phase !== 'title' ? player.renderNormal : undefined, playerSpeed: phase !== 'title' ? player.speed : 0, day });
+    fx.update({ time, dt, playerPosition: phase !== 'title' ? player.renderPosition : undefined, playerNormal: phase !== 'title' ? player.renderNormal : undefined, playerSpeed: phase !== 'title' ? player.speed : 0, day: environmentDay });
     world.update(time, dt); ui.update(time);
     bubbles.update(camera, worldHost.clientWidth, worldHost.clientHeight);
     shadows.refresh();

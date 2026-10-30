@@ -78,7 +78,7 @@ test('water material keeps the scene-depth contract the ink renderer relies on',
 
 test('sky keeps its API, always draws, and eases between title backdrop and gameplay', () => {
   const sky = createPlanetSky();
-  assert.deepEqual(Object.keys(sky).sort(), ['mesh', 'reset', 'setDusk', 'update']);
+  assert.deepEqual(Object.keys(sky).sort(), ['mesh', 'reset', 'setDusk', 'setHour', 'update']);
   checkMaterial(sky.mesh.material as ShaderMaterial);
   const children = sky.mesh.children as unknown as { name: string; material: ShaderMaterial; userData: Record<string, unknown> }[];
   assert.deepEqual(children.map(child => child.name).sort(), ['UnspoolSkyBodies', 'UnspoolTitleOrbit']);
@@ -106,6 +106,12 @@ test('sky keeps its API, always draws, and eases between title backdrop and game
   assert.ok(Math.abs(east.length() - 1) < 1e-6 && Math.abs(north.length() - 1) < 1e-6);
   assert.ok(Math.abs(east.dot(north)) < 1e-6 && Math.abs(east.dot(up)) < 1e-6);
   assert.ok(up.distanceTo(south) < 1e-6);
+  sky.setHour(0);
+  const midnight = uniforms.uTop.value.clone();
+  sky.setHour(24);
+  assert.ok(uniforms.uTop.value.distanceTo ? uniforms.uTop.value.distanceTo(midnight) < 1e-9 : uniforms.uTop.value.equals(midnight));
+  sky.setHour(12);
+  assert.notDeepEqual(uniforms.uTop.value, midnight);
   sky.setDusk(0.4);
   assert.equal(toonShared.uDusk.value, 0.4);
   sky.setDusk(5);
