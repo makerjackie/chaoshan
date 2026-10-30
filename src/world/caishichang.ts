@@ -1,4 +1,8 @@
 import { dir } from '../chapter/data';
+import { createCharacter, type HumanoidId } from '../character';
+import type { CharacterPose } from '../contracts';
+import { sphereOrientation } from '../sphere';
+import { LOW_DETAIL } from '../performance';
 import type { Ctx, Kit } from './context';
 import { CS, tiledRoof } from './cskit';
 import { PAVING } from './cunluo';
@@ -24,7 +28,6 @@ const HX = 1.5, HZ = 1.0;
 const TOP = 0.8;
 const TILE_W = '#ecebe1', TILE_B = '#5f9fae', GRANITE = '#cfcbbd';
 const RED_BASIN = '#d8423a', BLUE_BASIN = '#3f7fc4', FOAM = '#f1efe8';
-const SKIN = ['#efc7a3', '#d9a77c', '#e8bf9c', '#c9966a'];
 const LEAF = '#4a9a4e', LEAF_LIGHT = '#79b95a';
 
 type Maker = (x: number, z: number, yaw?: number) => Kit;
@@ -104,44 +107,6 @@ function cage(k: Kit, r: number, h: number, birds: 'hens' | 'goose' | 'hen', see
   else if (birds === 'hen') hen(k, 0, 0.03, 0, r2() * 6, '#a0643a');
   else { hen(k, -r * 0.35, 0.03, 0, 0.6, '#a0643a'); hen(k, r * 0.35, 0.03, 0.05, 3.4, '#d8b078'); hen(k, 0, 0.03, -r * 0.35, 1.8, '#5a4638'); }
   k.c.box(r * 2, h, r * 2, 0, h / 2, 0);
-}
-
-interface PersonOptions { skin?: string; shirt: ColorLike; pants?: ColorLike; apron?: ColorLike; hat?: 'straw' | 'cap' | 'bun' | 'none'; hair?: string; s?: number; basket?: boolean; bag?: boolean; arms?: 'down' | 'front' | 'chop' }
-
-/** A market person, a plain stand-in built from boxes and balls (about 200 triangles). Feet
- * at the origin, face toward +Z. */
-function person(k: Kit, o: PersonOptions): void {
-  const s = o.s ?? 1;
-  const p = k.at(0, 0, 0);
-  const skin = o.skin ?? SKIN[0];
-  const hair = o.hair ?? '#2b2420';
-  for (const x of [-0.055, 0.055]) p.s.box(0.08 * s, 0.7 * s, 0.09 * s, x * s, 0.35 * s, 0, o.pants ?? '#4a5568', { jitter: 0 });
-  p.s.box(0.27 * s, 0.5 * s, 0.16 * s, 0, 0.95 * s, 0, o.shirt, { jitter: 0 });
-  if (o.apron) p.s.box(0.24 * s, 0.4 * s, 0.012 * s, 0, 0.88 * s, 0.087 * s, o.apron, { jitter: 0 });
-  const arms = o.arms ?? 'front';
-  for (const sx of [-1, 1]) {
-    const hand: [number, number, number] = arms === 'down' ? [sx * 0.17, 0.74, 0.02] : arms === 'chop' ? [sx * 0.1, sx > 0 ? 1.18 : 0.9, 0.2] : [sx * 0.12, 0.9, 0.2];
-    p.s.rod(sx * 0.15 * s, 1.15 * s, 0, hand[0] * s, hand[1] * s, hand[2] * s, 0.032 * s, o.shirt, { seg: 4, jitter: 0, noFooting: true });
-    p.s.ball(0.032 * s, hand[0] * s, hand[1] * s, hand[2] * s, skin, { detail: 0, jitter: 0 });
-  }
-  p.s.rod(0, 1.2 * s, 0, 0, 1.27 * s, 0, 0.045 * s, skin, { seg: 4, jitter: 0, noFooting: true });
-  p.s.ball(0.11 * s, 0, 1.34 * s, 0, skin, { detail: 1, scale: [1, 1.08, 1], jitter: 0 });
-  p.s.ball(0.115 * s, 0, 1.37 * s, -0.018 * s, hair, { detail: 0, scale: [1, 0.85, 1], jitter: 0 });
-  for (const x of [-0.04, 0.04]) p.s.box(0.014 * s, 0.018 * s, 0.01 * s, x * s, 1.34 * s, 0.103 * s, '#2a2220', { jitter: 0 });
-  if (o.hat === 'straw') p.s.cone(0.2 * s, 0.09 * s, 0, 1.4 * s, 0, '#d8b56a', { seg: 8, jitter: 0 });
-  else if (o.hat === 'cap') {
-    p.s.ball(0.12 * s, 0, 1.4 * s, -0.005 * s, '#3c5a8a', { detail: 0, scale: [1, 0.7, 1.05], jitter: 0 });
-    p.s.box(0.16 * s, 0.012 * s, 0.09 * s, 0, 1.385 * s, 0.13 * s, '#2c4468', { jitter: 0 });
-  }
-  else if (o.hat === 'bun') p.s.ball(0.05 * s, 0, 1.4 * s, -0.12 * s, hair, { detail: 0, jitter: 0 });
-  if (o.basket) {
-    p.s.cyl(0.09 * s, 0.1, 0.17 * s, 0.62 * s, 0.17 * s, VP.bamboo, { seg: 8, rTop: 0.11 * s, jitter: 0, noFooting: true });
-    p.s.ball(0.08 * s, 0.17 * s, 0.73 * s, 0.17 * s, LEAF, { detail: 0, scale: [1, 0.5, 1], jitter: 0 });
-  }
-  if (o.bag) {
-    p.s.octa(0.08 * s, -0.19 * s, 0.6 * s, 0.05 * s, C.plasticRed, { scale: [0.8, 1.2, 0.5], jitter: 0, noFooting: true });
-    p.s.octa(0.05 * s, -0.19 * s, 0.5 * s, 0.07 * s, '#f2d8a0', { scale: [0.8, 1.2, 0.5], jitter: 0, noFooting: true });
-  }
 }
 
 /** 红桃粿, 鼠曲粿 and 甜粿 on banana leaves. */
@@ -553,19 +518,36 @@ export function buildCaishichang(ctx: Ctx): void {
   bucket.s.cyl(0.1, 0.22, 0, 0, 0, C.plasticRed, { seg: 8, rTop: 0.12, jitter: 0 });
   bucket.c.box(0.22, 0.22, 0.22, 0, 0.11, 0);
 
-  // ---- people: sellers behind their counters, shoppers in the aisle
-  const stand = (x: number, z: number, yaw: number, o: PersonOptions) => person(on(x, z, yaw), o);
-  stand(-0.975, -HZ + 0.18, 0, { shirt: '#6aa88a', apron: '#e8e4d4', hat: 'bun', hair: '#8a8780', skin: SKIN[2], arms: 'front' });
-  stand(-0.325, -HZ + 0.18, 0, { shirt: '#f2f2ee', apron: '#c94b45', hat: 'cap', skin: SKIN[1], arms: 'chop', s: 1.04 });
-  stand(0.325, -HZ + 0.18, 0, { shirt: '#e8a29a', apron: '#f4efe2', hat: 'bun', hair: '#3a2e2a', skin: SKIN[0], arms: 'front' });
-  stand(0.975, -HZ + 0.18, 0, { shirt: '#7f8fa8', apron: '#d9d4c4', hat: 'none', skin: SKIN[3], arms: 'front', s: 1.02 });
-  stand(-0.64, IZ - 0.35, 0, { shirt: '#3f7fc4', apron: '#e8e4d4', hat: 'cap', skin: SKIN[1], arms: 'front' });
-  stand(0, IZ - 0.35, 0, { shirt: '#d9d4c4', apron: '#2f6f9e', hat: 'none', skin: SKIN[0], arms: 'front' });
-  stand(0.64, IZ - 0.35, 0, { shirt: '#9a7a5a', apron: '#d8c8a4', hat: 'bun', hair: '#a7a39c', skin: SKIN[2], arms: 'front' });
-  // 阿嬷 with her bamboo basket and red bag, and a boy (阿弟) carrying the bag
-  stand(0.42, IZ + 0.62, Math.PI * 0.95, { shirt: '#c28a8a', pants: '#3a3a44', hat: 'bun', hair: '#d8d4cc', skin: SKIN[2], basket: true, arms: 'front', s: 0.93 });
-  stand(0.18, IZ + 0.6, Math.PI * 0.9, { shirt: '#4c8fd1', pants: '#3a4a62', hair: '#2b2420', skin: SKIN[0], bag: true, arms: 'down', s: 0.7 });
-  stand(-0.45, IZ + 0.65, Math.PI * 1.1, { shirt: '#5a6a4a', pants: '#4a4a52', hat: 'cap', skin: SKIN[3], arms: 'front', s: 1.05 });
+  // The cast is separate from the static market mesh so it can idle and be culled.
+  const extras: { id: HumanoidId; x: number; z: number; yaw: number; seller: boolean }[] = [
+    { id: 'marketveg', x: -0.975, z: -HZ + 0.18, yaw: 0, seller: true },
+    { id: 'marketbutcher', x: -0.325, z: -HZ + 0.18, yaw: 0, seller: true },
+    { id: 'marketfish', x: -0.64, z: IZ - 0.35, yaw: 0, seller: true },
+    { id: 'marketgranny', x: 0.42, z: IZ + 0.62, yaw: Math.PI * 0.95, seller: false },
+    { id: 'marketmom', x: -0.15, z: IZ + 0.62, yaw: Math.PI * 0.85, seller: false },
+  ];
+  for (const [i, extra] of extras.entries()) {
+    const anchor = on(extra.x, extra.z, extra.yaw).anchor(0, 0, 0);
+    const character = createCharacter(extra.id, { lod: 'low' });
+    character.group.position.copy(anchor.position);
+    character.group.quaternion.copy(sphereOrientation(anchor.normal, anchor.forward));
+    character.group.visible = false;
+    character.group.traverse(object => { if ('castShadow' in object) object.castShadow = false; });
+    ctx.dynamicGroup.add(character.group);
+    const pose: CharacterPose = { elapsed: i, dt: 0, moving: 0, airborne: false, verticalSpeed: 0, gesture: extra.seller ? 'work' : 'none' };
+    let accumulated = 0;
+    b.onUpdate((time, dt, view) => {
+      const visible = !!view && view.distanceToSquared(anchor.position) < (LOW_DETAIL ? 100 : 196);
+      character.group.visible = visible;
+      if (!visible) { accumulated = 0; return; }
+      accumulated += Math.min(dt, 0.1);
+      if (accumulated < 1 / 15) return;
+      pose.elapsed = time + i * 1.7;
+      pose.dt = accumulated;
+      accumulated = 0;
+      character.update(pose);
+    });
+  }
 
   // ---- east end (toward the temple): live poultry in bamboo cages, an old man in a straw hat
   const e1 = on(-HX - 0.4, -0.5);
@@ -574,16 +556,13 @@ export function buildCaishichang(ctx: Ctx): void {
   const e2 = on(-HX - 0.45, -0.05, 0.5);
   cage(e2, 0.2, 0.46, 'goose', 3);
   cage(on(-HX - 0.15, -0.8), 0.15, 0.3, 'hens', 4);
-  stand(-HX - 0.78, -0.3, Math.PI * 0.5, { shirt: '#8a6a4a', pants: '#3a3a44', hat: 'straw', skin: SKIN[3], arms: 'front' });
   // ---- west end: parked scooter and a motorbike with its red crate
   scooter(on(HX + 0.38, 0.55, 1.2), C.plasticBlue);
   motorbike(on(HX + 0.45, -0.55, 0.2), '#2f6a4a');
 
   // ---- on the road shoulder: umbrella stalls with their sellers
   umbrellaStall(on(-0.55, HZ + 0.52, 0), '#d9533f', 'greens', r);
-  stand(-0.3, HZ + 0.22, 0, { shirt: '#d8a45e', pants: '#3a3a44', hat: 'straw', skin: SKIN[2], arms: 'front', s: 0.95 });
   umbrellaStall(on(0.7, HZ + 0.5, 0), '#3f7fc4', 'oranges', r);
-  stand(0.95, HZ + 0.25, 0, { shirt: '#e8e4d4', pants: '#4a5568', hat: 'none', skin: SKIN[1], arms: 'front' });
 
   // ---- the name board over the front, price tags on sticks, stacked baskets, a cat under the fish
   const fascia = on(0, HZ + 0.02);
@@ -613,7 +592,6 @@ export function buildCaishichang(ctx: Ctx): void {
   for (const z of [-0.025, 0.025]) cat.s.octa(0.016, 0.1, 0.205, z, '#c68a44', { scale: [0.6, 1.2, 0.5], jitter: 0 });
   cat.s.rod(-0.09, 0.07, 0, -0.17, 0.02, 0.07, 0.014, '#d9a05a', { seg: 3, jitter: 0, noFooting: true });
   // two more shoppers by the entrance
-  stand(-0.15, IZ + 0.62, Math.PI * 0.85, { shirt: '#e0a62e', pants: '#4a5568', hat: 'bun', hair: '#2b2420', skin: SKIN[1], bag: true, arms: 'down', s: 0.96 });
 
   // spot: the aisle, facing the road
   b.spots.market = on(0, 0.05).anchor(0, 0, 0, 0, 1);

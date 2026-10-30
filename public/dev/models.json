@@ -295,6 +295,54 @@
       "where": "骑楼二楼窗边，灰色卷发、粉色盘扣衫，伸出食指放到嘴边「嘘——」",
       "concept": "people/nana.webp",
       "glb": null
+    },
+    {
+      "id": "marketveg",
+      "zh": "卖菜阿姆",
+      "en": "Vegetable seller",
+      "where": "菜市场，草帽与袖套",
+      "concept": "people/marketveg.webp",
+      "glb": null
+    },
+    {
+      "id": "marketfish",
+      "zh": "卖鱼阿叔",
+      "en": "Fishmonger",
+      "where": "菜市场，蓝色胶围裙与胶靴",
+      "concept": "people/marketfish.webp",
+      "glb": null
+    },
+    {
+      "id": "marketbutcher",
+      "zh": "卖肉阿叔",
+      "en": "Butcher",
+      "where": "菜市场，白背心",
+      "concept": "people/marketbutcher.webp",
+      "glb": null
+    },
+    {
+      "id": "marketgranny",
+      "zh": "买菜阿嬷",
+      "en": "Shopping granny",
+      "where": "菜市场，提竹篮",
+      "concept": "people/marketgranny.webp",
+      "glb": null
+    },
+    {
+      "id": "marketmom",
+      "zh": "买菜的妈妈",
+      "en": "Shopping mother",
+      "where": "菜市场，提红色塑料篮",
+      "concept": "people/marketmom.webp",
+      "glb": null
+    },
+    {
+      "id": "marketdog",
+      "zh": "大黄",
+      "en": "Village dog",
+      "where": "阿嬷家院子里的中华田园犬",
+      "concept": "people/marketdog.webp",
+      "glb": "/models/dog.glb"
     }
   ],
   "peopleLead": "人物（玩家和二十多位村民、摊主都这样做）先用 Codex 画一张正面 A 字站姿的设定图，再在本机用开源的混元 3D（Hunyuan3D-2mini）生成形状；自己写的 Blender 脚本自动找出关节、眼睛和头的大小，按设定图给衣服分色、在衣摆处切出直线，绑上骨骼后进游戏。英歌队的头带、花脸、彩带和英歌槌由代码按每个人的身材画上去。"

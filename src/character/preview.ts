@@ -1,5 +1,6 @@
+import { loadDog } from './modelDog';
 import { Color, DirectionalLight, HemisphereLight, Mesh, PerspectiveCamera, Scene, Vector3, WebGLRenderer, CylinderGeometry } from 'three';
-import { createCharacter } from './index';
+import { createCharacter, type HumanoidId } from './index';
 import { loadPeople } from './people';
 import { createInkRenderer } from '../render';
 import { createPlanetShadows } from '../shadows';
@@ -20,7 +21,7 @@ const BASE_Y = 14;
 
 async function boot() {
   // ?heroes=none shows the modelled Blender bodies (before/after comparisons)
-  await loadPeople('/models/people.bin.gz', new URLSearchParams(location.search).get('heroes') === 'none' ? [] : undefined, 'both');
+  await Promise.all([loadPeople('/models/people.bin.gz', new URLSearchParams(location.search).get('heroes') === 'none' ? [] : undefined, 'both'), loadDog()]);
   const scene = new Scene();
   scene.background = new Color('#e9e4d8');
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -58,7 +59,7 @@ async function boot() {
       for (const entry of entries.values()) scene.remove(entry.character.group);
       entries.clear();
       ids.forEach((id, i) => {
-        const character = createCharacter(id.split('#')[0] as NpcId | 'player', { lod: new URLSearchParams(location.search).get('lod') === 'low' ? 'low' : 'full' });
+        const character = createCharacter(id.split('#')[0] as NpcId | HumanoidId, { lod: new URLSearchParams(location.search).get('lod') === 'low' ? 'low' : 'full' });
         const x = (i - (ids.length - 1) / 2) * spacing;
         character.group.position.set(x, BASE_Y, 0);
         character.group.rotation.y = yaw;

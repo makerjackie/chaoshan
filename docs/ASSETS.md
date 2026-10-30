@@ -187,3 +187,17 @@ oyster, pijiao, tangcong, teafarmer, actor) are local generations, 2026-10-28/29
 
 Everyone else still uses the modelled Blender bodies (`public/models/people.bin.gz`). Hunyuan3D-2 license: see
 `THIRD_PARTY_NOTICES.md`. The concepts are also shown on the dev page (`public/dev/people/<id>.webp`).
+
+### Market cast and village dog
+
+The concept images in `art/heroes/marketveg/`, `marketfish/`, `marketbutcher/`,
+`marketgranny/`, `marketmom/` and `marketdog/` were generated with Codex image generation on
+2026-10-30. They depict, respectively, a vegetable seller with a sun hat and sleeve covers, a
+fishmonger in a rubber apron and boots, a butcher in a white vest, a shopper with a bamboo basket,
+a mother with a red shopping basket, and a yellow village dog. The images are also copied to `public/dev/people/<id>.webp` and listed in `public/dev/models.json`.
+The five market people use local Hunyuan3D-2mini shapes (`shape.glb`, 30 steps, octree 192),
+`hero.json` and `public/models/hero-<id>{,-lo}.bin.gz`; low models target 2,100 triangles before basket removal.
+Their generated baskets are removed after export with `scripts/market-baskets.py`; rigid hand-held basket geometry is added in code. The dog shape is
+`art/heroes/marketdog/shape.glb`; `art/hy3d/process.py` colors and reduces it to 2,500 faces,
+and `art/blender/dog.py` binds it to the quadruped skeleton in `public/models/dog.glb`.
+The generated dog is optional: the original procedural dog is used if the file cannot load.

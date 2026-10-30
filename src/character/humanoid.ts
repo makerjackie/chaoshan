@@ -51,7 +51,7 @@ function proportions(spec: HumanoidSpec): BodyDims & { headUnit: number } {
   };
 }
 
-export type HumanoidId = 'player' | Exclude<import('../chapter/data').NpcId, 'dog'>;
+export type HumanoidId = 'player' | Exclude<import('../chapter/data').NpcId, 'dog'> | 'marketveg' | 'marketfish' | 'marketbutcher' | 'marketgranny' | 'marketmom';
 
 export interface Gait {
   /** Stride frequency multiplier (small legs scurry faster). */

@@ -15,6 +15,7 @@ export const smoothstep = (a: number, b: number, x: number) => { const t = clamp
 
 /** Sole contact samples in foot-bone space as [z] along the sole (y = -ankle). */
 const SOLE_Z = [0.03, 0.105, -0.045];
+const FEET = ['footL', 'footR'] as const;
 
 /** Periodic Catmull-Rom through evenly spaced keys over one cycle (p in [0,1)). */
 function cyc(keys: readonly number[], p: number): number {
@@ -123,6 +124,7 @@ export class HumanoidAnimator {
   private readonly eases = new Map<string, number>();
   private readonly gestureFns: Record<LayerName, GestureFn>;
   private readonly stanceFns: Record<Exclude<Stance, 'default'>, GestureFn>;
+  private readonly gait: { freq: number; swing: number; bob: number };
   private t = 0;
   private phase = 0;
   private move = 0;
@@ -150,6 +152,7 @@ export class HumanoidAnimator {
   constructor(build: HumanoidBuild) {
     this.rig = build.rig;
     this.spec = build.spec;
+    this.gait = { freq: 1, swing: 1, bob: 1, ...build.spec.gait };
     this.ix = this.rig.ix;
     this.base = this.rig.makePose();
     this.final = this.rig.makePose();
@@ -236,7 +239,7 @@ export class HumanoidAnimator {
     this.wasAirborne = airborne;
     this.lastVerticalSpeed = input.verticalSpeed;
     const build = this.ctx.state;
-    const gait = { freq: 1, swing: 1, bob: 1, ...spec.gait };
+    const gait = this.gait;
     // stride matched to the ground speed so feet do not skate: speed = m * 2.4 world units/s
     const legWorld = (build.legLength ?? 0.42) * S;
     const step = legWorld * (0.62 + 0.95 * clamp(m, 0, 1.4)) / Math.sqrt(gait.freq);
@@ -448,7 +451,7 @@ export class HumanoidAnimator {
   private lowestSole(): number {
     let lowest = Infinity;
     const y = -(this.ctx.state.ankle ?? 0.062);
-    for (const name of ['footL', 'footR']) {
+    for (const name of FEET) {
       const m = this.rig.bones[this.ix[name]].world;
       for (const z of SOLE_Z) {
         const worldY = m.elements[1] * 0 + m.elements[5] * y + m.elements[9] * z + m.elements[13];

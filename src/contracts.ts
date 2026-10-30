@@ -53,6 +53,7 @@ export interface WorldEmitter {
 
 export interface World {
   group: Group;
+  dynamicGroup: Group;
   /** Nominal land radius used for distances and the title camera. */
   radius: number;
   groundMeshes: Mesh[];

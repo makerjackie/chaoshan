@@ -5,6 +5,7 @@ import { Pose, Rig, SkinBuilder, type Bone, type Place, type Raw } from './skin'
 import { INK } from './humanoid';
 import type { CharacterMaterials } from './materials';
 import { Random, clamp, damp, smoothstep, TAU } from './animator';
+import { addModelDog } from './modelDog';
 
 /** Da Huang: a yellow-tan Chinese village dog (中华田园犬), about knee high.
  * Pointed upright ears, a cream muzzle/chest/paws, a tail curled over the back
@@ -14,7 +15,7 @@ const FUR = '#d5a04d', FUR_DARK = '#b9833a', CREAM = '#f6e7c7', PINK = '#e58f89'
 
 const STAND = { chest: 0.215, pelvis: 0.195 };
 
-export interface DogBuild { rig: Rig; meshes: ReturnType<SkinBuilder['build']>; height: number; attachments: Record<string, { bone: Bone; at: [number, number, number] }> }
+export interface DogBuild { rig: Rig; meshes: ReturnType<SkinBuilder['build']>; height: number; model?: boolean; attachments: Record<string, { bone: Bone; at: [number, number, number] }> }
 
 export function buildDog(materials: CharacterMaterials): DogBuild {
   const rig = new Rig();
@@ -83,9 +84,13 @@ export function buildDog(materials: CharacterMaterials): DogBuild {
   }
 
   const bounds = new Sphere(new Vector3(0, 0.24, 0), 0.56);
-  const meshes = skin.build({ body: materials.body, ink: materials.ink }, bounds);
+  const modelSkin = new SkinBuilder(rig);
+  const model = addModelDog(rig, modelSkin);
+  const meshes = model
+    ? modelSkin.build({ body: materials.body }, bounds)
+    : skin.build({ body: materials.body, ink: materials.ink }, bounds);
   return {
-    rig, meshes, height: 0.5,
+    rig, meshes, height: 0.5, model,
     attachments: {
       head: { bone: head, at: [0, 0.05, 0.03] },
       hand: { bone: rig.bone('pawFR'), at: [0, 0, 0.02] },
@@ -245,20 +250,21 @@ export class DogAnimator {
     const ix = this.ix;
     switch (name) {
       case 'sit': {
-        g.rot(ix.body, -0.85, 0, 0);
+        const k = this.build.model ? 0.45 : 1;
+        g.rot(ix.body, -0.85 * k, 0, 0);
         g.rot(ix.chest, 0.05, 0, 0);
-        g.rot(ix.head, 0.78, 0, 0);
-        g.rot(ix.pelvis, 0.75, 0, 0);
+        g.rot(ix.head, 0.78 * k, 0, 0);
+        g.rot(ix.pelvis, 0.75 * k, 0, 0);
         for (const side of ['FL', 'FR']) {
-          g.rot(ix[`leg${side}`], 0.8, 0, side === 'FL' ? 0.05 : -0.05);
+          g.rot(ix[`leg${side}`], 0.8 * k, 0, side === 'FL' ? 0.05 : -0.05);
           g.rot(ix[`shin${side}`], 0.0, 0, 0);
           g.rot(ix[`paw${side}`], 0.05, 0, 0);
         }
         for (const side of ['BL', 'BR']) {
           const sign = side === 'BL' ? 1 : -1;
-          g.rot(ix[`leg${side}`], -1.45, 0, sign * 0.3);
-          g.rot(ix[`shin${side}`], 2.35, 0, 0);
-          g.rot(ix[`paw${side}`], -0.9, 0, 0);
+          g.rot(ix[`leg${side}`], -1.45 * k, 0, sign * 0.3 * k);
+          g.rot(ix[`shin${side}`], 2.35 * k, 0, 0);
+          g.rot(ix[`paw${side}`], -0.9 * k, 0, 0);
         }
         g.addRot(ix.tail1, -0.35, 0, 0.2);
         g.addRot(ix.tail2, 0.05, 0, 0.35);
@@ -278,6 +284,11 @@ export class DogAnimator {
         break;
       }
       case 'cheer': {
+        if (this.build.model) {
+          g.addRot(ix.head, 0.04 * Math.sin(t * 4), 0.14 * Math.sin(t * 2), 0);
+          g.addRot(ix.tail1, 0, 0, 0.3 * Math.sin(t * 10));
+          break;
+        }
         const hop = Math.abs(Math.sin(t * 7.5));
         g.addPos(ix.body, 0, 0.1 * hop, 0);
         g.rot(ix.legFL, -1.75, 0, 0.5); g.rot(ix.legFR, -1.75, 0, -0.5);
@@ -299,6 +310,10 @@ export class DogAnimator {
         break;
       }
       case 'work': {
+        if (this.build.model) {
+          g.addRot(ix.head, 0.2 + 0.05 * Math.sin(t * 5.2), 0.1 * Math.sin(t * 1.6), 0);
+          break;
+        }
         // nose to the ground, sniffing: tail still wags slowly
         g.addPos(ix.body, 0, -0.035, 0.025);
         g.rot(ix.chest, 0.36, 0, 0);
