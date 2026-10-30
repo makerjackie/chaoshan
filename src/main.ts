@@ -4,6 +4,7 @@ import './style.css';
 import { Scene, Color, WebGLRenderer, PerspectiveCamera, HemisphereLight, DirectionalLight, Vector3, Vector2, Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, Quaternion, Raycaster } from 'three';
 import { createToonMaterial } from './art/toon';
 import { createWorld } from './world';
+import { homeInterior } from './world/laocuo-inside';
 import { loadPeople } from './character/people';
 import { riverDistance } from './world/terrain';
 import { Player } from './player';
@@ -812,6 +813,12 @@ async function boot() {
       if (player.grounded) gang.record(player.position, player.normal);
       gang.update(dt, (normal, near) => groundRadius(world, normal, near));
       procession.update(dt, time, director.phase === 'parade', player.speed, (normal, near) => groundRadius(world, normal, near));
+      // granny's house: indoors the camera rises over the rooms and the roof dissolves
+      const home = homeInterior();
+      const indoors = !!home?.contains(player.renderPosition ?? player.position);
+      // walking out, the high indoor view holds until the camera itself has left the house behind you
+      follow.setInterior(indoors || (follow.interior > 0 && !!home?.covers(camera.position)), home?.passable);
+      if (indoors && phase === 'playing' && !ui.blocked && !cinematic.active && !conversation) director.enteredHome();
       if (cinematic.active) cinematic.update(dt, camera);
       else if (wardrobeView) wardrobeCamera(dt);
       else follow.update(dt, player, world);
@@ -882,6 +889,8 @@ async function boot() {
       const ratio = quality.update(rawDt);
       if (ratio !== undefined) { renderer.setPixelRatio(ratio); resize(); }
     } else titleCamera();
+
+    homeInterior()?.setCutaway(phase !== 'title' && overviewState === 'closed' && !cinematic.active && !wardrobeView ? follow.interior : 0);
 
     // ---- time of day
     const dusk = smoothstep(0.1, 0.85, day) * 0.78;

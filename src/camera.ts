@@ -1,4 +1,4 @@
-import { Matrix4, Mesh, PerspectiveCamera, Raycaster, Vector3 } from 'three';
+import { Matrix4, Mesh, PerspectiveCamera, Raycaster, Vector3, type Intersection } from 'three';
 import { acceleratedRaycast, computeBoundsTree, MeshBVH } from 'three-mesh-bvh';
 import type { Player } from './player';
 import { parallelTransport, sphereTangent } from './sphere';
@@ -17,6 +17,9 @@ const OBSTACLE_LIFT = 0.5;
 const ease = (dt: number, rate: number) => 1 - Math.exp(-dt * rate);
 /** Fastest automatic recentering turn (rad/s); a drag is not limited. */
 const AUTO_TURN_SPEED = 0.6;
+/** Indoors (the roof cut away) the camera closes in and looks down into the rooms. */
+const INTERIOR_DISTANCE = 3.5;
+const INTERIOR_ELEVATION = 1.12;
 
 /** A transported orbit with a retracting collision boom. Small persistent
  * obstructions can gently offset its azimuth without changing the user's orbit. */
@@ -74,6 +77,9 @@ export class FollowCamera {
   private thinOcclusion = false;
   private readonly clearanceRight = new Vector3();
   private readonly clearanceOrigin = new Vector3();
+  private interiorTarget = 0;
+  private interiorAmount = 0;
+  private passable: ((point: Vector3) => boolean) | undefined;
 
   constructor(private readonly camera: PerspectiveCamera) {}
 
@@ -121,6 +127,17 @@ export class FollowCamera {
 
   endConversation(): void { this.conversation = undefined; }
 
+  /** The player is inside a walk-in house whose roof is cut away: the view rises and closes in
+   * (eased both ways). `passable` names the house's own walls and roof, which the boom may cross
+   * while indoors; everything else still collides. */
+  setInterior(inside: boolean, passable?: (point: Vector3) => boolean): void {
+    this.interiorTarget = inside ? 1 : 0;
+    if (passable) this.passable = passable;
+  }
+
+  /** 0 outdoors … 1 fully in the indoor view. */
+  get interior(): number { return this.interiorAmount; }
+
   arrive(duration = 2.5): void {
     this.arrivalDuration = Math.max(.1, duration);
     this.arrivalRemaining = this.arrivalDuration;
@@ -161,6 +178,9 @@ export class FollowCamera {
     }
     this.turnToward(this.backward, this.wantedBackward, normal, ease(delta, 18));
     this.elevation += (this.wantedElevation - this.elevation) * ease(delta, 18);
+    this.interiorAmount += (this.interiorTarget - this.interiorAmount) * ease(delta, this.interiorTarget > this.interiorAmount ? 3 : 2.2);
+    if (Math.abs(this.interiorTarget - this.interiorAmount) < 1e-3) this.interiorAmount = this.interiorTarget;
+    const indoor = this.interiorAmount * this.interiorAmount * (3 - 2 * this.interiorAmount);
     this.forward.copy(this.backward).negate();
 
     this.target.copy(position).addScaledVector(normal, 0.84);
@@ -199,15 +219,17 @@ export class FollowCamera {
       this.raycaster.set(this.target, focusTravel.clone().normalize());
       this.raycaster.near = 0.001;
       this.raycaster.far = focusTravel.length();
-      if (this.raycaster.intersectObjects(meshes, false).length) this.focus.copy(this.target);
+      if (this.hits(meshes).length) this.focus.copy(this.target);
     }
 
     this.presentationBackward.copy(this.backward);
     this.turnToward(this.presentationBackward, this.conversationBackward, normal, this.conversationAmount);
-    const presentationElevation = this.elevation + (this.conversationElevation - this.elevation) * this.conversationAmount;
+    const freeElevation = this.elevation + (Math.max(this.elevation, INTERIOR_ELEVATION) - this.elevation) * indoor;
+    const presentationElevation = freeElevation + (this.conversationElevation - freeElevation) * this.conversationAmount;
     this.direction.copy(this.presentationBackward).multiplyScalar(Math.cos(presentationElevation))
       .addScaledVector(normal, Math.sin(presentationElevation)).normalize();
-    const distance = this.distance + (dialogueDistance - this.distance) * this.conversationAmount + arrival * arrival * 8;
+    const freeDistance = this.distance + (Math.min(this.distance, INTERIOR_DISTANCE) - this.distance) * indoor;
+    const distance = freeDistance + (dialogueDistance - freeDistance) * this.conversationAmount + arrival * arrival * 8;
     this.updateReadability(delta, position, normal, presentationElevation, distance, meshes);
     this.presentationBackward.applyAxisAngle(normal, this.readabilityYaw);
     this.direction.copy(this.presentationBackward).multiplyScalar(Math.cos(presentationElevation))
@@ -219,12 +241,12 @@ export class FollowCamera {
     // pulling the camera down into them. If the raised view is blocked too
     // (a wall or roof), the boom retracts as before.
     let liftTarget = 0;
-    if (this.conversationAmount < .01 && this.arrivalRemaining === 0 && meshes.length) {
+    if (this.conversationAmount < .01 && this.arrivalRemaining === 0 && this.interiorAmount < .01 && meshes.length) {
       const base = this.clearBoom(distance, meshes);
       // Only clutter lower than about head height qualifies; a wall keeps its retracting boom.
       this.raycaster.set(this.focus, this.direction);
       this.raycaster.near = .01; this.raycaster.far = distance + CAMERA_CLEARANCE; this.raycaster.firstHitOnly = true;
-      const blocker = base < distance * .7 ? this.raycaster.intersectObjects(meshes, false)[0] : undefined;
+      const blocker = base < distance * .7 ? this.hits(meshes)[0] : undefined;
       const low = !blocker || blocker.point.clone().sub(position).dot(normal) < 1.4;
       if (base < distance * .7 && low) {
         this.liftDirection.copy(this.direction);
@@ -274,7 +296,7 @@ export class FollowCamera {
    * again before returning, so walking past thin props does not pump the boom. */
   private updateReadability(dt: number, position: Vector3, up: Vector3, elevation: number, distance: number, meshes: Mesh[]): void {
     const enabled = meshes.length > 0 && this.manualOrbitCooldown === 0 && this.arrivalRemaining === 0
-      && this.conversationAmount < .01 && !this.conversation && this.boom > 1.75;
+      && this.conversationAmount < .01 && !this.conversation && this.boom > 1.75 && this.interiorAmount < .01;
     if (!enabled) {
       this.wantedReadabilityYaw = 0;
       this.readabilityBlockedFor = this.readabilityClearFor = 0;
@@ -352,7 +374,7 @@ export class FollowCamera {
       this.raycaster.near = .02;
       this.raycaster.far = length - .06;
       this.raycaster.firstHitOnly = true;
-      if (this.raycaster.intersectObjects(meshes, false).length > 0) blocked += weight!;
+      if (this.hits(meshes).length > 0) blocked += weight!;
     }
     return blocked;
   }
@@ -405,7 +427,7 @@ export class FollowCamera {
         const sight=subject.clone().sub(eye);
         this.raycaster.set(eye,sight.clone().normalize());
         this.raycaster.near=.01;this.raycaster.far=Math.max(.01,sight.length()-.06);
-        if(this.raycaster.intersectObjects(meshes,false).length) candidateScore-=index===0?8:4;
+        if(this.hits(meshes).length) candidateScore-=index===0?8:4;
         const screen=subject.clone().project(view);
         if(Math.abs(screen.x)>.82 || Math.abs(screen.y)>.75 || screen.z>1 || screen.z< -1) candidateScore-=index===0?6:3;
       });
@@ -432,12 +454,13 @@ export class FollowCamera {
     this.raycaster.near = 0.01;
     this.raycaster.far = wanted + clearance;
     this.raycaster.firstHitOnly = true;
-    const hit = this.raycaster.intersectObjects(meshes, false)[0];
+    const hit = this.hits(meshes)[0];
     // A narrow signpost can cross the view for a fraction of a second while
     // leaving the camera itself in open space. Treat that as composition, not
     // a building wall: two clear parallel shoulder rays establish its width.
     // The endpoint clearance below still prevents the eye touching the prop.
     this.thinOcclusion = !!hit && this.allowThinOcclusion && this.thinViewObstruction(wanted, meshes);
+    const passable = this.activePassable();
     let safe = hit && !this.thinOcclusion ? Math.max(MIN_BOOM, Math.min(wanted, hit.distance - clearance)) : wanted;
     // A center ray alone misses roof edges and the camera's near plane. Query
     // the real BVH surface around the camera and retract along the same boom.
@@ -450,12 +473,28 @@ export class FollowCamera {
         mesh.getWorldScale(this.scale);
         const minScale = Math.max(1e-6, Math.min(this.scale.x, this.scale.y, this.scale.z));
         const nearest = (mesh.geometry.boundsTree as MeshBVH).closestPointToPoint(this.localPoint, undefined, 0, clearance / minScale);
+        if (nearest && passable && passable(this.localPoint.copy(nearest.point).applyMatrix4(mesh.matrixWorld))) continue;
         if (nearest) correction = Math.max(correction, clearance - nearest.distance * minScale);
       }
       if (correction <= 0.001) break;
       safe = Math.max(MIN_BOOM, safe - Math.max(0.06, correction + 0.015));
     }
     return safe;
+  }
+
+  private activePassable(): ((point: Vector3) => boolean) | undefined {
+    return this.interiorAmount > 0.001 ? this.passable : undefined;
+  }
+
+  /** Ray hits in order, leaving out the house's own walls while indoors. */
+  private hits(meshes: Mesh[]): Intersection[] {
+    const passable = this.activePassable();
+    if (!passable) return this.raycaster.intersectObjects(meshes, false);
+    const first = this.raycaster.firstHitOnly;
+    this.raycaster.firstHitOnly = false;
+    const all = this.raycaster.intersectObjects(meshes, false);
+    this.raycaster.firstHitOnly = first;
+    return all.filter(hit => !passable(hit.point));
   }
 
   private thinViewObstruction(wanted: number, meshes: Mesh[]): boolean {
@@ -466,7 +505,7 @@ export class FollowCamera {
       this.raycaster.set(this.clearanceOrigin, this.direction);
       this.raycaster.near = .01;
       this.raycaster.far = wanted + CAMERA_CLEARANCE;
-      if (this.raycaster.intersectObjects(meshes, false).length) return false;
+      if (this.hits(meshes).length) return false;
     }
     return true;
   }
