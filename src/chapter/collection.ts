@@ -220,6 +220,8 @@ export const BOOK_COPY = {
   placeThings: { zh: '物件', en: 'Things' },
   placeList: { zh: '地点', en: 'Places' },
   placeListOpen: { zh: '地点列表', en: 'Place list' },
+  peopleList: { zh: '人物', en: 'People' },
+  peopleWithYou: { zh: '同行中', en: 'With you' },
   placeGo: { zh: '去', en: 'Go' },
 } satisfies Record<string, Bi>;
 export type BookCopyKey = keyof typeof BOOK_COPY;

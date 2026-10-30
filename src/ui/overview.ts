@@ -10,13 +10,17 @@ import { book } from '../chapter/collection';
 /** One row of the place list: a district with how much of its food and things you have found. */
 export interface PlaceRow { key: string; text: string; icon: string; things: [number, number]; foods: [number, number] }
 
-export interface OverviewTag { key: string; text: string; kind: 'place' | 'you' | 'friend' | 'goal' | 'pin'; color?: string; initial?: string }
+export interface PeopleRow { key: string; text: string; location: string; color: string; initial: string; disabled: boolean }
+
+export interface OverviewTag { key: string; text: string; kind: 'place' | 'person' | 'you' | 'friend' | 'goal' | 'pin'; color?: string; initial?: string }
 
 const projected = new Vector3();
 
 export class OverviewLayer {
   onGo: (key: string) => void = () => {};
   onClose: () => void = () => {};
+  onTab: () => void = () => {};
+  tab: 'places' | 'people' = 'places';
   /** A place was picked (from the list or from its tag on the globe). */
   onPick: (key: string) => void = () => {};
   /** True when the press that ends in a click was really a drag of the globe (then the click is ignored). */
@@ -40,6 +44,7 @@ export class OverviewLayer {
       <div class="overview-tags"></div>
       <aside class="overview-places paper" data-collapsed="false">
         <button class="places-head" type="button" aria-expanded="true"><span class="places-title"></span><i class="places-caret" aria-hidden="true"></i></button>
+        <div class="places-tabs" role="tablist"><button type="button" data-tab="places" role="tab"></button><button type="button" data-tab="people" role="tab"></button></div>
         <ul class="places-list"></ul>
       </aside>
       <header class="overview-strip paper">
@@ -54,6 +59,9 @@ export class OverviewLayer {
     this.rowList = this.root.querySelector('.places-list')!;
     this.root.querySelector('.places-head')!.addEventListener('click', () => this.collapse(this.panel.dataset.collapsed !== 'true'));
     this.collapse(matchMedia('(max-width: 720px), (max-aspect-ratio: 1/1)').matches);
+    this.root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button => button.addEventListener('click', () => {
+      this.tab = button.dataset.tab as 'places' | 'people'; this.select(null); this.placeSignature = ''; this.refreshCopy(); this.onTab();
+    }));
     this.root.querySelector('.overview-close')!.addEventListener('click', () => this.onClose());
     addEventListener('pointerdown', event => { this.touch = event.pointerType === 'touch'; this.refreshCopy(); }, { capture: true, passive: true });
     this.refreshCopy();
@@ -70,7 +78,8 @@ export class OverviewLayer {
     this.hint.textContent = uiCopy(this.touch || matchMedia('(pointer: coarse)').matches ? 'planetHintTouch' : 'planetHint');
     this.root.querySelector('.overview-close')!.textContent = uiCopy('planetClose');
     for (const { go } of this.tags.values()) if (go) go.textContent = `${uiCopy('planetGo')} →`;
-    this.root.querySelector('.places-title')!.textContent = book('placeListOpen');
+    this.root.querySelector('.places-title')!.textContent = book(this.tab === 'places' ? 'placeListOpen' : 'peopleList');
+    this.root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button => { const active = button.dataset.tab === this.tab; button.textContent = book(button.dataset.tab === 'places' ? 'placeList' : 'peopleList'); button.setAttribute('aria-selected', String(active)); });
     this.placeSignature = '';
   }
 
@@ -124,6 +133,25 @@ export class OverviewLayer {
     this.rowList.replaceChildren(...items);
   }
 
+  setPeople(rows: PeopleRow[]): void {
+    const signature = JSON.stringify(rows);
+    if (signature === this.placeSignature) return;
+    this.placeSignature = signature;
+    this.rows.clear();
+    this.rowList.replaceChildren(...rows.map(row => {
+      const item = document.createElement('li'); item.className = 'place-row'; item.dataset.key = row.key;
+      const main = document.createElement('button'); main.type = 'button'; main.className = 'place-main'; main.disabled = row.disabled;
+      const icon = document.createElement('span'); icon.className = 'place-icon person-chip'; icon.style.background = row.color; icon.textContent = row.initial;
+      const name = document.createElement('span'); name.className = 'place-name'; name.textContent = row.text;
+      const location = document.createElement('span'); location.className = 'place-stats'; location.textContent = row.disabled ? book('peopleWithYou') : row.location;
+      main.append(icon, name, location);
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'place-go'; go.textContent = book('placeGo'); go.disabled = row.disabled;
+      main.addEventListener('click', () => { this.select(row.key); this.onPick(row.key); });
+      go.addEventListener('click', () => this.onGo(row.key));
+      item.append(main, go); this.rows.set(row.key, item); if (row.key === this.selected) item.classList.add('selected'); return item;
+    }));
+  }
+
   /** Replace the tag set (places, people, the pin). Tags keep their DOM node across calls. */
   setTags(list: OverviewTag[]): void {
     const keep = new Set(list.map(tag => tag.key));
@@ -172,7 +200,7 @@ export class OverviewLayer {
     element.className = `overview-tag overview-${tag.kind}`;
     if (tag.color) element.style.setProperty('--friend', tag.color);
     const entry: { element: HTMLElement; tag: OverviewTag; go?: HTMLButtonElement } = { element, tag };
-    if (tag.kind === 'place' || tag.kind === 'pin') {
+    if (tag.kind === 'place' || tag.kind === 'person' || tag.kind === 'pin') {
       const name = document.createElement('button');
       name.type = 'button';
       name.className = 'overview-name';
