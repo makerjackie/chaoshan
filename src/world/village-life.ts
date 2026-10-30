@@ -312,21 +312,6 @@ function firecrackerHeap(k: Kit, r: () => number): void {
   for (let i = 0; i < 14; i++) k.g.box(0.06, 0.008, 0.03, 0.55 + (r() - 0.5) * 0.5, 0.005, 0.35 + (r() - 0.5) * 0.4, r() > 0.3 ? '#d6382e' : '#e8b24a', { rot: [0, r() * 3, 0], jitter: 0 });
 }
 
-/** 白鹭: a little egret standing in the paddies — white body, S-necked, black bill and legs. */
-export function egret(k: Kit, r: () => number): void {
-  const s = 0.85 + r() * 0.3, lean = (r() - 0.5) * 0.4;
-  const b = k.at(0, 0, 0, lean);
-  b.s.ball(0.07 * s, 0, 0.3 * s, 0, '#f6f4ee', { detail: 0, scale: [0.75, 0.8, 1.5], jitter: 0 });
-  b.s.cone(0.04 * s, 0.14 * s, 0, 0.3 * s, -0.12 * s, '#eeebe2', { seg: 4, rot: [-1.9, 0, 0], jitter: 0 });
-  // the neck: down-forward, then up to the head (or folded when resting)
-  const up = r() < 0.6;
-  const nx = 0.07 * s, ny = up ? 0.46 * s : 0.38 * s;
-  b.s.rod(0, 0.33 * s, 0.07 * s, 0, ny - 0.06 * s, nx, 0.016 * s, '#f6f4ee', { seg: 4, jitter: 0 });
-  b.s.ball(0.03 * s, 0, ny, nx + 0.01 * s, '#f6f4ee', { detail: 0, scale: [0.8, 0.9, 1.2], jitter: 0 });
-  b.s.cone(0.012 * s, 0.1 * s, 0, ny, nx + 0.08 * s, '#2a2a2a', { seg: 3, rot: [Math.PI / 2 + 0.15, 0, 0], jitter: 0 });
-  for (const x of [-0.025, 0.025]) b.s.rod(x * s, 0, 0, x * s, 0.26 * s, 0, 0.007 * s, '#2a2a2a', { seg: 3, jitter: 0, noFooting: true });
-}
-
 /** 食糜: supper on a round table in the yard — a clay pot of rice porridge, braised goose,
  * a radish omelette (菜脯卵), fish balls, greens, bowls and chopsticks for the family, and a
  * bare bulb hung over it. Shown from dusk, when the mothers call the kids home. */

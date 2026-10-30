@@ -3,6 +3,9 @@ import { dir } from '../chapter/data';
 import type { EnvironmentFx, FxFrame, World } from '../contracts';
 import { toonShared } from '../art/toon';
 import { createBirds } from './birds';
+import { createEgrets } from './egrets';
+import { EGRET_SPOTS } from '../world/tudi';
+import { terrainHeight } from '../world/terrain';
 import { createButterflies, type ButterflyZone } from './butterflies';
 import { createDragonflies } from './dragonflies';
 import { createBurstSystem } from './burst';
@@ -58,16 +61,17 @@ export async function createEnvironmentFx(world: World): Promise<EnvironmentFx> 
   ];
 
   const birds = createBirds();
+  const egrets = createEgrets(EGRET_SPOTS, terrainHeight);
   const butterflies = createButterflies(zones);
   const dragonflies = createDragonflies(dragonZones);
   const petals = createPetals(emitters);
   const dust = createDust();
   const fireflies = createFireflies();
   const burst = createBurstSystem();
-  group.add(birds.mesh, butterflies.mesh, dragonflies.mesh, petals.mesh, dust, fireflies, burst.group);
+  group.add(birds.mesh, egrets.group, butterflies.mesh, dragonflies.mesh, petals.mesh, dust, fireflies, burst.group);
   // Recording only: ?nobirds keeps the flocks from crossing close to a filmed camera.
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('nobirds')) birds.mesh.visible = false;
-  const baseDrawCalls = 6;
+  const baseDrawCalls = 6 + (egrets.count ? 5 : 0);
 
   let ground = world.radius;
   let dusk = 0;
@@ -76,6 +80,7 @@ export async function createEnvironmentFx(world: World): Promise<EnvironmentFx> 
     update(frame: FxFrame) {
       const player = frame.playerPosition;
       burst.update();
+      egrets.update(frame.dt, frame.playerPosition);
       dust.visible = fireflies.visible = !!player;
       if (player) {
         fxUniforms.uPlayer.value.copy(player);
@@ -95,14 +100,14 @@ export async function createEnvironmentFx(world: World): Promise<EnvironmentFx> 
     },
     stats() {
       return {
-        drawCalls: baseDrawCalls + (burst.active() > 0 ? 2 : 0), birds: birds.count, butterflies: butterflies.count, dragonflies: dragonflies.count, petals: petals.count, dust: 150, fireflies: 60,
+        drawCalls: baseDrawCalls + (burst.active() > 0 ? 2 : 0), birds: birds.count, egrets: egrets.count, butterflies: butterflies.count, dragonflies: dragonflies.count, petals: petals.count, dust: 150, fireflies: 60,
         bursting: burst.active(), dusk,
       };
     },
   };
   if (import.meta.env?.DEV && typeof window !== 'undefined') {
     const look = ((window as unknown as { __unspoolLook?: Record<string, unknown> }).__unspoolLook ??= {});
-    look.fx = { ...api, zones, emitters };
+    look.fx = { ...api, zones, emitters, egrets };
   }
   return api;
 }
