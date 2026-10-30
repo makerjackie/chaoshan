@@ -1,7 +1,7 @@
 import { FOODS, FOOD_FROM, FRIENDS, NPC_PLACEMENTS, type DistrictId, type FoodId, type NpcId } from './data';
 import { getLanguage } from '../i18n';
 
-/** The collection book (收藏夹): 美食 (the 16 foods), 物件 (14 Chaoshan things hidden around the planet)
+/** The collection book (收藏夹): 美食 (the 16 foods), 物件 (16 Chaoshan things hidden around the planet, two of them the old house types)
  * and 徽章. Data and copy only; the world pickups live in `src/collect.ts`, the book in `src/ui.ts`.
  * Memory texts are kept plain on purpose: only things that are true of Chaoshan life. */
 
@@ -10,7 +10,7 @@ export const pick = (text: Bi): string => text[getLanguage()];
 
 export const THING_IDS = [
   'gongfucha', 'guoyin', 'yinggechui', 'qiaopi', 'hongtouchuan', 'qianci', 'chaoxiu',
-  'muji', 'ganlanhe', 'tengyi', 'yufanlan', 'xiju', 'caifuweng', 'duchuanpiao',
+  'muji', 'ganlanhe', 'tengyi', 'yufanlan', 'xiju', 'caifuweng', 'duchuanpiao', 'xiashanhu', 'sidianjin',
 ] as const;
 export type ThingId = typeof THING_IDS[number];
 
@@ -82,6 +82,14 @@ export const THINGS: readonly ThingDef[] = [
     name: { zh: '渡船票', en: 'Ferry ticket' },
     hint: { zh: '韩江边', en: 'On the bank of the Han river' },
     memory: { zh: '要去江对岸，就坐渡船，一张小小的纸票就够了。\n船开的时候，水面一圈一圈荡开。', en: 'To cross the river you take the ferry; a small paper ticket is all you need.\nWhen the boat pulls out, rings spread over the water.' } },
+  { id: 'xiashanhu', district: 'laocuo', lat: 6.6, lon: -1.6,
+    name: { zh: '下山虎', en: 'Xiashanhu house' },
+    hint: { zh: '阿嬷家门口的石阶前', en: 'By the stone steps of Grandma’s door' },
+    memory: { zh: '阿嬷的老厝就是下山虎：两边的厝手房像老虎伸出两只前爪，中间凹进去的门楼，进去是天井和大厅。\n潮汕老厝里最常见的就是它。', en: 'Grandma’s old house is a xiashanhu, a “tiger coming down the hill”: the two side rooms reach forward like a tiger’s front paws, the doorway sits back between them, and inside are the sky-well and the hall.\nIt is the commonest old house in Chaoshan.' } },
+  { id: 'sidianjin', district: 'laocuo', lat: 5.9, lon: 12.6,
+    name: { zh: '四点金', en: 'Sidianjin house' },
+    hint: { zh: '阿嬷家隔壁，阿鸿家门口', en: 'Next door to Grandma’s, at Ahong’s door' },
+    memory: { zh: '四点金比下山虎多了前面两间房，四个角上的厝角头像四颗金印，所以叫四点金。\n前厅、天井、后厅，一家人住得四四方方。', en: 'A sidianjin adds two front rooms to the xiashanhu; its four corner gables look like four gold seals, hence “four gold points”.\nFront hall, sky-well, back hall: the family lives in a neat square.' } },
 ];
 
 export const THING_BY_ID: Record<string, ThingDef> = Object.fromEntries(THINGS.map(thing => [thing.id, thing]));
@@ -127,7 +135,7 @@ export const BADGES: readonly BadgeDef[] = [
   { id: 'shishen', name: { zh: '食神', en: 'Food god' }, how: { zh: '尝遍手帖里的 16 样潮汕味', en: 'Taste all 16 Chaoshan flavours in the book' } },
   { id: 'jiaoji', name: { zh: '胶己人', en: 'One of us' }, how: { zh: '把英歌队的 6 个朋友都喊出来', en: 'Call out all 6 friends of the yingge troupe' } },
   { id: 'xingbian', name: { zh: '行遍潮汕', en: 'Everywhere' }, how: { zh: '走进星球上每一个地方', en: 'Walk into every place on the planet' } },
-  { id: 'laocuo', name: { zh: '老厝寻宝', en: 'Treasure hunter' }, how: { zh: '找齐 14 件潮汕老物件', en: 'Find all 14 old Chaoshan things' } },
+  { id: 'laocuo', name: { zh: '老厝寻宝', en: 'Treasure hunter' }, how: { zh: '找齐 16 件潮汕老物件', en: 'Find all 16 old Chaoshan things' } },
   { id: 'gongfucha', name: { zh: '工夫茶', en: 'Gongfu tea' }, how: { zh: '陪阿嬷、榕树下的阿伯和茶农阿叔各喝一轮茶', en: 'Share tea with Grandma, the old men under the banyan and the tea farmer' } },
   { id: 'yinglaoye', name: { zh: '营老爷', en: 'Parade day' }, how: { zh: '跟着队伍走完营老爷的五站', en: 'Walk all five stations of the parade' } },
   { id: 'yeyou', name: { zh: '夜游', en: 'Night stroll' }, how: { zh: '天黑以后，在村子里慢慢走一走', en: 'Take a slow walk around after dark' } },

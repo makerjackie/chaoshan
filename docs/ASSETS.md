@@ -116,6 +116,8 @@ silent. No recording exists there yet for most of the story's phrases (食茶, �
 | `words/gongfucha.mp3` | 工夫茶 gang1 hu1 de5 · kungfu tea | 词卡（如有） chip, when shown | [File:LL-Q36759-Youvalentine-gang1_hu1_de](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-gang1_hu1_de5_%E5%B7%A5%E5%A4%AB%E8%8C%B6_-th%C3%A9_Gong_Fu,_Gong_Fu_Cha_(type_de_pr%C3%A9paration_du_th%C3%A9)-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
 | `words/dengrai.mp3` | 转来 deung2 lai5 · come back home | 词卡（如有） chip, when shown | [File:LL-Q36759-Youvalentine-deung2_lai5_](https://commons.wikimedia.org/wiki/File:LL-Q36759-Youvalentine-deung2_lai5_%E8%BD%89%E4%BE%86_-revenir-.wav) | Youvalentine (Lingua Libre) | CC0 1.0 | silence trimmed |
 | `words/chaoshanhua.mp3` | 潮汕话 dio5 suan1 uê7 · the Teochew language | 对话词卡 dialogue chip | [File:Zh-nan-czhu,_dio5_suan1_uê7.ogg](https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_dio5_suan1_u%C3%AA7.ogg) | Austin Zhang (Wikipedia pronunciation sample) | CC BY-SA 4.0 | silence trimmed |
+| `words/duoxie.mp3` | 多谢（念作「㩼谢」zoi7 sia7）· thank you | 对话词卡 dialogue chip | [File:Zh-nan-czhu,_zoi7_sia7.ogg](https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_zoi7_sia7.ogg) | Austin Zhang (Wikipedia pronunciation sample) | CC BY-SA 4.0 | loudness-normalized (found by a Codex search, 2026-10-30) |
+| `words/ziahbhue.mp3` | 食未（念作「食饱未」ziah8 ba2 bhuê7）· have you eaten? | 对话词卡 dialogue chip | [File:Zh-nan-czhu,_ziah8_ba2_bhuê7.ogg](https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_ziah8_ba2_bhu%C3%AA7.ogg) | Austin Zhang (Wikipedia pronunciation sample) | CC BY-SA 4.0 | loudness-normalized (found by a Codex search, 2026-10-30) |
 
 ### 1d. Silent on purpose, and loudness — 不再合成的声音与响度
 
@@ -160,7 +162,7 @@ Korea); outputs may be used, see `THIRD_PARTY_NOTICES.md`.
 
 | Files | What | Source |
 |---|---|---|
-| `public/cards/*.webp` | 16 food cards and 14 thing cards (物件) in the collection book | drawn with the Codex CLI image tool (OpenAI gpt-image) from prompts written for this game, 2026-10-28 (things: 2026-10-29); originals in `art/cards/` |
+| `public/cards/*.webp` | 16 food cards and 16 thing cards (物件, including the 下山虎 and 四点金 houses) in the collection book | drawn with the Codex CLI image tool (OpenAI gpt-image) from prompts written for this game, 2026-10-28 (things: 2026-10-29; the two houses 2026-10-30); originals in `art/cards/` |
 | `public/textures/world-atlas.webp` | the world atlas: leaf cards (banana leaf, cane top, banyan and longan clumps, bamboo spray, kapok branch, 三角梅, grass) and building decals (嵌瓷 ridge and gable, 檐下彩画, 金漆木雕, stone and round grille windows, red door, wooden shutters, shop interior, 花砖 floor) | painted with the Codex CLI image tool (OpenAI gpt-image) from `art/textures/PROMPT.md`, 2026-10-29; originals `art/textures/*.webp`, packed by `scripts/build-atlas.mjs` |
 | `art/concepts/*.webp` | concept art for the 3D props | same tool |
 | `public/og.jpg` | link preview | in-game screenshot |

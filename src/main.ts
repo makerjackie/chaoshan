@@ -1,4 +1,5 @@
 import { onTeochewWord } from './ui/teochew';
+import { setSkinView } from './character';
 import { setCostume } from './character/costume';
 import './style.css';
 import { Scene, Color, WebGLRenderer, PerspectiveCamera, HemisphereLight, DirectionalLight, Vector3, Vector2, Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, Quaternion, Raycaster } from 'three';
@@ -922,6 +923,7 @@ async function boot() {
     const rawDt = Math.max(0, (now - lastTime) / 1000), dt = Math.min(rawDt, .075); lastTime = now;
     if (document.hidden) { requestAnimationFrame(frame); return; }
     time += dt;
+    setSkinView(camera);
     const day = director.day;
     // far views (title, planet overview) leave out residents away from the player: a few pixels each
     if (phase === 'title' || overviewState !== 'closed') for (const resident of residentList) resident.group.visible = resident.present && resident.position.distanceTo(player.position) < 4;

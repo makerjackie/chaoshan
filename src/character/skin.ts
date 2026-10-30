@@ -1,13 +1,14 @@
 import {
-  BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Euler, Matrix3, Matrix4, Mesh, Quaternion, Sphere, Vector3,
-  type ShaderMaterial,
+  BufferAttribute, BufferGeometry, Color, DataTexture, Euler, FloatType, Matrix3, Matrix4, Mesh, MeshDepthMaterial, Quaternion,
+  RGBADepthPacking, RGBAFormat, Sphere, Vector3, type ShaderMaterial,
 } from 'three';
+import { GPU_SKIN_DECLARATIONS, GPU_SKIN_POSITION } from '../art/gpu-skin';
 
-/** Rig + CPU skinning.
+/** Rig + skinning (on the GPU: see SkinMesh).
  *
  * Every character is a hierarchy of `Bone`s (pivots with a rest offset and an
  * animated rotation/scale/offset). All geometry of a character is merged once
- * and rewritten on the CPU every frame by the bones' matrices. Props, hair and
+ * and moved in the vertex shader by the bones' matrices. Props, hair and
  * clothing details follow exactly one bone (rigid parts); the body skin itself
  * is authored in bind (rest character) space and blends two bones around the
  * knees, elbows, waist and neck so joints bend smoothly. A whole character
@@ -276,21 +277,104 @@ export class SkinBuilder {
 
 /** One draw call. Rigid vertices are sorted by bone (each bone's matrix is
  * loaded once); blended vertices follow in their own block. */
+/** Meshes skinned on the GPU: the water depth prepass (an override material that knows nothing of
+ * bones) leaves them out. */
+export const GPU_SKINNED = new Set<Mesh>();
+
+/** Every character's bone matrices in one float texture: a row per rig, four texels (the matrix
+ * columns) per bone. It grows when a bigger rig or more rigs arrive, and is uploaded once per frame,
+ * by the first skinned mesh drawn after a bone moved. */
+const atlas = {
+  bones: 48, rows: 32, used: 0,
+  data: new Float32Array(48 * 4 * 32 * 4),
+  free: [] as number[],
+  owners: new WeakMap<Rig, { row: number; users: number }>(),
+  dirty: false,
+  uniform: { value: null as DataTexture | null },
+};
+function atlasTexture(): DataTexture {
+  if (!atlas.uniform.value) {
+    atlas.uniform.value = new DataTexture(atlas.data, atlas.bones * 4, atlas.rows, RGBAFormat, FloatType);
+    atlas.uniform.value.needsUpdate = true;
+  }
+  return atlas.uniform.value;
+}
+function growAtlas(bones: number, rows: number): void {
+  if (bones <= atlas.bones && rows <= atlas.rows) return;
+  const nb = Math.max(atlas.bones, bones), nr = Math.max(atlas.rows, rows);
+  const data = new Float32Array(nb * 4 * nr * 4);
+  for (let r = 0; r < atlas.rows; r++) data.set(atlas.data.subarray(r * atlas.bones * 16, (r + 1) * atlas.bones * 16), r * nb * 16);
+  atlas.bones = nb; atlas.rows = nr; atlas.data = data;
+  atlas.uniform.value?.dispose();
+  atlas.uniform.value = null;
+  atlasTexture();
+}
+/** The atlas row of a rig (shared by all its meshes). */
+function rowOf(rig: Rig): number {
+  let owner = atlas.owners.get(rig);
+  if (!owner) {
+    const row = atlas.free.pop() ?? atlas.used++;
+    growAtlas(rig.bones.length, atlas.used > atlas.rows ? atlas.rows * 2 : atlas.rows);
+    atlasTexture();
+    owner = { row, users: 0 };
+    atlas.owners.set(rig, owner);
+  }
+  owner.users++;
+  return owner.row;
+}
+function releaseRow(rig: Rig): void {
+  const owner = atlas.owners.get(rig);
+  if (!owner || --owner.users > 0) return;
+  atlas.owners.delete(rig);
+  atlas.free.push(owner.row);
+}
+function uploadBones(): void {
+  if (!atlas.dirty) return;
+  atlas.dirty = false;
+  atlasTexture().needsUpdate = true;
+}
+
+/** The skinned shadow depth (one material for every character). */
+let skinDepth: MeshDepthMaterial | undefined;
+function skinnedDepth(): MeshDepthMaterial {
+  if (!skinDepth) {
+    skinDepth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+    skinDepth.onBeforeCompile = shader => {
+      shader.uniforms.uBones = atlas.uniform;
+      shader.vertexShader = shader.vertexShader
+        .replace('void main() {', `${GPU_SKIN_DECLARATIONS}\nvoid main() {`)
+        .replace('#include <begin_vertex>', `${GPU_SKIN_POSITION}\nvec3 transformed = gpuSkinned;`);
+    };
+    skinDepth.customProgramCacheKey = () => 'gpu-skin-depth';
+  }
+  return skinDepth;
+}
+
+const twins = new WeakMap<ShaderMaterial, ShaderMaterial>();
+/** The toon material `material` drawing GPU-skinned meshes: a copy with `USE_GPUSKIN` whose uniforms
+ * are the original's own objects (sun, dusk, revival stay shared), plus `uBones`, the bone atlas. */
+function skinnedTwin(material: ShaderMaterial): ShaderMaterial {
+  let twin = twins.get(material);
+  if (!twin) {
+    twin = material.clone();
+    twin.name = `${material.name}Skinned`;
+    for (const key of Object.keys(material.uniforms)) twin.uniforms[key] = material.uniforms[key];
+    twin.uniforms.uBones = atlas.uniform;
+    twin.defines = { ...material.defines, USE_GPUSKIN: '' };
+    twin.userData = { ...material.userData };
+    twins.set(material, twin);
+  }
+  return twin;
+}
+
+/** One material channel of a character. The geometry stays in its rest pose; the vertex shader
+ * moves every vertex by one bone, or blends two bones around the knees, elbows, waist and neck, from
+ * the bones' matrices in a small float texture that `update()` refills. (It used to be rewritten on
+ * the CPU every frame, which was most of a busy street's frame time.) */
 export class SkinMesh {
   readonly mesh: Mesh;
-  private readonly rest: Float32Array;
-  private readonly restNormal: Float32Array;
-  private readonly positions: Float32Array;
-  private readonly normals: Float32Array;
-  /** vertex ranges per bone index: [start, count] (rigid vertices only) */
-  private readonly ranges: Int32Array;
+  private readonly row: number;
   private readonly previous: Float32Array;
-  /** Blended block: vertices [blendStart, count) with two bones each. */
-  private readonly blendStart: number;
-  private readonly blendA: Int32Array;
-  private readonly blendB: Int32Array;
-  private readonly blendW: Float32Array;
-  private readonly restB: Float32Array;
   private first = true;
   readonly vertexCount: number;
   readonly triangleCount: number;
@@ -300,118 +384,72 @@ export class SkinMesh {
     this.vertexCount = count;
     this.triangleCount = source.i.length / 3;
     const boneCount = rig.bones.length;
-    const counts = new Int32Array(boneCount);
-    let blended = 0;
-    for (let v = 0; v < count; v++) { if (source.b2[v] < 0) counts[source.b[v]]++; else blended++; }
-    const starts = new Int32Array(boneCount);
-    let acc = 0;
-    for (let b = 0; b < boneCount; b++) { starts[b] = acc; acc += counts[b]; }
-    this.blendStart = acc;
-    this.ranges = new Int32Array(boneCount * 2);
-    for (let b = 0; b < boneCount; b++) { this.ranges[b * 2] = starts[b]; this.ranges[b * 2 + 1] = counts[b]; }
-    this.blendA = new Int32Array(blended);
-    this.blendB = new Int32Array(blended);
-    this.blendW = new Float32Array(blended);
-    this.restB = new Float32Array(blended * 3);
-    const cursor = starts.slice();
-    let blendCursor = 0;
-    const remap = new Uint32Array(count);
-    this.rest = new Float32Array(count * 3);
-    this.restNormal = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
+    this.row = rowOf(rig);
+    const skin = new Float32Array(count * 3);
+    const restB = new Float32Array(count * 3);
     for (let v = 0; v < count; v++) {
-      let target: number;
-      if (source.b2[v] < 0) target = cursor[source.b[v]]++;
-      else {
-        const k = blendCursor++;
-        target = this.blendStart + k;
-        this.blendA[k] = source.b[v]; this.blendB[k] = source.b2[v]; this.blendW[k] = source.w[v];
-        this.restB.set([source.p2[v * 3], source.p2[v * 3 + 1], source.p2[v * 3 + 2]], k * 3);
-      }
-      remap[v] = target;
-      this.rest.set([source.p[v * 3], source.p[v * 3 + 1], source.p[v * 3 + 2]], target * 3);
-      this.restNormal.set([source.n[v * 3], source.n[v * 3 + 1], source.n[v * 3 + 2]], target * 3);
-      colors.set([source.c[v * 3], source.c[v * 3 + 1], source.c[v * 3 + 2]], target * 3);
+      const blended = source.b2[v] >= 0;
+      skin[v * 3] = source.b[v];
+      skin[v * 3 + 1] = blended ? source.b2[v] : source.b[v];
+      skin[v * 3 + 2] = blended ? source.w[v] : 1;
+      const from = blended ? source.p2 : source.p;
+      restB[v * 3] = from[v * 3]; restB[v * 3 + 1] = from[v * 3 + 1]; restB[v * 3 + 2] = from[v * 3 + 2];
     }
     const IndexArray = count > 65535 ? Uint32Array : Uint16Array;
-    const index = new IndexArray(source.i.length);
-    for (let k = 0; k < source.i.length; k++) index[k] = remap[source.i[k]];
-    this.positions = this.rest.slice();
-    this.normals = this.restNormal.slice();
-    this.previous = new Float32Array(boneCount * 12).fill(Number.NaN);
     const geometry = new BufferGeometry();
-    const position = new BufferAttribute(this.positions, 3).setUsage(DynamicDrawUsage);
-    const normal = new BufferAttribute(this.normals, 3).setUsage(DynamicDrawUsage);
-    geometry.setAttribute('position', position);
-    geometry.setAttribute('normal', normal);
-    geometry.setAttribute('color', new BufferAttribute(colors, 3));
-    geometry.setIndex(new BufferAttribute(index, 1));
+    geometry.setAttribute('position', new BufferAttribute(Float32Array.from(source.p), 3));
+    geometry.setAttribute('normal', new BufferAttribute(Float32Array.from(source.n), 3));
+    geometry.setAttribute('color', new BufferAttribute(Float32Array.from(source.c), 3));
+    geometry.setAttribute('aSkin', new BufferAttribute(skin, 3));
+    geometry.setAttribute('aSkinRest', new BufferAttribute(restB, 3));
+    geometry.setAttribute('aSkinRow', new BufferAttribute(new Float32Array(count).fill(this.row), 1));
+    geometry.setIndex(new BufferAttribute(IndexArray.from(source.i), 1));
     geometry.boundingSphere = bounds.clone();
     geometry.boundingBox = null;
-    this.mesh = new Mesh(geometry, material);
+    this.previous = new Float32Array(boneCount * 16).fill(Number.NaN);
+    this.mesh = new Mesh(geometry, skinnedTwin(material));
     this.mesh.name = `Skin:${channel}`;
     this.mesh.matrixAutoUpdate = false;
+    this.mesh.onBeforeRender = uploadBones;
+    // the sun's shadow map draws the same skinned pose
+    this.mesh.customDepthMaterial = skinnedDepth();
+    this.mesh.userData.posed = () => this.posed();
+    GPU_SKINNED.add(this.mesh);
   }
 
-  /** Re-skin from the rig's current world matrices; skips bones that did not move. */
+  /** Refill the bone texture from the rig's current world matrices (only when a bone moved). */
   update(): void {
-    const { rest, restNormal, positions, normals, ranges, previous } = this;
-    let changed = false;
-    for (let b = 0; b < this.rig.bones.length; b++) {
-      const m = this.rig.bones[b].world.elements;
-      const o = b * 12;
-      if (!this.first && previous[o] === m[0] && previous[o + 1] === m[1] && previous[o + 2] === m[2] && previous[o + 3] === m[4] &&
-        previous[o + 4] === m[5] && previous[o + 5] === m[6] && previous[o + 6] === m[8] && previous[o + 7] === m[9] &&
-        previous[o + 8] === m[10] && previous[o + 9] === m[12] && previous[o + 10] === m[13] && previous[o + 11] === m[14]) continue;
-      previous[o] = m[0]; previous[o + 1] = m[1]; previous[o + 2] = m[2]; previous[o + 3] = m[4]; previous[o + 4] = m[5]; previous[o + 5] = m[6];
-      previous[o + 6] = m[8]; previous[o + 7] = m[9]; previous[o + 8] = m[10]; previous[o + 9] = m[12]; previous[o + 10] = m[13]; previous[o + 11] = m[14];
-      changed = true;
-      const count = ranges[b * 2 + 1];
-      if (!count) continue;
-      const m0 = m[0], m1 = m[1], m2 = m[2], m4 = m[4], m5 = m[5], m6 = m[6], m8 = m[8], m9 = m[9], m10 = m[10], m12 = m[12], m13 = m[13], m14 = m[14];
-      const start = ranges[b * 2];
-      const end = start + count;
-      for (let v = start; v < end; v++) {
-        const i = v * 3;
-        const x = rest[i], y = rest[i + 1], z = rest[i + 2];
-        positions[i] = m0 * x + m4 * y + m8 * z + m12;
-        positions[i + 1] = m1 * x + m5 * y + m9 * z + m13;
-        positions[i + 2] = m2 * x + m6 * y + m10 * z + m14;
-        const nx = restNormal[i], ny = restNormal[i + 1], nz = restNormal[i + 2];
-        const ax = m0 * nx + m4 * ny + m8 * nz, ay = m1 * nx + m5 * ny + m9 * nz, az = m2 * nx + m6 * ny + m10 * nz;
-        const inv = 1 / (Math.hypot(ax, ay, az) || 1);
-        normals[i] = ax * inv; normals[i + 1] = ay * inv; normals[i + 2] = az * inv;
-      }
-    }
-    if ((changed || this.first) && this.blendA.length) {
-      const bones = this.rig.bones, { blendA, blendB, blendW, restB } = this;
-      for (let k = 0; k < blendA.length; k++) {
-        const v = this.blendStart + k, i = v * 3, j = k * 3;
-        const ma = bones[blendA[k]].world.elements, mb = bones[blendB[k]].world.elements;
-        const w = blendW[k], u = 1 - w;
-        const ax = rest[i], ay = rest[i + 1], az = rest[i + 2];
-        const bx = restB[j], by = restB[j + 1], bz = restB[j + 2];
-        positions[i] = w * (ma[0] * ax + ma[4] * ay + ma[8] * az + ma[12]) + u * (mb[0] * bx + mb[4] * by + mb[8] * bz + mb[12]);
-        positions[i + 1] = w * (ma[1] * ax + ma[5] * ay + ma[9] * az + ma[13]) + u * (mb[1] * bx + mb[5] * by + mb[9] * bz + mb[13]);
-        positions[i + 2] = w * (ma[2] * ax + ma[6] * ay + ma[10] * az + ma[14]) + u * (mb[2] * bx + mb[6] * by + mb[10] * bz + mb[14]);
-        const nx = restNormal[i], ny = restNormal[i + 1], nz = restNormal[i + 2];
-        const qx = w * (ma[0] * nx + ma[4] * ny + ma[8] * nz) + u * (mb[0] * nx + mb[4] * ny + mb[8] * nz);
-        const qy = w * (ma[1] * nx + ma[5] * ny + ma[9] * nz) + u * (mb[1] * nx + mb[5] * ny + mb[9] * nz);
-        const qz = w * (ma[2] * nx + ma[6] * ny + ma[10] * nz) + u * (mb[2] * nx + mb[6] * ny + mb[10] * nz);
-        const inv = 1 / (Math.hypot(qx, qy, qz) || 1);
-        normals[i] = qx * inv; normals[i + 1] = qy * inv; normals[i + 2] = qz * inv;
+    const { previous } = this;
+    const list = this.rig.bones, data = atlas.data, base = this.row * atlas.bones * 16;
+    let changed = this.first;
+    for (let b = 0; b < list.length; b++) {
+      const m = list[b].world.elements, o = b * 16;
+      for (let k = 0; k < 16; k++) {
+        const v = m[k];
+        if (changed || previous[o + k] !== v) { previous[o + k] = v; data[base + o + k] = v; changed = true; }
       }
     }
     this.first = false;
-    if (changed) {
-      const geometry = this.mesh.geometry;
-      geometry.attributes.position.needsUpdate = true;
-      geometry.attributes.normal.needsUpdate = true;
+    if (changed) atlas.dirty = true;
+  }
+
+  /** The skinned vertex positions as the GPU draws them (for tests and tools; allocates). */
+  posed(): Float32Array {
+    const g = this.mesh.geometry, p = g.attributes.position.array as Float32Array;
+    const skin = g.attributes.aSkin.array as Float32Array, restB = g.attributes.aSkinRest.array as Float32Array;
+    const out = new Float32Array(p.length), m = atlas.data.subarray(this.row * atlas.bones * 16);
+    for (let v = 0; v < p.length / 3; v++) {
+      const i = v * 3, a = skin[i] * 16, b = skin[i + 1] * 16, w = skin[i + 2], u = 1 - w;
+      for (let k = 0; k < 3; k++) {
+        out[i + k] = w * (m[a + k] * p[i] + m[a + 4 + k] * p[i + 1] + m[a + 8 + k] * p[i + 2] + m[a + 12 + k])
+          + u * (m[b + k] * restB[i] + m[b + 4 + k] * restB[i + 1] + m[b + 8 + k] * restB[i + 2] + m[b + 12 + k]);
+      }
     }
+    return out;
   }
 
   /** Forget the last skinned pose (call when the mesh was not updated for a while and is shown again). */
   invalidate(): void { this.first = true; }
 
-  dispose(): void { this.mesh.geometry.dispose(); }
+  dispose(): void { this.mesh.geometry.dispose(); releaseRow(this.rig); GPU_SKINNED.delete(this.mesh); }
 }

@@ -3,8 +3,9 @@ import { dir, PLANET_RADIUS, SEA_RADIUS } from '../chapter/data';
 import { terrainHeight } from './terrain';
 import { ROADS } from './wild';
 import type { Ctx, Kit } from './context';
-import { CS, couplets, doorLeaves, gableEnd, paifang, sidianjin, tiledRoof, xiashanhu, type Element } from './cskit';
+import { CS, couplets, doorLeaves, gableEnd, paifang, sidianjin, tiledRoof, weather, weatherHouse, xiashanhu, type Element } from './cskit';
 import { mulberry32, shade, type ColorLike } from './kit';
+import { decal } from './cards';
 import { GLOW } from './materials';
 import { sampleLine, smoothLine, subDir } from './layout';
 import { makeFrame, northAt } from './frame';
@@ -91,6 +92,7 @@ export function jianHouse(k: Kit, o: { w: number; d: number; wall: ColorLike; ga
     g.s.frame(0.44, 0.44, 0.04, 0.05, 0.62, 1.15, 0.06, CS.granite);
   }
   k.s.block(side - DW / 2 - 0.12, -0.4, 0.02, side + DW / 2 + 0.12, 0.08, 0.2, CS.granite, { jitter: 0 });
+  weatherHouse(g, w, d, H, Math.round(w * 71 + d * 13), { skirt: 0.36 });
   k.c.block(-w / 2 - 0.06, -0.6, -d - 0.06, w / 2 + 0.06, P + H + rise, 0.06);
 }
 
@@ -150,6 +152,13 @@ export function louHouse(k: Kit, o: { w: number; d: number; facade: ColorLike; f
   }
   // an air-conditioner box and a red lucky banner by the door
   g.s.box(0.36, 0.22, 0.16, w / 2 - 0.35, FH + 0.25, 0.1, '#e8e8e4', { jitter: 0 });
+  // aluminium sliding windows behind white security grilles in the side walls, one a floor
+  for (const s of [-1, 1]) {
+    const side = g.at(s * (w / 2 + 0.022), 0, -d / 2, s * Math.PI / 2);
+    for (let f = 0; f < floors; f++) decal(side.s, 'alu-window', 0.48, 0.64, ((f + (s > 0 ? 1 : 0)) % 2 ? -1 : 1) * d * 0.18, f * FH + 0.66, 0);
+  }
+  // the plain concrete sides and back stain under the parapet
+  weatherHouse(g, w, d, H, o.seed * 7 + 3, { skirt: 0.05 });
   k.c.block(-w / 2, -0.6, -d, w / 2, P + H + 0.9, 0);
 }
 
@@ -201,6 +210,7 @@ export function stoneHouse(k: Kit, o: { w: number; d: number; seed: number; coup
     for (let i = 0; i < 3; i++) g.s.ball(0.07, w / 2 - 0.15 - (i % 2) * 0.1, 0.35 + i * 0.12, 0.12, i === 1 ? '#6fa89a' : '#8fc1b0', { detail: 0, jitter: 0 });
     g.s.rod(w / 2 - 0.2, 0.25, 0.12, w / 2 - 0.2, 0.75, 0.12, 0.006, '#5a4a3a', { seg: 3, jitter: 0 });
   }
+  for (const s of [-1, 1]) weather(g.at(s * (w / 2 + 0.01), 0, -d / 2, s * Math.PI / 2), d, H, o.seed + s, { streaks: false, patch: false, skirt: 0 });
   k.c.block(-w / 2 - 0.04, -0.6, -d - 0.04, w / 2 + 0.04, H + rise + 0.2, 0.04);
 }
 

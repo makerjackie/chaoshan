@@ -23,6 +23,10 @@ const ITEMS = [
   { name: 'sanjiaomei', key: true, w: 320, h: 320 },
   { name: 'grass-tuft', key: true, w: 256, h: 256 },
   { name: 'qianci-ridge', key: true, w: 768, h: 256 },
+  // wall weathering (2026-10-30): rain streaks, damp and moss at the foot, fallen plaster
+  { name: 'wall-streaks', key: true, w: 512, h: 256 },
+  { name: 'wall-damp', key: true, w: 512, h: 128 },
+  { name: 'wall-patch', key: true, w: 192, h: 192 },
   // decals: opaque panels (crop: x, y, w, h in the 1024-wide painting)
   { name: 'eave-frieze', w: 768, h: 256, crop: [0, 64, 1024, 384] },
   { name: 'carved-panel', w: 512, h: 256, crop: [0, 0, 1024, 512] },
@@ -33,6 +37,7 @@ const ITEMS = [
   { name: 'wood-shutter', w: 160, h: 288, crop: [96, 120, 320, 600] },
   { name: 'shop-interior', w: 384, h: 320, crop: [0, 112, 1024, 853] },
   { name: 'tile-floor', w: 256, h: 256 },
+  { name: 'alu-window', w: 192, h: 232, crop: [20, 40, 730, 890] },
 ];
 
 rmSync(TMP, { recursive: true, force: true });
@@ -47,7 +52,7 @@ for (const item of ITEMS) {
   if (item.key) {
     // blue screen to alpha; pull the blue spill out of the edge pixels; trim to the plant
     args.push('-fuzz', '28%', '-transparent', '#0000FF', '-channel', 'A', '-threshold', '50%', '+channel');
-    if (item.name !== 'sanjiaomei' && item.name !== 'qianci-ridge') args.push('-channel', 'B', '-fx', 'min(b, max(r, g))', '+channel');
+    if (!['sanjiaomei', 'qianci-ridge', 'wall-patch'].includes(item.name)) args.push('-channel', 'B', '-fx', 'min(b, max(r, g))', '+channel');
     args.push('-trim', '+repage');
   }
   if (item.keySky) args.push('-fuzz', '12%', '-fill', 'none', '-draw', 'color 0,0 floodfill', '-draw', `color ${(item.crop?.[2] ?? 1024) - 1},0 floodfill`, '-channel', 'A', '-threshold', '50%', '+channel');

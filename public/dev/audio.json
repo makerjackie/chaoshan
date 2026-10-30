@@ -726,6 +726,28 @@
   "cut": "silence trimmed"
  },
  {
+  "file": "/audio/words/duoxie.mp3",
+  "title_zh": "多谢（念作「㩼谢」zoi7 sia7）",
+  "title_en": "thank you",
+  "where": "对话词卡 dialogue chip",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_zoi7_sia7.ogg",
+  "author": "Austin Zhang (Wikipedia pronunciation sample)",
+  "license": "CC BY-SA 4.0",
+  "kind": "word",
+  "cut": "loudness-normalized"
+ },
+ {
+  "file": "/audio/words/ziahbhue.mp3",
+  "title_zh": "食未（念作「食饱未」ziah8 ba2 bhuê7）",
+  "title_en": "have you eaten?",
+  "where": "对话词卡 dialogue chip",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Zh-nan-czhu,_ziah8_ba2_bhu%C3%AA7.ogg",
+  "author": "Austin Zhang (Wikipedia pronunciation sample)",
+  "license": "CC BY-SA 4.0",
+  "kind": "word",
+  "cut": "loudness-normalized"
+ },
+ {
   "file": "/audio/cs/douhua-a.mp3",
   "title_zh": "「豆花～草粿～」喇叭叫卖",
   "title_en": "tofu-pudding and grass-jelly loudspeaker call",

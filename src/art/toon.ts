@@ -1,6 +1,7 @@
 import { Color, DoubleSide, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, Vector3, Vector4, type Side } from 'three';
 import { dir, PLANET_RADIUS, SEA_RADIUS } from '../chapter/data';
 import { revivalGlsl, revivalUniforms } from './revival';
+import { GPU_SKIN_DECLARATIONS, GPU_SKIN_POSITION } from './gpu-skin';
 import { shadowFragmentDeclarations, shadowVertexDeclarations, shadowVertexPosition } from '../shadow-glsl';
 
 /** Shared art-direction constants. Colors are authored in sRGB hex. */
@@ -86,6 +87,9 @@ const vertexShader = /* glsl */ `
   #ifdef USE_ATLAS
     varying vec2 vAtlasUv;
   #endif
+  #ifdef USE_GPUSKIN
+    ${GPU_SKIN_DECLARATIONS}
+  #endif
   varying vec3 vWorldPosition;
   varying vec3 vNormal;
   varying vec3 vColor;
@@ -104,6 +108,11 @@ const vertexShader = /* glsl */ `
       vAtlasUv = uv;
     #endif
     vec3 objectNormal = normal;
+    #ifdef USE_GPUSKIN
+      ${GPU_SKIN_POSITION}
+      local = vec4(gpuSkinned, 1.0);
+      objectNormal = gpuSkinnedNormal;
+    #endif
     vColor = vec3(1.0);
     #ifdef USE_SIGNMAP
       vSignUv = uv;
@@ -402,6 +411,8 @@ export function createToonMaterial(options: ToonOptions = {}): ShaderMaterial {
       uNearFade: { value: options.nearFade ?? 0 },
       uGroundPaint: { value: null },
       uAtlas: { value: options.atlas ?? null },
+      /** The bone atlas of GPU-skinned characters (character/skin.ts puts it on their twin materials). */
+      uBones: { value: null },
       uFarm: { value: new Vector2(SEA_RADIUS, PLANET_RADIUS) },
       uTowns: { value: Array.from({ length: MAX_TOWNS }, () => new Vector4(0, 0, 0, 2)) },
       uTownOut: { value: new Array(MAX_TOWNS).fill(1.5) },

@@ -21,7 +21,7 @@ function checkMeshes(meshes: readonly SkinMesh[], label: string): void {
   let vertices = 0;
   for (const skin of meshes) {
     skin.update();
-    const array = skin.mesh.geometry.attributes.position.array as ArrayLike<number>;
+    const array = skin.posed();
     for (let i = 0; i < array.length; i++) {
       assert.ok(Number.isFinite(array[i]), `${label}: non-finite vertex component ${i}`);
     }

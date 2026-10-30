@@ -31,7 +31,7 @@ function meshesOf(character: Character): Mesh[] {
 function bounds(character: Character): { minY: number; maxY: number; finite: boolean; vertices: number } {
   let minY = Infinity, maxY = -Infinity, vertices = 0, finite = true;
   for (const mesh of meshesOf(character)) {
-    const array = mesh.geometry.attributes.position.array as Float32Array;
+    const array = (mesh.userData.posed?.() ?? mesh.geometry.attributes.position.array) as Float32Array;
     for (let i = 0; i < array.length; i += 3) {
       if (!Number.isFinite(array[i]) || !Number.isFinite(array[i + 1]) || !Number.isFinite(array[i + 2])) finite = false;
       minY = Math.min(minY, array[i + 1]);
@@ -152,8 +152,9 @@ test('every gesture, stance, mood, walk, run and jump stays finite and grounded'
 test('animation stays continuous while speed and gestures change', () => {
   for (const id of ['player', 'ahong', 'arui', 'dog'] as const) {
     const character = createCharacter(id);
-    const array = meshesOf(character)[0].geometry.attributes.position.array as Float32Array;
-    let previous = array.slice();
+    const mesh = meshesOf(character)[0];
+    const posed = () => (mesh.userData.posed?.() ?? mesh.geometry.attributes.position.array) as Float32Array;
+    let previous = posed();
     let worst = 0;
     const pose: CharacterPose = { elapsed: 0, dt: 1 / 60, moving: 0, airborne: false, verticalSpeed: 0 };
     for (let frame = 0; frame < 360; frame++) {
@@ -163,8 +164,9 @@ test('animation stays continuous while speed and gestures change', () => {
       pose.stance = STANCES[Math.floor(frame / 50) % STANCES.length];
       pose.mood = Math.sin(frame / 40) > 0 ? 0.8 : -0.8;
       character.update(pose);
+      const array = posed();
       for (let i = 0; i < array.length; i++) worst = Math.max(worst, Math.abs(array[i] - previous[i]));
-      previous = array.slice();
+      previous = array;
     }
     assert.ok(worst < 0.25, `${id}: largest single-frame vertex travel ${worst.toFixed(3)}`);
   }

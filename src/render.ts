@@ -1,4 +1,5 @@
 import { LOW_DETAIL } from './performance';
+import { GPU_SKINNED } from './character/skin';
 import {
   DepthTexture, DepthFormat, UnsignedIntType, WebGLRenderTarget, HalfFloatType,
   ShaderMaterial, Vector2, Color,
@@ -260,8 +261,10 @@ export async function createInkRenderer(renderer: WebGLRenderer, scene: Scene, c
         if (waterMeshes.length && waterWanted()) {
           // Water samples opaque depth from a separate attachment; sampling the
           // depth texture currently being written is undefined on mobile GPUs.
-          const visible = depthExcludedMeshes.map(mesh => mesh.visible);
-          depthExcludedMeshes.forEach(mesh => { mesh.visible = false; });
+          // (GPU-skinned characters too: the override depth material would draw them in their rest pose)
+          const excluded = [...depthExcludedMeshes, ...GPU_SKINNED];
+          const visible = excluded.map(mesh => mesh.visible);
+          excluded.forEach(mesh => { mesh.visible = false; });
           const override = scene.overrideMaterial;
           scene.overrideMaterial = depthMaterial;
           renderer.shadowMap.enabled = false;
@@ -271,7 +274,7 @@ export async function createInkRenderer(renderer: WebGLRenderer, scene: Scene, c
           } finally {
             renderer.shadowMap.enabled = shadowsEnabled;
             scene.overrideMaterial = override;
-            depthExcludedMeshes.forEach((mesh,i) => { mesh.visible = visible[i]; });
+            excluded.forEach((mesh,i) => { mesh.visible = visible[i]; });
           }
         }
         renderer.setRenderTarget(target);

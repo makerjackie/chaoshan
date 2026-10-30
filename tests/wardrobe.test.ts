@@ -26,7 +26,7 @@ test('every wardrobe piece has a name in both languages and builds a grounded pl
       character.group.traverse(object => {
         const geometry = (object as { geometry?: { attributes: { position: { array: ArrayLike<number> } } } }).geometry;
         if (!geometry) return;
-        const array = geometry.attributes.position.array;
+        const array = (object.userData.posed?.() ?? geometry.attributes.position.array) as ArrayLike<number>;
         for (let i = 1; i < array.length; i += 3) minY = Math.min(minY, array[i]);
       });
       assert.ok(Math.abs(minY) < 0.02, `${option}: stands on the ground (${minY})`);

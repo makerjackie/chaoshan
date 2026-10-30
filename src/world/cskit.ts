@@ -208,6 +208,38 @@ export function goldPanel(k: Kit, w: number, h: number, x: number, y: number, z:
 }
 
 /** Small high windows with stone grilles on a back wall facing -Z at z, and a weathered band. */
+/** Age on a plain wall: rain streaks down from the eaves, damp and moss along the foot (above the
+ * granite skirt), now and then a patch where the lime has fallen off the brick. `k` faces the wall
+ * out along +Z with its origin at the foot of the wall's middle; `w` wide, `h` high. A few atlas
+ * quads in all. */
+export function weather(k: Kit, w: number, h: number, seed: number, o: { streaks?: boolean; damp?: boolean; patch?: boolean; skirt?: number } = {}): void {
+  let r = (seed * 9301 + 49297) % 233280;
+  const rand = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const z = 0.007;
+  if ((o.streaks ?? true) && rand() < 0.75) {
+    const n = w > 3.6 && rand() < 0.5 ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      const sw = Math.min(w / n * (0.4 + rand() * 0.4), 2.2), sh = Math.min(sw * (0.3 + rand() * 0.2), h * 0.4);
+      const x = (i - (n - 1) / 2) * w / n + (rand() - 0.5) * (w / n - sw) * 0.9;
+      decal(k.s, 'wall-streaks', sw, sh, x, h - sh / 2 - 0.03, z);
+    }
+  }
+  if (o.damp ?? true) {
+    const n = Math.max(1, Math.round(w / 1.5)), dw = w / n, y0 = o.skirt ?? 0.42;
+    for (let i = 0; i < n; i++) decal(k.s, 'wall-damp', dw + 0.02, dw / 4, -w / 2 + (i + 0.5) * dw, y0 + dw / 8 - 0.01, z + 0.001 * (i % 2));
+  }
+  if ((o.patch ?? true) && rand() < 0.45) {
+    const ps = 0.3 + rand() * 0.22;
+    decal(k.s, 'wall-patch', ps, ps, (rand() - 0.5) * (w - ps - 0.4), 0.7 + rand() * (h - 1.4), z + 0.002);
+  }
+}
+
+/** Age the back and both side walls of a house `w` by `d` and `h` high (front face at z = 0). */
+export function weatherHouse(g: Kit, w: number, d: number, h: number, seed: number, o: { skirt?: number; streaks?: boolean } = {}): void {
+  weather(g.at(0, 0, -d - 0.01, Math.PI), w, h, seed, o);
+  for (const s of [-1, 1]) weather(g.at(s * (w / 2 + 0.01), 0, -d / 2, s * Math.PI / 2), d, h, seed + 7 * (s + 2), o);
+}
+
 function backWindows(k: Kit, w: number, h: number, z: number, glow?: number): void {
   const b = k.at(0, 0, z, Math.PI);
   for (const s of [-1, 1]) {
@@ -264,10 +296,11 @@ export function xiashanhu(k: Kit, o: HouseOptions = {}): { door: [number, number
     // a small window high in the gable end
     // a carved granite grille window, and the mosaic flower at the top of the gable (厝角头)
     decal(g.s, 'stone-window', 0.4, 0.4, cx, wingH * 0.7, 0.092);
-    if (!o.lite) decal(g.s, 'gable-qianci', wing * 0.66, wing * 0.44, cx, wingH + 0.1, 0.095);
+    decal(g.s, 'gable-qianci', wing * 0.66, wing * 0.44, cx, wingH + 0.1, 0.095);
   }
-  // the plain back wall: two small high grilled windows and a weathered band above the plinth
+  // the plain back wall: two small high grilled windows and a weathered band above the plinth; rain streaks and damp
   backWindows(g, w, H, -d, o.glow);
+  weatherHouse(g, w, d, wingH, Math.round(w * 97 + d * 31), { skirt: 0.42 });
   // the recessed doorway wall between the wings, set back 0.42
   const inner = w - 2 * wing;
   const R = 0.42, DH = 1.5, DW = 0.82;
@@ -281,8 +314,11 @@ export function xiashanhu(k: Kit, o: HouseOptions = {}): { door: [number, number
   // granite door frame, lintel, carved gold panel above it, and the little door roof
   g.s.frame(DW + 0.24, DH + 0.14, 0.1, 0.12, 0, (DH + 0.14) / 2, -R + 0.1, CS.granite);
   doorLeaves(g, 0, -R + 0.06, DW, DH);
-  if (o.lite) g.s.box(inner * 0.7, 0.32, 0.04, 0, DH + 0.42, -R + 0.1, CS.lacquer, { jitter: 0 });
-  else goldPanel(g, inner * 0.7, 0.26, 0, DH + 0.34, -R + 0.1);
+  if (o.lite) {
+    g.s.box(inner * 0.7, 0.32, 0.04, 0, DH + 0.42, -R + 0.1, CS.lacquer, { jitter: 0 });
+    const n = Math.max(1, Math.floor(inner * 0.66 / 0.56));
+    for (let i = 0; i < n; i++) decal(g.s, 'carved-panel', 0.54, 0.27, (i - (n - 1) / 2) * 0.56, DH + 0.42, -R + 0.123);
+  } else goldPanel(g, inner * 0.7, 0.26, 0, DH + 0.34, -R + 0.1);
   // 门肚: the painted band at the top of the doorway wall, landscapes and birds-and-flowers in frames
   {
     const fh = 0.26, n = Math.max(1, Math.floor((inner - 0.2) / (fh * 3)));
@@ -323,6 +359,9 @@ export function sidianjin(k: Kit, o: HouseOptions = {}): { door: [number, number
   // flat inner courtyard top so the open sky-well does not show a box lid
   g.s.box(w * 0.54, 0.06, d - 2 * hd - 0.1, 0, H + 0.03, -d / 2, CS.tileDark, { jitter: 0 });
   backWindows(g, w, H, -d, o.glow);
+  weatherHouse(g, w, d, H, Math.round(w * 89 + d * 37), { skirt: 0.42 });
+  // the corner gables carry the mosaic flower too
+  for (const s of [-1, 1]) for (const zz of [-hd / 2, -d + hd / 2]) decal(g.at(s * (w / 2 + 0.13), 0, zz, s * Math.PI / 2).s, 'gable-qianci', hd * 0.6, hd * 0.4, 0, H + 0.12, 0);
   // recessed front door
   const R = 0.36, DH = 1.55, DW = 0.86;
   g.s.box(DW + 0.9, H + 0.02, R, 0, H / 2, -R / 2 + 0.01, CS.plasterShade, { jitter: 0 });
@@ -338,6 +377,7 @@ export function sidianjin(k: Kit, o: HouseOptions = {}): { door: [number, number
     g.d.box(0.42, 0.42, 0.02, wx, 1.35, 0.01, CS.window, { glow: o.glow ?? GLOW.windows, jitter: 0 });
     g.s.frame(0.52, 0.52, 0.05, 0.06, wx, 1.35, 0.01, CS.granite);
     if (!o.lite) for (let i = 0; i < 4; i++) g.s.box(0.03, 0.42, 0.03, wx - 0.15 + i * 0.1, 1.35, 0.03, CS.granite, { jitter: 0 });
+    else decal(g.s, 'stone-window', 0.42, 0.42, wx, 1.35, 0.024);
   }
   k.s.block(-DW / 2 - 0.2, -0.4, -0.02, DW / 2 + 0.2, 0.1, 0.28, CS.granite, { jitter: 0 });
   if (o.collide !== false) k.c.block(-w / 2 - 0.08, -0.6, -d - 0.08, w / 2 + 0.08, P + H + 1.0, 0.02);
