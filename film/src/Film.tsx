@@ -1,6 +1,6 @@
 import React from 'react'
 import { AbsoluteFill, Audio, Easing, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion'
-import { CAPTIONS, type Caption, DURATION, f, FPS, GOLD, LINES, musicVolume, SHOTS, type Shot, SOUNDS } from './edl'
+import { CAPTIONS, type Caption, duck, DURATION, f, FPS, GOLD, LINES, MUSIC, SHOTS, type Shot, SOUNDS } from './edl'
 
 /** 4K canvas; type sizes are given for 1080p and doubled. */
 const K = 2
@@ -16,6 +16,12 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => (
     <OffthreadVideo muted src={staticFile(`footage/${shot.id}.mp4`)} startFrom={f(shot.offset ?? 0)} style={{ width: '100%', height: '100%' }} />
   </AbsoluteFill>
 )
+
+/** A short white flash over a cut (the jump's landing hides the camera's last metre through the ground). */
+const Flash: React.FC = () => {
+  const frame = useCurrentFrame()
+  return <AbsoluteFill style={{ background: '#fffaf0', opacity: interpolate(frame, [0, 2, 9], [0.95, 0.85, 0], CL) }} />
+}
 
 /** A subtitle phrase with the Chaoshan words in gold. */
 const Gilded: React.FC<{ text: string }> = ({ text }) => {
@@ -112,18 +118,38 @@ export const Film: React.FC = () => {
       <Sequence from={f(end.at + 0.4)} name="end card">
         <EndCard />
       </Sequence>
-      <Audio src={staticFile('music/festive.wav')} volume={(fr) => musicVolume(fr / FPS)} />
+      {SHOTS.filter((shot) => shot.flash).map((shot) => (
+        <Sequence key={`flash-${shot.at}`} from={f(shot.at)} durationInFrames={10} name="flash">
+          <Flash />
+        </Sequence>
+      ))}
+      {MUSIC.map((m, i) => (
+        <Sequence key={`m${i}`} from={f(m.at)} durationInFrames={f(m.length)} name={`music ${i + 1}`}>
+          <Audio src={staticFile('music/festive.wav')} startFrom={f(m.from)} volume={(fr) => {
+            const t = fr / FPS
+            const fade = Math.min(1, m.fadeIn ? t / m.fadeIn : 1, m.fadeOut ? (m.length - t) / m.fadeOut : 1)
+            return m.volume * Math.max(0, fade) * duck(m.at + t, 0.45)
+          }} />
+        </Sequence>
+      ))}
       {LINES.map((l, i) => (
         <Sequence key={`v${i}`} from={f(l.at)} durationInFrames={f(l.to - l.from) + 2} name={`voice ${i + 1}`}>
-          <Audio src={staticFile('voice/vo-zh.wav')} startFrom={f(l.from)} endAt={f(l.to)} volume={1} />
+          <Audio src={staticFile('voice/vo-zh-v2.wav')} startFrom={f(l.from)} endAt={f(l.to)} volume={1.15} />
         </Sequence>
       ))}
-      {SOUNDS.map((x, i) => (
-        <Sequence key={`s${i}`} from={f(x.at)} durationInFrames={f(x.length ?? 4)} name={x.src}>
-          <Audio src={staticFile(`sfx/${x.src}.mp3`)} startFrom={x.trim ? f(x.trim) : undefined}
-            volume={(fr) => (x.volume ?? 0.6) * Math.min(1, (f(x.length ?? 4) - fr) / 8)} />
-        </Sequence>
-      ))}
+      {SOUNDS.map((x, i) => {
+        const len = x.length ?? 4, fade = x.fade ?? 0.25
+        return (
+          <Sequence key={`s${i}`} from={f(x.at)} durationInFrames={f(len)} name={x.src}>
+            <Audio src={staticFile(`sfx/${x.src}.mp3`)} startFrom={x.trim ? f(x.trim) : undefined} loop={x.loop}
+              volume={(fr) => {
+                const t = fr / FPS
+                const k = Math.min(1, x.fade ? t / fade : 1, (len - t) / fade)
+                return (x.volume ?? 0.6) * Math.max(0, k) * duck(x.at + t, 0.5)
+              }} />
+          </Sequence>
+        )
+      })}
     </AbsoluteFill>
   )
 }
