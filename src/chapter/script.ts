@@ -74,6 +74,7 @@ export const STORY_ZH = {
   'place.banter.paifang': '牌坊上刻的字，我只认得一半。',
   'place.banter.village': '好香——是红桃粿刚出笼。',
   'place.banter.fields': '橄榄刚入口是涩的，嚼一嚼就甜了。',
+  'place.banter.caishichang': '跟阿嬷来菜市场，她买菜我拎袋子，鱼饭还是冷的最好吃。',
   // ajuan
   'ajuan.need': '你们来了！|英歌要对着打的，一个人练不了。|你再叫两个人来，站到粉笔圈里，我们对一遍槌。',
   'ajuan.ready': '人够了！站进粉笔圈，跟着鼓点打！',
@@ -176,7 +177,7 @@ export const STORY_ZH = {
   // districts (compass, overview)
   'place.laocuo': '阿嬷家', 'place.citang': '祠堂', 'place.qilou': '骑楼街', 'place.temple': '老爷宫', 'place.pagoda': '塔',
   'place.hanjiang': '韩江浮桥', 'place.harbor': '渔港', 'place.teahill': '茶山', 'place.fanke': '番客楼', 'place.paifang': '牌坊街',
-  'place.village': '村巷', 'place.fields': '田洋',
+  'place.village': '村巷', 'place.fields': '田洋', 'place.caishichang': '菜市场',
   // foods
   'food.beefball': '牛肉丸', 'food.guotiao': '粿条', 'food.goose': '卤鹅', 'food.tangcong': '糖葱薄饼', 'food.oyster': '蚝烙',
   'food.fishball': '鱼丸', 'food.caoguo': '草粿', 'food.douhua': '豆花', 'food.hongtaoguo': '红桃粿', 'food.shuquguo': '鼠曲粿',
@@ -288,6 +289,7 @@ export const STORY_EN: StoryTable = {
   'place.banter.paifang': 'I can only read half the characters on the archways.',
   'place.banter.village': 'Smells good — red peach kueh just out of the steamer.',
   'place.banter.fields': 'Olives taste bitter at first. Chew a while and they turn sweet.',
+  'place.banter.caishichang': 'Grandma shops and I carry the bags. Fish rice is best eaten cold, you know.',
   'ajuan.need': 'You came!|Yingge sticks are played in pairs, you can’t practise alone.|Bring two more, stand in the chalk circle, and we’ll run the strikes once.',
   'ajuan.ready': 'Enough of us! Into the chalk circle, follow the drum!',
   'ajuan.win': 'In sync! The sticks all sound as one!|Tonight we’ll be the tightest troupe on the street.',
@@ -380,7 +382,7 @@ export const STORY_EN: StoryTable = {
   'obj.done': 'The parade is over', 'obj.done.detail': 'The fireworks go on. Wander as you like.',
   'place.laocuo': 'Grandma’s house', 'place.citang': 'Ancestral hall', 'place.qilou': 'Arcade street', 'place.temple': 'Temple', 'place.pagoda': 'Pagoda',
   'place.hanjiang': 'Han river bridge', 'place.harbor': 'Harbor', 'place.teahill': 'Tea mountain', 'place.fanke': 'Overseas mansion', 'place.paifang': 'Archway street',
-  'place.village': 'Village lanes', 'place.fields': 'Fields',
+  'place.village': 'Village lanes', 'place.fields': 'Fields', 'place.caishichang': 'Wet market',
   'food.beefball': 'beef balls', 'food.guotiao': 'kway teow', 'food.goose': 'braised goose', 'food.tangcong': 'sugar-onion pancake', 'food.oyster': 'oyster omelette',
   'food.fishball': 'fish balls', 'food.caoguo': 'grass jelly', 'food.douhua': 'tofu pudding', 'food.hongtaoguo': 'red peach kueh', 'food.shuquguo': 'rice-cudweed kueh',
   'food.tianguo': 'sweet kueh', 'food.olive': 'olives', 'food.tea': 'dancong tea', 'food.springroll': 'spring rolls', 'food.laoxianghuang': 'aged finger citron',

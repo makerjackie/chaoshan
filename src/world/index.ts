@@ -31,6 +31,7 @@ import { buildRoads, buildWild } from './wild';
 import { buildSigns, resetSigns } from './signs';
 import { buildCunluo } from './cunluo';
 import { buildLaojie } from './laojie';
+import { buildCaishichang } from './caishichang';
 import { buildLand } from './tudi';
 import { buildSounds } from './sounds';
 import { loadModels, resetModels } from './models';
@@ -88,6 +89,8 @@ export async function createWorld(): Promise<World> {
   // roads register their lines before the river and harbor scatter trees and reeds
   buildRoads(ctx);
   buildLaojie(ctx);
+  // the wet market claims its lawn before the village streets fill the road frontage
+  buildCaishichang(ctx);
   buildCunluo(ctx);
   buildRiver(ctx);
   buildHarbor(ctx);
