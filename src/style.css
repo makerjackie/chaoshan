@@ -489,10 +489,10 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px 2px; margin-right
 .overview-tags { position: absolute; inset: 0; }
 .overview-tag { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
 .overview-tag .overview-name { position: absolute; left: 0; bottom: 18px; transform: translateX(-50%); }
-.overview-place .overview-name, .overview-pin .overview-name { padding: 5px 12px 6px; border: 2px solid var(--ink); border-radius: 6px 10px 7px 9px; background: var(--grain), var(--paper-light); box-shadow: 2px 3px 0 rgb(42 44 58 / 85%); font: 800 14px/1.2 var(--font-serif); white-space: nowrap; transition: transform 140ms, background 140ms; }
-.overview-place .overview-name::after, .overview-pin .overview-name::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 10px; margin: 2px 0 0 -1px; background: var(--ink); }
-.overview-place::after, .overview-pin::after { content: ''; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--power); }
-.overview-place .overview-name:hover, .overview-pin .overview-name:hover { transform: translateX(-50%) translateY(-2px) rotate(-1.5deg); }
+.overview-place .overview-name, .overview-person .overview-name, .overview-pin .overview-name { padding: 5px 12px 6px; border: 2px solid var(--ink); border-radius: 6px 10px 7px 9px; background: var(--grain), var(--paper-light); box-shadow: 2px 3px 0 rgb(42 44 58 / 85%); font: 800 14px/1.2 var(--font-serif); white-space: nowrap; transition: transform 140ms, background 140ms; }
+.overview-place .overview-name::after, .overview-person .overview-name::after, .overview-pin .overview-name::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 10px; margin: 2px 0 0 -1px; background: var(--ink); }
+.overview-place::after, .overview-person::after, .overview-pin::after { content: ''; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--power); }
+.overview-place .overview-name:hover, .overview-person .overview-name:hover, .overview-pin .overview-name:hover { transform: translateX(-50%) translateY(-2px) rotate(-1.5deg); }
 .overview-tag.selected .overview-name { background: var(--power); transform: translateX(-50%) translateY(-2px) scale(1.06); }
 .overview-tag .overview-go { position: absolute; left: 0; bottom: 58px; transform: translateX(-50%); padding: 6px 14px 7px; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--paper-light); box-shadow: 2px 3px 0 rgb(42 44 58 / 55%); font-weight: 800; font-size: 13.5px; white-space: nowrap; }
 .overview-tag .overview-go:hover { background: #3c3f52; }
@@ -520,7 +520,7 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px 2px; margin-right
   .overview-icon { display: none; }
   .overview-strip h2 { font-size: 14.5px; }
   .overview-strip p { font-size: 11.5px; }
-  .overview-place .overview-name, .overview-pin .overview-name { font-size: 13px; padding: 5px 10px; }
+  .overview-place .overview-name, .overview-person .overview-name, .overview-pin .overview-name { font-size: 13px; padding: 5px 10px; }
 }
 
 /* Teochew phrase chips: big characters with peng'im under them */
@@ -756,9 +756,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .mg-track { border-color: var(--gold); background: rgba(255, 244, 214, .08); }
 .mg-target { border-color: var(--gold-soft); }
 .mg-dot { border-color: var(--gold); }
-.overview-place .overview-name, .overview-pin .overview-name { border: 2px solid var(--gold); border-radius: 3px; background: linear-gradient(180deg, var(--lacquer-3), var(--lacquer)); color: var(--cream); box-shadow: 0 3px 0 #000; font-family: var(--kai); }
-.overview-place .overview-name::after, .overview-pin .overview-name::after { background: var(--gold); }
-.overview-place::after, .overview-pin::after { border-color: var(--gold-soft); background: var(--vermilion); }
+.overview-place .overview-name, .overview-person .overview-name, .overview-pin .overview-name { border: 2px solid var(--gold); border-radius: 3px; background: linear-gradient(180deg, var(--lacquer-3), var(--lacquer)); color: var(--cream); box-shadow: 0 3px 0 #000; font-family: var(--kai); }
+.overview-place .overview-name::after, .overview-person .overview-name::after, .overview-pin .overview-name::after { background: var(--gold); }
+.overview-place::after, .overview-person::after, .overview-pin::after { border-color: var(--gold-soft); background: var(--vermilion); }
 .overview-tag.selected .overview-name { background: var(--vermilion); color: #fff6e0; }
 .overview-tag .overview-go { border: 2px solid var(--gold); border-radius: 3px; background: var(--teal); color: #fff; box-shadow: 0 3px 0 #000; }
 .overview-tag .overview-go:hover { background: #34a395; }
@@ -890,3 +890,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 /* granny's doorway: a short dip to dark between the yard and the full-size rooms */
 .home-fade { position: fixed; inset: 0; z-index: 40; background: #17110d; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 .home-fade.is-on { opacity: 1; }
+
+.places-tabs { display: flex; gap: 6px; padding: 8px 8px 0; }
+.places-tabs button { flex: 1; padding: 7px; border: 1px solid var(--gold-line); background: transparent; color: var(--cream); font: 800 14px var(--kai); cursor: pointer; }
+.places-tabs button[aria-selected="true"] { background: var(--vermilion); border-color: var(--gold); }
+.person-chip { display: grid; place-items: center; border-radius: 50%; color: white; font: 800 14px var(--kai); }
+.place-row:has(button:disabled) { opacity: .5; }
+.place-row button:disabled { cursor: default; }
+@media (max-width: 720px), (max-aspect-ratio: 1/1) { .overview-places[data-collapsed="true"] .places-tabs { display: none; } }

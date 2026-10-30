@@ -34,8 +34,8 @@ import { StoryProgress } from './chapter/progress';
 import { playerNick, storyText } from './chapter/text';
 import { DISTRICTS, FOODS, FRIENDS, FRIEND_COLORS, dir, type DistrictId, type FriendId, type NpcId, PLANET_RADIUS } from "./chapter/data";
 import { OverviewCamera, OVERVIEW_DISTANCE, type CameraPose } from './overview/camera';
-import { labelFade, labelNormal, nearestStand, overviewRefusal, placeArrival, type Arrival, type StandProbe } from './overview/places';
-import type { OverviewTag, PlaceRow } from './ui/overview';
+import { labelFade, labelNormal, nearestStand, stepAcross, overviewRefusal, placeArrival, type Arrival, type StandProbe } from './overview/places';
+import type { OverviewTag, PlaceRow, PeopleRow } from './ui/overview';
 import { BADGES, BADGE_IDS, FOOD_MEMORY, THINGS, book, earnedBadges, foodDistrict, foodOwner, pick, placeStats, type ThingDef } from './chapter/collection';
 import { Collectibles } from './collect';
 import { placeIcon } from './ui/place-icons';
@@ -620,19 +620,18 @@ async function boot() {
   const overviewDistance = () => camera.aspect < .8 ? OVERVIEW_DISTANCE.max : OVERVIEW_DISTANCE.start;
   const markerTags = (): { tag: OverviewTag; position: Vector3; normal: Vector3 }[] => {
     const out: { tag: OverviewTag; position: Vector3; normal: Vector3 }[] = [];
-    for (const label of placeLabels) out.push({ tag: { key: label.id, kind: 'place', text: storyText(`place.${label.id}` as StoryKey) }, position: label.position, normal: label.normal });
-    const story = director.phase;
-    if (story === 'gather') {
-      for (const id of FRIENDS) {
-        const resident = residents.get(id);
-        if (!resident || !resident.present || progress.recruited.includes(id)) continue;
-        const name = storyText(`name.${id}` as StoryKey);
-        out.push({ tag: { key: `friend:${id}`, kind: 'friend', text: name, color: FRIEND_COLORS[id], initial: getLanguage() === 'zh' ? Array.from(name).slice(-1)[0] : name[0] },
-          position: resident.position.clone().addScaledVector(resident.normal, resident.height * 0.6), normal: resident.normal });
+    if (ui.overview.tab === 'places') {
+      for (const label of placeLabels) out.push({ tag: { key: label.id, kind: 'place', text: storyText(`place.${label.id}` as StoryKey) }, position: label.position, normal: label.normal });
+      if (director.phase !== 'gather') {
+        const objective = director.objective(player.position);
+        if (objective.target && objective.targetName) out.push({ tag: { key: 'goal', kind: 'goal', text: objective.targetName, initial: '★' }, position: objective.target.clone(), normal: objective.target.clone().normalize() });
       }
     } else {
-      const objective = director.objective(player.position);
-      if (objective.target && objective.targetName) out.push({ tag: { key: 'goal', kind: 'goal', text: objective.targetName, initial: '★' }, position: objective.target.clone(), normal: objective.target.clone().normalize() });
+      for (const resident of residentList) {
+        if (resident.id === 'dog' || !resident.present || gang.ids.includes(resident.id as FriendId)) continue;
+        const name = storyText(`name.${resident.id}` as StoryKey);
+        out.push({ tag: { key: `person:${resident.id}`, kind: 'person', text: name }, position: resident.position.clone().addScaledVector(resident.normal, resident.height * 0.6), normal: resident.normal.clone() });
+      }
     }
     out.push({ tag: { key: 'you', kind: 'you', text: uiCopy('planetYou') }, position: player.renderPosition.clone().addScaledVector(player.renderNormal, 0.3), normal: player.renderNormal });
     if (pin) out.push({ tag: { key: 'pin', kind: 'pin', text: uiCopy('planetHere') }, position: pin.position.clone(), normal: pin.position.clone().normalize() });
@@ -643,7 +642,13 @@ async function boot() {
     const stats = placeStats(DISTRICTS.map(item => item.id), id => progress.hasThing(id), id => progress.has(`ate.${id}`));
     return placeLabels.map(label => ({ key: label.id, text: storyText(`place.${label.id}` as StoryKey), icon: placeIcon(label.id), things: stats[label.id].things, foods: stats[label.id].foods }));
   };
-  const refreshOverviewTags = () => { overviewMarkers = markerTags(); ui.overview.setTags(overviewMarkers.map(item => item.tag)); ui.overview.setPlaces(placeRows()); };
+  const peopleRows = (): PeopleRow[] => residentList.filter(r => r.id !== 'dog' && (r.present || gang.ids.includes(r.id as FriendId))).map(r => {
+    const name = storyText(`name.${r.id}` as StoryKey);
+    const nearest = placeLabels.reduce((best, label) => label.normal.dot(r.normal) > best.normal.dot(r.normal) ? label : best);
+    return { key: `person:${r.id}`, text: name, location: storyText(`place.${nearest.id}` as StoryKey), color: FRIEND_COLORS[r.id as FriendId] ?? '#a56a4b', initial: (getLanguage() === 'zh' ? Array.from(name).slice(-1)[0] : name[0]) ?? '·', disabled: gang.ids.includes(r.id as FriendId) };
+  });
+  const refreshOverviewTags = () => { overviewMarkers = markerTags(); ui.overview.setTags(overviewMarkers.map(item => item.tag)); if (ui.overview.tab === 'places') ui.overview.setPlaces(placeRows()); else ui.overview.setPeople(peopleRows()); };
+  ui.overview.onTab = refreshOverviewTags;
   function openOverview() {
     leaveHomeNow();
     const refusal = overviewRefusalNow();
@@ -683,7 +688,15 @@ async function boot() {
   }
   function travel(key: string) {
     if (overviewState !== 'open') return;
-    const arrival = key === 'pin' ? pin : arrivalFor(key as DistrictId);
+    let arrival: Arrival | null = null;
+    if (key.startsWith('person:')) {
+      const person = residents.get(key.slice(7) as NpcId);
+      if (person?.present && !gang.ids.includes(person.id as FriendId)) {
+        const target = stepAcross(person.normal, sphereTangent(person.normal, person.forward), 1.5, world.radius);
+        const position = nearestStand(standProbe, target, world.radius, 1.4);
+        if (position) arrival = { position, forward: sphereTangent(position.clone().normalize(), person.position.clone().sub(position)) };
+      }
+    } else arrival = key === 'pin' ? pin : arrivalFor(key as DistrictId);
     if (!arrival) { ui.showNotice(() => uiCopy('planetNoGround'), 2.5); return; }
     sound.ui('start');
     ui.overview.select(null);
@@ -700,7 +713,7 @@ async function boot() {
   ui.overview.onGo = key => travel(key);
   // picking a place in the list turns the globe to it (the tag lights up there)
   ui.overview.onPick = key => {
-    const label = placeLabels.find(item => item.id === key);
+    const label = overviewMarkers.find(item => item.tag.key === key);
     if (!label || overviewState !== 'open') return;
     overview.flyToGlobe(camera, label.normal, Math.min(overview.distance, OVERVIEW_DISTANCE.start), 0.7);
   };
