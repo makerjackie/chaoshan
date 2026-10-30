@@ -66,6 +66,17 @@
   "cut": "audio 10.0–34.96 s, high-passed 140 Hz, 0.25 s crossfade loop"
  },
  {
+  "file": "/audio/cs/yingge-chant.mp3",
+  "title_zh": "英歌队旁观众齐喊「哈蟹～」",
+  "title_en": "a crowd chanting along with the yingge troupe",
+  "where": "游行英歌站 parade yingge stations",
+  "source_url": "https://www.douyin.com/video/7585960650201107771",
+  "author": "潮汕家乡事",
+  "license": "no declared license (Douyin upload, used with attribution at the owner's request; ask before wider promotion)",
+  "kind": "field",
+  "cut": "12.5 s from 0.5 s"
+ },
+ {
   "file": "/audio/cs/drum-hit.mp3",
   "title_zh": "英歌大鼓一击",
   "title_en": "one stroke of the yingge drum",
@@ -680,6 +691,28 @@
   "license": "CC0 1.0",
   "kind": "open",
   "cut": "0.3 s each at 0.6, 3.0, 5.6, 18.4, 26.1, 33.3, 36.4, 48.3 s"
+ },
+ {
+  "file": "/audio/cs/splash-1.mp3",
+  "title_zh": "浅水里走路（三步）",
+  "title_en": "footsteps in shallow water (three steps)",
+  "where": "玩家踩水的脚步 the player's steps in water",
+  "source_url": "https://freesound.org/s/861369/",
+  "author": "ChristopherJngs",
+  "license": "CC0 1.0",
+  "kind": "open",
+  "cut": "0.36–0.4 s at 0.70, 1.22, 1.79 s"
+ },
+ {
+  "file": "/audio/cs/ui-tap.mp3",
+  "title_zh": "轻敲木桌",
+  "title_en": "a soft knock on a wooden table",
+  "where": "按钮、翻页 buttons and pages",
+  "source_url": "https://freesound.org/s/704935/",
+  "author": "AidanSounds",
+  "license": "CC0 1.0",
+  "kind": "open",
+  "cut": "0.16 s at 0.84 s"
  },
  {
   "file": "/audio/words/chaoshanhua.mp3",

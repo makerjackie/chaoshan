@@ -25,6 +25,8 @@ export const CLIPS = {
   junkHorn: { file: 'junk-horn.mp3', gain: 0.55 },
   /** Yingge troupe drums and cymbals (loop). */
   yingge: { file: 'yingge-loop.mp3', gain: 0.8 },
+  /** A crowd chanting 「哈蟹～哈蟹～」 with the yingge troupe (Douyin, 潮汕家乡事). */
+  yinggeChant: { file: 'yingge-chant.mp3', gain: 0.7 },
   /** Chaozhou big gongs and drums (loop). */
   daluogu: { file: 'daluogu-loop.mp3', gain: 0.7 },
   /** Firecracker string (loop) and a short burst. */
@@ -96,6 +98,10 @@ export const CLIPS = {
   step3: { file: 'step-3.mp3', gain: 0.125 }, step4: { file: 'step-4.mp3', gain: 0.125 },
   step5: { file: 'step-5.mp3', gain: 0.125 }, step6: { file: 'step-6.mp3', gain: 0.125 },
   step7: { file: 'step-7.mp3', gain: 0.125 }, step8: { file: 'step-8.mp3', gain: 0.125 },
+  /** A foot in shallow water (Freesound 861369, ChristopherJngs, CC0): three steps of one take. */
+  splash1: { file: 'splash-1.mp3', gain: 0.35 }, splash2: { file: 'splash-2.mp3', gain: 0.35 }, splash3: { file: 'splash-3.mp3', gain: 0.35 },
+  /** A soft knock on a wooden table for buttons and pages (Freesound 704935, AidanSounds, CC0). */
+  uiTap: { file: 'ui-tap.mp3', gain: 0.3 },
 } as const;
 export type ClipId = keyof typeof CLIPS;
 
@@ -109,6 +115,7 @@ export const TAKES: Partial<Record<string, ClipId[]>> = {
   templebell: ['templeBell'], gull: ['gullA', 'gullB'],
   scooter: ['scooter'],
   step: ['step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'step7', 'step8'],
+  splash: ['splash1', 'splash2', 'splash3'], uitap: ['uiTap'],
 };
 
 interface Entry { state: 'idle' | 'loading' | 'ready' | 'failed'; buffer?: AudioBuffer }

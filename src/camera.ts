@@ -17,9 +17,9 @@ const OBSTACLE_LIFT = 0.5;
 const ease = (dt: number, rate: number) => 1 - Math.exp(-dt * rate);
 /** Fastest automatic recentering turn (rad/s); a drag is not limited. */
 const AUTO_TURN_SPEED = 0.6;
-/** Indoors (the roof cut away) the camera closes in and looks down into the rooms. */
-const INTERIOR_DISTANCE = 3.5;
-const INTERIOR_ELEVATION = 1.12;
+/** Indoors (granny's full-size house) the camera closes in and comes down to about eye level. */
+const INTERIOR_DISTANCE = 2.7;
+const INTERIOR_ELEVATION = 0.26;
 
 /** A transported orbit with a retracting collision boom. Small persistent
  * obstructions can gently offset its azimuth without changing the user's orbit. */
@@ -127,12 +127,12 @@ export class FollowCamera {
 
   endConversation(): void { this.conversation = undefined; }
 
-  /** The player is inside a walk-in house whose roof is cut away: the view rises and closes in
-   * (eased both ways). `passable` names the house's own walls and roof, which the boom may cross
-   * while indoors; everything else still collides. */
-  setInterior(inside: boolean, passable?: (point: Vector3) => boolean): void {
+  /** The player is inside a house: the view closes in and comes down toward eye level (eased both
+   * ways, or at once across a cut). `passable` names surfaces the boom may cross while indoors. */
+  setInterior(inside: boolean, passable?: (point: Vector3) => boolean, instant = false): void {
     this.interiorTarget = inside ? 1 : 0;
-    if (passable) this.passable = passable;
+    this.passable = passable;
+    if (instant) this.interiorAmount = this.interiorTarget;
   }
 
   /** 0 outdoors … 1 fully in the indoor view. */
@@ -224,7 +224,7 @@ export class FollowCamera {
 
     this.presentationBackward.copy(this.backward);
     this.turnToward(this.presentationBackward, this.conversationBackward, normal, this.conversationAmount);
-    const freeElevation = this.elevation + (Math.max(this.elevation, INTERIOR_ELEVATION) - this.elevation) * indoor;
+    const freeElevation = this.elevation + (Math.min(this.elevation, INTERIOR_ELEVATION) - this.elevation) * indoor;
     const presentationElevation = freeElevation + (this.conversationElevation - freeElevation) * this.conversationAmount;
     this.direction.copy(this.presentationBackward).multiplyScalar(Math.cos(presentationElevation))
       .addScaledVector(normal, Math.sin(presentationElevation)).normalize();
@@ -241,18 +241,21 @@ export class FollowCamera {
     // pulling the camera down into them. If the raised view is blocked too
     // (a wall or roof), the boom retracts as before.
     let liftTarget = 0;
-    if (this.conversationAmount < .01 && this.arrivalRemaining === 0 && this.interiorAmount < .01 && meshes.length) {
+    if (this.conversationAmount < .01 && this.arrivalRemaining === 0 && meshes.length) {
       const base = this.clearBoom(distance, meshes);
-      // Only clutter lower than about head height qualifies; a wall keeps its retracting boom.
+      // Only clutter lower than about head height qualifies; a wall keeps its retracting boom
+      // (indoors too the camera may rise over the head: the rooms are tall).
       this.raycaster.set(this.focus, this.direction);
       this.raycaster.near = .01; this.raycaster.far = distance + CAMERA_CLEARANCE; this.raycaster.firstHitOnly = true;
-      const blocker = base < distance * .7 ? this.hits(meshes)[0] : undefined;
-      const low = !blocker || blocker.point.clone().sub(position).dot(normal) < 1.4;
-      if (base < distance * .7 && low) {
+      // indoors a shorter boom is better than a view from above: rise only when the wall is right behind
+      const tight = indoor > .5 ? base < 1.15 : base < distance * .7;
+      const blocker = tight ? this.hits(meshes)[0] : undefined;
+      const low = !blocker || indoor > .5 || blocker.point.clone().sub(position).dot(normal) < 1.4;
+      if (tight && low) {
         this.liftDirection.copy(this.direction);
         // the smallest rise that clears the view, or none at all
         for (const lift of [OBSTACLE_LIFT * .6, OBSTACLE_LIFT, OBSTACLE_LIFT * 1.6]) {
-          const raised = Math.min(1.25, presentationElevation + lift);
+          const raised = Math.min(indoor > .5 ? .8 : 1.25, presentationElevation + lift);
           this.direction.copy(this.presentationBackward).multiplyScalar(Math.cos(raised)).addScaledVector(normal, Math.sin(raised)).normalize();
           if (this.clearBoom(distance, meshes) > Math.max(base + .8, distance * .8)) { liftTarget = lift; break; }
         }
@@ -262,7 +265,7 @@ export class FollowCamera {
     // Rise quickly (the boom would otherwise snap in first), settle back slowly.
     this.obstacleLift += (liftTarget - this.obstacleLift) * ease(delta, liftTarget > this.obstacleLift ? 9 : 1.2);
     if (this.obstacleLift > .002) {
-      const lifted = Math.min(1.25, presentationElevation + this.obstacleLift);
+      const lifted = Math.min(indoor > .5 ? .8 : 1.25, presentationElevation + this.obstacleLift);
       this.direction.copy(this.presentationBackward).multiplyScalar(Math.cos(lifted)).addScaledVector(normal, Math.sin(lifted)).normalize();
     }
     const safe = this.clearBoom(distance, meshes);
@@ -296,7 +299,7 @@ export class FollowCamera {
    * again before returning, so walking past thin props does not pump the boom. */
   private updateReadability(dt: number, position: Vector3, up: Vector3, elevation: number, distance: number, meshes: Mesh[]): void {
     const enabled = meshes.length > 0 && this.manualOrbitCooldown === 0 && this.arrivalRemaining === 0
-      && this.conversationAmount < .01 && !this.conversation && this.boom > 1.75 && this.interiorAmount < .01;
+      && this.conversationAmount < .01 && !this.conversation && this.boom > (this.interiorAmount > .5 ? 1.0 : 1.75);
     if (!enabled) {
       this.wantedReadabilityYaw = 0;
       this.readabilityBlockedFor = this.readabilityClearFor = 0;

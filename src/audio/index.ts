@@ -27,6 +27,9 @@ export interface GameSoundOptions extends EngineOptions {
  *
  * The context is created only after a user gesture (`start()`) and every method is a safe no-op
  * when WebAudio is unavailable. A clip that is missing or still loading stays silent. */
+/** Pitch of the wooden knock per UI action; actions not listed are silent. */
+const UI_TAP: Partial<Record<UiSound, number>> = { click: 1, open: 1.08, close: 0.9, toggle: 1.04, start: 0.95, paper: 1.12, stamp: 0.85 };
+
 export class GameSound {
   private readonly engine: AudioEngine;
   private readonly cues: CueSounds;
@@ -65,8 +68,15 @@ export class GameSound {
     if (g) await this.engine.samples.preload(g.ctx);
   }
 
-  /** UI sounds are silent: the game has no recorded click. */
-  ui(_action: UiSound): void { /* silent by design */ }
+  /** Buttons and pages: one recorded knock on wood, pitched a little per action (the others stay silent). */
+  ui(action: UiSound): void {
+    const rate = UI_TAP[action];
+    if (!rate) return;
+    this.guard(() => {
+      const g = this.engine.live();
+      if (g) this.emitters.clips.playTake(this.engine, g, 'uitap', g.sfx.input, { rate: rate * (0.97 + Math.random() * 0.06) });
+    });
+  }
 
   /** Per-frame driver: world emitters, the afternoon track, recorded footsteps. */
   update(frame: SoundFrame): void {
@@ -85,12 +95,11 @@ export class GameSound {
         this.stepClock += frame.dt * (frame.sprinting ? 2.6 : 2.1) * Math.min(1.3, frame.moving);
         if (this.stepClock >= 1) {
           this.stepClock -= 1;
-          // real slipper steps on concrete (about 9 dB under the first mix); silent in water. Each step
+          // real slipper steps on concrete (about 9 dB under the first mix), splashes in water. Each step
           // varies a little in level, pitch and side so the walk does not sound like a loop.
-          if (frame.water) return;
           const side = (this.stepSide = -this.stepSide) * 0.12;
           const level = (frame.sprinting ? 1.1 : 0.85) * (0.85 + Math.random() * 0.25);
-          this.emitters.clips.playTake(this.engine, g, 'step', g.sfx.input, { gain: level, pan: side, rate: 0.94 + Math.random() * 0.12 });
+          this.emitters.clips.playTake(this.engine, g, frame.water ? 'splash' : 'step', g.sfx.input, { gain: level, pan: side, rate: 0.94 + Math.random() * 0.12 });
         }
       } else this.stepClock = Math.min(this.stepClock, 0.6);
     });

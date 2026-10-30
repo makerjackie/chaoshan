@@ -26,6 +26,8 @@ export function buildSounds(ctx: Ctx): void {
     const at = spot[id];
     if (!at) continue;
     b.emitter('clip', up(at.position, 1.2), { clip: id === 'st_temple' || id === 'st_citang' ? 'daluogu' : 'yingge', reach: 11, from: 0.57 });
+    // and now and then the crowd chants along with the troupe
+    if (id !== 'st_temple' && id !== 'st_citang') b.emitter('clip', up(at.position, 1.4), { clip: 'yinggeChant', reach: 10, cycle: [18, 40], from: 0.57 });
     b.emitter('clip', up(at.position, 0.4), { clip: 'firecrackers', reach: 9, level: 0.7, from: 0.57, cycle: [9, 50] });
   }
   // beef balls being pounded under the arcade

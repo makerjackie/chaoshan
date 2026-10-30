@@ -1,9 +1,9 @@
 import { decal } from './cards';
-import { Matrix4, Mesh, Vector3, type ShaderMaterial } from 'three';
-import { createToonMaterial } from '../art/toon';
+import { BackSide, Matrix4, Mesh, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
+import { toonShared } from '../art/toon';
 import type { Ctx, Kit as KitT } from './context';
 import { Kit, Part } from './context';
-import { Collector, CollectorSink, Layer, mulberry32, polyPrim, shade, type ColorLike } from './kit';
+import { ColliderSink, Collector, CollectorSink, Layer, mulberry32, polyPrim, shade, type ColorLike } from './kit';
 import { makeFrame, type Frame } from './frame';
 import { CS, couplets, gableEnd, goldPanel, lantern, tiledRoof, type Element } from './cskit';
 import { GLOW } from './materials';
@@ -28,28 +28,64 @@ import { bicycle, thermos } from './props90';
  * +Z out of the front (south, over the yard), +X east. */
 
 export const HOME = {
-  /** Width across the front and depth back from it. */
+  /** Width across the front and depth back from it (the house on the planet). */
   w: 5.4, d: 5.4,
   /** The door wall stands this far behind the wing fronts (the recess). */
   recess: 0.5,
 } as const;
 
-const HW = HOME.w / 2, D = HOME.d, R = HOME.recess;
-const T = 0.16;           // outer walls
-const IT = 0.12;          // inner walls
-const WX = 1.1;           // centre line of the wing / hall side walls
-const ROW = -2.5;         // where the wings end and the hall row begins
-const DW = 0.95, DH = 1.8; // the front door
-/** Floor levels above the house base: wings and porch, sky-well (sunk), hall row (raised a step). */
-const FW = 0.2, FT = 0.1, FH = 0.3;
-/** Wall tops: wings, the door wall, hall row (eaves). */
-const WH = FW + 2.25, DOORWALL = 2.62, HH = FH + 2.45;
-const HALL_RISE = 1.0, WING_RISE = 0.6;
-const HALL_Z = (ROW + -D) / 2, HALL_D = D + ROW;
+/** Every measure of the house. The planet carries a small one (the planet is small: a 5.4-wide
+ * house is a doll's house next to the player); stepping through its door fades into the
+ * full-size house (`FULL`), built far out in space where the floor is flat and the rooms have
+ * room for the follow camera at eye level. Furniture is drawn at the player's own scale in both. */
+interface Plan {
+  w: number; d: number; recess: number;
+  /** Outer and inner wall thickness; centre line of the wing / hall side walls; where the wings end. */
+  T: number; IT: number; WX: number; ROW: number;
+  /** The front door. */
+  DW: number; DH: number;
+  /** Floor levels above the house base: wings and porch, sky-well (sunk), hall row (raised a step). */
+  FW: number; FT: number; FH: number;
+  /** Wall tops: wings, the door wall, hall row (eaves); roof rises. */
+  WH: number; DOORWALL: number; HH: number; HALL_RISE: number; WING_RISE: number;
+  /** Doors from the sky-well into the wing rooms (z range) and from the hall into the bedrooms, their height. */
+  wingDoor: [number, number]; bedDoor: [number, number]; doorH: number;
+  /** Ornament scale (couplets, lanterns, columns), the altar's length, the bed's size factor. */
+  orn: number; altar: number; bed: number;
+}
+
+const SMALL: Plan = {
+  w: HOME.w, d: HOME.d, recess: HOME.recess, T: 0.16, IT: 0.12, WX: 1.1, ROW: -2.5, DW: 0.95, DH: 1.8,
+  FW: 0.2, FT: 0.1, FH: 0.3, WH: 0.2 + 2.25, DOORWALL: 2.62, HH: 0.3 + 2.45, HALL_RISE: 1.0, WING_RISE: 0.6,
+  wingDoor: [-1.3, -0.6], bedDoor: [-3.2, -2.6], doorH: 1.75, orn: 1, altar: 1.55, bed: 1,
+};
+
+/** The full-size house: about 12 m across and 12.6 m deep for a player 1.155 tall (a kid of 1.35 m). */
+const FULL: Plan = {
+  w: 10.4, d: 10.8, recess: 0.9, T: 0.24, IT: 0.16, WX: 1.95, ROW: -4.6, DW: 1.3, DH: 2.35,
+  FW: 0.2, FT: 0.06, FH: 0.36, WH: 0.2 + 3.0, DOORWALL: 3.75, HH: 0.36 + 3.5, HALL_RISE: 1.6, WING_RISE: 0.9,
+  wingDoor: [-2.35, -1.4], bedDoor: [-6.1, -5.15], doorH: 2.1, orn: 1.3, altar: 2.1, bed: 1.38,
+};
+
+// The measures of the house being drawn (set by `usePlan`; the room builders read them).
+let PL: Plan = SMALL;
+let HW = 0, D = 0, R = 0, T = 0, IT = 0, WX = 0, ROW = 0, DW = 0, DH = 0, FW = 0, FT = 0, FH = 0;
+let WH = 0, DOORWALL = 0, HH = 0, HALL_RISE = 0, WING_RISE = 0, HALL_Z = 0, HALL_D = 0;
 /** The eight-immortals table, in front of the altar (supper is laid on it after dark). */
-const TABLE_Z = -D + T + 0.82;
-/** The big bedrooms' doors open off the front of the hall's side walls. */
-const BED_DOOR = [-3.2, -2.6] as const, BED_MID = (BED_DOOR[0] + BED_DOOR[1]) / 2;
+let TABLE_Z = 0;
+let BED_DOOR: [number, number] = [0, 0], BED_MID = 0;
+/** Inner half-width of the sky-well and hall; front and back of the sky-well. */
+let WI = 0, WELL_F = 0, WELL_B = 0;
+function usePlan(p: Plan): void {
+  PL = p;
+  ({ T, IT, WX, ROW, DW, DH, FW, FT, FH, WH, DOORWALL, HH, HALL_RISE, WING_RISE } = p);
+  HW = p.w / 2; D = p.d; R = p.recess;
+  HALL_Z = (ROW - D) / 2; HALL_D = D + ROW;
+  TABLE_Z = -D + T + 0.82 * p.orn;
+  BED_DOOR = p.bedDoor; BED_MID = (BED_DOOR[0] + BED_DOOR[1]) / 2;
+  WI = WX - IT / 2; WELL_F = -R - T; WELL_B = ROW;
+}
+usePlan(SMALL);
 
 const P = {
   wallIn: '#eee8d9', dado: '#a9c2b0', dadoLine: '#7e9c88', skirt: '#d8d0bd',
@@ -62,17 +98,18 @@ const P = {
 } as const;
 
 export interface HomeInterior {
-  /** True while a world point is inside the house (behind the door wall). */
-  contains(point: Vector3): boolean;
-  /** True over the house's footprint and its front steps, at any height (the camera leaving with you). */
-  covers(point: Vector3): boolean;
-  /** Camera collision may pass through the house's own walls and roof while indoors. */
-  passable(point: Vector3): boolean;
-  /** 0 = roof on (outside) … 1 = roof gone (the camera is in the rooms). */
-  setCutaway(amount: number): void;
-  /** Hall floor centre (for the supper table and story beats). */
+  /** The player has stepped into the doorway of the house on the planet (walking in). */
+  atDoor(point: Vector3): boolean;
+  /** True anywhere in the full-size house (the scene you are in after walking in). */
+  inside(point: Vector3): boolean;
+  /** The player has stepped back into the full-size house's front door (walking out). */
+  atExit(point: Vector3): boolean;
+  /** Where you stand after walking in (inside the door, facing the hall) and after walking out (in the yard, facing it). */
+  entry: { position: Vector3; forward: Vector3 };
+  exit: { position: Vector3; forward: Vector3 };
+  /** Hall floor centre of the full-size house (story beats, tests). */
   hall: Vector3;
-  /** World point of a house-local spot (x east, y above the base, z out of the front). */
+  /** World point of a spot in the full-size house (x east, y above the base, z out of the front). */
   point(x: number, y: number, z: number): Vector3;
 }
 
@@ -80,73 +117,67 @@ let current: HomeInterior | undefined;
 /** The player's family home, once the world is built (undefined in worlds without it). */
 export function homeInterior(): HomeInterior | undefined { return current; }
 
-/** Dither a material away as `uCutaway` rises (the same 4×4 pattern the foliage uses). */
-function cutawayMaterial(name: string, uniform: { value: number }): ShaderMaterial {
-  const material = createToonMaterial({ vertexColors: true, name });
-  material.uniforms.uCutaway = uniform;
-  material.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace(/void main\(\) \{/, `uniform float uCutaway;
-  void main() {
-    if (uCutaway > 0.001) {
-      vec2 cutCell = mod(floor(gl_FragCoord.xy), 4.0);
-      float cutBayer = mod(cutCell.x * 4.0 + cutCell.y * 9.0 + cutCell.x * cutCell.y * 3.0, 16.0) / 16.0;
-      if (uCutaway > cutBayer + 0.03) discard;
-    }`);
-  };
-  material.customProgramCacheKey = () => `${name}:cutaway`;
-  return material;
-}
+/** How far out from the planet's centre the full-size house is built: far beyond every view of the
+ * planet (camera far plane 200), where the radial gravity is straight down over the whole house. */
+export const HOME_SCENE_RADIUS = 420;
 
-/** Granny's house, inside and out. `frame` is the district frame of laocuo; the house's front
- * face is centred on its local (x, 0). */
+/** Granny's house. `frame` is the district frame of laocuo; the house's front face is centred on
+ * its local (x, 0). On the planet: the small house, its sky-well and hall seen through the door
+ * and from the sky. Out in space: the full-size house with every room. */
 export function buildHome(ctx: Ctx, frame: Frame, x: number, element: Element = 'metal'): void {
   const { b } = ctx;
+  // ---- the small house on the planet (the zone's own meshes)
+  usePlan(SMALL);
   const center = b.frameOn(frame, x, -D / 2);
   const zone = b.kit(center, 'laocuo');
   // the base sits on the highest ground under the footprint (the planet curves away 0.17 at the edges)
   let base = -Infinity;
   for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) base = Math.max(base, zone.groundY(i * HW / 2, j * D / 4));
   base = Math.max(0, base);
-  const root = center.matrix;
-  const wallCol = new Collector('plain', mulberry32(611));
-  const timberCol = new Collector('plain', mulberry32(612));
-  const roofCol = new Collector('plain', mulberry32(613));
+  const g = zone.at(0, base, D / 2);
+  const outside = shell(g, g, g, g, element);
+  courtyard(g, mulberry32(617));
+  hall(g, mulberry32(618));
+  doorLamp(g);
+  const small = new Matrix4().copy(g.s.base ? new Matrix4().multiplyMatrices(center.matrix, g.s.base) : center.matrix).invert();
+  const local = new Vector3();
+  const atDoor = (point: Vector3) => {
+    const q = local.copy(point).applyMatrix4(small);
+    return Math.abs(q.x) < HW && q.z < -R - T * 0.6 && q.z > -D && q.y > -1 && q.y < 3;
+  };
+  const exit = { position: g.p(0, outside.yard + 0.12, outside.front + 0.55), forward: new Vector3(0, 0, 1).transformDirection(center.matrix) };
+
+  // ---- the full-size house, out in space
+  usePlan(FULL);
+  const up = new Vector3(0, -1, 0);
+  const far = makeFrame(up.clone().multiplyScalar(HOME_SCENE_RADIUS), new Vector3(0, 0, 1));
+  const root = far.matrix;
+  const solid = new Collector('plain', mulberry32(611));
+  const detail = new Collector('glow', mulberry32(612));
+  const leaves = new Collector('sway', mulberry32(613));
   const layer = (c: Collector) => new Layer(new CollectorSink(c), root);
-  const shift = (k: KitT) => k.at(0, base, D / 2);
-  const g = shift(zone);
-  const w = shift(new Kit(center, layer(wallCol), zone.d, zone.f, zone.g, zone.c));
-  const t = shift(new Kit(center, layer(timberCol), zone.d, zone.f, zone.g, zone.c));
-  const r = shift(new Kit(center, layer(roofCol), layer(roofCol), zone.f, zone.g, zone.c));
-  const rand = mulberry32(617);
-
-  shell(g, w, t, r, element);
-  courtyard(g, rand);
-  hall(g, rand);
-  kitchen(g, rand);
-  study(g, rand);
-  bedrooms(g, rand);
-  lights(g);
-
-  // ---- the house's own meshes
-  const cut = { value: 0 };
-  const walls = createToonMaterial({ vertexColors: true, name: 'HomeWalls', nearFade: 0.55 });
-  const timber = createToonMaterial({ vertexColors: true, name: 'HomeTimber', nearFade: 0.55, castShadow: false });
-  const roof = cutawayMaterial('HomeRoof', cut);
-  const meshes: Mesh[] = [];
-  for (const [collector, material, name] of [[wallCol, walls, 'HomeWalls'], [timberCol, timber, 'HomeTimber'], [roofCol, roof, 'HomeRoof']] as const) {
+  const big = new Kit(far, layer(solid), layer(detail), layer(leaves), layer(leaves), new Layer(new ColliderSink(b.structures), root));
+  const h = big.at(0, 0, D / 2);
+  shell(h, h, h, h, element);
+  courtyard(h, mulberry32(617));
+  hall(h, mulberry32(618));
+  kitchen(h, mulberry32(619));
+  study(h, mulberry32(620));
+  bedrooms(h, mulberry32(621));
+  porch(h);
+  lights(h);
+  for (const [collector, material, name] of [[solid, ctx.mats.solid, 'HomeSolid'], [detail, ctx.mats.detail, 'HomeDetail'], [leaves, ctx.mats.foliage, 'HomeFoliage']] as const) {
     const geometry = collector.build();
     if (!geometry) continue;
     const mesh = new Mesh(geometry, material);
     mesh.name = name;
     ctx.group.add(mesh);
-    meshes.push(mesh);
     b.triangles += collector.triangles;
   }
-  const roofMesh = meshes.find(m => m.name === 'HomeRoof');
+  ctx.group.add(homeSky(far));
 
   // ---- supper in the hall from dusk (the porridge you are called home for)
-  const hallPoint = g.p(0, FH, -3.6);
-  const supperFrame = makeFrame(g.p(0, FH, TABLE_Z), new Vector3(0, 0, 1).transformDirection(root));
+  const supperFrame = makeFrame(h.p(0, FH, TABLE_Z), new Vector3(0, 0, 1).transformDirection(root));
   const supper = new Part(ctx, ctx.group, supperFrame, new Vector3(), 71);
   supper.group.matrixAutoUpdate = false;
   supper.group.matrix.copy(supperFrame.matrix);
@@ -154,33 +185,58 @@ export function buildHome(ctx: Ctx, frame: Frame, x: number, element: Element = 
   supper.mount();
   supper.group.visible = false;
   b.onTime(day => { supper.group.visible = day > 0.6; });
-
-  // ---- indoors test in the house frame
-  const inverse = new Matrix4().copy(g.s.base ? new Matrix4().multiplyMatrices(root, g.s.base) : root).invert();
-  const local = new Vector3();
-  const toLocal = (p: Vector3) => local.copy(p).applyMatrix4(inverse);
-  current = {
-    contains(point) {
-      const q = toLocal(point);
-      return q.x > -HW + 0.05 && q.x < HW - 0.05 && q.z < -R - 0.1 && q.z > -D + 0.05 && q.y > -1 && q.y < 3;
-    },
-    covers(point) {
-      const q = toLocal(point);
-      return q.x > -HW && q.x < HW && q.z < 0.3 && q.z > -D;
-    },
-    passable(point) {
-      const q = toLocal(point);
-      return q.x > -HW - 0.45 && q.x < HW + 0.45 && q.z < 0.6 && q.z > -D - 0.45 && q.y < HH + HALL_RISE + 0.6;
-    },
-    setCutaway(amount) {
-      cut.value = Math.min(1, Math.max(0, amount));
-      if (roofMesh) roofMesh.visible = cut.value < 0.97;
-    },
-    hall: hallPoint,
-    point: (px, py, pz) => g.p(px, py, pz),
-  };
   // supper on the stove after dark
-  b.emitter('kitchen', g.p(-1.9, 1.2, -1.0), { reach: 8, from: 0.62 });
+  b.emitter('kitchen', h.p((-HW + T - WX) / 2, 1.2, (ROW - T) / 2), { reach: 8, from: 0.62 });
+
+  const inverse = new Matrix4().copy(h.s.base ? new Matrix4().multiplyMatrices(root, h.s.base) : root).invert();
+  const toLocal = (p: Vector3) => local.copy(p).applyMatrix4(inverse);
+  const entryZ = WELL_F - 0.75;
+  current = {
+    atDoor,
+    inside(point) { return point.lengthSq() > (HOME_SCENE_RADIUS * 0.5) ** 2; },
+    atExit(point) {
+      const q = toLocal(point);
+      return Math.abs(q.x) < DW / 2 + 0.3 && q.z > -R - T * 0.4 && q.y > -1 && q.y < 3;
+    },
+    entry: { position: h.p(0, FT + 0.1, entryZ), forward: new Vector3(0, 0, -1).transformDirection(root) },
+    exit,
+    hall: h.p(0, FH, HALL_Z + 0.6),
+    point: (px, py, pz) => h.p(px, py, pz),
+  };
+  usePlan(SMALL);
+}
+
+/** The sky over the sky-well of the full-size house: a dome that follows the time of day. */
+function homeSky(frame: Frame): Mesh {
+  const material = new ShaderMaterial({
+    name: 'HomeSky',
+    side: BackSide,
+    depthWrite: false,
+    uniforms: { uDusk: toonShared.uDusk, uNight: toonShared.uNight },
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform float uDusk, uNight;
+      varying vec3 vDir;
+      void main() {
+        float h = clamp(vDir.y, 0.0, 1.0);
+        vec3 day = mix(vec3(0.86, 0.90, 0.86), vec3(0.47, 0.70, 0.82), pow(h, 0.6));
+        vec3 dusk = mix(vec3(0.98, 0.72, 0.50), vec3(0.36, 0.40, 0.62), pow(h, 0.7));
+        vec3 night = mix(vec3(0.16, 0.18, 0.30), vec3(0.05, 0.07, 0.16), h);
+        vec3 c = mix(day, dusk, clamp(uDusk / 0.65, 0.0, 1.0));
+        c = mix(c, night, clamp(max(uNight, (uDusk - 0.65) / 0.35), 0.0, 1.0));
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+  });
+  const mesh = new Mesh(new SphereGeometry(70, 24, 12), material);
+  mesh.name = 'HomeSky';
+  mesh.matrixAutoUpdate = false;
+  mesh.matrix.copy(frame.matrix);
+  mesh.renderOrder = 1000;
+  mesh.userData.noOutline = true;
+  mesh.userData.ignoreDepthPrepass = true;
+  return mesh;
 }
 
 // ------------------------------------------------------------------ helpers
@@ -267,7 +323,8 @@ function fu(k: KitT, x: number, y: number, z: number, s = 0.26): void {
 
 // ------------------------------------------------------------------ the shell
 
-function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
+/** Walls, floors, doors, roofs and roof timber. Returns the yard level and the front edge of the steps (house-local). */
+function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): { yard: number; front: number } {
   const wall = CS.plaster;
   // ---- plinth and floors (granite skirt outside, floor slabs inside; all collide)
   g.s.block(-HW - 0.08, -0.9, -D - 0.08, HW + 0.08, 0.08, 0.0, CS.granite, { jitter: 0.01 });
@@ -278,7 +335,8 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
   g.c.block(-HW, -0.9, -D, HW, FH, ROW);
   g.s.block(-WX + 0.01, FW - 0.06, -R - 0.02, WX - 0.01, FW, 0, CS.granite, { jitter: 0, noFooting: true });
   // front steps down to the yard: as many as the slope needs
-  const drop = FW - Math.min(0, g.groundY(0, 0.45)); // the yard under the steps, relative to the base
+  const yard = PL === SMALL ? Math.min(0, g.groundY(0, 0.45)) : -0.3; // the yard under the steps, relative to the base
+  const drop = FW - yard;
   const steps = Math.max(1, Math.ceil(drop / 0.16));
   for (let i = 1; i <= steps; i++) {
     const top = FW - drop * i / (steps + 1) + 0.02;
@@ -316,8 +374,8 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
     g.s.frame(0.42, 0.4, 0.03, 0.05, bx, HH * 0.7, back + T + 0.01, P.timber);
     for (let i = 0; i < 4; i++) g.s.box(0.022, 0.3, 0.022, bx - 0.12 + i * 0.08, HH * 0.7, back + T + 0.02, P.timberDark, { jitter: 0, noFooting: true });
   }
-  g.s.box(HOME.w + 0.02, 0.42, 0.02, 0, 0.21, back - 0.01, CS.granite, { jitter: 0 });
-  g.s.box(HOME.w + 0.01, 0.22, 0.02, 0, 0.56, back - 0.015, '#c9c0ac', { jitter: 0 });
+  g.s.box(PL.w + 0.02, 0.42, 0.02, 0, 0.21, back - 0.01, CS.granite, { jitter: 0 });
+  g.s.box(PL.w + 0.01, 0.22, 0.02, 0, 0.56, back - 0.015, '#c9c0ac', { jitter: 0 });
 
   // ---- the door wall in the recess, with the big door
   const dz0 = -R - T, dz1 = -R;
@@ -348,7 +406,7 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
     g.d.ball(0.035, lx + s * 0.04, FW + DH * 0.5, lz + DW / 4 - 0.07, CS.goldBright, { detail: 0, jitter: 0 });
   }
   // the inside of the door wall: the heaven-and-earth censer on a little shelf (天地父母), red paper behind
-  const shelfX = -0.9;
+  const shelfX = -WX * 0.82;
   g.s.box(0.28, 0.42, 0.006, shelfX, 1.62, dz0 - 0.004, CS.couplet, { jitter: 0, noFooting: true });
   sign(g.at(0, 0, dz0 - 0.008, Math.PI), '天地父母', 0.08, 0.36, -shelfX, 1.64, 0, { bg: CS.couplet, fg: CS.coupletInk, font: 'kai', vertical: true, weight: 700 });
   g.s.box(0.3, 0.03, 0.16, shelfX, 1.32, dz0 - 0.08, P.timber, { jitter: 0, noFooting: true });
@@ -363,24 +421,25 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
     const x0 = s * WX - IT / 2, x1 = s * WX + IT / 2;
     // recess side (alcove) and sky-well side: the room door near the front, a lattice window near the back
     wallRun(w, 'z', ROW + IT / 2, 0, x0, x1, 0, WH, wall, [
-      { a: -1.3, b: -0.6, y0: FW, y1: FW + 1.72 },
+      { a: PL.wingDoor[0], b: PL.wingDoor[1], y0: FW, y1: FW + PL.doorH - 0.03 },
     ]);
     g.s.box(0.06, 1.2, R * 0.8, s * (WX - IT / 2 - 0.03), 0.95, -R / 2, CS.granite, { jitter: 0, noFooting: true });
-    latticeWindow(g, 'z', -1.95, s * WX, FW + 1.45, 0.55, 0.5, IT, GLOW.windows);
+    latticeWindow(g, 'z', (PL.wingDoor[0] + ROW) / 2, s * WX, FW + 1.45 * PL.orn, 0.55 * PL.orn, 0.5 * PL.orn, IT, GLOW.windows);
     // the door frame into the wing room, with a 福 on the lintel side facing the sky-well
-    for (const z of [-1.3, -0.6]) g.s.box(IT + 0.03, 1.74, 0.05, s * WX, FW + 0.87, z + (z < -1 ? 0.025 : -0.025), P.timber, { jitter: 0, noFooting: true });
-    g.s.box(IT + 0.03, 0.06, 0.75, s * WX, FW + 1.75, -0.95, P.timber, { jitter: 0, noFooting: true });
-    fu(g.at(s * (WX - s * (IT / 2 + 0.01)), 0, -0.95, -s * Math.PI / 2), 0, FW + 2.0, 0, 0.2);
+    const [wd0, wd1] = PL.wingDoor, wdm = (wd0 + wd1) / 2;
+    for (const z of PL.wingDoor) g.s.box(IT + 0.03, PL.doorH - 0.01, 0.05, s * WX, FW + (PL.doorH - 0.01) / 2, z + (z === wd0 ? 0.025 : -0.025), P.timber, { jitter: 0, noFooting: true });
+    g.s.box(IT + 0.03, 0.06, wd1 - wd0 + 0.05, s * WX, FW + PL.doorH, wdm, P.timber, { jitter: 0, noFooting: true });
+    fu(g.at(s * (WX - s * (IT / 2 + 0.01)), 0, wdm, -s * Math.PI / 2), 0, FW + PL.doorH + 0.25, 0, 0.2 * PL.orn);
     // cross wall between wing room and bedroom (full hall-row height)
     const ox0 = s < 0 ? -HW + T : WX + IT / 2, ox1 = s < 0 ? -WX - IT / 2 : HW - T;
     wallRun(w, 'x', ox0, ox1, ROW - IT / 2, ROW + IT / 2, 0, HH, wall);
     // hall partition with the bedroom door
-    wallRun(w, 'z', -D + T, ROW - IT / 2, x0, x1, 0, HH, wall, [{ a: BED_DOOR[0], b: BED_DOOR[1], y0: FH, y1: FH + 1.75 }]);
-    for (const z of BED_DOOR) g.s.box(IT + 0.03, 1.77, 0.05, s * WX, FH + 0.885, z + (z === BED_DOOR[0] ? 0.025 : -0.025), P.timber, { jitter: 0, noFooting: true });
-    g.s.box(IT + 0.03, 0.06, 0.7, s * WX, FH + 1.78, BED_MID, P.timber, { jitter: 0, noFooting: true });
+    wallRun(w, 'z', -D + T, ROW - IT / 2, x0, x1, 0, HH, wall, [{ a: BED_DOOR[0], b: BED_DOOR[1], y0: FH, y1: FH + PL.doorH }]);
+    for (const z of BED_DOOR) g.s.box(IT + 0.03, PL.doorH + 0.02, 0.05, s * WX, FH + (PL.doorH + 0.02) / 2, z + (z === BED_DOOR[0] ? 0.025 : -0.025), P.timber, { jitter: 0, noFooting: true });
+    g.s.box(IT + 0.03, 0.06, BED_DOOR[1] - BED_DOOR[0] + 0.1, s * WX, FH + PL.doorH + 0.03, BED_MID, P.timber, { jitter: 0, noFooting: true });
     // a cotton door curtain half drawn in the bedroom door
-    g.f.box(0.012, 1.05, 0.32, s * (WX + IT / 2 + 0.02), FH + 1.2, BED_DOOR[0] + 0.17, s < 0 ? '#d9cfae' : '#b9cbd9', { sway: 0.15, swayHeight: 2.0, jitter: 0 });
-    fu(g.at(s * (WX - IT / 2 - 0.01), 0, BED_MID, -s * Math.PI / 2), 0, FH + 2.02, 0, 0.2);
+    g.f.box(0.012, PL.doorH * 0.6, (BED_DOOR[1] - BED_DOOR[0]) * 0.5, s * (WX + IT / 2 + 0.02), FH + PL.doorH * 0.68, BED_DOOR[0] + (BED_DOOR[1] - BED_DOOR[0]) * 0.27, s < 0 ? '#d9cfae' : '#b9cbd9', { sway: 0.15, swayHeight: 2.0, jitter: 0 });
+    fu(g.at(s * (WX - IT / 2 - 0.01), 0, BED_MID, -s * Math.PI / 2), 0, FH + PL.doorH + 0.27, 0, 0.2 * PL.orn);
   }
 
   // ---- inside faces: lime-washed walls with a painted dado
@@ -406,8 +465,9 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
     g.s.block(xa, FW - 0.03, ROW + IT / 2, xb, FW, -T, s < 0 ? P.earth : P.cement, { jitter: 0, noFooting: true });
   }
   // the sky-well: big granite slabs, a raised curb, the step up to the hall
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
-    const sx = (WX * 2 - IT - 0.24) / 4, sz = (ROW - (-R - T) + 0.0 - 0.24) / 3;
+  const nsx = Math.round(4 * PL.orn), nsz = Math.round(3 * PL.orn);
+  for (let i = 0; i < nsx; i++) for (let j = 0; j < nsz; j++) {
+    const sx = (WX * 2 - IT - 0.24) / nsx, sz = (ROW - (-R - T) + 0.0 - 0.24) / nsz;
     g.s.box(sx - 0.02, 0.02, Math.abs(sz) - 0.02, -WX + IT / 2 + 0.12 + (i + 0.5) * sx, FT, -R - T - 0.12 + (j + 0.5) * sz, (i + j) % 2 ? CS.granite : '#c4bfb1', { jitter: 0.02, noFooting: true });
   }
   for (const s of [-1, 1]) g.s.block(s * (WX - IT / 2) - (s > 0 ? 0.12 : 0), FT, ROW, s * (WX - IT / 2) + (s < 0 ? 0.12 : 0), FW, -R - T, CS.graniteDark, { jitter: 0, noFooting: true });
@@ -424,19 +484,19 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
   t.s.frame(bw - 0.2, 0.26, 0.05, 0.035, 0, HH - 0.32, ROW + 0.055, CS.gold);
   for (let i = 0; i < 7; i++) t.s.box(0.16, 0.08 + (i % 2) * 0.04, 0.02, -bw / 2 + 0.25 + i * (bw - 0.5) / 6, HH - 0.32, ROW + 0.075, i % 3 ? CS.gold : CS.goldBright, { rot: [0, 0, (i % 2 ? 1 : -1) * 0.3], jitter: 0, noFooting: true });
   for (const s of [-1, 1]) {
-    g.s.cyl(0.07, HH - FH, s * (WX - IT / 2 - 0.09), FH, ROW + 0.05, P.lacquer, { seg: 8, noFooting: true });
-    g.s.cyl(0.1, 0.08, s * (WX - IT / 2 - 0.09), FH, ROW + 0.05, CS.granite, { seg: 8, noFooting: true });
-    lantern(g, s * 0.62, HH - 0.48, ROW + 0.1, 0.13, 0.08);
+    g.s.cyl(0.07 * PL.orn, HH - FH, s * (WX - IT / 2 - 0.09 * PL.orn), FH, ROW + 0.05, P.lacquer, { seg: 8, noFooting: true });
+    g.s.cyl(0.1 * PL.orn, 0.08, s * (WX - IT / 2 - 0.09 * PL.orn), FH, ROW + 0.05, CS.granite, { seg: 8, noFooting: true });
+    lantern(g, s * WX * 0.56, HH - 0.48 * PL.orn, ROW + 0.1, 0.13 * PL.orn, 0.08 * PL.orn);
   }
   // spring couplets on the hall columns
   for (const s of [-1, 1]) {
-    const cx = s * (WX - IT / 2 - 0.09);
-    g.s.box(0.14, 1.1, 0.01, cx, FH + 1.3, ROW + 0.125, CS.couplet, { jitter: 0, noFooting: true });
-    sign(g, s < 0 ? '春满人间百花吐' : '福临门第喜事多', 0.12, 1.06, cx, FH + 1.3, ROW + 0.131, { bg: CS.couplet, fg: CS.coupletInk, font: 'kai', vertical: true, weight: 700 });
+    const cx = s * (WX - IT / 2 - 0.09 * PL.orn), o = PL.orn;
+    g.s.box(0.14 * o, 1.1 * o, 0.01, cx, FH + 1.3 * o, ROW + 0.055 + 0.07 * o, CS.couplet, { jitter: 0, noFooting: true });
+    sign(g, s < 0 ? '春满人间百花吐' : '福临门第喜事多', 0.12 * o, 1.06 * o, cx, FH + 1.3 * o, ROW + 0.061 + 0.07 * o, { bg: CS.couplet, fg: CS.coupletInk, font: 'kai', vertical: true, weight: 700 });
   }
 
   // ---- roofs (dissolve indoors) with the timber and tile undersides that stay
-  tiledRoof(r, HOME.w, HALL_D, HH, HALL_RISE, 0, HALL_Z, { mosaic: 2, ribStep: 0.16 });
+  tiledRoof(r, PL.w, HALL_D, HH, HALL_RISE, 0, HALL_Z, { mosaic: 2, ribStep: 0.16 });
   for (const s of [-1, 1]) tiledRoof(r, HW - WX, -ROW, WH, WING_RISE, s * (HW + WX) / 2, ROW / 2, { ridge: 'z', mosaic: 1, overhang: 0.16, ribStep: 0.16 });
   // roof volumes keep the outdoor camera out of the attic
   g.c.block(-HW, HH, -D, HW, HH + HALL_RISE * 0.8, ROW);
@@ -444,7 +504,7 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
 
   // hall row timber: ridge beam, purlins, rafters, trusses on the partitions; the tile underside
   const slope = Math.atan2(HALL_RISE, HALL_D / 2), slab = Math.hypot(HALL_D / 2, HALL_RISE);
-  const inner = HOME.w - 2 * T;
+  const inner = PL.w - 2 * T;
   t.s.barrelX(0.075, inner, 0, HH + HALL_RISE - 0.14, HALL_Z, P.timberDark, { seg: 8 });
   t.d.box(0.4, 0.12, 0.02, 0, HH + HALL_RISE - 0.26, HALL_Z, CS.couplet, { jitter: 0, noFooting: true });
   for (const s of [-1, 1]) {
@@ -471,28 +531,32 @@ function shell(g: KitT, w: KitT, t: KitT, r: KitT, element: Element): void {
       for (let i = 0; i < 8; i++) t.s.shape(UNDER, wslab - 0.04, 1, 0.05, cx + side * (HW - WX) / 4, WH + WING_RISE / 2 - 0.09, -T - (i + 0.5) * len / 8, P.rafter, { rot: [0, 0, -side * wslope], jitter: 0 });
     }
   }
+  return { yard, front: steps * 0.26 };
 }
 
 // ------------------------------------------------------------------ the sky-well
 
 function courtyard(g: KitT, r: () => number): void {
-  const zf = -R - T - 0.12;      // front curb
+  const zf = WELL_F - 0.12;      // front curb
+  const zb = WELL_B, wide = WI / 1.04;
   // (the front of the sky-well stays clear: the wing-room doors open there)
   // the big water jar on the kitchen side, a gourd ladle on its lid
-  const jar = g.at(-0.72, FT, -1.62);
+  const jar = g.at(-WI + 0.38, FT, zb + 0.88);
   jar.s.cyl(0.24, 0.5, 0, 0, 0, '#5a4636', { seg: 10, rTop: 0.28 });
   jar.s.cyl(0.29, 0.04, 0, 0.5, 0, VP.wood, { seg: 10 });
   jar.s.ball(0.07, 0.08, 0.6, 0.02, '#d9b86a', { detail: 0, scale: [1, 0.6, 1.2], jitter: 0 });
   jar.s.rod(0.1, 0.58, -0.05, 0.22, 0.6, -0.16, 0.012, '#b8963e', { seg: 3, jitter: 0, noFooting: true });
   jar.c.cyl(0.28, 0.56, 0, 0, 0, undefined, { seg: 8 });
   // the aluminium basin on a low stool with a washboard
-  const wash = g.at(-0.6, FT, -2.18);
+  const wash = g.at(-WI + 0.5, FT, zb + 0.32);
   wash.s.box(0.3, 0.2, 0.26, 0, 0.1, 0, '#c94f5a', { jitter: 0 });
   wash.s.cyl(0.2, 0.08, 0, 0.2, 0, '#c4c8cc', { seg: 10, rTop: 0.24, noFooting: true });
   wash.s.cyl(0.21, 0.01, 0, 0.27, 0, '#7fa6b8', { seg: 10, noFooting: true });
   wash.s.box(0.18, 0.36, 0.03, 0.2, 0.2, -0.12, '#c9a46a', { rot: [0.25, 0, -0.35], jitter: 0, noFooting: true });
   // pot plants along the far corner and the hall step: orchid, aloe, a jasmine, a rubber plant
-  const pots: [number, number, 'tall' | 'aloe' | 'bush' | 'orchid'][] = [[0.86, -2.28, 'tall'], [-0.9, -2.32, 'orchid'], [0.9, -1.48, 'aloe']];
+  const pots: [number, number, 'tall' | 'aloe' | 'bush' | 'orchid'][] = [[WI - 0.18, zb + 0.22, 'tall'], [-WI + 0.14, zb + 0.18, 'orchid'], [WI - 0.14, zb + 1.02, 'aloe']];
+  // the full-size sky-well has room for granny's whole row of pots along the east side
+  if (PL !== SMALL) pots.push([WI - 0.16, zb + 1.5, 'bush'], [WI - 0.16, zb + 1.95, 'orchid'], [WI - 0.18, zb + 2.45, 'tall'], [-WI + 0.16, zb + 1.6, 'bush']);
   for (const [x, z, kind] of pots) {
     const p = g.at(x, FT, z);
     const big = kind === 'tall';
@@ -524,19 +588,64 @@ function courtyard(g: KitT, r: () => number): void {
     p.c.cyl(0.14, 0.4, 0, 0, 0, undefined, { seg: 6 });
   }
   // granny's rattan chair in the sky-well, by the step up to the hall
-  rattanChair(g.at(0.62, FT, -1.9, -Math.PI / 2 - 0.35));
+  rattanChair(g.at(WI - 0.42 * wide, FT, zb + 0.6, -Math.PI / 2 - 0.35));
   // the drain in the front corner: a granite slab with a coin-shaped grate
-  g.s.box(0.2, 0.012, 0.2, 0.82, FT + 0.012, zf - 0.08, CS.graniteDark, { jitter: 0, noFooting: true });
-  g.s.cyl(0.06, 0.006, 0.82, FT + 0.018, zf - 0.08, '#2f3533', { seg: 10, noFooting: true });
-  g.s.box(0.035, 0.008, 0.035, 0.82, FT + 0.024, zf - 0.08, CS.graniteDark, { jitter: 0, noFooting: true });
+  const dx = WI - 0.22;
+  g.s.box(0.2, 0.012, 0.2, dx, FT + 0.012, zf - 0.08, CS.graniteDark, { jitter: 0, noFooting: true });
+  g.s.cyl(0.06, 0.006, dx, FT + 0.018, zf - 0.08, '#2f3533', { seg: 10, noFooting: true });
+  g.s.box(0.035, 0.008, 0.035, dx, FT + 0.024, zf - 0.08, CS.graniteDark, { jitter: 0, noFooting: true });
   // washing on a bamboo pole across the sky-well, resting on two hooks
-  const poleY = FW + 1.95, poleZ = -1.25;
+  const poleY = FW + 1.95 * Math.sqrt(PL.orn), poleZ = WELL_F - (WELL_F - WELL_B) * 0.32;
   g.s.rod(-WX + IT / 2, poleY, poleZ, WX - IT / 2, poleY + 0.04, poleZ, 0.022, VP.bamboo, { seg: 5, jitter: 0, noFooting: true });
   const clothes: [number, number, number, ColorLike][] = [[-0.68, 0.36, 0.5, '#3c6fb4'], [-0.22, 0.42, 0.62, '#f2efe6'], [0.2, 0.3, 0.42, '#c94f5a'], [0.55, 0.26, 0.55, '#7a9a5a']];
-  for (const [x, wdt, h, col] of clothes) g.f.box(wdt, h, 0.015, x, poleY - h / 2 - 0.02, poleZ, col, { sway: 0.5, swayHeight: poleY, jitter: 0 });
+  for (const [x, wdt, h, col] of clothes) g.f.box(wdt, h, 0.015, x * wide, poleY - h / 2 - 0.02, poleZ, col, { sway: 0.5, swayHeight: poleY, jitter: 0 });
   // a pair of small shorts and plastic sandals by the step
-  g.f.box(0.18, 0.2, 0.012, 0.86, poleY - 0.12, poleZ, '#2f4f8a', { sway: 0.5, swayHeight: poleY, jitter: 0 });
+  g.f.box(0.18, 0.2, 0.012, 0.86 * wide, poleY - 0.12, poleZ, '#2f4f8a', { sway: 0.5, swayHeight: poleY, jitter: 0 });
   for (const [x, z] of [[-0.15, ROW + 0.32], [-0.05, ROW + 0.34]]) g.s.box(0.07, 0.02, 0.17, x, FT + 0.01, z, '#3f7fb8', { rot: [0, 0.2, 0], jitter: 0, noFooting: true });
+  if (PL !== SMALL) wellExtras(g, r);
+}
+
+/** The full-size sky-well: a stone washing slab and a bucket by the jar, a low bamboo stool and a basin of
+ * soaking greens, a bicycle-tyre planter of scallions, drying radish on a round tray in the sun, a broom. */
+function wellExtras(g: KitT, r: () => number): void {
+  const zb = WELL_B;
+  // the stone washing slab (洗衫石) against the west wing wall, an aluminium bucket beside it
+  const slab = g.at(-WI + 0.3, FT, zb + 1.75);
+  slab.s.box(0.5, 0.36, 0.7, 0, 0.18, 0, CS.granite, { jitter: 0.01 });
+  slab.s.box(0.46, 0.03, 0.62, 0.02, 0.37, 0, '#b8b3a6', { rot: [0, 0, 0.12], jitter: 0, noFooting: true });
+  for (let i = 0; i < 5; i++) slab.s.box(0.4, 0.006, 0.02, 0.02, 0.39, -0.24 + i * 0.12, '#9a958a', { rot: [0, 0, 0.12], jitter: 0, noFooting: true });
+  slab.c.box(0.5, 0.4, 0.7, 0, 0.2, 0);
+  const bucket = g.at(-WI + 0.75, FT, zb + 2.25);
+  bucket.s.cyl(0.14, 0.3, 0, 0, 0, '#c4c8cc', { seg: 10, rTop: 0.17 });
+  bucket.s.cyl(0.155, 0.01, 0, 0.29, 0, '#7fa6b8', { seg: 10, noFooting: true });
+  bucket.s.rod(-0.16, 0.3, 0, 0.16, 0.3, 0, 0.006, '#9aa0a6', { seg: 3, jitter: 0, noFooting: true });
+  bucket.c.cyl(0.17, 0.32, 0, 0, 0, undefined, { seg: 6 });
+  // a low bamboo stool and a red plastic basin of greens soaking, in the middle of the well
+  bambooChair(g.at(-0.55, FT, zb + 2.45, 0.4), 0.24);
+  const basin = g.at(-0.05, FT, zb + 2.35);
+  basin.s.cyl(0.26, 0.14, 0, 0, 0, '#c8402f', { seg: 12, rTop: 0.3 });
+  basin.s.cyl(0.27, 0.01, 0, 0.12, 0, '#7fa6b8', { seg: 12, noFooting: true });
+  for (let i = 0; i < 6; i++) basin.f.box(0.16, 0.02, 0.07, Math.cos(i * 1.1) * 0.12, 0.14, Math.sin(i * 1.1) * 0.12, i % 2 ? '#4f8a3f' : '#6fa04f', { rot: [0, i * 1.1, 0.2], jitter: 0.05 });
+  basin.c.cyl(0.3, 0.16, 0, 0, 0, undefined, { seg: 8 });
+  // scallions and chillies grown in old tyres and a cracked wok
+  for (const [x, z] of [[WI - 0.2, zb + 2.9], [WI - 0.62, zb + 3.15]] as const) {
+    const t = g.at(x, FT, z);
+    t.s.cyl(0.2, 0.12, 0, 0, 0, '#2a2a2c', { seg: 12, caps: 'none' });
+    t.s.cyl(0.17, 0.1, 0, 0.0, 0, '#6b5038', { seg: 10, noFooting: true });
+    for (let i = 0; i < 9; i++) {
+      const a = i * 0.7 + r();
+      t.f.blade(0.025, 0.28 + r() * 0.12, Math.cos(a) * 0.1, 0.1, Math.sin(a) * 0.1, '#5f9a4a', { rot: [Math.cos(a) * 0.25, -a, Math.sin(a) * 0.25], sway: 0.15, swayHeight: 0.5, jitter: 0.05 });
+    }
+    t.c.cyl(0.2, 0.2, 0, 0, 0, undefined, { seg: 6 });
+  }
+  // radish strips drying on a round bamboo tray set on two stools in the sun
+  const tray = g.at(0.65, FT, zb + 1.2);
+  for (const sx of [-0.2, 0.2]) {
+    tray.s.box(0.14, 0.32, 0.14, sx, 0.16, 0, VP.wood, { jitter: 0.02 });
+  }
+  tray.s.cyl(0.4, 0.02, 0, 0.33, 0, VP.bamboo, { seg: 16, noFooting: true });
+  for (let i = 0; i < 16; i++) tray.s.box(0.12, 0.01, 0.03, Math.cos(i * 2.3) * (0.08 + (i % 4) * 0.07), 0.35, Math.sin(i * 2.3) * (0.08 + (i % 4) * 0.07), '#e8d6a8', { rot: [0, i * 1.3, 0], jitter: 0.04, noFooting: true });
+  tray.c.cyl(0.4, 0.36, 0, 0, 0, undefined, { seg: 8 });
 }
 
 // ------------------------------------------------------------------ the hall
@@ -546,7 +655,9 @@ function hall(g: KitT, r: () => number): void {
   const h = g.at(0, FH, 0);
   // ---- the ancestral altar: a long lacquered table against the back wall, the shrine on it
   const at = h.at(0, 0, backFace + 0.2);
-  const tw = 1.55, th = 0.75;
+  const tw = PL.altar, th = 0.75;
+  /** The wall of the full-size hall is taller: its boards and couplets hang higher. */
+  const lift = (HH - FH - 2.45) * 0.55;
   at.s.box(tw, 0.06, 0.38, 0, th, 0, P.lacquerDark, { jitter: 0 });
   at.s.box(tw + 0.12, 0.04, 0.4, 0, th + 0.04, 0, P.lacquer, { jitter: 0 });
   for (const s of [-1, 1]) {
@@ -558,7 +669,7 @@ function hall(g: KitT, r: () => number): void {
   at.c.box(tw + 0.1, th + 0.1, 0.4, 0, (th + 0.1) / 2, 0);
   // the shrine (神龛): a red-and-gold cabinet with a dark niche; the ancestors' tablets inside
   const sh = at.at(0, th + 0.06, -0.04);
-  const sw = 0.92, shh = 0.7, sd = 0.28;
+  const sw = 0.92 * (PL.altar / 1.55), shh = 0.7 * Math.sqrt(PL.orn), sd = 0.28 * PL.orn;
   sh.s.box(sw, 0.06, sd, 0, 0.03, 0, P.lacquer, { jitter: 0, noFooting: true });
   sh.s.box(sw, shh, 0.03, 0, shh / 2, -sd / 2 + 0.015, P.lacquerDark, { jitter: 0, noFooting: true });
   for (const s of [-1, 1]) sh.s.box(0.08, shh, sd, s * (sw / 2 - 0.04), shh / 2, 0, P.lacquer, { jitter: 0, noFooting: true });
@@ -604,15 +715,17 @@ function hall(g: KitT, r: () => number): void {
   // on the wall above: the red paper with a gold border where the gods' picture would hang (no figure),
   // the hall-name board and the ancestral couplets
   const wall = h.at(0, 0, backFace + 0.006);
-  wall.s.box(0.62, 0.46, 0.01, 0, 1.96, 0, '#c9372b', { jitter: 0, noFooting: true });
-  wall.s.frame(0.62, 0.46, 0.014, 0.045, 0, 1.96, 0.004, P.gold);
-  wall.s.frame(0.5, 0.34, 0.014, 0.012, 0, 1.96, 0.006, P.goldBright);
-  wall.s.box(0.92, 0.2, 0.04, 0, 2.33, 0.01, CS.lacquer, { jitter: 0, noFooting: true });
-  wall.s.frame(0.92, 0.2, 0.045, 0.025, 0, 2.33, 0.012, P.gold);
-  sign(wall, '祖德流芳', 0.82, 0.15, 0, 2.33, 0.034, { bg: CS.lacquer, fg: CS.goldBright, font: 'kai', weight: 700 });
+  const o = PL.orn;
+  wall.s.box(0.62 * o, 0.46 * o, 0.01, 0, 1.96 + lift, 0, '#c9372b', { jitter: 0, noFooting: true });
+  wall.s.frame(0.62 * o, 0.46 * o, 0.014, 0.045, 0, 1.96 + lift, 0.004, P.gold);
+  wall.s.frame(0.5 * o, 0.34 * o, 0.014, 0.012, 0, 1.96 + lift, 0.006, P.goldBright);
+  const by = 2.33 + lift + 0.25 * (o - 1);
+  wall.s.box(0.92 * o, 0.2 * o, 0.04, 0, by, 0.01, CS.lacquer, { jitter: 0, noFooting: true });
+  wall.s.frame(0.92 * o, 0.2 * o, 0.045, 0.025, 0, by, 0.012, P.gold);
+  sign(wall, '祖德流芳', 0.82 * o, 0.15 * o, 0, by, 0.034, { bg: CS.lacquer, fg: CS.goldBright, font: 'kai', weight: 700 });
   for (const s of [-1, 1]) {
-    wall.s.box(0.15, 0.8, 0.01, s * 0.62, 1.85, 0, CS.couplet, { jitter: 0, noFooting: true });
-    sign(wall, s < 0 ? '祖德源流远' : '宗功世泽长', 0.13, 0.76, s * 0.62, 1.85, 0.007, { bg: CS.couplet, fg: CS.coupletInk, font: 'kai', vertical: true, weight: 700 });
+    wall.s.box(0.15 * o, 0.8 * o, 0.01, s * 0.62 * o, 1.85 + lift, 0, CS.couplet, { jitter: 0, noFooting: true });
+    sign(wall, s < 0 ? '祖德源流远' : '宗功世泽长', 0.13 * o, 0.76 * o, s * 0.62 * o, 1.85 + lift, 0.007, { bg: CS.couplet, fg: CS.coupletInk, font: 'kai', vertical: true, weight: 700 });
   }
 
   // ---- the eight-immortals table (八仙桌) in front of the altar, long benches either side
@@ -635,35 +748,70 @@ function hall(g: KitT, r: () => number): void {
 
   // ---- the kungfu-tea corner against the west wall: low table, red clay stove, a bamboo chair
   // (the middle of the hall stays clear from the sky-well to the altar)
-  const tea = h.at(-0.75, 0, -3.62);
+  // (in the full-size hall the corner sits behind the bedroom doors)
+  const cz = PL === SMALL ? ROW - 1.12 : BED_DOOR[0] - 0.95;
+  const tea = h.at(-WI + 0.35, 0, cz);
   teaTable(tea.at(0, 0, 0, Math.PI / 2));
-  clayStove(h.at(-0.86, 0, -4.06));
+  clayStove(h.at(-WI + 0.24, 0, cz - 0.44));
   thermos(tea, -0.12, 0, -0.42);
-  bambooChair(h.at(-0.26, 0, -3.62, -Math.PI / 2), 0.34);
+  bambooChair(h.at(-WI + 0.84, 0, cz, -Math.PI / 2), 0.34);
   // ---- the television on its cabinet (east), under a lace cover; granny's rattan chair in the
   // front corner of the hall, looking out over the sky-well
-  tvCabinet(h.at(WX - IT / 2 - 0.22, 0, -3.62, -Math.PI / 2));
+  tvCabinet(h.at(WI - 0.22, 0, cz, -Math.PI / 2));
   // ---- the hall walls: the clock, the calendar, family photos, the fluorescent tube
-  const east = (z: number) => h.at(WX - IT / 2 - 0.005, 0, z, -Math.PI / 2);
-  const west = (z: number) => h.at(-WX + IT / 2 + 0.005, 0, z, Math.PI / 2);
-  wallClock(east(-3.62), 1.95);
-  calendar(east(-4.6), 1.5);
-  photos(west(-4.3), 1.5, r);
-  tube(west(-4.25), 2.15);
+  const east = (z: number) => h.at(WI - 0.005, 0, z, -Math.PI / 2);
+  const west = (z: number) => h.at(-WI + 0.005, 0, z, Math.PI / 2);
+  wallClock(east(cz), 1.95 + lift * 0.5);
+  calendar(east(cz - 0.98 * PL.orn), 1.5);
+  photos(west(cz - 0.68 * PL.orn), 1.5, r);
+  tube(west(cz - 0.63 * PL.orn), 2.15 + lift);
   // the ceiling fan hanging from the ridge
-  const fan = h.at(0, 0, -3.6);
-  const fy = HH - FH + HALL_RISE - 0.2;
-  fan.s.rod(0, fy, 0, 0, 2.42, 0, 0.012, '#d8d4c8', { seg: 4, jitter: 0, noFooting: true });
-  fan.s.cyl(0.08, 0.08, 0, 2.35, 0, '#e6e2d4', { seg: 10, noFooting: true });
-  fan.s.cyl(0.04, 0.04, 0, 2.31, 0, '#c9c3b0', { seg: 8, noFooting: true });
+  const fan = h.at(0, 0, cz + 0.02);
+  const fy = HH - FH + HALL_RISE - 0.2, fb = HH - FH - 0.1;
+  fan.s.rod(0, fy, 0, 0, fb + 0.07, 0, 0.012, '#d8d4c8', { seg: 4, jitter: 0, noFooting: true });
+  fan.s.cyl(0.08, 0.08, 0, fb, 0, '#e6e2d4', { seg: 10, noFooting: true });
+  fan.s.cyl(0.04, 0.04, 0, fb - 0.04, 0, '#c9c3b0', { seg: 8, noFooting: true });
   for (let i = 0; i < 3; i++) {
     const a = i / 3 * Math.PI * 2 + 0.4;
-    fan.s.box(0.28, 0.01, 0.07, Math.cos(a) * 0.19, 2.36, -Math.sin(a) * 0.19, '#ecebe4', { rot: [0.08, a, 0], jitter: 0, noFooting: true });
+    fan.s.box(0.28 * PL.orn, 0.01, 0.07, Math.cos(a) * 0.19 * PL.orn, fb + 0.01, -Math.sin(a) * 0.19 * PL.orn, '#ecebe4', { rot: [0.08, a, 0], jitter: 0, noFooting: true });
   }
   // the broom and dustpan in the corner by the bedroom door
-  const broom = h.at(WX - IT / 2 - 0.1, 0, ROW - 0.12, 0.3);
+  const broom = h.at(WI - 0.1, 0, ROW - 0.12, 0.3);
   broom.s.rod(0, 0.25, 0, 0.05, 1.15, -0.05, 0.012, VP.bamboo, { seg: 3, jitter: 0 });
   broom.s.box(0.18, 0.28, 0.06, 0, 0.14, 0, '#c9a860', { rot: [0.1, 0, 0.1], jitter: 0.04 });
+  if (PL === SMALL) return;
+  // ---- the full-size hall: a pair of armchairs (太师椅) and a tea stand along each side wall, a tall
+  // vase each side of the altar, palace lanterns hanging from the beam
+  for (const s of [-1, 1]) {
+    const wx = s * (WI - 0.32), mz = (TABLE_Z + cz) / 2 - 0.2;
+    for (const dz of [-0.5, 0.5]) armchair(h.at(wx, 0, mz + dz, -s * Math.PI / 2));
+    const stand = h.at(wx, 0, mz);
+    stand.s.box(0.36, 0.04, 0.36, 0, 0.7, 0, '#5e3824', { jitter: 0 });
+    for (const [x, z] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) stand.s.box(0.035, 0.7, 0.035, x, 0.35, z, '#4d2e1d', { jitter: 0 });
+    stand.s.cyl(0.035, 0.05, 0, 0.72, 0, VP.porcelain, { seg: 6, rTop: 0.045, noFooting: true });
+    stand.c.box(0.36, 0.74, 0.36, 0, 0.37, 0);
+    const vase = h.at(s * (PL.altar / 2 + 0.4), 0, -D + T + 0.3);
+    vase.s.cyl(0.13, 0.12, 0, 0, 0, '#3a5a8a', { seg: 10, rTop: 0.2 });
+    vase.s.cyl(0.2, 0.4, 0, 0.12, 0, '#f2efe6', { seg: 10, rTop: 0.12, noFooting: true });
+    vase.s.cyl(0.12, 0.3, 0, 0.52, 0, '#f2efe6', { seg: 10, rTop: 0.1, noFooting: true });
+    for (const [y, rr] of [[0.3, 0.205], [0.42, 0.18], [0.66, 0.12]] as const) vase.s.cyl(rr, 0.035, 0, y, 0, '#2f5f9e', { seg: 10, noFooting: true });
+    vase.c.cyl(0.2, 0.82, 0, 0, 0, undefined, { seg: 6 });
+    lantern(h, s * 0.9, HH - FH - 0.55, mz, 0.18, 0.12);
+  }
+}
+
+/** 太师椅: a lacquered armchair with a carved splat, back toward -Z. */
+function armchair(k: KitT): void {
+  const wood = '#5e3824', dark = '#4d2e1d';
+  k.s.box(0.5, 0.05, 0.46, 0, 0.44, 0, wood, { jitter: 0 });
+  for (const [x, z] of [[-0.22, -0.2], [0.22, -0.2], [-0.22, 0.2], [0.22, 0.2]]) k.s.box(0.045, 0.44, 0.045, x, 0.22, z, dark, { jitter: 0 });
+  k.s.box(0.5, 0.06, 0.04, 0, 0.08, 0.2, dark, { jitter: 0, noFooting: true });
+  k.s.box(0.5, 0.56, 0.04, 0, 0.74, -0.21, wood, { jitter: 0, noFooting: true });
+  k.s.box(0.2, 0.36, 0.01, 0, 0.74, -0.188, P.lacquer, { jitter: 0, noFooting: true });
+  k.s.frame(0.22, 0.38, 0.012, 0.02, 0, 0.74, -0.186, P.gold);
+  k.s.box(0.58, 0.05, 0.06, 0, 1.03, -0.21, dark, { jitter: 0, noFooting: true });
+  for (const sx of [-1, 1]) k.s.box(0.04, 0.2, 0.44, sx * 0.24, 0.57, 0, wood, { jitter: 0, noFooting: true });
+  k.c.box(0.56, 1.0, 0.5, 0, 0.5, 0);
 }
 
 /** 藤椅: a rattan armchair, back toward -Z. */
@@ -757,12 +905,12 @@ function kitchen(g: KitT, r: () => number): void {
   const k = g.at(0, FW, 0);
   const wx = -HW + T, ix = -WX - IT / 2;  // west wall inner face, inner wall face
   // the brick stove (灶) along the west wall: two wok holes, the fire mouths facing the room
-  const st = k.at(wx + 0.31, 0, -0.95);
-  const sl = 1.25, sd = 0.62, sh = 0.72;
+  const stz = -T - 1.25, sl = 1.6, sd = 0.66, sh = 0.72;
+  const st = k.at(wx + 0.33, 0, stz);
   st.s.box(sd, sh, sl, 0, sh / 2, 0, '#e3dccb', { jitter: 0.01 });
   st.s.box(sd + 0.03, 0.05, sl + 0.03, 0, sh + 0.02, 0, '#c9c3b5', { jitter: 0, noFooting: true });
   st.s.box(0.02, 0.24, sl, sd / 2 + 0.005, 0.12, 0, '#a9553f', { jitter: 0.02, noFooting: true });
-  for (const [z, rad, kind] of [[0.28, 0.27, 'wok'], [-0.32, 0.2, 'pot']] as const) {
+  for (const [z, rad, kind] of [[0.4, 0.29, 'wok'], [-0.38, 0.22, 'pot']] as const) {
     st.s.cyl(rad + 0.02, 0.01, 0, sh + 0.045, z, '#3a3533', { seg: 12, noFooting: true });
     if (kind === 'wok') {
       // the big wok (大鼎) under its domed wooden lid with a handle
@@ -779,19 +927,21 @@ function kitchen(g: KitT, r: () => number): void {
   addHalo(st.p(sd / 2 + 0.1, 0.2, 0), 0.5, GLOW.stove);
   st.c.box(sd, sh + 0.1, sl, 0, (sh + 0.1) / 2, 0);
   // the chimney rising from the stove's front end up the corner and out through the roof
-  g.s.box(0.26, WH + WING_RISE + 0.5, 0.26, wx + 0.15, (WH + WING_RISE + 0.5) / 2, -0.32 - T, '#e3dccb', { jitter: 0.01 });
-  g.s.box(0.3, 0.06, 0.3, wx + 0.15, WH + WING_RISE + 0.52, -0.32 - T, CS.tileDark, { jitter: 0, noFooting: true });
+  const chz = stz + sl / 2 - 0.16;
+  g.s.box(0.3, WH + WING_RISE + 0.5, 0.3, wx + 0.17, (WH + WING_RISE + 0.5) / 2, chz, '#e3dccb', { jitter: 0.01 });
+  g.s.box(0.34, 0.06, 0.34, wx + 0.17, WH + WING_RISE + 0.52, chz, CS.tileDark, { jitter: 0, noFooting: true });
   // the kitchen god's red paper above the stove, a little incense cup
-  k.s.box(0.006, 0.3, 0.22, wx + 0.004, 1.35, -0.95, CS.couplet, { jitter: 0, noFooting: true });
-  k.s.box(0.12, 0.025, 0.12, wx + 0.06, 1.12, -0.95, P.timber, { jitter: 0, noFooting: true });
-  k.s.cyl(0.035, 0.05, wx + 0.06, 1.135, -0.95, '#a8823a', { seg: 6, noFooting: true });
+  k.s.box(0.006, 0.3, 0.22, wx + 0.004, 1.35, stz - 0.1, CS.couplet, { jitter: 0, noFooting: true });
+  k.s.box(0.12, 0.025, 0.12, wx + 0.06, 1.12, stz - 0.1, P.timber, { jitter: 0, noFooting: true });
+  k.s.cyl(0.035, 0.05, wx + 0.06, 1.135, stz - 0.1, '#a8823a', { seg: 6, noFooting: true });
   // utensils on nails: a ladle, a wire strainer, a bamboo basket
-  for (const [z, kind] of [[-1.45, 'ladle'], [-1.62, 'strainer']] as const) {
+  for (const [z, kind] of [[stz - sl / 2 - 0.18, 'ladle'], [stz - sl / 2 - 0.36, 'strainer']] as const) {
     k.s.rod(wx + 0.02, 1.3, z, wx + 0.02, 1.0, z, 0.008, kind === 'ladle' ? '#c4c8cc' : VP.bamboo, { seg: 3, jitter: 0, noFooting: true });
     k.s.cyl(0.05, 0.02, wx + 0.04, 0.96, z, kind === 'ladle' ? '#c4c8cc' : '#d8c890', { seg: 8, noFooting: true });
   }
   // firewood tied in bundles between the stove and the door, a broom against the wall
-  firewoodBundle(k.at(-1.62, 0, -T - 0.32, Math.PI), r);
+  firewoodBundle(k.at(ix - 0.45, 0, -T - 0.34, Math.PI), r);
+  firewoodBundle(k.at(ix - 0.95, 0, -T - 0.3, Math.PI + 0.2), r);
   // the rice jar (米缸) in the back corner with the round bamboo tray of kueh cooling on its lid
   const jar = k.at(wx + 0.3, 0, ROW + IT / 2 + 0.3);
   jar.s.cyl(0.2, 0.46, 0, 0, 0, '#7a5a3e', { seg: 10, rTop: 0.22 });
@@ -825,7 +975,7 @@ function kitchen(g: KitT, r: () => number): void {
   k.s.rod(wx + 1.0, 1.55, ROW + IT / 2 + 0.04, wx + 1.0, 1.2, ROW + IT / 2 + 0.04, 0.006, C.rope, { seg: 3, jitter: 0, noFooting: true });
   for (let i = 0; i < 5; i++) k.s.ball(0.035, wx + 1.0 + (i % 2 ? 0.025 : -0.025), 1.5 - i * 0.065, ROW + IT / 2 + 0.06, '#efe6d2', { detail: 0, jitter: 0.04 });
   // the mesh-door food cupboard (菜橱) against the inner wall at the back
-  const cb = k.at(ix - 0.19, 0, -1.98, -Math.PI / 2);
+  const cb = k.at(ix - 0.19, 0, ROW + IT / 2 + 0.6, -Math.PI / 2);
   cb.s.box(0.72, 1.12, 0.36, 0, 0.56, 0, '#8a5a3a', { jitter: 0 });
   for (const s of [-1, 1]) {
     cb.s.frame(0.32, 0.42, 0.02, 0.035, s * 0.17, 0.82, 0.185, '#6e4630');
@@ -838,9 +988,33 @@ function kitchen(g: KitT, r: () => number): void {
   cb.s.cyl(0.13, 0.04, 0.15, 1.145, 0.02, '#c9a46a', { seg: 10, noFooting: true });
   cb.c.box(0.74, 1.15, 0.38, 0, 0.58, 0);
   // the bare bulb over the stove side
-  k.s.rod(-1.85, WH - FW, -1.1, -1.85, 1.9, -1.1, 0.005, '#222', { seg: 3, jitter: 0, noFooting: true });
-  k.d.ball(0.045, -1.85, 1.86, -1.1, '#ffe2a0', { glow: GLOW.windows, detail: 0, jitter: 0 });
-  addHalo(k.p(-1.85, 1.86, -1.1), 1.2, GLOW.windows);
+  const bx = (wx + ix) / 2, bz = (ROW - T) / 2;
+  k.s.rod(bx, WH - FW, bz, bx, 2.1, bz, 0.005, '#222', { seg: 3, jitter: 0, noFooting: true });
+  k.d.ball(0.05, bx, 2.06, bz, '#ffe2a0', { glow: GLOW.windows, detail: 0, jitter: 0 });
+  addHalo(k.p(bx, 2.06, bz), 1.5, GLOW.windows);
+  // the low work table in the middle: a chopping block, a cleaver, a bowl of garlic; stools
+  const wt = k.at(bx + 0.15, 0, bz - 0.55);
+  wt.s.box(0.7, 0.04, 0.5, 0, 0.42, 0, '#9a6a42', { jitter: 0 });
+  for (const [x, z] of [[-0.31, -0.21], [0.31, -0.21], [-0.31, 0.21], [0.31, 0.21]]) wt.s.box(0.04, 0.42, 0.04, x, 0.21, z, '#7a4a2e', { jitter: 0 });
+  wt.s.cyl(0.14, 0.08, -0.12, 0.44, 0, '#b88a5a', { seg: 10, noFooting: true });
+  wt.s.box(0.16, 0.005, 0.08, -0.1, 0.525, 0.02, '#aeb3b8', { rot: [0, 0.4, 0], jitter: 0, noFooting: true });
+  wt.s.cyl(0.07, 0.04, 0.2, 0.44, 0.05, '#f2efe6', { seg: 8, rTop: 0.08, noFooting: true });
+  for (let i = 0; i < 4; i++) wt.s.ball(0.022, 0.18 + (i % 2) * 0.03, 0.49, 0.03 + (i > 1 ? 0.03 : 0), '#f1e8d6', { detail: 0, jitter: 0.05 });
+  wt.c.box(0.7, 0.46, 0.5, 0, 0.23, 0);
+  for (const sx of [-0.55, 0.55]) {
+    const stool = wt.at(sx, 0, 0.05);
+    stool.s.box(0.24, 0.03, 0.24, 0, 0.26, 0, '#c9a46a', { jitter: 0 });
+    for (const [x, z] of [[-0.09, -0.09], [0.09, -0.09], [-0.09, 0.09], [0.09, 0.09]]) stool.s.box(0.025, 0.26, 0.025, x, 0.13, z, '#9a7a4a', { jitter: 0 });
+  }
+  // dried fish and sausages hung from a bamboo pole under the eaves, bamboo steamers stacked on the stove end
+  const hz = ROW + IT / 2 + 0.35;
+  k.s.rod(wx + 1.3, WH - FW - 0.5, hz, ix - 0.2, WH - FW - 0.5, hz, 0.015, VP.bamboo, { seg: 4, jitter: 0, noFooting: true });
+  for (let i = 0; i < 6; i++) {
+    const x = wx + 1.45 + i * (ix - wx - 1.75) / 5;
+    if (i % 2) k.s.box(0.035, 0.32, 0.02, x, WH - FW - 0.7, hz, '#9a3a2a', { jitter: 0.03, noFooting: true });
+    else k.s.box(0.14, 0.26, 0.012, x, WH - FW - 0.66, hz, '#c9b38a', { jitter: 0.03, noFooting: true });
+  }
+  for (let i = 0; i < 3; i++) st.s.cyl(0.2, 0.09, 0, sh + 0.05 + i * 0.09, -sl / 2 + 0.05, i === 2 ? '#d8c48a' : VP.bamboo, { seg: 12, noFooting: true });
 }
 
 /** A round bamboo tray (竹筛) of fresh kueh: red peach kueh, black-green rice-herb kueh, white sweet kueh. */
@@ -866,7 +1040,7 @@ function study(g: KitT, r: () => number): void {
   const k = g.at(0, FW, 0);
   const ex = HW - T, ix = WX + IT / 2;
   // the desk under the front window, a stool, the lamp, a schoolbag, books
-  const desk = k.at((ix + ex) / 2 + 0.1, 0, -T - 0.25, Math.PI);
+  const desk = k.at((ix + ex) / 2 + 0.3, 0, -T - 0.25, Math.PI);
   desk.s.box(0.82, 0.04, 0.44, 0, 0.62, 0, '#9a6a42', { jitter: 0 });
   for (const s of [-1, 1]) desk.s.box(0.04, 0.62, 0.42, s * 0.38, 0.31, 0, '#7a4a2e', { jitter: 0 });
   desk.s.box(0.3, 0.14, 0.4, 0.22, 0.52, 0, '#8a5a3a', { jitter: 0, noFooting: true });
@@ -879,7 +1053,7 @@ function study(g: KitT, r: () => number): void {
   desk.d.ball(0.025, 0.24, 0.87, 0.02, '#ffe8b0', { glow: GLOW.windows, detail: 0, jitter: 0 });
   addHalo(desk.p(0.24, 0.8, 0.05), 0.8, GLOW.windows);
   desk.c.box(0.82, 0.7, 0.44, 0, 0.35, 0);
-  const stool = k.at((ix + ex) / 2 + 0.1, 0, -T - 0.7);
+  const stool = k.at((ix + ex) / 2 + 0.3, 0, -T - 0.7);
   stool.s.box(0.3, 0.035, 0.24, 0, 0.36, 0, '#9a6a42', { jitter: 0 });
   for (const [x, z] of [[-0.12, -0.09], [0.12, -0.09], [-0.12, 0.09], [0.12, 0.09]]) stool.s.box(0.03, 0.36, 0.03, x, 0.18, z, '#7a4a2e', { jitter: 0 });
   // the schoolbag dropped on the stool
@@ -887,20 +1061,36 @@ function study(g: KitT, r: () => number): void {
   stool.s.box(0.2, 0.07, 0.124, 0, 0.44, 0, '#d6382e', { rot: [0, 0.3, 0], jitter: 0, noFooting: true });
   // certificates of merit (奖状) pasted on the east wall
   for (let i = 0; i < 3; i++) {
-    const z = -0.75 - i * 0.48, y = 1.55 + (i % 2) * 0.06;
+    const z = -1.0 - i * 0.48, y = 1.55 + (i % 2) * 0.06;
     k.s.box(0.006, 0.3, 0.42, ex - 0.004, y, z, '#f8f0d0', { jitter: 0, noFooting: true });
     k.s.box(0.008, 0.26, 0.38, ex - 0.006, y, z, '#e6c46a', { jitter: 0, noFooting: true });
     k.s.box(0.01, 0.22, 0.34, ex - 0.008, y, z, '#fbf6e2', { jitter: 0, noFooting: true });
     sign(k.at(ex - 0.012, 0, z, -Math.PI / 2), '奖状', 0.2, 0.08, 0, y + 0.05, 0, { bg: '#fbf6e2', fg: '#c8302a', font: 'song', weight: 700 });
   }
   // the family bicycle (二八大杠) parked along the east wall
-  bicycle(k.at(ex - 0.22, 0, -1.55, Math.PI / 2), C.coal, { basket: false, collide: true });
+  bicycle(k.at(ex - 0.25, 0, -2.9, Math.PI / 2), C.coal, { basket: false, collide: true });
+  // your bed in here: a bamboo bed (竹床) under a mat, comics and a tin frog on it
+  const bed = k.at(ix + 0.48, 0, (ROW + IT / 2 + PL.wingDoor[0]) / 2 - 0.15);
+  bed.s.box(0.82, 0.05, 1.7, 0, 0.42, 0, VP.bamboo, { jitter: 0 });
+  for (let i = 0; i < 9; i++) bed.s.box(0.82, 0.012, 0.05, 0, 0.452, -0.8 + i * 0.2, VP.bambooDark, { jitter: 0, noFooting: true });
+  for (const [x, z] of [[-0.36, -0.78], [0.36, -0.78], [-0.36, 0.78], [0.36, 0.78]]) bed.s.cyl(0.03, 0.42, x, 0, z, VP.bambooDark, { seg: 5 });
+  bed.s.box(0.72, 0.02, 1.5, 0, 0.465, 0.05, P.mat, { jitter: 0, noFooting: true });
+  bed.s.box(0.36, 0.08, 0.22, 0, 0.51, -0.6, '#f4efe2', { jitter: 0, noFooting: true });
+  bed.s.box(0.6, 0.06, 0.5, 0.02, 0.5, 0.45, '#5f8ac8', { jitter: 0.01, noFooting: true });
+  for (let i = 0; i < 3; i++) bed.s.box(0.12, 0.012, 0.17, -0.18 + i * 0.03, 0.475 + i * 0.012, -0.1 + i * 0.02, ['#d6382e', '#f2c94c', '#3c6fb4'][i], { rot: [0, i * 0.3, 0], jitter: 0, noFooting: true });
+  bed.s.ball(0.04, 0.2, 0.5, -0.2, '#4f9a4a', { detail: 0, scale: [1, 0.7, 1.2], jitter: 0 });
+  bed.c.box(0.82, 0.48, 1.7, 0, 0.24, 0);
+  // a wall poster of the solar system over the bed, the kind every classroom shop sold
+  const poster = k.at(ix + 0.006, 0, (ROW + IT / 2 + PL.wingDoor[0]) / 2 - 0.15, Math.PI / 2);
+  poster.s.box(0.62, 0.44, 0.006, 0, 1.35, 0, '#16224a', { jitter: 0, noFooting: true });
+  for (let i = 0; i < 6; i++) poster.s.cyl(0.02 + (i % 3) * 0.012, 0.004, -0.22 + i * 0.09, 1.35 + Math.sin(i) * 0.06, 0.005, ['#f2c94c', '#c8402f', '#7fb0e0', '#e0a060', '#c8b48a', '#9ad0e0'][i], { rot: [Math.PI / 2, 0, 0], seg: 8, noFooting: true });
   // farm things in the back: a conical bamboo hat on a nail, a hoe, nested baskets
-  k.s.cone(0.22, 0.12, ix + 0.4, 1.55, ROW + IT / 2 + 0.03, '#d8c48a', { seg: 10, rot: [Math.PI / 2, 0, 0], jitter: 0 });
-  k.s.rod(ix + 0.12, 0.0, ROW + IT / 2 + 0.1, ix + 0.08, 1.2, ROW + IT / 2 + 0.06, 0.016, '#9a7a4a', { seg: 4, jitter: 0 });
-  k.s.box(0.18, 0.12, 0.02, ix + 0.12, 0.06, ROW + IT / 2 + 0.16, '#5a5f6a', { rot: [0.6, 0, 0], jitter: 0, noFooting: true });
-  for (let i = 0; i < 3; i++) k.s.cyl(0.2 - i * 0.015, 0.14, ix + 0.62, i * 0.05, ROW + IT / 2 + 0.25, VP.bambooDark, { seg: 10, rTop: 0.24 - i * 0.015, caps: 'none' });
-  k.c.cyl(0.22, 0.3, ix + 0.62, 0, ROW + IT / 2 + 0.25, undefined, { seg: 6 });
+  const fx = PL === SMALL ? ix : ex - 1.4;
+  k.s.cone(0.22, 0.12, fx + 0.4, 1.55, ROW + IT / 2 + 0.03, '#d8c48a', { seg: 10, rot: [Math.PI / 2, 0, 0], jitter: 0 });
+  k.s.rod(fx + 0.12, 0.0, ROW + IT / 2 + 0.1, fx + 0.08, 1.2, ROW + IT / 2 + 0.06, 0.016, '#9a7a4a', { seg: 4, jitter: 0 });
+  k.s.box(0.18, 0.12, 0.02, fx + 0.12, 0.06, ROW + IT / 2 + 0.16, '#5a5f6a', { rot: [0.6, 0, 0], jitter: 0, noFooting: true });
+  for (let i = 0; i < 3; i++) k.s.cyl(0.2 - i * 0.015, 0.14, fx + 0.62, i * 0.05, ROW + IT / 2 + 0.25, VP.bambooDark, { seg: 10, rTop: 0.24 - i * 0.015, caps: 'none' });
+  k.c.cyl(0.22, 0.3, fx + 0.62, 0, ROW + IT / 2 + 0.25, undefined, { seg: 6 });
   void r;
 }
 
@@ -913,10 +1103,10 @@ function bedrooms(g: KitT, r: () => number): void {
     const cx = (outer + inner) / 2;
     const back = -D + T;
     // the canopy bed (眠床) against the back wall
-    canopyBed(k.at(cx, 0, back + 0.46), s < 0 ? P.quilt : '#e07a5f', s);
+    canopyBed(k.at(cx, 0, back + 0.46 * PL.bed), s < 0 ? P.quilt : '#e07a5f', s, PL.bed);
     // granny's room: the camphor chest and the treadle sewing machine; the parents': the big wardrobe
     if (s < 0) {
-      const chest = k.at(outer - s * 0.23, 0, -3.65, Math.PI / 2);
+      const chest = k.at(outer - s * 0.23, 0, back + 2.2, Math.PI / 2);
       chest.s.box(0.62, 0.36, 0.4, 0, 0.18, 0, P.camphor, { jitter: 0.01 });
       chest.s.box(0.64, 0.05, 0.42, 0, 0.36, 0, shade(P.camphor, -0.1), { jitter: 0, noFooting: true });
       for (const x of [-0.3, 0.3]) for (const y of [0.04, 0.32]) chest.s.box(0.05, 0.05, 0.43, x, y, 0, CS.goldBright, { jitter: 0, noFooting: true });
@@ -926,7 +1116,7 @@ function bedrooms(g: KitT, r: () => number): void {
       chest.c.box(0.64, 0.45, 0.42, 0, 0.22, 0);
       sewingMachine(k.at(outer + 0.5, 0, ROW - IT / 2 - 0.26, Math.PI));
     } else {
-      const wr = k.at(outer - 0.23, 0, -3.6, -Math.PI / 2);
+      const wr = k.at(outer - 0.23, 0, back + 2.3, -Math.PI / 2);
       wr.s.box(0.92, 1.75, 0.44, 0, 0.875, 0, '#8a5a3a', { jitter: 0.01 });
       wr.s.box(0.96, 0.08, 0.48, 0, 1.79, 0, '#6e4630', { jitter: 0, noFooting: true });
       wr.s.box(0.28, 1.2, 0.012, -0.2, 1.0, 0.226, '#b8c8cc', { jitter: 0, noFooting: true });
@@ -949,25 +1139,25 @@ function bedrooms(g: KitT, r: () => number): void {
       dt.c.box(0.7, 0.7, 0.36, 0, 0.35, 0);
     }
     // a landscape print on the inner wall (山水: blue hills, a river, red sun; no figures)
-    const pr = k.at(inner + s * 0.006, 0, -3.85, s * Math.PI / 2);
+    const pr = k.at(inner + s * 0.006, 0, back + 2.6, s * Math.PI / 2);
     pr.s.box(0.5, 0.36, 0.01, 0, 1.55, 0, '#e8e0c8', { jitter: 0, noFooting: true });
     pr.s.box(0.44, 0.1, 0.012, 0, 1.43, 0.002, '#7fb0b8', { jitter: 0, noFooting: true });
     for (let i = 0; i < 3; i++) pr.s.blade(0.2 + i * 0.04, 0.17 - i * 0.03, -0.12 + i * 0.12, 1.47, 0.008, i % 2 ? '#5f8a6a' : '#3f6a5a', { jitter: 0 });
     pr.s.cyl(0.035, 0.01, 0.15, 1.64, 0.008, '#d6382e', { seg: 8, rot: [Math.PI / 2, 0, 0], noFooting: true });
     pr.s.frame(0.52, 0.38, 0.016, 0.025, 0, 1.55, 0.004, '#4d2e1d');
     if (s < 0) {
-      const fan = k.at(outer + 0.012, 0, -3.05, Math.PI / 2);
+      const fan = k.at(outer + 0.012, 0, back + 3.2, Math.PI / 2);
       fan.s.cyl(0.13, 0.01, 0, 1.45, 0, '#d8c48a', { seg: 10, rot: [Math.PI / 2, 0, 0], noFooting: true });
       fan.s.rod(0, 1.32, 0.01, 0, 1.15, 0.01, 0.012, VP.bambooDark, { seg: 3, jitter: 0, noFooting: true });
     }
     // the bedroom bulb
-    const bx = cx, bz = -3.85;
-    k.s.rod(bx, HH - FH + 0.2, bz, bx, 1.95, bz, 0.005, '#222', { seg: 3, jitter: 0, noFooting: true });
-    k.s.cone(0.1, 0.06, bx, 1.92, bz, '#ecebe4', { seg: 8, jitter: 0 });
-    k.d.ball(0.04, bx, 1.9, bz, '#ffe2a0', { glow: GLOW.windows, detail: 0, jitter: 0 });
-    addHalo(k.p(bx, 1.88, bz), 1.15, GLOW.windows);
+    const bx = cx, bz = (back + ROW) / 2;
+    k.s.rod(bx, HH - FH + 0.2, bz, bx, 2.35, bz, 0.005, '#222', { seg: 3, jitter: 0, noFooting: true });
+    k.s.cone(0.1, 0.06, bx, 2.32, bz, '#ecebe4', { seg: 8, jitter: 0 });
+    k.d.ball(0.04, bx, 2.3, bz, '#ffe2a0', { glow: GLOW.windows, detail: 0, jitter: 0 });
+    addHalo(k.p(bx, 2.28, bz), 1.6, GLOW.windows);
     // slippers by the bed
-    for (const dx of [-0.07, 0.07]) k.s.box(0.08, 0.02, 0.18, cx + 0.25 + dx, 0.01, back + 1.05, s < 0 ? '#3a3a44' : '#d9473f', { jitter: 0, noFooting: true });
+    for (const dx of [-0.07, 0.07]) k.s.box(0.08, 0.02, 0.18, cx + 0.25 + dx, 0.01, back + 0.46 * PL.bed + 0.62 * PL.bed + 0.3, s < 0 ? '#3a3a44' : '#d9473f', { jitter: 0, noFooting: true });
   }
   void r;
 }
@@ -975,8 +1165,8 @@ function bedrooms(g: KitT, r: () => number): void {
 /** 眠床: a carved wooden canopy bed with a red-and-gold front valance, panelled sides, a mosquito
  * net hung round, a straw mat, a folded flowered quilt and two pillows. Centred, length along X,
  * the open side toward +Z. */
-function canopyBed(k: KitT, quilt: ColorLike, side: number): void {
-  const L = 1.26, Wd = 0.84, H = 1.72, deck = 0.42;
+function canopyBed(k: KitT, quilt: ColorLike, side: number, size = 1): void {
+  const L = 1.26 * size, Wd = 0.84 * size, H = 1.72 * Math.sqrt(size), deck = 0.42;
   const wood = '#6e4630', dark = '#4d2e1d';
   // the frame: posts, rails, deck
   for (const x of [-L / 2, L / 2]) for (const z of [-Wd / 2, Wd / 2]) k.s.box(0.06, H, 0.06, x, H / 2, z, wood, { jitter: 0 });
@@ -1065,12 +1255,26 @@ function supperDishes(k: KitT): void {
 
 // ------------------------------------------------------------------ night
 
-function lights(g: KitT): void {
-  // the doorway lamp in the recess: lit when you are home at night
+/** The doorway lamp in the recess: lit when you are home at night. */
+function doorLamp(g: KitT): void {
   g.s.rod(0, DOORWALL - 0.05, -R + 0.24, 0, DOORWALL - 0.16, -R + 0.24, 0.006, '#222', { seg: 3, jitter: 0, noFooting: true });
   g.d.ball(0.05, 0, DOORWALL - 0.2, -R + 0.24, '#ffd48a', { glow: GLOW.homePlayer, detail: 0, jitter: 0 });
   addHalo(g.p(0, DOORWALL - 0.2, -R + 0.3), 0.7, GLOW.homePlayer);
-  // the rooms fill with warm lamplight at night: big soft glows under the lamps
-  addHalo(g.p(0, FH + 1.5, -3.8), 1.9, GLOW.windows);
-  addHalo(g.p(0, FT + 1.6, -1.5), 1.2, GLOW.windows);
+}
+
+/** The full-size rooms fill with warm lamplight at night: big soft glows under the lamps. */
+function lights(g: KitT): void {
+  doorLamp(g);
+  addHalo(g.p(0, FH + 1.9, HALL_Z), 2.6, GLOW.windows);
+  addHalo(g.p(0, FT + 1.8, (WELL_F + WELL_B) / 2), 1.8, GLOW.windows);
+}
+
+/** Outside the full-size house's door: the porch and steps, then the bright afternoon (a glowing
+ * screen that dims with the day), and walls that keep you on the porch. */
+function porch(g: KitT): void {
+  const z = 2.2, wdt = PL.w + 6, ht = DOORWALL + 4;
+  g.d.box(wdt, ht, 0.05, 0, ht / 2 - 1.2, z, '#fff4dc', { glow: GLOW.homeDaylight, jitter: 0, noFooting: true });
+  g.s.block(-PL.w / 2 - 3, -1.25, 0, PL.w / 2 + 3, -0.3, z, '#cfc6b2', { jitter: 0 });
+  g.c.block(-PL.w / 2 - 3, -0.3, z - 0.3, PL.w / 2 + 3, ht, z);
+  for (const s of [-1, 1]) g.c.block(s < 0 ? -PL.w / 2 - 3 : PL.w / 2, -0.3, 0, s < 0 ? -PL.w / 2 : PL.w / 2 + 3, ht, z);
 }

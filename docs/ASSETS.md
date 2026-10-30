@@ -91,7 +91,10 @@ elsewhere (the frogs are from Thailand, the fireworks and firecrackers from Chin
 | `cs/firecracker-close.mp3` | 近处的一串鞭炮 · a close string of firecrackers | 游行各站、放鞭炮的时候 the parade stations | [867807](https://freesound.org/s/867807/) | CAT-FOX_ALEX | CC0 1.0 | whole, faded |
 | `cs/scooter.mp3` | 摩托车经过 · a scooter going by | 村道 the cement roads | [509522](https://freesound.org/s/509522/) | nickpursehouse | CC0 1.0 | whole |
 | `cs/step-1.mp3 … step-8.mp3` | 拖鞋踩水泥地（八步） · plastic slippers on concrete (eight single steps) | 玩家的脚步 the player's footsteps | [851644](https://freesound.org/s/851644/) | MattSum03 | CC0 1.0 | 0.3 s each at 0.6, 3.0, 5.6, 18.4, 26.1, 33.3, 36.4, 48.3 s |
+| `cs/splash-1.mp3 … splash-3.mp3` | 浅水里走路（三步） · footsteps in shallow water (three steps) | 玩家踩水的脚步 the player's steps in water | [861369](https://freesound.org/s/861369/) | ChristopherJngs | CC0 1.0 | 0.36–0.4 s at 0.70, 1.22, 1.79 s of the HQ preview |
+| `cs/ui-tap.mp3` | 轻敲木桌 · a soft knock on a wooden table | 按钮、翻页（音高随动作变化） buttons and pages | [704935](https://freesound.org/s/704935/) | AidanSounds | CC0 1.0 | 0.16 s at 0.84 s of the HQ preview |
 | `cs/yingge-loop.mp3` | 英歌锣鼓 · yingge drums and gongs, 48 beats at 0.52 s (a Puning troupe performing in Zhongshan, 2024-10-01) | 祠堂练鼓、营老爷落鼓点 hall practice, parade stations | [File:北门英歌舞 Yingge Dance in Zhongshan.webm](https://commons.wikimedia.org/wiki/File:%E5%8C%97%E9%97%A8%E8%8B%B1%E6%AD%8C%E8%88%9E_Yingge_Dance_in_Zhongshan.webm) | 水餃喵 (Wikimedia Commons, own work) | CC BY-SA 4.0 | audio of 10.0–34.96 s, high-passed at 140 Hz, 0.25 s crossfade loop; replaces the earlier Bilibili yingge loop |
+| `cs/yingge-chant.mp3` | 英歌队旁观众齐喊「哈蟹～」 · a crowd chanting along with the yingge troupe | 游行英歌站（不定时） parade yingge stations, now and then | [抖音 7585960650201107771](https://www.douyin.com/video/7585960650201107771) | 潮汕家乡事 | no declared license | 12.5 s from 0.5 s, −20 LUFS |
 
 ### 1c. Teochew words spoken by native speakers (Lingua Libre) — 潮州话词语原声
 
@@ -119,8 +122,8 @@ silent. No recording exists there yet for most of the story's phrases (食茶, �
 The game used to synthesize some sounds with WebAudio (music-box melodies, a formant "voice" singing street calls and
 dialogue babble, UI clicks, jump/land thumps, splashes, a procedural sea and wind, cricket and cicada beds, a radio
 "story", the gang theme, and stand-ins for cues such as coins, a train horn or a factory bell). They sounded odd and
-were all removed (2026-10-29): a sound plays only if a recording above exists, otherwise it is silent. Silent now:
-UI clicks, jump, landing, splashes (no footstep in water), dialogue voices, the shouted "—ah—!", the popcorn, melon,
+were all removed (2026-10-29): a sound plays only if a recording above exists, otherwise it is silent. UI clicks and steps in water came back as recordings on 2026-10-30. Silent now:
+jump, landing, dialogue voices, the shouted "—ah—!", the popcorn, melon,
 bicycle-vendor and "come home for supper" calls (their speech bubbles remain), coins, pops, card slaps, the level-crossing
 and train sounds, the factory bell, the arcade cabinet, skipping rope, ping-pong, the procedural sea and wind, crickets
 and cicadas (the recorded waves, breeze, birds and frogs stay).

@@ -40,6 +40,8 @@ export const GLOW = {
   stove: 18,
   /** Station lanterns: each parade station lights its own as it is played. */
   station: 19,
+  /** The daylight seen out of granny's front door from inside the full-size house. */
+  homeDaylight: 20,
 } as const;
 export const GLOW_CHANNELS = 24;
 

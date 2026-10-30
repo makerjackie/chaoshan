@@ -519,7 +519,36 @@ async function boot() {
 
   function savePose() {
     if (phase === 'title' || !player.grounded) return;
+    // inside granny's full-size house the game resumes on her doorstep
+    const home = homeInterior();
+    if (home?.inside(player.position)) { journey.savePose(home.exit.position.toArray(), home.exit.forward.toArray()); return; }
     journey.savePose(player.position.toArray(), player.forward.toArray());
+  }
+
+  // ---- granny's house: its doorway on the planet cuts to the full-size house out in space, and back
+  let homeCutting = false;
+  const homeFade = document.createElement('div');
+  homeFade.className = 'home-fade';
+  document.body.appendChild(homeFade);
+  function homeCut(go: () => void) {
+    if (homeCutting) return;
+    homeCutting = true;
+    homeFade.classList.add('is-on');
+    setTimeout(() => {
+      go();
+      setTimeout(() => { homeFade.classList.remove('is-on'); homeCutting = false; }, 120);
+    }, 320);
+  }
+  function placeAt(position: Vector3, forward: Vector3, inside: boolean) {
+    player.restorePose(position, forward);
+    follow.setInterior(inside, undefined, true);
+    follow.reset(player);
+    sky.reset(player.renderNormal, player.renderForward);
+    lighting.update(player.renderPosition, player.renderNormal, follow.forward, 10);
+  }
+  function leaveHomeNow() {
+    const home = homeInterior();
+    if (home?.inside(player.position)) placeAt(home.exit.position, home.exit.forward, false);
   }
   function resetPlayer(restore: boolean) {
     player.reset(world.spawnNormal);
@@ -616,6 +645,7 @@ async function boot() {
   };
   const refreshOverviewTags = () => { overviewMarkers = markerTags(); ui.overview.setTags(overviewMarkers.map(item => item.tag)); ui.overview.setPlaces(placeRows()); };
   function openOverview() {
+    leaveHomeNow();
     const refusal = overviewRefusalNow();
     if (refusal) {
       sound.ui('close');
@@ -858,6 +888,22 @@ async function boot() {
       },
       /** Jump to a district's overview arrival point (visual check of the arrival only). */
       arrive(id: DistrictId) { const arrival = arrivalFor(id); if (arrival) teleport(arrival); },
+      /** Stand in granny's full-size house at local (x, z) (x east, z out of the front; the hall is near z −8), turned `yaw` degrees from facing in (visual only). */
+      homeAt(x: number, z: number, yaw = 0) {
+        const home = homeInterior();
+        if (!home) return;
+        cinematic.release(); shotHeld = false;
+        const up = home.entry.position.clone().normalize();
+        placeAt(home.point(x, 0.5, z), home.entry.forward.clone().applyAxisAngle(up, yaw * Math.PI / 180), true);
+      },
+      /** Player and camera in the full-size house's local frame (x east, y up, z out of the front). */
+      homeWhere() {
+        const home = homeInterior();
+        if (!home) return null;
+        const o = home.point(0, 0, 0), ex = home.point(1, 0, 0).sub(o), ey = home.point(0, 1, 0).sub(o), ez = home.point(0, 0, 1).sub(o);
+        const local = (p: Vector3) => { const d = p.clone().sub(o); return [d.dot(ex), d.dot(ey), d.dot(ez)].map(v => +v.toFixed(2)); };
+        return { player: local(player.position), camera: local(camera.position) };
+      },
       recruit(id: FriendId) { progress.flag('intro'); progress.recruit(id); gang.join(id, residents.get(id)!); refreshHud(); },
       day(value: number) { director.dayOverride = value < 0 ? null : value; },
       orbit(dx: number, dy: number) { follow.orbit(dx, dy); },
@@ -887,7 +933,7 @@ async function boot() {
       player.presentation.gesture = g;
       player.presentation.carrying = carrying;
       player.presentation.lookAt = conversation?.focusPosition ?? null;
-      const frozen = ui.blocked || cinematic.active || director.busyNow;
+      const frozen = ui.blocked || cinematic.active || director.busyNow || homeCutting;
       player.update(dt, frozen ? noInput : { ...ui.input, jump: false }, follow.forward);
       if (ui.input.shout && !frozen && phase === 'playing') director.freeShout(player.position);
       ui.input.shout = false;
@@ -895,15 +941,16 @@ async function boot() {
         const heading = conversation.position.clone().sub(player.position).projectOnPlane(player.normal);
         if (heading.lengthSq() > .01) player.forward.copy(turnHeading(player.forward, heading.normalize(), player.normal, 1 - Math.exp(-dt * 4)));
       }
-      if (player.grounded) gang.record(player.position, player.normal);
+      // granny's house: step into her doorway and the scene cuts to the full-size rooms; the gang waits in the yard
+      const home = homeInterior();
+      const indoors = !!home?.inside(player.position);
+      if (player.grounded && !indoors) gang.record(player.position, player.normal);
       gang.update(dt, (normal, near) => groundRadius(world, normal, near));
       procession.update(dt, time, director.phase === 'parade', player.speed, (normal, near) => groundRadius(world, normal, near));
-      // granny's house: indoors the camera rises over the rooms and the roof dissolves
-      const home = homeInterior();
-      const indoors = !!home?.contains(player.renderPosition ?? player.position);
-      // walking out, the high indoor view holds until the camera itself has left the house behind you
-      follow.setInterior(indoors || (follow.interior > 0 && !!home?.covers(camera.position)), home?.passable);
-      if (indoors && phase === 'playing' && !ui.blocked && !cinematic.active && !conversation) director.enteredHome();
+      if (home && phase === 'playing' && !ui.blocked && !cinematic.active && !conversation && !homeCutting) {
+        if (!indoors && home.atDoor(player.position)) homeCut(() => { placeAt(home.entry.position, home.entry.forward, true); director.enteredHome(); });
+        else if (indoors && home.atExit(player.position)) homeCut(() => placeAt(home.exit.position, home.exit.forward, false));
+      }
       if (cinematic.active) cinematic.update(dt, camera);
       else if (wardrobeView) wardrobeCamera(dt);
       else follow.update(dt, player, world);
@@ -973,8 +1020,6 @@ async function boot() {
       const ratio = quality.update(rawDt);
       if (ratio !== undefined) { renderer.setPixelRatio(ratio); resize(); }
     } else titleCamera();
-
-    homeInterior()?.setCutaway(phase !== 'title' && overviewState === 'closed' && !cinematic.active && !wardrobeView ? follow.interior : 0);
 
     // ---- time of day
     const dusk = smoothstep(0.1, 0.85, day) * 0.78;

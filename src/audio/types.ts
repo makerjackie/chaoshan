@@ -15,7 +15,7 @@ export interface SoundFrame {
   listener?: { position: Vector3; forward: Vector3; normal: Vector3 };
 }
 
-/** UI sounds are silent (the game has no recorded click); the type stays for call sites. */
+/** UI actions; a few play a recorded knock on wood (`UI_TAP` in audio/index.ts), the rest are silent. */
 export type UiSound = 'click' | 'open' | 'close' | 'paper' | 'start' | 'hover' | 'toggle' | 'shutter' | 'stamp';
 export type Voice = 'low' | 'mid' | 'high' | 'child' | 'cat';
 

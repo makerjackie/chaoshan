@@ -36,6 +36,12 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
 - Kits draw in flat tangent frames; `kit.bent()` (narrow buildings in a row: arcade bays, old-street shops) bends the
   geometry onto the sphere so neighbours meet. Long near-level faces sag under the bend, so don't bend wide houses.
   `npx tsx tests/tools/zfight.ts` lists coplanar overlapping faces (flicker) by source line.
+- Granny's house (`laocuo-inside.ts`) exists twice from one builder and two `Plan`s: the small house on the planet
+  (shell, sky-well, hall seen from outside) and the full-size house built `HOME_SCENE_RADIUS` (420) out along −Y, where
+  gravity is straight down over the whole floor. Stepping into the planet doorway (`atDoor`) fades (`homeCut` in
+  main.ts) to the full-size entry; its own doorway (`atExit`) fades back to the yard. Indoors the follow camera comes
+  down to eye level (`setInterior`), the gang waits in the yard, and saves resume on the doorstep. Furniture is at the
+  player's scale in both plans; place it relative to the plan's walls. `__debug.homeAt(x, z, yaw)` / `homeWhere()`.
 - The farmland fades into beaten earth inside `b.towns` (village blocks) and district cores, and into grass and red
   earth on hills (`HILLS` in terrain.ts; tudi.ts plants orchards on rises).
 - Use `createToonMaterial` (src/art/toon.ts) for every lit surface. The world is always colored

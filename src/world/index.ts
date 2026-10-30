@@ -120,6 +120,7 @@ export async function createWorld(): Promise<World> {
     mats.setGlow(GLOW.temple, [1.3, 0.75, 0.35], 0.3 + night * 0.9);
     mats.setGlow(GLOW.pagoda, [1.25, 0.85, 0.45], night * 1.1);
     mats.setGlow(GLOW.shopLights, [1.2, 0.9, 0.55], 0.25 + night * 0.8);
+    mats.setGlow(GLOW.homeDaylight, [1.0, 0.95, 0.85], 0.9 * (1 - night) - 0.25 * dusk);
   });
   b.onUpdate((time, dt) => {
     for (const [channel, state] of homeLevels) {
