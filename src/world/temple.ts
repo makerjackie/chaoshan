@@ -1,3 +1,6 @@
+import { ATLAS } from './atlas-rects';
+import { crownCards } from './cards';
+import { cardCrown } from './foliage';
 import { Vector3 } from 'three';
 import type { Ctx, Kit } from './context';
 import { frameRoot, Part } from './context';
@@ -296,19 +299,13 @@ function banyan(k: Kit, r: () => number, reach: [number, number, number]): void 
   // the low branch toward the pompom
   k.s.taper(0, 1.55, 0, reach[0] * 0.55, reach[1] + 0.05, reach[2] * 0.55, 0.16, 0.1, BARK, { seg: 6 });
   k.s.taper(reach[0] * 0.55, reach[1] + 0.05, reach[2] * 0.55, reach[0], reach[1] + 0.02, reach[2], 0.1, 0.04, BARK, { seg: 5 });
-  for (let j = 0; j < 3; j++) k.f.ball(0.32, reach[0] * (0.6 + j * 0.18), reach[1] + 0.32, reach[2] * (0.6 + j * 0.18), BANYAN[j % 4], { sway: 0.4, swayHeight: 3.5, detail: 0, scale: [1.2, 0.7, 1.2] });
-  // crown: flattened clumps, dark below, sunlit on top
+  // crown: a wide flattened dome of painted glossy-leaf clumps on a dark core, lobes bulging
+  // over each limb tip and over the low branch toward the pompom
   const sway = { sway: 0.35, swayHeight: 4.2 };
-  k.f.ball(1.9, 0, 3.0, 0, BANYAN[0], { ...sway, detail: 1, scale: [1.3, 0.48, 1.3] });
-  for (const [x, y, z] of tips) {
-    k.f.ball(0.9 + r() * 0.3, x * 0.95, y + 0.4, z * 0.95, BANYAN[1], { ...sway, detail: 1, scale: [1.2, 0.62, 1.2], rot: [0, r() * 3, 0] });
-    k.f.ball(0.6, x * 0.7, y + 0.85, z * 0.7, BANYAN[2], { ...sway, detail: 0, scale: [1.2, 0.7, 1.2], rot: [0, r() * 3, 0] });
-  }
-  for (let i = 0; i < 6; i++) {
-    const a = i / 6 * Math.PI * 2 + 0.5;
-    k.f.ball(0.75, Math.cos(a) * 1.0, 3.55 + r() * 0.25, Math.sin(a) * 1.0, i % 2 ? BANYAN[3] : BANYAN[2], { ...sway, detail: 0, scale: [1.25, 0.6, 1.25], rot: [0, r() * 3, 0] });
-  }
-  k.f.ball(0.8, 0, 3.9, 0, mix(BANYAN[3], '#e8f0a0', 0.15), { ...sway, detail: 0, scale: [1.3, 0.55, 1.3] });
+  const tint = '#e4eed8';
+  for (let j = 0; j < 2; j++) k.f.shape(crownCards(r, 6, 0.42, 0.3, 0.42, 0.55), 1, 1, 1, reach[0] * (0.62 + j * 0.25), reach[1] + 0.3, reach[2] * (0.62 + j * 0.25), tint, { ...sway, tex: ATLAS['banyan-clump'], jitter: 0.05 });
+  cardCrown(k, r, 0, 3.15, 0, 2.55, 1.0, 2.55, { tex: ATLAS['banyan-clump'], count: 52, size: 1.25, core: BANYAN[0], tint, sway });
+  for (const [x, y, z] of tips) k.f.shape(crownCards(r, 10, 0.95, 0.55, 0.95, 0.9), 1, 1, 1, x * 0.95, y + 0.45, z * 0.95, tint, { ...sway, tex: ATLAS['banyan-clump'], jitter: 0.05 });
   k.c.cyl(0.55, 2.2, 0, 0, 0, undefined, { seg: 8 });
   // the tree god's little shrine (伯公) at the foot, a red paper on it and an incense cup
   const sh = k.at(0.2, 0, 0.72, 0.3);

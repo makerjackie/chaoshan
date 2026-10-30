@@ -2,6 +2,8 @@ import type { ColorLike } from './kit';
 import { mix, shade } from './kit';
 import { Kit } from './context';
 import { C, FLOWERS } from './palette';
+import { ATLAS, type AtlasRect } from './atlas-rects';
+import { CROSS, LEAF, crownCards } from './cards';
 
 /** Trees, bushes, flowers, grass and rocks. Trunks and stones are rigid
  * (solid collector); leaves go to the sway collector with height-weighted
@@ -9,6 +11,14 @@ import { C, FLOWERS } from './palette';
 
 type Rand = () => number;
 const range = (r: Rand, a: number, b: number) => a + (b - a) * r();
+
+/** A crown of painted leaf cards (see cards.ts) around a dark core that fills the gaps: the
+ * clumps read as leaves at the edges and as one mass from afar. `tint` multiplies the painting. */
+export function cardCrown(k: Kit, r: Rand, x: number, y: number, z: number, rx: number, ry: number, rz: number,
+  o: { tex: AtlasRect; count: number; size: number; core: ColorLike; tint?: ColorLike; sway: { sway: number; swayHeight: number } }): void {
+  k.f.ball(1, x, y, z, o.core, { ...o.sway, detail: 1, scale: [rx * 0.8, ry * 0.78, rz * 0.8], rot: [0, r() * 3, 0] });
+  k.f.shape(crownCards(r, o.count, rx, ry, rz, o.size), 1, 1, 1, x, y, z, o.tint ?? '#ffffff', { ...o.sway, tex: o.tex, jitter: 0.05 });
+}
 
 export interface TreeOptions {
   scale?: number;
@@ -45,19 +55,7 @@ export function roundTree(k: Kit, r: Rand, o: TreeOptions = {}): number {
   }
   const cy = forkY + 0.95 * s;
   const sway = { sway: 0.8, swayHeight: cy + 0.8 * s };
-  // core mass, then clumps around and above it
-  k.f.ball(0.62 * s, lean * 0.6, cy - 0.05 * s, 0, under, { ...sway, detail: 1, scale: [1.15, 0.72, 1.15], rot: [0, r() * 3, 0] });
-  const n = 6;
-  for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2 + r() * 0.6;
-    const d = range(r, 0.45, 0.62) * s;
-    const y = cy + range(r, -0.12, 0.22) * s;
-    k.f.ball(range(r, 0.3, 0.4) * s, lean * 0.6 + Math.cos(a) * d, y, Math.sin(a) * d, i % 2 ? leaf : mix(leaf, alt, 0.5), { ...sway, detail: 0, scale: [1.1, 0.8, 1.1], rot: [r(), r() * 3, 0] });
-  }
-  for (let i = 0; i < 3; i++) {
-    const a = i / 3 * Math.PI * 2 + r();
-    k.f.ball(range(r, 0.3, 0.38) * s, lean * 0.6 + Math.cos(a) * 0.25 * s, cy + range(r, 0.32, 0.45) * s, Math.sin(a) * 0.25 * s, i ? alt : top, { ...sway, detail: 0, scale: [1.1, 0.78, 1.1], rot: [r(), r() * 3, 0] });
-  }
+  cardCrown(k, r, lean * 0.6, cy + 0.05 * s, 0, 0.78 * s, 0.6 * s, 0.78 * s, { tex: ATLAS['leaf-clump'], count: 16, size: 0.62 * s, core: under, tint: mix('#ffffff', mix(leaf, top, 0.5), 0.55), sway });
   void ends;
   if (o.collide !== false) k.c.cyl(0.16 * s, 1.3 * s, 0, 0, 0, undefined, { seg: 6 });
   return cy + 0.75 * s;
@@ -153,11 +151,7 @@ export function fruitTree(k: Kit, r: Rand, fruit: ColorLike = '#c9433a', scale =
   }
   const cy = 1.15 * s;
   const sway = { sway: 0.6, swayHeight: cy + 0.5 * s };
-  k.f.ball(0.48 * s, 0, cy, 0, '#4f8f4a', { ...sway, detail: 1, scale: [1.2, 0.75, 1.2], rot: [0, r() * 3, 0] });
-  for (let i = 0; i < 4; i++) {
-    const a = i / 4 * Math.PI * 2 + r();
-    k.f.ball(0.26 * s, Math.cos(a) * 0.38 * s, cy + range(r, -0.05, 0.15) * s, Math.sin(a) * 0.38 * s, i % 2 ? '#5f9f52' : '#6fae5c', { ...sway, detail: 0, scale: [1.1, 0.8, 1.1] });
-  }
+  cardCrown(k, r, 0, cy, 0, 0.6 * s, 0.42 * s, 0.6 * s, { tex: ATLAS['leaf-clump'], count: 12, size: 0.5 * s, core: '#3f7a3e', tint: '#e2f0d0', sway });
   for (let i = 0; i < 12; i++) {
     const a = r() * Math.PI * 2, e = range(r, -0.5, 0.9);
     const x = Math.cos(a) * Math.cos(e) * 0.56 * s, y = cy + Math.sin(e) * 0.38 * s, z = Math.sin(a) * Math.cos(e) * 0.56 * s;
@@ -324,15 +318,12 @@ export function banyan(k: Kit, r: Rand, o: TreeOptions & { roots?: number } = {}
   }
   const cy = forkY + 0.95 * s;
   const sway = { sway: 0.5, swayHeight: cy + 0.8 * s };
-  k.f.ball(1.05 * s, 0, cy, 0, shade(leaf, -0.12), { ...sway, detail: 1, scale: [1.35, 0.5, 1.35], rot: [0, r() * 3, 0] });
-  const n = 9;
-  for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2 + r() * 0.4, d = range(r, 0.85, 1.25) * s;
-    k.f.ball(range(r, 0.42, 0.56) * s, Math.cos(a) * d, cy + range(r, -0.15, 0.15) * s, Math.sin(a) * d, i % 2 ? leaf : alt, { ...sway, detail: 0, scale: [1.2, 0.68, 1.2], rot: [r(), r() * 3, 0] });
-  }
-  for (let i = 0; i < 4; i++) {
-    const a = i / 4 * Math.PI * 2 + r();
-    k.f.ball(range(r, 0.45, 0.55) * s, Math.cos(a) * 0.45 * s, cy + range(r, 0.3, 0.42) * s, Math.sin(a) * 0.45 * s, i % 2 ? alt : mix(alt, '#a8c870', 0.25), { ...sway, detail: 0, scale: [1.2, 0.65, 1.2] });
+  // the wide low umbrella: one big crown of glossy leaf clumps, and two lobes that bulge out of it
+  const tint = mix('#ffffff', mix(leaf, alt, 0.5), 0.35);
+  cardCrown(k, r, 0, cy, 0, 1.45 * s, 0.62 * s, 1.45 * s, { tex: ATLAS['banyan-clump'], count: 30, size: 0.95 * s, core: shade(leaf, -0.25), tint, sway });
+  for (let i = 0; i < 2; i++) {
+    const a = r() * Math.PI * 2, d = 0.75 * s;
+    k.f.shape(crownCards(r, 9, 0.62 * s, 0.4 * s, 0.62 * s, 0.7 * s), 1, 1, 1, Math.cos(a) * d, cy + 0.32 * s, Math.sin(a) * d, tint, { ...sway, tex: ATLAS['banyan-clump'], jitter: 0.05 });
   }
   // aerial roots: thin strands under the crown, a few grown into ground props
   const roots = o.roots ?? Math.round(14 * s);
@@ -359,16 +350,8 @@ export function longan(k: Kit, r: Rand, scale = 1): number {
   }
   const cy = 1.2 * s;
   const sway = { sway: 0.5, swayHeight: cy + 0.6 * s };
-  k.f.ball(0.62 * s, 0, cy, 0, '#3f6b3e', { ...sway, detail: 1, scale: [1.15, 0.85, 1.15], rot: [0, r() * 3, 0] });
-  for (let i = 0; i < 5; i++) {
-    const a = i / 5 * Math.PI * 2 + r();
-    k.f.ball(0.34 * s, Math.cos(a) * 0.48 * s, cy + range(r, -0.1, 0.25) * s, Math.sin(a) * 0.48 * s, i % 2 ? '#4a7a45' : '#56874d', { ...sway, detail: 0, scale: [1.1, 0.85, 1.1] });
-  }
-  for (let i = 0; i < 6; i++) {
-    const a = r() * Math.PI * 2;
-    const x = Math.cos(a) * 0.6 * s, z = Math.sin(a) * 0.6 * s, y = cy - range(r, 0.1, 0.35) * s;
-    for (let j = 0; j < 3; j++) k.f.ball(0.035 * s, x + (j - 1) * 0.04, y - j * 0.03, z, '#b58a4f', { ...sway, detail: 0 });
-  }
+  // dense dark leaves with the brown fruit bunches painted in
+  cardCrown(k, r, 0, cy + 0.05 * s, 0, 0.78 * s, 0.62 * s, 0.78 * s, { tex: ATLAS['leaf-clump'], count: 18, size: 0.62 * s, core: '#3f6b3e', tint: '#b9d0a4', sway });
   k.c.cyl(0.11 * s, 1.0 * s, 0, 0, 0, undefined, { seg: 5 });
   return cy + 0.55 * s;
 }
@@ -392,8 +375,8 @@ export function kapok(k: Kit, r: Rand, scale = 1): number {
       const a = i / 4 * Math.PI * 2 + t * 0.7 + r() * 0.3;
       const ex = Math.cos(a) * len, ez = Math.sin(a) * len, ey = y + 0.12 * s;
       k.s.rod(0, y, 0, ex, ey, ez, 0.03 * s, bark, { seg: 3 });
-      k.f.ball(0.1 * s, ex * 0.8, ey + 0.04 * s, ez * 0.8, i % 2 ? '#7fae5a' : '#93bf6a', { ...sway, detail: 0, scale: [1.4, 0.45, 1.4] });
-      for (let j = 0; j < 3; j++) k.f.cone(0.04 * s, 0.07 * s, ex * (0.45 + j * 0.25), ey + 0.02 * s, ez * (0.45 + j * 0.25), flowers[(i + j) % 3], { ...sway, seg: 5 });
+      // a painted spray of fat red flowers along the branch end
+      k.f.shape(CROSS(2), 0.62 * s, 0.5 * s, 0.62 * s, ex * 0.75, ey - 0.12 * s, ez * 0.75, '#ffffff', { ...sway, tex: ATLAS['kapok-branch'], rot: [0, a, 0], jitter: 0.05 });
     }
   }
   k.f.ball(0.13 * s, 0, h + 0.05, 0, '#93bf6a', { ...sway, detail: 0, scale: [1, 0.6, 1] });
@@ -423,10 +406,11 @@ export function bambooClump(k: Kit, r: Rand, scale = 1, count = 7): number {
       const t0 = j / 3, t1 = (j + 1) / 3;
       k.f.rod(bx + (tx - bx) * bend(t0), h * t0, bz + (tz - bz) * bend(t0), bx + (tx - bx) * bend(t1), h * t1, bz + (tz - bz) * bend(t1), 0.025 * s, j % 2 ? shade(green, -0.08) : green, { seg: 3, sway: 0.6, swayHeight: h, jitter: 0 });
     }
+    // drooping sprays of narrow leaves hung from the upper culm
     for (let j = 0; j < 2; j++) {
-      const ly = h * (0.7 + j * 0.18);
+      const ly = h * (0.62 + j * 0.2);
       const t = ly / h;
-      k.f.ball(0.22 * s, bx + (tx - bx) * t * t + Math.cos(a + j) * 0.12, ly, bz + (tz - bz) * t * t + Math.sin(a + j) * 0.12, j % 2 ? '#6f9f45' : '#86b356', { sway: 1.1, swayHeight: h, detail: 0, scale: [1.3, 0.45, 0.8], rot: [0.3, a + j, 0.2] });
+      k.f.shape(CROSS(2), 0.75 * s, 0.7 * s, 0.75 * s, bx + (tx - bx) * t * t + Math.cos(a + j) * 0.1, ly - 0.42 * s, bz + (tz - bz) * t * t + Math.sin(a + j) * 0.1, j % 2 ? '#d8ecc0' : '#ffffff', { sway: 1.1, swayHeight: h, tex: ATLAS['bamboo-spray'], rot: [0, a + j * 0.8, 0], jitter: 0.05 });
     }
     top = Math.max(top, h);
   }
@@ -442,19 +426,17 @@ export function bananaPlant(k: Kit, r: Rand, scale = 1, fruit = r() > 0.6): numb
   k.s.taper(0, -0.05, 0, 0, h, 0, 0.09 * s, 0.07 * s, '#8ea65a', { seg: 6 });
   k.s.cyl(0.095 * s, 0.4 * s, 0, -0.04, 0, '#7a7a4a', { seg: 6, rTop: 0.085 * s, jitter: 0.02 });
   const sway = { sway: 1.1, swayHeight: h + 0.8 * s };
-  const leaves = 6;
+  // big painted paddle leaves on curved strips: young ones stand up, old ones arch over and
+  // droop, one or two hang dry and brown against the stem
+  const leaves = 8;
   for (let i = 0; i < leaves; i++) {
     const a = i / leaves * Math.PI * 2 + r() * 0.5;
-    const lift = range(r, 0.2, 0.75);
-    const len = range(r, 0.85, 1.15) * s;
-    const color = i % 3 === 0 ? '#8fbf55' : i % 3 === 1 ? '#77ad4c' : '#a2c867';
-    // each leaf: yaw out from the stem, rise, then droop at the tip (nested frames so the
-    // pitch is about the leaf's own axis)
-    const leaf = k.at(0, h - 0.04, 0, a).at(0, 0, 0, 0, -lift);
-    leaf.f.box(0.025, 0.025, len * 0.6, 0, 0, len * 0.3, '#7fa24a', { ...sway, jitter: 0 });
-    leaf.f.box(0.3 * s, 0.012, len * 0.58, 0, 0.01, len * 0.32, color, { ...sway, jitter: 0.03 });
-    const tip = leaf.at(0, 0, len * 0.6, 0, lift + 0.55);
-    tip.f.box(0.27 * s, 0.012, len * 0.42, 0, 0, len * 0.2, i % 2 ? shade(color, -0.07) : color, { ...sway, jitter: 0.03 });
+    const young = i % 4 === 0, dry = i === 5 && r() < 0.7;
+    const rise = young ? range(r, 1.05, 1.3) : range(r, 0.5, 0.85);
+    const tip = young ? rise - 0.35 : dry ? -1.3 : range(r, -0.9, -0.35);
+    const len = (young ? 0.85 : range(r, 1.0, 1.3)) * s;
+    const color = dry ? '#c9b07a' : young ? '#f2fbe0' : i % 2 ? '#e3efcf' : '#ffffff';
+    k.f.shape(LEAF(Math.round(rise * 10) / 10, Math.round(tip * 10) / 10), 0.4 * s, len, len, 0, h - 0.06 - (dry ? 0.25 * s : 0), 0, color, { ...sway, tex: ATLAS['banana-leaf'], rot: [0, a, 0], jitter: 0.04 });
   }
   if (fruit) {
     const bx = 0.22 * s, by = h - 0.05;

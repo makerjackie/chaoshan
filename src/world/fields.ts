@@ -1,3 +1,5 @@
+import { ATLAS } from './atlas-rects';
+import { CARD, CROSS } from './cards';
 import { Vector3 } from 'three';
 import { dir, SEA_RADIUS } from '../chapter/data';
 import type { Ctx, Kit } from './context';
@@ -92,10 +94,9 @@ function sugarcane(ctx: Ctx, lat: number, lon: number, rows: number, len: number
       const h = 0.95 + r() * 0.35, lean = (r() - 0.5) * 0.12;
       const cane = r() < 0.5 ? '#7a4a5a' : '#6a7a3a';
       k.s.rod(x, g - 0.02, z, x + lean, g + h, z, 0.03, cane, { seg: 4 });
-      for (let q = 0; q < 4; q++) {
-        const a = r() * Math.PI * 2;
-        k.f.blade(0.06, 0.5, x + lean, g + h - 0.3 + q * 0.08, z, q % 2 ? '#8fbf5a' : '#7aa84e', { rot: [0.9 * Math.cos(a), a, 0.9 * Math.sin(a)], sway: 1, swayHeight: h + 0.4, jitter: 0.05 });
-      }
+      // the fountain of long leaves at the top (a painted card), and dry leaves lower down
+      k.f.shape(CROSS(2), 0.85, 0.8, 0.85, x + lean, g + h - 0.38, z, r() < 0.5 ? '#ffffff' : '#e6f0d2', { rot: [0, r() * Math.PI, 0], sway: 1, swayHeight: h + 0.4, tex: ATLAS['cane-top'], jitter: 0.05 });
+      if (r() < 0.45) k.f.shape(CARD(), 0.6, 0.5, 1, x + lean * 0.5, g + h * 0.35, z, '#d9c68e', { rot: [0.5, r() * Math.PI * 2, 0], sway: 0.4, swayHeight: h + 0.4, tex: ATLAS['cane-top'], jitter: 0.06 });
     }
   }
   k.c.box(rows * 0.5, 1.4, len, 0, 0.7, 0);

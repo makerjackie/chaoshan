@@ -53,6 +53,10 @@ export interface ToonOptions {
   hatch?: number;
   /** Dither away fragments closer to the camera than this (canopies the camera pushes into). */
   nearFade?: number;
+  /** The world atlas (leaf cards and painted decals, src/world/atlas-rects.ts): multiplies the
+   * base color and cuts out where its alpha is under 0.5. Geometry without `uv` samples (0, 0),
+   * the atlas's white corner, so untextured parts are unchanged. */
+  atlas?: import('three').Texture;
   /** Painted texture (sign boards): multiplies the base color; geometry needs `uv`. */
   map?: import('three').Texture;
   /** Terrain only: soft grass mottling plus the premultiplied ground paint cube map (`uGroundPaint`, set later). */
@@ -76,6 +80,9 @@ const vertexShader = /* glsl */ `
   #ifdef USE_SIGNMAP
     varying vec2 vSignUv;
   #endif
+  #ifdef USE_ATLAS
+    varying vec2 vAtlasUv;
+  #endif
   varying vec3 vWorldPosition;
   varying vec3 vNormal;
   varying vec3 vColor;
@@ -90,6 +97,9 @@ const vertexShader = /* glsl */ `
   }
   void main() {
     vec4 local = vec4(position, 1.0);
+    #ifdef USE_ATLAS
+      vAtlasUv = uv;
+    #endif
     vec3 objectNormal = normal;
     vColor = vec3(1.0);
     #ifdef USE_SIGNMAP
@@ -143,6 +153,10 @@ const fragmentShader = /* glsl */ `
   #ifdef USE_SIGNMAP
     uniform sampler2D uSignMap;
     varying vec2 vSignUv;
+  #endif
+  #ifdef USE_ATLAS
+    uniform sampler2D uAtlas;
+    varying vec2 vAtlasUv;
   #endif
   varying vec3 vWorldPosition;
   varying vec3 vNormal;
@@ -269,6 +283,10 @@ const fragmentShader = /* glsl */ `
     }
   #endif
   void main() {
+    #ifdef USE_ATLAS
+      vec4 atlas = texture2D(uAtlas, vAtlasUv);
+      if (atlas.a < 0.5) discard;
+    #endif
     #ifdef USE_NEARFADE
       // leaves near the lens, or between the lens and the player, open up in a dither
       vec3 toFocus = uFocus - cameraPosition;
@@ -300,6 +318,9 @@ const fragmentShader = /* glsl */ `
     vec3 base = uColor * mix(vColor, vec3(dot(vColor, vec3(0.299, 0.587, 0.114)) * 1.25), uFlatten);
     #ifdef USE_SIGNMAP
       base *= texture2D(uSignMap, vSignUv).rgb;
+    #endif
+    #ifdef USE_ATLAS
+      base *= atlas.rgb;
     #endif
     #ifdef USE_GROUNDPAINT
       {
@@ -356,6 +377,7 @@ export function createToonMaterial(options: ToonOptions = {}): ShaderMaterial {
       uHatch: { value: options.hatch ?? 1 },
       uNearFade: { value: options.nearFade ?? 0 },
       uGroundPaint: { value: null },
+      uAtlas: { value: options.atlas ?? null },
       uFarm: { value: new Vector2(SEA_RADIUS, PLANET_RADIUS) },
     },
     vertexShader,
@@ -368,6 +390,7 @@ export function createToonMaterial(options: ToonOptions = {}): ShaderMaterial {
   if (options.sway) material.defines = { ...material.defines, USE_SWAY: '' };
   if (options.nearFade) material.defines = { ...material.defines, USE_NEARFADE: '' };
   if (options.groundPaint) material.defines = { ...material.defines, USE_GROUNDPAINT: '' };
+  if (options.atlas) material.defines = { ...material.defines, USE_ATLAS: '' };
   if (options.map) { material.defines = { ...material.defines, USE_SIGNMAP: '' }; material.uniforms.uSignMap = { value: options.map }; }
   material.userData.planetShadowReceiver = true;
   material.userData.castShadow = options.castShadow ?? true;

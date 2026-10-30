@@ -1,5 +1,6 @@
 import { ShaderMaterial, Vector3 } from 'three';
 import { createToonMaterial } from '../art/toon';
+import { atlasTexture } from './atlas';
 
 /** Emissive channels for the detail material. Each vertex carries a channel
  * index (`aGlow`); activation code sets `glow[channel]` (tint x level) and the
@@ -56,13 +57,13 @@ export interface WorldMaterials {
 const TINTS: Record<string, [number, number, number]> = {};
 
 export function createWorldMaterials(): WorldMaterials {
-  const solid = createToonMaterial({ vertexColors: true, name: 'WorldSolid' });
+  const solid = createToonMaterial({ vertexColors: true, name: 'WorldSolid', atlas: atlasTexture });
   const terrain = createToonMaterial({ vertexColors: true, name: 'WorldTerrain', castShadow: false, groundPaint: true });
-  const small = createToonMaterial({ vertexColors: true, sway: true, name: 'WorldGroundCover', castShadow: false });
-  const foliage = createToonMaterial({ vertexColors: true, sway: true, name: 'WorldFoliage', nearFade: 3.2 });
+  const small = createToonMaterial({ vertexColors: true, sway: true, name: 'WorldGroundCover', castShadow: false, atlas: atlasTexture });
+  const foliage = createToonMaterial({ vertexColors: true, sway: true, name: 'WorldFoliage', nearFade: 3.2, atlas: atlasTexture });
   // round leaf clumps: outline the silhouette only, not every facet
   foliage.userData.smoothInkNormal = true;
-  const detail = createToonMaterial({ vertexColors: true, name: 'WorldDetail', castShadow: false });
+  const detail = createToonMaterial({ vertexColors: true, name: 'WorldDetail', castShadow: false, atlas: atlasTexture });
   const glow = Array.from({ length: GLOW_CHANNELS }, () => new Vector3());
   patchGlow(detail, glow);
   const tints = new Map<number, Vector3>();

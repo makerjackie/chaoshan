@@ -5,6 +5,7 @@ import {
 } from 'three';
 import { terrainHeight } from './terrain';
 import { PLANET_RADIUS } from '../chapter/data';
+import type { AtlasRect } from './atlas-rects';
 
 /** Geometry kit: every visible thing in the world is assembled from a handful
  * of flat-shaded primitives, transformed into world space and appended to a
@@ -39,8 +40,9 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-/** A cached flat-shaded primitive: positions and face normals, no index. */
-export interface Prim { pos: Float32Array; nor: Float32Array; count: number }
+/** A cached flat-shaded primitive: positions and face normals, no index. Cards carry `uv`
+ * (0..1 over the painting) and are drawn with a `tex` rect of the world atlas. */
+export interface Prim { pos: Float32Array; nor: Float32Array; count: number; uv?: Float32Array }
 
 function toPrim(source: BufferGeometry): Prim {
   const geometry = source.index ? source.toNonIndexed() : source.clone();
@@ -195,6 +197,8 @@ export interface PartOptions {
   sway?: number;
   swayHeight?: number;
   jitter?: number;
+  /** Atlas rect (src/world/atlas-rects.ts) for a primitive with `uv`: the painting it shows. */
+  tex?: AtlasRect;
 }
 
 export type Kind = 'plain' | 'sway' | 'glow';
@@ -291,6 +295,8 @@ export class Collector {
   private normals: number[] = [];
   private colors: number[] = [];
   private extra: number[] = [];
+  /** Atlas UVs, created by the first textured part (earlier vertices get 0,0: the white corner). */
+  private uvs: number[] | null = null;
   triangles = 0;
   /** Audit only (FIT.trace): first triangle index and source line of every part. */
   private sources: [number, string][] = [];
@@ -311,6 +317,12 @@ export class Collector {
     const n = prim.count;
     const e = rel.elements;
     if (FIT.trace) this.sources.push([this.triangles, caller()]);
+    const tex = prim.uv && options.tex;
+    if (tex && !this.uvs) this.uvs = new Array((this.positions.length / 3) * 2).fill(0);
+    if (this.uvs) {
+      if (tex) for (let i = 0; i < n; i++) this.uvs.push(tex.u0 + prim.uv![i * 2] * (tex.u1 - tex.u0), tex.v0 + prim.uv![i * 2 + 1] * (tex.v1 - tex.v0));
+      else for (let i = 0; i < n; i++) this.uvs.push(0, 0);
+    }
     for (let i = 0; i < n; i++) {
       const o = i * 3;
       tmpVec.set(prim.pos[o], prim.pos[o + 1], prim.pos[o + 2]);
@@ -332,6 +344,7 @@ export class Collector {
     const c = toColor(color);
     const v = 1 + (this.random() - 0.5) * 0.04;
     if (FIT.trace) this.sources.push([this.triangles, caller()]);
+    if (this.uvs) for (let i = 0; i < points.length / 3; i++) this.uvs.push(0, 0);
     const a = new Vector3(), b = new Vector3(), d = new Vector3();
     for (let i = 0; i + 8 < points.length + 0; i += 9) {
       a.set(points[i], points[i + 1], points[i + 2]); b.set(points[i + 3], points[i + 4], points[i + 5]); d.set(points[i + 6], points[i + 7], points[i + 8]);
@@ -354,6 +367,7 @@ export class Collector {
     geometry.setAttribute('color', new BufferAttribute(new Float32Array(this.colors), 3));
     if (this.kind === 'sway') geometry.setAttribute('aSway', new BufferAttribute(new Float32Array(this.extra), 1));
     if (this.kind === 'glow') geometry.setAttribute('aGlow', new BufferAttribute(new Float32Array(this.extra), 1));
+    if (this.uvs) geometry.setAttribute('uv', new BufferAttribute(new Float32Array(this.uvs), 2));
     geometry.computeBoundingSphere();
     geometry.computeBoundingBox();
     if (FIT.trace) geometry.userData.sources = this.sources;

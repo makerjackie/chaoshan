@@ -1,5 +1,5 @@
 import { LOW_DETAIL } from '../performance';
-import { DoubleSide, Group, Mesh, MeshBasicMaterial, Ray, SphereGeometry, Vector3 } from 'three';
+import { DoubleSide, Group, Mesh, MeshBasicMaterial, MeshDepthMaterial, Ray, RGBADepthPacking, SphereGeometry, Vector3 } from 'three';
 import { acceleratedRaycast, computeBoundsTree, type MeshBVH } from 'three-mesh-bvh';
 import {
   dir, NPC_PLACEMENTS, PLANET_RADIUS, SEA_RADIUS, SPAWN, SPOT_HINTS, type FriendId, type NpcId, type SpotId,
@@ -36,6 +36,7 @@ import { buildLand } from './tudi';
 import { buildSounds } from './sounds';
 import { loadModels, resetModels } from './models';
 import { loadBakedGround } from './groundBaked';
+import { loadAtlas } from './atlas';
 
 function setupBounds(mesh: Mesh): void {
   mesh.geometry.computeBoundingBox();
@@ -71,6 +72,8 @@ export async function createWorld(): Promise<World> {
   // production ships the ground paint pre-baked (scripts/bake-ground.ts): fetch it while the world builds
   const bakedGround = loadBakedGround();
   const mats = createWorldMaterials();
+  // the painted leaf cards and decals: cards would show as plain quads until it is in
+  const atlas = loadAtlas(texture => { for (const m of [mats.solid, mats.detail, mats.foliage, mats.small]) m.uniforms.uAtlas.value = texture; });
   const b = new Builder(11);
   const ground = new Ground(b);
   const paint: PaintHook[] = [];
@@ -139,6 +142,7 @@ export async function createWorld(): Promise<World> {
   const terrain = buildTerrain(Math.round(46 * Math.sqrt(PLANET_RADIUS / 18)), paint);
   // roads, yards and paving painted into one cube texture the terrain samples
   mats.terrain.uniforms.uGroundPaint.value = (await bakedGround) ?? ground.paint.bake();
+  await atlas;
   for (const chunk of terrain.chunks) {
     const mesh = new Mesh(chunk, mats.terrain);
     mesh.name = 'Terrain';
@@ -154,12 +158,15 @@ export async function createWorld(): Promise<World> {
   /** Every zone mesh, for horizon culling: the planet hides the far side from the follow camera. */
   const zoneMeshes: { mesh: Mesh; dir: Vector3; spread: number; fine: boolean; detail: boolean }[] = [];
   let daylight = true;
+  const cutoutDepth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, map: mats.foliage.uniforms.uAtlas.value, alphaTest: 0.5 });
   for (const zone of b.zones) {
     for (const [collector, material, name] of [[zone.solid, mats.solid, 'Solid'], [zone.detail, mats.detail, 'Detail'], [zone.foliage, mats.foliage, 'Foliage'], [zone.small, mats.small, 'Small']] as const) {
       const geometry = collector.build();
       if (!geometry) continue;
       const mesh = new Mesh(geometry, material);
       mesh.name = `${name}:${zone.id}`;
+      // leaf cards cast leaf-shaped shadows, not squares
+      if (geometry.getAttribute('uv') && (material === mats.solid || material === mats.foliage)) mesh.customDepthMaterial = cutoutDepth;
       group.add(mesh);
       triangles += collector.triangles;
       if (material === mats.solid || material === mats.foliage) casters.push({ mesh, dir: zone.dir });
