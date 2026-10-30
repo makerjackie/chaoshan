@@ -3,7 +3,7 @@ import type { Character, CharacterPose } from '../contracts';
 import type { NpcId } from '../chapter/data';
 import { characterMaterials } from './materials';
 import { buildHumanoid, type HumanoidId, type HumanoidSpec } from './humanoid';
-import { HumanoidAnimator } from './animator';
+import { HumanoidAnimator, type Frame } from './animator';
 import { DogAnimator, buildDog } from './dog';
 import { SPECS } from './cast';
 import type { Bone, Rig, SkinMesh } from './skin';
@@ -59,10 +59,11 @@ interface Rigged {
 function riggedHumanoid(id: HumanoidId, variant?: Partial<HumanoidSpec>): Rigged {
   const build = buildHumanoid({ ...SPECS[id], lod: 'full', ...variant }, characterMaterials());
   const animator = new HumanoidAnimator(build);
+  const frame: Frame = { dt: 0, input: { elapsed: 0, dt: 0, moving: 0, airborne: false, verticalSpeed: 0 }, look: null };
   return {
     rig: build.rig, meshes: build.meshes, height: build.height,
     attachments: Object.fromEntries(Object.entries(build.attachments).map(([name, entry]) => [name, { bone: entry.bone, offset: entry.offset }])),
-    step: (pose, look) => animator.update({ dt: pose.dt, input: pose, look }),
+    step: (pose, look) => { frame.dt = pose.dt; frame.input = pose; frame.look = look; animator.update(frame); },
     animator, state: build.state,
   };
 }
@@ -86,7 +87,7 @@ export interface DetailCharacter extends Character {
 }
 
 /** `variant` overrides spec fields (other players wear different jackets); `variant.lod` picks the hero mesh. */
-export function createCharacter(id: NpcId | 'player', variant?: Partial<HumanoidSpec>): DetailCharacter {
+export function createCharacter(id: NpcId | HumanoidId, variant?: Partial<HumanoidSpec>): DetailCharacter {
   const group = new Group();
   group.name = `Character:${id}`;
   const rigged = id === 'dog' ? riggedDog() : riggedHumanoid(id, variant);

@@ -65,6 +65,8 @@ const WINDOW_WARM: [number, number, number] = [1.15, 0.8, 0.42];
 export async function createWorld(): Promise<World> {
   const group = new Group();
   group.name = 'ChaoshanWorld';
+  const dynamicGroup = new Group();
+  dynamicGroup.name = 'WorldCharacters';
   resetHalos();
   resetSigns();
   resetModels();
@@ -77,7 +79,7 @@ export async function createWorld(): Promise<World> {
   const b = new Builder(11);
   const ground = new Ground(b);
   const paint: PaintHook[] = [];
-  const ctx: Ctx = { b, ground, mats, group, paint };
+  const ctx: Ctx = { b, ground, mats, group, dynamicGroup, paint };
 
   buildLaocuo(ctx);
   buildCitang(ctx);
@@ -223,7 +225,7 @@ export async function createWorld(): Promise<World> {
   const baseHook = firstTerrain.onBeforeRender;
   firstTerrain.onBeforeRender = function (r, sc, c, g, m, gr) { camera = c; baseHook.call(this, r, sc, c, g, m, gr); };
   return {
-    group, radius: PLANET_RADIUS, groundMeshes: [terrainCollider], obstacleMeshes: obstacles, colliderMeshes,
+    group, dynamicGroup, radius: PLANET_RADIUS, groundMeshes: [terrainCollider], obstacleMeshes: obstacles, colliderMeshes,
     spawnNormal: anchors.spawn.normal.clone(), anchors,
     sampleRadius(normal) {
       ray.set(new Vector3(0, 0, 0), normal.clone().normalize());
@@ -233,7 +235,7 @@ export async function createWorld(): Promise<World> {
     isWater(point) { return point.length() < SEA_RADIUS + 0.05 && terrainHeight(point.clone().normalize()) < SEA_RADIUS; },
     setView() {},
     update(time, dt) {
-      for (const run of b.hooks.updaters) run(time, dt);
+      for (const run of b.hooks.updaters) run(time, dt, camera?.position);
       sun.copy(toonShared.uLightPosition.value).normalize();
       if (camera) {
         const distance = camera.position.length();

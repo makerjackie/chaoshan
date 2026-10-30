@@ -1,3 +1,4 @@
+import { loadDog } from './character/modelDog';
 import { onTeochewWord } from './ui/teochew';
 import { setSkinView } from './character';
 import { setCostume } from './character/costume';
@@ -74,7 +75,7 @@ document.querySelector('#ui')!.addEventListener('click', event => {
 addEventListener('visibilitychange', () => sound.setPaused(document.hidden));
 
 async function boot() {
-  await loadPeople();
+  await Promise.all([loadPeople(), loadDog()]);
   const scene = new Scene();
   scene.background = new Color('#f3ead2');
   const renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
@@ -104,7 +105,7 @@ async function boot() {
   const sky = createPlanetSky();
   const fx = await createEnvironmentFx(world);
   const fireworks = createFireworks();
-  scene.add(world.group, sky.mesh, fx.group, fireworks.points);
+  scene.add(world.group, world.dynamicGroup, sky.mesh, fx.group, fireworks.points);
   world.group.updateMatrixWorld(true);
   let look: WardrobeState = { ...DEFAULT_WARDROBE };
   try { look = parseWardrobeSave(localStorage.getItem(WARDROBE_SAVE_KEY)) ?? look; } catch { /* storage blocked: default look */ }

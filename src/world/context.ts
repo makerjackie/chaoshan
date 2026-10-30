@@ -92,7 +92,7 @@ export class Kit {
 
 export interface Hooks {
   events: Partial<Record<string, ((instant: boolean) => void)[]>>;
-  updaters: ((time: number, dt: number) => void)[];
+  updaters: ((time: number, dt: number, view?: Vector3) => void)[];
   /** Time of day 0 (afternoon) .. 1 (night). */
   time: ((day: number) => void)[];
   homes: Partial<Record<string, ((on: boolean) => void)[]>>;
@@ -194,7 +194,7 @@ export class Builder {
   onEvent(id: string, run: (instant: boolean) => void): void {
     (this.hooks.events[id] ??= []).push(run);
   }
-  onUpdate(run: (time: number, dt: number) => void): void { this.hooks.updaters.push(run); }
+  onUpdate(run: (time: number, dt: number, view?: Vector3) => void): void { this.hooks.updaters.push(run); }
   onTime(run: (day: number) => void): void { this.hooks.time.push(run); }
   onHome(id: string, run: (on: boolean) => void): void { (this.hooks.homes[id] ??= []).push(run); }
 
@@ -218,6 +218,7 @@ export interface Ctx {
   ground: Ground;
   mats: WorldMaterials;
   group: Group;
+  dynamicGroup: Group;
   paint: PaintHook[];
 }
 

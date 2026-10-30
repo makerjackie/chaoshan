@@ -101,7 +101,7 @@ async function fetchPeople(url: string): Promise<PeopleData> {
 }
 
 /** Heroes: whole generated characters (art/blender/hero.py), one file each, merged into the people data. */
-export const HEROES = ['player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui', 'granny', 'grandpa', 'mom', 'caoguo', 'uncleA', 'uncleB', 'beefman', 'noodleman', 'captain', 'douhua', 'fanke', 'guoaunt', 'gooseaunt', 'oliveaunt', 'oyster', 'pijiao', 'tangcong', 'teafarmer', 'nana', 'actor'] as const;
+export const HEROES = ['player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui', 'granny', 'grandpa', 'mom', 'caoguo', 'uncleA', 'uncleB', 'beefman', 'noodleman', 'captain', 'douhua', 'fanke', 'guoaunt', 'gooseaunt', 'oliveaunt', 'oyster', 'pijiao', 'tangcong', 'teafarmer', 'nana', 'actor', 'marketveg', 'marketfish', 'marketbutcher', 'marketgranny', 'marketmom'] as const;
 
 /** Heroes that are always drawn in full detail: the player and the gang (the six kids). */
 export const FULL_DETAIL_HEROES: readonly string[] = ['player', 'ahong', 'ahao', 'ayan', 'ahai', 'ajuan', 'arui'];
