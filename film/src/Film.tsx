@@ -1,6 +1,6 @@
 import React from 'react'
 import { AbsoluteFill, Audio, Easing, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion'
-import { CAPTIONS, type Caption, duck, DURATION, f, FPS, GOLD, LINES, MUSIC, SHOTS, type Shot, SOUNDS } from './edl'
+import { CAPTIONS, type Caption, duck, DURATION, f, FPS, GOLD, LINES, MUSIC, musicLevel, SHOTS, type Shot, SOUNDS } from './edl'
 
 /** 4K canvas; type sizes are given for 1080p and doubled. */
 const K = 2
@@ -8,7 +8,7 @@ const KAI = '"Kaiti SC", "STKaiti", "KaiTi", serif'
 const SANS = '"PingFang SC", "Hiragino Sans GB", sans-serif'
 const CL = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const
 const BACK = Easing.bezier(0.34, 1.56, 0.64, 1)
-const GOLD_INK = '#f4c95d', LACQUER = 'rgba(38, 22, 16, 0.86)', PAPER = '#fff6e2'
+export const GOLD_INK = '#f4c95d', LACQUER = 'rgba(38, 22, 16, 0.86)', PAPER = '#fff6e2'
 export const HOST = 'chaoshan.ynot.games'
 
 const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => (
@@ -24,7 +24,7 @@ const Flash: React.FC = () => {
 }
 
 /** A subtitle phrase with the Chaoshan words in gold. */
-const Gilded: React.FC<{ text: string }> = ({ text }) => {
+export const Gilded: React.FC<{ text: string }> = ({ text }) => {
   const parts: { s: string; gold: boolean }[] = []
   let rest = text
   while (rest) {
@@ -96,7 +96,8 @@ const EndCard: React.FC = () => {
   )
 }
 
-export const Film: React.FC = () => {
+/** `bare`: pictures, flashes and sound only (the vertical cut draws its own type around them). */
+export const Film: React.FC<{ bare?: boolean }> = ({ bare }) => {
   const planet = SHOTS.find((s) => s.id === 'planet')!
   const end = SHOTS.find((s) => s.id === 'end')!
   const book = SHOTS.find((s) => s.id === 'book')!
@@ -107,17 +108,17 @@ export const Film: React.FC = () => {
           <ShotView shot={shot} />
         </Sequence>
       ))}
-      <Sequence from={f(planet.at + 0.3)} durationInFrames={f(planet.end - planet.at - 0.3)} name="title">
+      {bare ? null : <Sequence from={f(planet.at + 0.3)} durationInFrames={f(planet.end - planet.at - 0.3)} name="title">
         <Title len={f(planet.end - planet.at - 0.3)} />
-      </Sequence>
-      {CAPTIONS.map((c, i) => (
+      </Sequence>}
+      {bare ? null : CAPTIONS.map((c, i) => (
         <Sequence key={`c${i}`} from={f(c.from)} durationInFrames={Math.max(1, f(c.to) - f(c.from))} name={`caption ${c.text}`}>
           <Subtitle c={c} left={c.from >= book.at && c.from < book.end ? '3.2%' : undefined} />
         </Sequence>
       ))}
-      <Sequence from={f(end.at + 0.4)} name="end card">
+      {bare ? null : <Sequence from={f(end.at + 0.4)} name="end card">
         <EndCard />
-      </Sequence>
+      </Sequence>}
       {SHOTS.filter((shot) => shot.flash).map((shot) => (
         <Sequence key={`flash-${shot.at}`} from={f(shot.at)} durationInFrames={10} name="flash">
           <Flash />
@@ -128,7 +129,7 @@ export const Film: React.FC = () => {
           <Audio src={staticFile('music/festive.wav')} startFrom={f(m.from)} volume={(fr) => {
             const t = fr / FPS
             const fade = Math.min(1, m.fadeIn ? t / m.fadeIn : 1, m.fadeOut ? (m.length - t) / m.fadeOut : 1)
-            return m.volume * Math.max(0, fade) * duck(m.at + t, 0.45)
+            return Math.max(0, fade) * musicLevel(m.at + t)
           }} />
         </Sequence>
       ))}

@@ -57,6 +57,7 @@ export const SHOTS = [
   // 3 · morning: granny calls you to sit down for tea in the yard (the game's own dialogue framing)
   {
     id: 'tea', dur: 6.6, save: 'promo', hide: 'ui',
+    css: '.objective-card, .utility-controls, .clock-tag, .gang-strip { visibility: hidden !important; }',
     setup: [{ eval: '__debug.day(0.03)', wait: 2500 }, { eval: '__debug.goto("granny", 1.6)', wait: 2000 }],
     actions: [{ at: 0.3, tap: 'e' }, { at: 1.4, tap: 'e' }],
   },
