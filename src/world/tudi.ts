@@ -8,7 +8,6 @@ import { terrainHeight } from './terrain';
 import { noise3 } from './groundPaint';
 import { bananaPlant, longan } from './foliage';
 import { fieldHut } from './fields';
-import { egret } from './village-life';
 import { ROADS } from './wild';
 import { smoothLine, sampleLine } from './layout';
 import { utilityPole } from './props90';
@@ -23,8 +22,21 @@ const R = PLANET_RADIUS;
 /** World units between parcel centres. */
 const STEP = 3.3;
 
+/** Where an egret may stand: a field or pond bank. The static bird is gone from the merged
+ * world; `fx/egrets.ts` reads these spots and animates living birds on them. */
+export interface EgretSpot { position: Vector3; normal: Vector3; facing: Vector3 }
+/** Filled by `buildLand` (reset on every build). */
+export const EGRET_SPOTS: EgretSpot[] = [];
+
+function addEgretSpot(n: Vector3, r: () => number): void {
+  const normal = n.clone().normalize();
+  const facing = northAt(normal).applyAxisAngle(normal, r() * Math.PI * 2);
+  EGRET_SPOTS.push({ position: normal.clone().multiplyScalar(terrainHeight(normal)), normal, facing });
+}
+
 export function buildLand(ctx: Ctx): void {
   const { ground } = ctx;
+  EGRET_SPOTS.length = 0;
   roadPoles(ctx);
   let seed = 900;
   const dLat = STEP / R * 180 / Math.PI;
@@ -45,7 +57,7 @@ export function buildLand(ctx: Ctx): void {
       else {
         // the shader's fields: keep the parcel open, a few egrets stalking the wet plots
         ground.clear(n, 1.4);
-        if ((seed * 7) % 10 < 3) egrets(ctx, n, seed);
+        egrets(ctx, n, seed);
       }
     }
   }
@@ -78,7 +90,7 @@ export function fishPonds(ctx: Ctx, lat: number, lon: number, cols: number, rows
     ground.paved(frame, x - W / 2 - B, x + W / 2 + B, z - D / 2 - B, z + D / 2 + B, BANK, { joints: false, style: { rough: 0.35, halo: 0.35, mottle: 0.5 } });
     ground.paved(frame, x - W / 2, x + W / 2, z - D / 2, z + D / 2, POND, { joints: false, style: { rough: 0.06, halo: 0, mottle: 0.3 } });
     if (r() < 0.55) aerator(b.on(frame, x + (r() - 0.5) * W * 0.5, z + (r() - 0.5) * D * 0.4, r() * 6));
-    if (r() < 0.3) egret(b.on(frame, x + W / 2 + B * 0.5, z + (r() - 0.5) * D, r() * 6), r);
+    if (r() < 0.7) addEgretSpot(subDir(frame, x + W / 2 + B * 0.5, z + (r() - 0.5) * D), r);
     ground.clear(n, Math.min(W, D) / 2 + 0.1);
     built++;
   }
@@ -166,12 +178,11 @@ function nearPlace(n: Vector3): boolean {
 
 /** One to three egrets around a field. */
 function egrets(ctx: Ctx, n: Vector3, seed: number): void {
-  const { b } = ctx;
   const r = mulberry32(seed * 13);
   const north = northAt(n);
-  for (let i = 0, count = 1 + Math.floor(r() * 3); i < count; i++) {
+  for (let i = 0, count = 2 + Math.floor(r() * 3); i < count; i++) {
     const p = walk(n, north.clone().applyAxisAngle(n, r() * Math.PI * 2), 0.4 + r() * 1.6);
     if (terrainHeight(p) < SEA_RADIUS + 0.3 || !ctx.ground.isClear(p, 0.3)) continue;
-    egret(b.kit(b.placeAt(p, r() * 6)), r);
+    addEgretSpot(p, r);
   }
 }
