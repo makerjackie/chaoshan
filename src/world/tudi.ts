@@ -129,12 +129,12 @@ function bananaPatch(ctx: Ctx, n: Vector3, seed: number): void {
   ground.clear(n, 2.2);
 }
 
-/** 龙眼园: longans in rows on a rise, the earth under them swept bare. */
+/** 龙眼园: longans in rows on a rise, the grass under them trodden thin. */
 function orchard(ctx: Ctx, n: Vector3, heading: number, seed: number): void {
   const { b, ground } = ctx;
   const r = mulberry32(seed);
   const frame = b.placeAt(n, heading);
-  ground.disc(n, 3.0, 2.6, '#b08a68', { yaw: heading, style: { rough: 0.9, halo: 0.5, mottle: 0.7 } });
+  ground.disc(n, 2.6, 2.2, '#9c9868', { yaw: heading, style: { rough: 0.9, halo: 0.6, mottle: 0.8 } });
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
     if (r() < 0.25) continue;
     const x = (i - 1) * 1.7 + (j % 2) * 0.4, z = (j - 1) * 1.6;

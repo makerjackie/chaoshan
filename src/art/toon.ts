@@ -295,7 +295,15 @@ const fragmentShader = /* glsl */ `
         plot = mix(plot, earth, town);
         patches = mix(patches, 1.0, town);
       }
-      return vec4(plot, band * level * patches * caps);
+      // the hills above the fields: grass and scrub, dry patches, bare red earth here and there
+      float hill = smoothstep(uFarm.y + 0.55, uFarm.y + 1.15, h) * caps * (1.0 - town);
+      if (hill > 0.0) {
+        float g1 = unNoise3(gp * 0.45 + 1.0), g2 = unNoise3(gp * 1.4 + 5.0);
+        vec3 hillside = mix(srgb(vec3(0.46, 0.6, 0.33)), srgb(vec3(0.66, 0.65, 0.42)), smoothstep(0.35, 0.8, g1));
+        hillside = mix(hillside, srgb(vec3(0.64, 0.46, 0.34)), smoothstep(0.62, 0.86, g2) * 0.65);
+        plot = mix(plot, hillside, hill);
+      }
+      return vec4(plot, max(band * level * patches, hill * 0.92) * caps);
     }
   #endif
   void main() {

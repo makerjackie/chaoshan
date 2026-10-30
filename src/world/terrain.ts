@@ -82,9 +82,15 @@ const HILLS: { lat: number; lon: number; sigma: number; amp: number }[] = [
   { lat: 54, lon: 118, sigma: 7, amp: 1.0 },     // pagoda hill
   { lat: 40, lon: -120, sigma: 9, amp: 0.7 },
   { lat: -24, lon: 171, sigma: 4.5, amp: 0.9 },  // headland east of the quay (lighthouse)
-  { lat: -62, lon: -150, sigma: 10, amp: 1.1 },
+  { lat: -62, lon: -150, sigma: 9, amp: 2.2 },
   { lat: -70, lon: 40, sigma: 10, amp: 0.7 },
-  { lat: 30, lon: 165, sigma: 9, amp: 1.0 },
+  { lat: 30, lon: 165, sigma: 8, amp: 1.8 },
+  // rolling hills in the open country (longan orchards climb them, see tudi.ts)
+  { lat: -60, lon: -108, sigma: 7, amp: 2.0 },
+  { lat: -58, lon: 130, sigma: 7, amp: 1.8 },
+  { lat: 63, lon: -142, sigma: 8, amp: 2.1 },
+  { lat: 67, lon: 22, sigma: 6.5, amp: 1.6 },
+  { lat: -76, lon: -45, sigma: 8, amp: 1.7 },
   { lat: -8, lon: -150, sigma: 8, amp: 0.6 },
   { lat: 45, lon: 40, sigma: 7, amp: 0.5 },
 ];
