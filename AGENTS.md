@@ -42,6 +42,8 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
   main.ts) to the full-size entry; its own doorway (`atExit`) fades back to the yard. Indoors the follow camera comes
   down to eye level (`setInterior`), the gang waits in the yard, and saves resume on the doorstep. Furniture is at the
   player's scale in both plans; place it relative to the plan's walls. `__debug.homeAt(x, z, yaw)` / `homeWhere()`.
+- Plain walls age with `weather(k, w, h, seed)` / `weatherHouse(g, w, d, h, seed)` (cskit.ts: atlas rain streaks, damp and
+  moss, fallen plaster); every village house type uses it on its back and sides.
 - The farmland fades into beaten earth inside `b.towns` (village blocks) and district cores, and into grass and red
   earth on hills (`HILLS` in terrain.ts; tudi.ts plants orchards on rises).
 - Use `createToonMaterial` (src/art/toon.ts) for every lit surface. The world is always colored
@@ -58,6 +60,10 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
   `hero.py` also writes `public/models/hero-<name>-lo.bin.gz` (~2.1k triangles, part `hero:<name>:lo`, same rig, weights and color slots; face kept dense, slots re-read from the full mesh, stripes re-cut):
   a separate file so phones fetch full meshes only for the player and the six kids (`FULL_DETAIL_HEROES`, `loadPeople`'s `'bystanders-low'`). `spec.lod` (`'full'` default for `createCharacter`, `'low'`, `'auto'` = both meshes + `setDetail`)
   picks it; residents are `'low'` on LOW_DETAIL (except the gang, shown full while `follow`ing or talked to) and switch at 7/8.5 units from the player on desktop. Regenerate every hero after changing hero.py.
+- Characters are skinned on the GPU (`SkinMesh` in character/skin.ts): rest geometry plus `aSkin`/`aSkinRest`/`aSkinRow`,
+  one bone-atlas texture for every rig (`USE_GPUSKIN` twin of the toon material, a skinned shadow depth material; the
+  water prepass leaves them out). `skin.posed()` gives CPU positions for tests. Off-screen characters skip their pose
+  (`setSkinView` once a frame).
 - Physics/camera rules: keep real 3D capsule collision against the full collider set,
   parallel-transport headings, keep render pose separate from physics pose. The ground is faceted: the capsule sticks
   down creases (`stickToGround`), and animation "airborne" needs a real drop (player.ts), never one lost-contact tick.
