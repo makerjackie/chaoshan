@@ -292,7 +292,7 @@ async function boot() {
   const director = new StoryDirector(world, residents, gang, progress, host);
 
   function endConversation() {
-    conversation = undefined; dialogueVoice = undefined; follow.endConversation(); sound.stopDialogue();
+    conversation = undefined; dialogueVoice = undefined; follow.endConversation();
   }
   ui.onDialogueClose = canceled => { dialogueCopy = undefined; if (canceled) endConversation(); };
   ui.onDialogueLine = () => sound.ui('paper');
@@ -635,7 +635,7 @@ async function boot() {
       const position = item.tag.key === 'you' ? player.renderPosition.clone().addScaledVector(player.renderNormal, 0.3) : item.position;
       ui.overview.place(item.tag.key, position, overviewState === 'closing' ? 0 : labelFade(item.normal, camera.position), camera, width, height);
     }
-    sound.update({ dt, moving: 0, grounded: true, sprinting: false, verticalSpeed: 0, water: false, active: false, life: director.day });
+    sound.update({ dt, moving: 0, grounded: true, sprinting: false, water: false, active: false });
   }
 
   // ---- camera drag and zoom
@@ -856,11 +856,9 @@ async function boot() {
       } else ui.setDestination(null);
       ui.setOverviewAvailable(!overviewRefusalNow());
 
-      if (ui.dialogueOpen && ui.dialogueSpeaking && dialogueVoice) sound.dialogue(dialogueVoice);
-      else sound.stopDialogue();
       sound.update({ dt, moving: player.moving, grounded: player.grounded, sprinting: ui.input.sprint,
-        verticalSpeed: player.physics.velocity.dot(player.normal), water: world.isWater(player.position), active: phase === 'playing' && !ui.blocked, life: day,
-        listener: { position: player.renderPosition, forward: follow.forward, normal: player.renderNormal }, train: world.anchors.paths.train?.[0] });
+        water: world.isWater(player.position), active: phase === 'playing' && !ui.blocked,
+        listener: { position: player.renderPosition, forward: follow.forward, normal: player.renderNormal } });
       sound.setDay(day, player.position);
       ui.setClock(day);
       // the train sounds its horn when it passes near you
@@ -876,8 +874,6 @@ async function boot() {
         fireworkClock = 2.2 + Math.random() * 3;
         host.fireworks?.(player.position.clone().addScaledVector(follow.forward, 6 + Math.random() * 5), 1);
       }
-      const granny = residents.get('granny');
-      sound.setRadio(granny && !ui.dialogueOpen ? Math.max(0, 1 - granny.position.distanceTo(player.position) / 4.5) * (day < 0.85 ? 1 : 0.3) : 0);
       saveElapsed += dt; if (saveElapsed >= 5) { saveElapsed = 0; savePose(); }
       const ratio = quality.update(rawDt);
       if (ratio !== undefined) { renderer.setPixelRatio(ratio); resize(); }

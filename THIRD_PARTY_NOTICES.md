@@ -15,7 +15,10 @@ Generated 3D props in `public/models/hy/` were made with [Hunyuan3D-2](https://g
 (Hunyuan3D-2mini weights), run locally. Hunyuan3D-2 is licensed under the Tencent Hunyuan 3D 2.0 Community
 License Agreement, which does not apply in the European Union, the United Kingdom and South Korea; Tencent
 claims no rights in the outputs. Field recordings and their sources are listed in `docs/ASSETS.md`; they are not
-covered by the MIT license.
+covered by the MIT license. Openly licensed audio: `public/audio/cs/yingge-loop.mp3` is an excerpt of
+"北门英歌舞 Yingge Dance in Zhongshan" by 水餃喵 (Wikimedia Commons), CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/), changed (cut, high-passed, looped, re-encoded); the
+Freesound CC0 / CC BY clips and Lingua Libre words are credited in `docs/ASSETS.md`. The game synthesizes no sound.
 
 ## Hash without Sine
 

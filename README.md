@@ -26,7 +26,7 @@
   人物由 Blender 脚本建模。
 - 狮头鹅、石狮、红头船、香炉、神轿、大鼓等由 **Codex 画概念图 → 本机开源混元 3D（Hunyuan3D-2mini）生成 → 自写脚本投影上色减面**，
   见 [art/hy3d/README.md](art/hy3d/README.md)。
-- 叫卖、英歌锣鼓、潮州大锣鼓、潮剧、潮州筝、鞭炮是网友分享的现场录音片段（出处逐条见 [docs/ASSETS.md](docs/ASSETS.md)），其余声音实时合成。
+- 叫卖、英歌锣鼓、潮州大锣鼓、潮剧、潮州筝、鞭炮是网友分享的现场录音片段（出处逐条见 [docs/ASSETS.md](docs/ASSETS.md)），游戏里没有合成的声音：没有录音的声音就不发声。
 - 调研（文化、潮汕话、声音来源、英歌舞与营老爷）用 DeepSeek（dsh）联网完成：[docs/research/](docs/research/)。
 - 计划与设计：[docs/PLAN.md](docs/PLAN.md)、[docs/DESIGN.md](docs/DESIGN.md)。
 

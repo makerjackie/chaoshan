@@ -29,8 +29,8 @@ export type WorldEvent =
   | 'drill:up' | 'drill:down' | 'drill:1' | 'drill:2' | 'drill:3'
   | 'parade:start' | `station:${import('./chapter/data').SpotId}`;
 
-/** A sound that lives at a place. `kind`: 'tune' (with `tune`), 'cry' (a street call, with `call`),
- * or an ambient happening: 'pingpong' | 'frogs' | 'kitchen' | 'skipping' | 'bikebell' | 'crossing'. */
+/** A sound that lives at a place (recordings only, see src/audio/clips.ts). `kind`: 'clip' (a recorded loop),
+ * 'cry' (a street call, with `call`), or an ambient happening with recorded takes ('frogs' | 'kitchen' | 'goose' | 'dog'…). */
 export interface WorldEmitter {
   kind: string;
   at: Vector3;
@@ -40,7 +40,6 @@ export interface WorldEmitter {
   /** Time-of-day window (0 afternoon … 1 night). */
   from?: number;
   to?: number;
-  tune?: string;
   call?: string;
   /** A recorded loop that lives here ('clip' kind), see src/audio/clips.ts. */
   clip?: string;

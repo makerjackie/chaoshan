@@ -69,10 +69,11 @@ The engine (sphere physics, camera, ink renderer, character rig, audio, UI shell
   picked per district with the real capsule (`npx tsx tests/tools/arrivals.ts` prints them); `__debug.arrive(id)` is visual-only.
 - World ambient sounds go through `b.signal(name, point)`; recorded loops are `b.emitter('clip', at, { clip })` (src/audio/clips.ts),
   placed centrally in `src/world/sounds.ts` after every district has set its anchors.
-- Sounds that live at a place use `b.emitter(kind, at, opts)`: 'tune' (radio, loudspeaker…), 'cry' (a street call, scheduled by
-  `src/chapter/soundscape.ts` with a bubble), or an ambient happening. Era content (tunes, calls, kids' names) is one swappable
-  `SoundPack` in `src/audio/era.ts`; melodies must be original. `node scripts/sound-check.mjs --url <dev>` renders everything
-  offline and fails on NaN, clipping or silence; it cannot tell you whether it sounds good — listen to `release/sound/*.wav`.
+- **No synthesized sound.** The game plays only real recordings (src/audio/clips.ts, docs/ASSETS.md); a sound without a
+  recording is silent. Do not add oscillators, noise buffers or babble. Sounds that live at a place use
+  `b.emitter(kind, at, opts)`: 'clip' (a recorded loop), 'cry' (a street call, scheduled by `src/chapter/soundscape.ts` with a
+  bubble; audible only for calls in `CALL_CLIPS`) or an ambient happening whose kind has takes in `TAKES`. Footstep level is the
+  `gain` of `step1…8` in clips.ts (−9 dB from the first mix).
 
 ## Dev page
 - `public/dev/` is the public behind-the-scenes page (chaoshan.ynot.games/dev/): `index.html`, `audio.json` (every sound
