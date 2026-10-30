@@ -451,6 +451,17 @@ export function bananaPlant(k: Kit, r: Rand, scale = 1, fruit = r() > 0.6): numb
   return h + 0.6 * s;
 }
 
+/** 三角梅 (bougainvillea) climbing a house corner: woody stems up the wall and a spill of
+ * magenta bracts over the doorway, the colour of every Chaoshan lane in winter. Draw it on
+ * a kit standing at the wall foot, the wall behind (−Z). */
+export function bougainvillea(k: Kit, r: Rand, scale = 1): void {
+  const s = scale * range(r, 0.85, 1.1);
+  for (let i = 0; i < 3; i++) k.s.rod(0, -0.02, 0, (i - 1) * 0.12 * s, range(r, 0.9, 1.3) * s, -0.06, 0.018, '#6a5040', { seg: 3, jitter: 0.05 });
+  const sway = { sway: 0.5, swayHeight: 1.8 * s };
+  k.f.shape(crownCards(r, 9, 0.5 * s, 0.45 * s, 0.28 * s, 0.5 * s, { below: -0.8 }), 1, 1, 1, 0, 1.25 * s, 0.08, '#ffffff', { ...sway, tex: ATLAS.sanjiaomei, jitter: 0.06 });
+  k.f.shape(crownCards(r, 5, 0.3 * s, 0.3 * s, 0.2 * s, 0.4 * s), 1, 1, 1, 0.35 * s, 0.75 * s, 0.1, '#ffffff', { ...sway, tex: ATLAS.sanjiaomei, jitter: 0.06 });
+}
+
 /** A roadside earth-god shrine (土地伯公): a little granite box with a red-tiled roof, a red
  * cloth, an incense pot and two tiny candles. */
 export function tudiShrine(k: Kit): void {

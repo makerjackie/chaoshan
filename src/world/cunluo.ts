@@ -12,7 +12,7 @@ import { bicycle, potPlant } from './props90';
 import { lanternString as flagString } from './strings';
 import { glowLantern, lowShop } from './town-kit';
 import { VP, bambooChair, bambooLaundry, firecrackerPaper, kumquatPot, radishTrays, teaTable, waterJar } from './village-props';
-import { banyan, bananaPlant, longan, tudiShrine } from './foliage';
+import { banyan, bananaPlant, bougainvillea, longan, tudiShrine } from './foliage';
 import { brickStack, chickenCoop, firewoodBundle, foamBoxes, motorbike, plasticStools, sandPile, scooter, offeringTable, solarHeater } from './village-life';
 
 /** Village fabric (村落): whole blocks of houses in the Chaoshan comb layout (梳式布局).
@@ -240,6 +240,9 @@ function doorstep(k: Kit, w: number, r: () => number): void {
   else if (roll < 0.84) foamBoxes(k.down(x, 0.3), r, 2 + Math.floor(r() * 2));
   else if (roll < 0.92) plasticStools(k.down(x, 0.5), r);
   else firewoodBundle(k.down(x, 0.2), r);
+  // bougainvillea at the other corner of about one door in four (its own random stream, so the
+  // rest of the village keeps its layout)
+  if (Math.floor(roll * 997) % 4 === 0) bougainvillea(k.down(-x, 0.12), mulberry32(Math.floor(roll * 1e6)), 0.9);
 }
 const BIKES: ColorLike[] = ['#b8322e', '#2f4f8a', '#1f1f24', '#8a2a4a', '#c9c3b6'];
 
