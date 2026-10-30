@@ -23,16 +23,16 @@ function storey(k: Kit, r: number, h: number, level: number): void {
   k.s.cyl(r, h, 0, 0, 0, level % 2 ? BODY : BODY_DARK, { seg: 8, rTop: r * 0.97, jitter: 0, noFooting: true });
   for (let i = 0; i < 8; i++) {
     const a = i * Math.PI / 4;
-    k.s.box(0.07, h, 0.07, Math.sin(a) * r * 0.99, h / 2, Math.cos(a) * r * 0.99, shade(BODY_DARK, -0.12), { rot: [0, a, 0], jitter: 0, noFooting: true });
+    k.s.box(0.07, h - 0.13, 0.07, Math.sin(a) * r * 0.99, (h - 0.13) / 2, Math.cos(a) * r * 0.99, shade(BODY_DARK, -0.12), { rot: [0, a, 0], jitter: 0, noFooting: true });
   }
-  k.s.cyl(r + 0.08, 0.12, 0, h - 0.12, 0, BRACKET, { seg: 8, jitter: 0, noFooting: true });
+  k.s.cyl(r + 0.08, 0.115, 0, h - 0.13, 0, BRACKET, { seg: 8, jitter: 0, noFooting: true });
   for (let i = 0; i < 16; i++) {
     const a = i * Math.PI / 8 + FACE / 2;
     k.s.box(0.06, 0.06, 0.16, Math.sin(a) * (r + 0.12), h - 0.04, Math.cos(a) * (r + 0.12), shade(BRACKET, 0.1), { rot: [0, a, 0], jitter: 0, noFooting: true });
   }
   const eave = r + 0.42;
   k.s.cone(eave, 0.32, 0, h - 0.02, 0, CS.tile, { seg: 8 });
-  k.s.cyl(eave, 0.06, 0, h - 0.06, 0, CS.tileDark, { seg: 8, jitter: 0, noFooting: true });
+  k.s.cyl(eave, 0.066, 0, h - 0.06, 0, CS.tileDark, { seg: 8, jitter: 0, noFooting: true });
   // upturned eave corners, a little bell and a night lamp under each
   for (let i = 0; i < 8; i++) {
     const a = i * Math.PI / 4;

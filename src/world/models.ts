@@ -36,7 +36,7 @@ export interface ModelOptions {
 /** Place model `name` at local (x, y, z) of kit `k`. Returns the group (animate it if you like). */
 export function placeModel(ctx: Ctx, name: string, k: Kit, o: ModelOptions = {}): Group {
   const local = k.at(o.x ?? 0, o.y ?? 0, o.z ?? 0, o.yaw ?? 0);
-  const m = local.s.base ? new Matrix4().multiplyMatrices(local.s.root, local.s.base) : local.s.root.clone();
+  const m = local.s.worldMatrix();
   const origin = new Vector3().setFromMatrixPosition(m);
   const root = frameRoot(ctx, { ...k.frame, matrix: m, origin });
   const group = new Group();

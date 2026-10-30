@@ -64,7 +64,7 @@ export class Flaps {
   /** Add a leaf on a face kit (z=0 on the wall, +Z outward). */
   add(k: Kit, hingeX: number, hingeY: number, w: number, h: number, color: ColorLike, side: 1 | -1, tag: string, openAngle = 1.75, rest = 0): number {
     const local = new Matrix4().makeTranslation(hingeX, hingeY, 0.085);
-    const base = k.s.base ? new Matrix4().multiplyMatrices(k.s.root, k.s.base) : k.s.root.clone();
+    const base = k.s.worldMatrix();
     const hinge = new Matrix4().multiplyMatrices(base, local);
     const index = this.leaves.length;
     if (index >= this.capacity) throw new Error('Flaps capacity exceeded');

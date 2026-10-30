@@ -132,7 +132,7 @@ function kuehShop(k: Kit, r: () => number): void {
   lantern(g, 0.75, H - 0.05, 0.25, 0.1, 0.08);
   // inside: steamers at the back, a counter under the eave, a bucket of rice dough
   steamerStack(g.at(-0.5, 0, -1.1), 4);
-  steamerStack(g.at(0.25, 0, -1.15), 3);
+  steamerStack(g.at(0.34, 0, -1.15), 3);
   kuehTable(g.at(0.1, 0, -0.16), r);
   g.s.cyl(0.16, 0.26, 0.75, 0, -0.75, '#a0703f', { seg: 8 });
   g.s.cyl(0.14, 0.02, 0.75, 0.26, -0.75, mix('#f4efe2', VP.peach, 0.3), { seg: 8, noFooting: true });

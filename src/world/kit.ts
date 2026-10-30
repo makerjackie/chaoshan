@@ -4,6 +4,7 @@ import {
   IcosahedronGeometry, OctahedronGeometry, SphereGeometry, Matrix3, Matrix4, Quaternion, Shape, Vector3,
 } from 'three';
 import { terrainHeight } from './terrain';
+import { PLANET_RADIUS } from '../chapter/data';
 
 /** Geometry kit: every visible thing in the world is assembled from a handful
  * of flat-shaded primitives, transformed into world space and appended to a
@@ -206,6 +207,84 @@ const tmpScale = new Vector3();
 const tmpPos = new Vector3();
 const tmpEuler = new Euler();
 
+/* ------------------------------------------------ planet bend
+ * Every kit draws in a flat frame that touches the planet only at its origin. A wide house
+ * then floats at its corners, and a row of houses, each upright on its own tangent plane,
+ * opens V-shaped gaps between neighbours. So geometry is bent onto the sphere as it is
+ * collected: a point keeps the direction (from the planet centre) of its footprint on the
+ * frame's tangent plane, and its height above the frame becomes height above the sphere.
+ * This central projection maps straight lines of the plan to great circles, so every wall
+ * stays a plane (trims and plinths a few millimetres proud of it stay proud) and footprints
+ * land exactly where the flat frame put them. Up to BEND_FAN high the walls are radial, so
+ * neighbours meet along their whole height; above it the widening eases off, so towers keep
+ * their shape.
+ * Only roots in `BENT` are bent (rows of narrow buildings: arcade bays, street blocks): a long
+ * near-level face (a ridge, a roof slab) stays one flat triangle pair and would sag below the
+ * curved small parts on it by L²/8R (12 cm over 5 m), and splitting every such face costs too
+ * many triangles. Elsewhere `footingDrop` extends grounded boxes down to the curved ground. */
+const BEND_FAN = 4, BEND_EASE = 2.5;
+export const BENT = new WeakSet<Matrix4>();
+/** Debug/tests: draw flat frames as before. */
+export const BEND = { off: typeof location !== 'undefined' && new URLSearchParams(location.search).has('flat') };
+const bendAxis = new Vector3();
+let bendCos = 1, bendSin = 0, bendActive = false;
+
+/** Spread gain over height: 1 (radial walls) up to BEND_FAN, then easing to a constant width. */
+function bendGain(y: number): number {
+  if (y <= BEND_FAN) return 1;
+  const R = PLANET_RADIUS;
+  const widen = 1 + (BEND_FAN + BEND_EASE * (1 - Math.exp(-(y - BEND_FAN) / BEND_EASE))) / R;
+  return widen * R / (R + y);
+}
+
+/** Bend a world point `p` drawn flat in `root`'s frame onto the sphere (in place). Remembers
+ * the rotation so `bendNormal` can turn this point's normal with it. */
+export function bendPoint(root: Matrix4, p: Vector3): Vector3 {
+  bendActive = false;
+  if (BEND.off || !BENT.has(root)) return p;
+  const e = root.elements;
+  const cx = e[12], cy = e[13], cz = e[14];
+  const r0 = Math.sqrt(cx * cx + cy * cy + cz * cz);
+  if (r0 < 1) return p;
+  const nx = cx / r0, ny = cy / r0, nz = cz / r0;
+  const vx = p.x - cx, vy = p.y - cy, vz = p.z - cz;
+  const y = vx * nx + vy * ny + vz * nz;
+  const hx = vx - nx * y, hy = vy - ny * y, hz = vz - nz * y;
+  const s = Math.sqrt(hx * hx + hy * hy + hz * hz);
+  if (s < 1e-7) return p;
+  const theta = Math.atan2(s * bendGain(y), r0);
+  const c = Math.cos(theta), sn = Math.sin(theta), radius = r0 + y;
+  const ux = hx / s, uy = hy / s, uz = hz / s;
+  p.set((nx * c + ux * sn) * radius, (ny * c + uy * sn) * radius, (nz * c + uz * sn) * radius);
+  bendAxis.set(ny * uz - nz * uy, nz * ux - nx * uz, nx * uy - ny * ux);
+  bendCos = c; bendSin = sn; bendActive = true;
+  return p;
+}
+
+/** Turn a direction by the rotation of the last `bendPoint` (in place). */
+export function bendNormal(v: Vector3): Vector3 {
+  if (!bendActive) return v;
+  const k = bendAxis, d = k.dot(v);
+  const cx = k.y * v.z - k.z * v.y, cy = k.z * v.x - k.x * v.z, cz = k.x * v.y - k.y * v.x;
+  return v.set(v.x * bendCos + cx * bendSin + k.x * d * (1 - bendCos), v.y * bendCos + cy * bendSin + k.y * d * (1 - bendCos), v.z * bendCos + cz * bendSin + k.z * d * (1 - bendCos));
+}
+
+const bendScratch = new Vector3();
+const bendQuat = new Quaternion();
+/** The world matrix of a nested frame (`root` · `base`) with its origin bent onto the sphere and
+ * its axes turned with it: for models and animated parts placed at a kit's origin. */
+export function bentMatrix(root: Matrix4, base: Matrix4 | null, out = new Matrix4()): Matrix4 {
+  out.copy(root);
+  if (base) out.multiply(base);
+  bendScratch.setFromMatrixPosition(out);
+  bendPoint(root, bendScratch);
+  if (bendActive) {
+    bendQuat.setFromAxisAngle(bendAxis, Math.atan2(bendSin, bendCos));
+    out.premultiply(new Matrix4().makeRotationFromQuaternion(bendQuat));
+  }
+  return out.setPosition(bendScratch);
+}
+
 /** Growable vertex store. `kind` decides the extra per-vertex attribute. */
 export class Collector {
   private positions: number[] = [];
@@ -213,6 +292,8 @@ export class Collector {
   private colors: number[] = [];
   private extra: number[] = [];
   triangles = 0;
+  /** Audit only (FIT.trace): first triangle index and source line of every part. */
+  private sources: [number, string][] = [];
   constructor(readonly kind: Kind, private readonly random: () => number) {}
 
   get empty(): boolean { return this.positions.length === 0; }
@@ -229,6 +310,7 @@ export class Collector {
     const swayAmount = options.sway ?? 0;
     const n = prim.count;
     const e = rel.elements;
+    if (FIT.trace) this.sources.push([this.triangles, caller()]);
     for (let i = 0; i < n; i++) {
       const o = i * 3;
       tmpVec.set(prim.pos[o], prim.pos[o + 1], prim.pos[o + 2]);
@@ -236,9 +318,9 @@ export class Collector {
         const y = e[1] * tmpVec.x + e[5] * tmpVec.y + e[9] * tmpVec.z + e[13];
         this.extra.push(swayAmount === 0 ? 0 : swayAmount * Math.pow(Math.min(1, Math.max(0, y / swayHeight)), 1.2));
       } else if (this.kind === 'glow') this.extra.push(options.glow ?? 0);
-      tmpVec.applyMatrix4(world);
+      bendPoint(root, tmpVec.applyMatrix4(world));
       this.positions.push(tmpVec.x, tmpVec.y, tmpVec.z);
-      tmpVec.set(prim.nor[o], prim.nor[o + 1], prim.nor[o + 2]).applyMatrix3(tmpNormalMatrix).normalize();
+      bendNormal(tmpVec.set(prim.nor[o], prim.nor[o + 1], prim.nor[o + 2]).applyMatrix3(tmpNormalMatrix).normalize());
       this.normals.push(tmpVec.x, tmpVec.y, tmpVec.z);
       this.colors.push(r, g, b);
     }
@@ -249,6 +331,7 @@ export class Collector {
   addSoup(points: number[], color: ColorLike, glow = 0): void {
     const c = toColor(color);
     const v = 1 + (this.random() - 0.5) * 0.04;
+    if (FIT.trace) this.sources.push([this.triangles, caller()]);
     const a = new Vector3(), b = new Vector3(), d = new Vector3();
     for (let i = 0; i + 8 < points.length + 0; i += 9) {
       a.set(points[i], points[i + 1], points[i + 2]); b.set(points[i + 3], points[i + 4], points[i + 5]); d.set(points[i + 6], points[i + 7], points[i + 8]);
@@ -273,6 +356,7 @@ export class Collector {
     if (this.kind === 'glow') geometry.setAttribute('aGlow', new BufferAttribute(new Float32Array(this.extra), 1));
     geometry.computeBoundingSphere();
     geometry.computeBoundingBox();
+    if (FIT.trace) geometry.userData.sources = this.sources;
     return geometry;
   }
 }
@@ -284,7 +368,7 @@ export class ColliderStore {
     const world = tmpMatrix.multiplyMatrices(root, rel);
     for (let i = 0; i < prim.count; i++) {
       const o = i * 3;
-      tmpVec.set(prim.pos[o], prim.pos[o + 1], prim.pos[o + 2]).applyMatrix4(world);
+      bendPoint(root, tmpVec.set(prim.pos[o], prim.pos[o + 1], prim.pos[o + 2]).applyMatrix4(world));
       this.positions.push(tmpVec.x, tmpVec.y, tmpVec.z);
     }
   }
@@ -337,7 +421,7 @@ export const FOOTINGS = { count: 0, maxDrop: 0 };
 function footingDrop(root: Matrix4, base: Matrix4 | null, x: number, z: number, hx: number, hz: number, bottom: number, round: boolean): number {
   const m = base ? footScratch.multiplyMatrices(root, base) : root;
   const gapAt = (px: number, pz: number) => {
-    footPoint.set(px, bottom, pz).applyMatrix4(m);
+    bendPoint(root, footPoint.set(px, bottom, pz).applyMatrix4(m));
     const r = footPoint.length();
     return r - terrainHeight(footDir.copy(footPoint).divideScalar(r));
   };
@@ -357,7 +441,7 @@ function footingDrop(root: Matrix4, base: Matrix4 | null, x: number, z: number, 
  * much its clearance over the curved ground changes along its length. `noFix` turns the
  * automatic rod footings off to measure the authored geometry. */
 export interface FitRecord { kind: 'post' | 'run' | 'spot'; gap: number; at: [number, number, number]; where: string; along?: number[] }
-export const FIT = { enabled: false, noFix: false, records: [] as FitRecord[] };
+export const FIT = { enabled: false, noFix: false, trace: false, records: [] as FitRecord[] };
 
 function caller(): string {
   const lines = (new Error().stack ?? '').split('\n');
@@ -498,11 +582,14 @@ export class Layer {
     this.put(prim, matrix(x, y, z, r?.[0], r?.[1], r?.[2], w, h, t), color, o);
     return this;
   }
-  private toWorld(x: number, y: number, z: number, out: Vector3): Vector3 {
+  /** World point of a local point, bent onto the sphere like the geometry. */
+  toWorld(x: number, y: number, z: number, out: Vector3): Vector3 {
     out.set(x, y, z);
     if (this.base) out.applyMatrix4(this.base);
-    return out.applyMatrix4(this.root);
+    return bendPoint(this.root, out.applyMatrix4(this.root));
   }
+  /** World matrix of this layer's frame, bent onto the sphere at its origin (see `bentMatrix`). */
+  worldMatrix(out = new Matrix4()): Matrix4 { return bentMatrix(this.root, this.base, out); }
 
   /** A post (a steep bar at least 8 mm thick whose low end stands on the frame's ground,
    * y within [-0.9, 0.05] of the root frame) on a flat frame floats where the planet curves

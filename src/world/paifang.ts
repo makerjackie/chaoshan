@@ -61,7 +61,7 @@ export function buildPaifang(ctx: Ctx): void {
     k.s.box(w, 1.3, 0.12, 0, 0.65, -0.05, shade(CS.plaster, -0.05), { jitter: 0 });
     k.s.box(w + 0.04, 0.08, 0.2, 0, 1.34, -0.05, CS.tileDark, { jitter: 0 });
     // a round moon window into the lane behind
-    k.s.cyl(0.24, 0.13, 0, 0.75, -0.12, '#5f9a7a', { seg: 12, rot: [Math.PI / 2, 0, 0], noFooting: true });
+    k.s.cyl(0.24, 0.136, 0, 0.75, -0.12, '#5f9a7a', { seg: 12, rot: [Math.PI / 2, 0, 0], noFooting: true });
     k.s.cyl(0.28, 0.12, 0, 0.75, -0.115, CS.white, { seg: 12, rot: [Math.PI / 2, 0, 0], noFooting: true });
     k.c.box(w, 1.3, 0.2, 0, 0.65, -0.05);
   }

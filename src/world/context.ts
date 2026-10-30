@@ -3,7 +3,7 @@ import { dir, PLANET_RADIUS, type NpcId, type SpotId } from '../chapter/data';
 import type { SurfaceAnchor, WorldEmitter } from '../contracts';
 import { sphereTangent } from '../sphere';
 import {
-  Collector, CollectorSink, ColliderSink, ColliderStore, Layer, mulberry32, type ColorLike, type PartOptions,
+  Collector, CollectorSink, ColliderSink, ColliderStore, Layer, mulberry32, BENT, type ColorLike, type PartOptions,
 } from './kit';
 import { DEG, frameAtBearing, makeFrame, type Frame } from './frame';
 import { groundPoint, terrainHeight } from './terrain';
@@ -52,10 +52,12 @@ export class Kit {
   at(x: number, y: number, z: number, yaw = 0, pitch = 0, roll = 0): Kit {
     return new Kit(this.frame, this.s.at(x, y, z, yaw, pitch, roll), this.d.at(x, y, z, yaw, pitch, roll), this.f.at(x, y, z, yaw, pitch, roll), this.g.at(x, y, z, yaw, pitch, roll), this.c.at(x, y, z, yaw, pitch, roll));
   }
+  /** This kit with its geometry bent onto the sphere (see `bendPoint` in kit.ts): for narrow
+   * buildings standing in a row, so neighbours meet along their whole height. Marks the frame. */
+  bent(): this { BENT.add(this.s.root); return this; }
   /** World position of a local point. */
   p(x: number, y: number, z: number): Vector3 {
-    const m = this.s.base ? new Matrix4().multiplyMatrices(this.s.root, this.s.base) : this.s.root;
-    return new Vector3(x, y, z).applyMatrix4(m);
+    return this.s.toWorld(x, y, z, new Vector3());
   }
   /** Local height of the real ground under local (x, z). A flat frame stands on the ground
    * only at its origin; away from it the planet curves down (d²/2R) and the terrain rolls,
@@ -83,8 +85,7 @@ export class Kit {
   anchor(x: number, y: number, z: number, fx = 0, fz = 1): SurfaceAnchor {
     const position = this.p(x, y, z);
     const normal = position.clone().normalize();
-    const m = this.s.base ? new Matrix4().multiplyMatrices(this.s.root, this.s.base) : this.s.root;
-    const forward = sphereTangent(normal, new Vector3(fx, 0, fz).transformDirection(m));
+    const forward = sphereTangent(normal, new Vector3(fx, 0, fz).transformDirection(this.s.worldMatrix()));
     return { position, normal, forward };
   }
 }
@@ -233,7 +234,7 @@ export class Part {
     this.detail = new Collector('glow', mulberry32(950 + seed));
     this.foliage = new Collector('sway', mulberry32(970 + seed));
     this.kit = new Kit(frame, new Layer(new CollectorSink(this.solid), identity), new Layer(new CollectorSink(this.detail), identity),
-      new Layer(new CollectorSink(this.foliage), identity), new Layer(new CollectorSink(this.foliage), identity), new Layer(new ColliderSink(ctx.b.structures), frame.matrix));
+      new Layer(new CollectorSink(this.foliage), identity), new Layer(new CollectorSink(this.foliage), identity), new Layer(new ColliderSink(ctx.b.structures), unbent(frame.matrix)));
     this.group.position.copy(position);
     parent.add(this.group);
   }
@@ -253,6 +254,10 @@ export class Part {
     return this;
   }
 }
+
+/** A copy of a frame matrix (never in `BENT`): an animated part's collider must match its
+ * meshes, which are drawn flat under a moving group. */
+function unbent(matrix: Matrix4): Matrix4 { return matrix.clone(); }
 
 /** A group placed at a frame (origin + orientation) in the world. */
 export function frameRoot(ctx: Ctx, frame: Frame): Group {

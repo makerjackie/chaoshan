@@ -105,7 +105,7 @@ function teaShed(k: Kit): void {
   for (let i = 0; i < 3; i++) k.s.ball(0.18, 0.95 - i * 0.05, 0.2, -0.3 - i * 0.32, '#d8ccaa', { detail: 0, scale: [1, 1.3, 1] });
   for (const x of [-1.2, 1.25]) {
     k.s.cyl(0.15, 0.3, x, 0, 0.35, BAMBOO, { seg: 8, rTop: 0.18 });
-    k.s.cyl(0.14, 0.04, x, 0.26, 0.35, TEA[2], { seg: 8, jitter: 0, noFooting: true });
+    k.s.cyl(0.14, 0.04, x, 0.266, 0.35, TEA[2], { seg: 8, jitter: 0, noFooting: true });
   }
   // the name board
   k.s.box(0.8, 0.22, 0.04, 0, H + 0.1, 0.1, CS.lacquer, { jitter: 0, noFooting: true });

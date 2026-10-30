@@ -51,10 +51,10 @@ export function buildLaojie(ctx: Ctx, from: [number, number] = plazaEastMouth(),
       // leave a gap for the village lanes now and then
       if ((i + (side > 0 ? 2 : 0)) % 7 === 3) continue;
       const plan = SHOPS[shop++ % SHOPS.length];
-      const k = b.on(frame, side * HALF, 0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0, zone);
+      const k = b.on(frame, side * HALF, 0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0, zone).bent();
       if (plan.two) {
         qilouBay(k, { w: W, depth: 1.0, floors: 2, color: BAY[Math.floor(r() * BAY.length)], crest: r() > 0.5 ? 'arch' : 'step', shutters: r() > 0.5 ? CS.shutterGreen : CS.shutterBlue, glow: GLOW.windows });
-        k.s.box(W, 3.0, 2.2, 0, 1.5, -2.2, CS.qilouGrey, { jitter: 0 });
+        k.s.box(W - 0.04, 3.0, 2.2, 0, 1.5, -2.23, CS.qilouGrey, { jitter: 0 });
         k.c.box(W, 3.2, 3.2, 0, 1.6, -1.6);
       } else {
         lowShop(k, { ...plan, w: W - 0.05, d: 2.0, h: 1.6 });

@@ -42,7 +42,8 @@ const SOUTH: BayPlan[] = [
 
 /** Kit for a bay: north row faces south (-X), south row faces north (+X). */
 function bayKit(ctx: Ctx, frame: Frame, north: boolean, z: number): Kit {
-  return ctx.b.on(frame, north ? HALF : -HALF, z, north ? -Math.PI / 2 : Math.PI / 2, 0, 'qilou');
+  // bent onto the sphere: neighbouring bays meet along their whole height, no V-gaps to patch
+  return ctx.b.on(frame, north ? HALF : -HALF, z, north ? -Math.PI / 2 : Math.PI / 2, 0, 'qilou').bent();
 }
 
 function row(ctx: Ctx, frame: Frame, north: boolean, plans: BayPlan[]): Kit[] {
@@ -52,17 +53,6 @@ function row(ctx: Ctx, frame: Frame, north: boolean, plans: BayPlan[]): Kit[] {
     backAndRoof(k, plan.floors ?? 3, plan.color!, plan.z * 7 + (north ? 1 : 2));
     return k;
   });
-  // close the V-gaps between neighbours (each bay stands on its own tangent plane)
-  for (let i = 0; i + 1 < plans.length; i++) {
-    const zMid = (plans[i].z + plans[i + 1].z) / 2;
-    const k = bayKit(ctx, frame, north, zMid);
-    const top = H1 + (Math.min(plans[i].floors ?? 3, plans[i + 1].floors ?? 3) - 1) * HN;
-    const a = plans[i].color!, c = plans[i + 1].color!;
-    seam(k, BAY_W, H1, top + 0.4, -4.02, 0.0, shade(a, -0.02));
-    seam(k, BAY_W, top + 0.4, top + 0.68, -0.3, 0.0, shade(a, -0.02));
-    seam(k, BAY_W, 0.6, H1, -4.02, -1.32, shade(c, -0.08));
-    seam(k, BAY_W, 0.0, H1, -0.26, 0.0, a);
-  }
   return kits;
 }
 
@@ -411,7 +401,7 @@ function nanSheng(k: Kit): void {
   k.d.box(W - 0.4, H0 - 0.45, 0.03, 0, (H0 - 0.45) / 2 + 0.05, 0.02, dark, { glow: GLOW.shopLights, jitter: 0 });
   for (let i = 0; i < 5; i++) {
     const x = -W / 2 + 0.2 + i * (W - 0.4) / 4;
-    k.s.box(0.22, H0, 0.22, x, H0 / 2, 0.05, trim, { jitter: 0 });
+    k.s.box(0.22, H0 - 0.01, 0.22, x, (H0 - 0.01) / 2, 0.05, trim, { jitter: 0 });
     k.c.box(0.24, H0, 0.24, x, H0 / 2, 0.05);
     k.s.box(0.3, 0.12, 0.3, x, H0 - 0.06, 0.05, CS.granite, { jitter: 0 });
   }

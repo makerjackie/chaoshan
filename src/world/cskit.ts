@@ -399,7 +399,7 @@ export function qilouBay(k: Kit, o: BayOptions = {}): { walk: [number, number, n
   const top = H1 + (floors - 1) * Hn;
   // columns at the street edge
   for (const s of [-1, 1]) {
-    k.s.box(0.24, H1, 0.24, s * (w / 2 - 0.12), H1 / 2, -0.12, color, { jitter: 0 });
+    k.s.box(0.24, H1 - 0.01, 0.24, s * (w / 2 - 0.12), (H1 - 0.01) / 2, -0.12, color, { jitter: 0 });
     k.s.box(0.3, 0.14, 0.3, s * (w / 2 - 0.12), 0.07, -0.12, CS.granite, { jitter: 0 });
     k.s.box(0.3, 0.12, 0.3, s * (w / 2 - 0.12), H1 - 0.06, -0.12, trim, { jitter: 0 });
   }

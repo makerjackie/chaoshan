@@ -92,7 +92,7 @@ function templeHall(ctx: Ctx, k: Kit): void {
   // porch side walls (the gable ends come down to the front)
   for (const s of [-1, 1]) {
     g.s.box(0.2, H, porch, s * (W / 2 - 0.1), H / 2, -porch / 2, CS.plaster, { jitter: 0 });
-    g.s.box(0.21, 0.5, porch, s * (W / 2 - 0.1), 0.25, -porch / 2, CS.granite, { jitter: 0 });
+    g.s.box(0.21, 0.5, porch + 0.01, s * (W / 2 - 0.1), 0.25, -porch / 2, CS.granite, { jitter: 0 });
     mural(g.at(s * (W / 2 - 0.21), 0, -porch / 2, -s * Math.PI / 2), porch * 0.7, 0.8, 0, 1.35, 0);
   }
   // front wall: an open central doorway (the altar glows inside), two side doors kept shut
@@ -133,7 +133,7 @@ function templeHall(ctx: Ctx, k: Kit): void {
   const colZ = -0.12;
   for (const x of [-1.75, -0.65, 0.65, 1.75]) {
     g.s.cyl(0.13, 0.14, x, 0, colZ, CS.granite, { seg: 8, jitter: 0 });
-    g.s.cyl(0.1, H - 0.12, x, 0.12, colZ, TEMPLE_RED, { seg: 8, jitter: 0 });
+    g.s.cyl(0.1, H - 0.13, x, 0.12, colZ, TEMPLE_RED, { seg: 8, jitter: 0 });
     g.s.box(0.3, 0.12, 0.3, x, H - 0.06, colZ, CS.gold, { jitter: 0 });
     g.c.cyl(0.13, H, x, 0, colZ, undefined, { seg: 6 });
   }
@@ -200,7 +200,7 @@ function operaStage(k: Kit): void {
   const half = D / 2 + 0.2, rise = 0.55, slope = Math.atan2(rise, half);
   for (const s of [-1, 1]) {
     k.s.box(W + 0.3, 0.05, Math.hypot(half, rise), 0, TOP + rise / 2, -D / 2 + s * half / 2, s > 0 ? '#2f6f9e' : shade('#2f6f9e', -0.06), { rot: [s * slope, 0, 0], jitter: 0 });
-    for (let i = 0; i < 6; i++) k.s.box(0.18, 0.055, Math.hypot(half, rise), -W / 2 + 0.2 + i * 0.68, TOP + rise / 2 + 0.005, -D / 2 + s * half / 2, CS.white, { rot: [s * slope, 0, 0], jitter: 0 });
+    for (let i = 0; i < 6; i++) k.s.box(0.18, 0.055, Math.hypot(half, rise), -W / 2 + 0.2 + i * 0.68, TOP + rise / 2 + 0.012, -D / 2 + s * half / 2, CS.white, { rot: [s * slope, 0, 0], jitter: 0 });
   }
   // backdrop: painted sea and clouds, two curtained doors (出将 / 入相)
   const bz = -D + 0.08;
