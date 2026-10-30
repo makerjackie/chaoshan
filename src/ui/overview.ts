@@ -1,10 +1,14 @@
 import { Vector3, type PerspectiveCamera } from 'three';
 import { uiCopy } from '../ui-copy';
 import { ICONS } from './icons';
+import { book } from '../chapter/collection';
 
 /** The paper layer of the planet overview: a title strip with a close button, a tag per
  * district (tap once to pick, tap "Go" to travel), a "You" marker, friend markers and a pin for
  * a tapped spot of open ground. World positions are projected every frame by `place`. */
+
+/** One row of the place list: a district with how much of its food and things you have found. */
+export interface PlaceRow { key: string; text: string; icon: string; things: [number, number]; foods: [number, number] }
 
 export interface OverviewTag { key: string; text: string; kind: 'place' | 'you' | 'friend' | 'goal' | 'pin'; color?: string; initial?: string }
 
@@ -13,6 +17,8 @@ const projected = new Vector3();
 export class OverviewLayer {
   onGo: (key: string) => void = () => {};
   onClose: () => void = () => {};
+  /** A place was picked (from the list or from its tag on the globe). */
+  onPick: (key: string) => void = () => {};
   /** True when the press that ends in a click was really a drag of the globe (then the click is ignored). */
   dragged: () => boolean = () => false;
   readonly root: HTMLElement;
@@ -21,6 +27,10 @@ export class OverviewLayer {
   private readonly hint: HTMLElement;
   private selected: string | null = null;
   private touch = false;
+  private readonly panel: HTMLElement;
+  private readonly rowList: HTMLElement;
+  private rows = new Map<string, HTMLElement>();
+  private placeSignature = '';
 
   constructor(parent: HTMLElement) {
     this.root = document.createElement('section');
@@ -28,6 +38,10 @@ export class OverviewLayer {
     this.root.hidden = true;
     this.root.innerHTML = `
       <div class="overview-tags"></div>
+      <aside class="overview-places paper" data-collapsed="false">
+        <button class="places-head" type="button" aria-expanded="true"><span class="places-title"></span><i class="places-caret" aria-hidden="true"></i></button>
+        <ul class="places-list"></ul>
+      </aside>
       <header class="overview-strip paper">
         <span class="overview-icon" aria-hidden="true">${ICONS.globe}</span>
         <div><h2 class="overview-title"></h2><p class="overview-hint"></p></div>
@@ -36,6 +50,10 @@ export class OverviewLayer {
     parent.append(this.root);
     this.tagLayer = this.root.querySelector('.overview-tags')!;
     this.hint = this.root.querySelector('.overview-hint')!;
+    this.panel = this.root.querySelector('.overview-places')!;
+    this.rowList = this.root.querySelector('.places-list')!;
+    this.root.querySelector('.places-head')!.addEventListener('click', () => this.collapse(this.panel.dataset.collapsed !== 'true'));
+    this.collapse(matchMedia('(max-width: 720px), (max-aspect-ratio: 1/1)').matches);
     this.root.querySelector('.overview-close')!.addEventListener('click', () => this.onClose());
     addEventListener('pointerdown', event => { this.touch = event.pointerType === 'touch'; this.refreshCopy(); }, { capture: true, passive: true });
     this.refreshCopy();
@@ -44,7 +62,7 @@ export class OverviewLayer {
   get open(): boolean { return !this.root.hidden; }
   get selection(): string | null { return this.selected; }
 
-  show(): void { this.root.hidden = false; this.select(null); this.refreshCopy(); }
+  show(): void { this.root.hidden = false; this.select(null); this.refreshCopy(); this.placeSignature = ''; }
   hide(): void { this.root.hidden = true; this.select(null); }
 
   refreshCopy(): void {
@@ -52,6 +70,58 @@ export class OverviewLayer {
     this.hint.textContent = uiCopy(this.touch || matchMedia('(pointer: coarse)').matches ? 'planetHintTouch' : 'planetHint');
     this.root.querySelector('.overview-close')!.textContent = uiCopy('planetClose');
     for (const { go } of this.tags.values()) if (go) go.textContent = `${uiCopy('planetGo')} →`;
+    this.root.querySelector('.places-title')!.textContent = book('placeListOpen');
+    this.placeSignature = '';
+  }
+
+  private collapse(on: boolean): void {
+    this.panel.dataset.collapsed = String(on);
+    this.root.querySelector('.places-head')!.setAttribute('aria-expanded', String(!on));
+  }
+
+  /** The list beside the globe: one row per place, rebuilt only when its content changed. */
+  setPlaces(rows: PlaceRow[]): void {
+    const signature = JSON.stringify(rows);
+    if (signature === this.placeSignature) return;
+    this.placeSignature = signature;
+    this.rows.clear();
+    const items = rows.map(row => {
+      const item = document.createElement('li');
+      item.className = 'place-row';
+      item.dataset.key = row.key;
+      const main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'place-main';
+      const icon = document.createElement('span');
+      icon.className = 'place-icon';
+      icon.innerHTML = row.icon;
+      const name = document.createElement('span');
+      name.className = 'place-name';
+      name.textContent = row.text;
+      const stats = document.createElement('span');
+      stats.className = 'place-stats';
+      const stat = (label: string, [n, total]: [number, number]) => {
+        if (!total) return;
+        const part = document.createElement('span');
+        part.className = n >= total ? 'done' : '';
+        part.textContent = `${label} ${n}/${total}`;
+        stats.append(part);
+      };
+      stat(book('placeThings'), row.things);
+      stat(book('placeFoods'), row.foods);
+      main.append(icon, name, stats);
+      const go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'place-go';
+      go.textContent = book('placeGo');
+      main.addEventListener('click', () => { this.select(row.key); this.onPick(row.key); });
+      go.addEventListener('click', () => this.onGo(row.key));
+      item.append(main, go);
+      this.rows.set(row.key, item);
+      if (row.key === this.selected) item.classList.add('selected');
+      return item;
+    });
+    this.rowList.replaceChildren(...items);
   }
 
   /** Replace the tag set (places, people, the pin). Tags keep their DOM node across calls. */
@@ -78,6 +148,8 @@ export class OverviewLayer {
       if (entry.go) entry.go.hidden = tagKey !== this.selected;
     }
     if (this.selected) this.tags.get(this.selected)!.element.style.zIndex = '5';
+    for (const [rowKey, row] of this.rows) row.classList.toggle('selected', rowKey === this.selected);
+    if (this.selected) this.rows.get(this.selected)?.scrollIntoView({ block: 'nearest' });
   }
 
   /** Project a tag to the screen; `fade` 0 hides it (far side of the planet). */
@@ -114,7 +186,7 @@ export class OverviewLayer {
         event.stopPropagation();
         if (this.dragged()) return;
         if (this.selected === tag.key) this.onGo(tag.key);
-        else this.select(tag.key);
+        else { this.select(tag.key); this.onPick(tag.key); }
       });
       go.addEventListener('click', event => { event.stopPropagation(); if (!this.dragged()) this.onGo(tag.key); });
       element.append(name, go);

@@ -155,7 +155,7 @@ Korea); outputs may be used, see `THIRD_PARTY_NOTICES.md`.
 
 | Files | What | Source |
 |---|---|---|
-| `public/cards/*.webp` | 16 food cards in the handbook | drawn with the Codex CLI image tool (OpenAI gpt-image) from prompts written for this game, 2026-10-28; originals in `art/cards/` |
+| `public/cards/*.webp` | 16 food cards and 14 thing cards (物件) in the collection book | drawn with the Codex CLI image tool (OpenAI gpt-image) from prompts written for this game, 2026-10-28 (things: 2026-10-29); originals in `art/cards/` |
 | `art/concepts/*.webp` | concept art for the 3D props | same tool |
 | `public/og.jpg` | link preview | in-game screenshot |
 | `public/favicon.svg` | icon | drawn for this game |

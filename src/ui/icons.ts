@@ -4,6 +4,7 @@ const svg = (body: string, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden=
 export const ICONS = {
   help: svg('<path d="M9 9.2a3 3 0 1 1 4.6 2.5c-1 .7-1.6 1.2-1.6 2.3"/><path d="M12 17.6v.2"/>'),
   journal: svg('<path d="M6 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6z"/><path d="M6 4v16"/><path d="M10 9c2.2-1.2 3.2 1.2 5 0M10 13c2.2-1.2 3.2 1.2 5 0"/>'),
+  book: svg('<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v13.5H6.5A1.5 1.5 0 0 0 5 19z"/><path d="M5 19a1.5 1.5 0 0 0 1.5 1.5H19V17.5"/><path d="M12 8.2l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2L8.8 10.5l2.2-.3z"/>'),
   settings: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
   shirt: svg('<path d="M9 4.5 4.5 7l1.8 4 2.2-1V19.5h7V10l2.2 1 1.8-4L15 4.5c-.6 1.3-1.6 2-3 2s-2.4-.7-3-2z"/>'),
   camera: svg('<path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5H8l1.2-1.8h5.6L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/>'),
