@@ -63,7 +63,8 @@ test('jump into low underpass ceiling applies vertical correction and lands clea
 test('short local step probes climb stairs without selecting a tall roof', () => {
   const stair = box(8, 0.35, 8, 0, 20.045, -5);
   const physics = physicsFor([floor(), stair]);
-  const result = simulate(physics, 2.8);
+  // about 5 units of walking: further out the flat test box tilts away under the radial "up"
+  const result = simulate(physics, 2.1);
   assert.ok(physics.position.z < -3, `small stair blocked at ${physics.position.z}`);
   assert.ok(physics.position.y > 20.20 && physics.position.y < 20.25, `wrong stair height: ${physics.position.y}`);
   assert.ok(result.maxDepth < 0.002);

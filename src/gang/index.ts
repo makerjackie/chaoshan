@@ -15,7 +15,7 @@ export const LEAD_GAP = 1.0;
 export const GAP = 0.82;
 const SAMPLE = 0.1;
 const MAX_POINTS = 1200;
-const RUN = 3.2;
+const RUN = 4.3;
 
 interface Member { id: FriendId; resident: Resident; joining: boolean; pos: Vector3; normal: Vector3; forward: Vector3; speed: number }
 

@@ -9,9 +9,9 @@ const SKIN = 0.0003;
 // A resting capsule still touches a floor without penetrating it.
 const CONTACT_SLOP = 0.002;
 const FLOOR_INCLINATION = 0.7;
-/** Top speed factors (1 = 2.4 m/s): a kid's brisk walk, and a run with Shift or a full joystick push. */
-const WALK_PACE = 0.72;
-const RUN_PACE = 1.3;
+/** Top speed factors (1 = 2.4 m/s): a kid's brisk walk (about 2.3 m/s), and a run with Shift or a full joystick push (about 3.9 m/s). The planet grew to radius 22, so both were raised. */
+const WALK_PACE = 0.95;
+const RUN_PACE = 1.6;
 /** Largest drop the capsule follows down without leaving the ground (facet creases, curbs). */
 const STICK_DOWN = 0.05;
 

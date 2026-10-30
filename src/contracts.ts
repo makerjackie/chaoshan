@@ -89,7 +89,7 @@ export type Stance = 'default' | 'fold' | 'hips' | 'clasp' | 'sill';
 export interface CharacterPose {
   elapsed: number;
   dt: number;
-  /** 0 idle, ~0.72 the player's walk, ~1.3 running (retained physics speed / 2.4). */
+  /** 0 idle, ~0.95 the player's walk, ~1.6 running (retained physics speed / 2.4). */
   moving: number;
   airborne: boolean;
   verticalSpeed: number;

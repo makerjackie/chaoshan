@@ -222,12 +222,12 @@ export class HumanoidAnimator {
     const seed = this.seed * 17;
 
     // --- smoothed state ---------------------------------------------------
-    this.move = damp(this.move, clamp(input.moving, 0, 1.5), 12, dt);
+    this.move = damp(this.move, clamp(input.moving, 0, 1.75), 12, dt);
     const m = this.move;
     const walkW = smoothstep(0.04, 0.3, m);
-    // walking up to about 1.7 m/s (m 0.72), the jog from about 2.4 m/s, a sprint lean only beyond the run speed
-    const runW = smoothstep(0.8, 1.15, m);
-    const sprintW = smoothstep(1.25, 1.5, m);
+    // walking up to about 2.3 m/s (m 0.95), the jog from about 2.6 m/s, a sprint lean only beyond the run speed
+    const runW = smoothstep(1.0, 1.3, m);
+    const sprintW = smoothstep(1.5, 1.75, m);
     const airborne = !!input.airborne;
     this.air = damp(this.air, airborne ? 1 : 0, airborne ? 22 : 16, dt);
     if (airborne && !this.wasAirborne) { this.airTime = 0; this.impulse('squash', -3.2); }
