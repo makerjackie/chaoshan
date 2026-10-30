@@ -2,8 +2,8 @@
  * The cut of the promo (v2, about 88 s). The music only opens and closes the film (the first bars
  * of edits/beats.json's track under the title and the first jump, its last ten seconds under the
  * end card); in between the planet is heard through the game's own field recordings: granny's
- * song and the tea, a 1956 zheng record in the house, a Shantou street and the grass-jelly call
- * under the arcades, the market's cries, gulls and engines at the harbor, a 1965 Teochew opera
+ * song and the tea, a 1956 zheng record in the house, a Shantou street and the grass-jelly calls
+ * on the village road and under the arcades, the market's cries, gulls and engines at the harbor, a 1965 Teochew opera
  * at the temple, wind and birds on the tea hill, the yingge drums, gongs and firecrackers. The
  * narration is placed sentence by sentence; every bed ducks under it.
  */
@@ -104,9 +104,8 @@ export const SOUNDS: Sound[] = [
   { src: 'rooster', at: 9.9, volume: 0.35, length: 3 },
   { src: 'grandma-song', at: 10.0, volume: 0.42, length: 6.4, fade: 0.6 },
   { src: 'tea-a', at: 12.2, volume: 0.7, length: 3.5 },
-  // the grass-jelly seller (Bilibili 伙猴一城一味): both takes of his call in Teochew, in full
-  { src: 'caoguo-a', at: 16.3, volume: 1.0, length: 5.3 },
-  { src: 'caoguo-b', at: 21.5, volume: 0.95, length: 4.7 },
+  // the grass-jelly seller: 「豆花～草粿～」 four times, 团子手's own recording (Douyin 7267978478341999884), whole
+  { src: 'caoguo-tuanzi', at: 15.7, volume: 1.0, length: 10.65 },
   { src: 'breeze-loop', at: 16.0, volume: 0.25, length: 10.0, fade: 0.6 },
   { src: 'birds-loop', at: 16.0, volume: 0.18, length: 10.0, fade: 0.6 },
   // the house: a zheng record (Guo Ying, 1956) on the radio, quiet
