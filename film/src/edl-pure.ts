@@ -32,7 +32,7 @@ const CUTS: [string, number, number, number?, boolean?][] = [
   // the grass-jelly seller comes up the road: one call of his
   ['caoguo', 16, 20, 0.0],
   // inside the full-size house (from just after the doorway's fade)
-  ['home', 20, 26, 1.95],
+  ['home', 20, 26, 2.3],
   ['roofs', 26, 32, 0.4],
   // the globe: 骑楼街, 去, the fall (cut before the camera reaches the ground), and the landing
   ['jump', 32, 36, 0.27],
