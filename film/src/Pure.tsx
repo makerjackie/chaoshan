@@ -19,6 +19,13 @@ const Flash: React.FC = () => {
   return <AbsoluteFill style={{ background: '#fffaf0', opacity: interpolate(frame, [0, 2, 9], [0.95, 0.85, 0], CL) }} />
 }
 
+/** A shot that lands with a small push-in (the sounds-of-home cuts). */
+const Punch: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const frame = useCurrentFrame()
+  const k = interpolate(frame, [0, 7], [1.07, 1], { ...CL, easing: Easing.out(Easing.cubic) })
+  return <AbsoluteFill style={{ transform: `scale(${k})` }}>{children}</AbsoluteFill>
+}
+
 /** The name, large, over the planet in space (and over the night planet at the end). */
 export const Name: React.FC<{ len: number; k?: number; sub?: boolean; night?: boolean }> = ({ len, k = K, sub = true, night }) => {
   const frame = useCurrentFrame()
@@ -62,12 +69,15 @@ export const Corner: React.FC<{ k?: number }> = ({ k = K }) => {
 export const PureFilm: React.FC<{ bare?: boolean; mix?: 'all' | 'music' | 'fx' }> = ({ bare, mix = 'all' }) => {
   const dive = SHOTS.find((s) => s.id === 'dive')!
   const end = SHOTS.find((s) => s.id === 'end')!
-  const nameLen = f(beat(9) - dive.at - 0.15)
+  const nameLen = f(beat(3.5) - dive.at - 0.15)
   return (
     <AbsoluteFill style={{ background: '#1a120d' }}>
       {SHOTS.map((shot) => (
         <Sequence key={`${shot.id}-${shot.at}`} from={f(shot.at)} durationInFrames={f(shot.end) - f(shot.at)} name={shot.id}>
-          <OffthreadVideo muted src={staticFile(`footage-pure/${shot.id}.mp4`)} startFrom={f(shot.offset ?? 0)} playbackRate={shot.rate ?? 1} style={{ width: '100%', height: '100%' }} />
+          {(() => {
+            const v = <OffthreadVideo muted src={staticFile(`footage-pure/${shot.id}.mp4`)} startFrom={f(shot.offset ?? 0)} playbackRate={shot.rate ?? 1} style={{ width: '100%', height: '100%' }} />
+            return shot.punch ? <Punch>{v}</Punch> : v
+          })()}
         </Sequence>
       ))}
       {SHOTS.filter((s) => s.flash).map((s) => <Sequence key={`fl${s.at}`} from={f(s.at)} durationInFrames={10} name="flash"><Flash /></Sequence>)}

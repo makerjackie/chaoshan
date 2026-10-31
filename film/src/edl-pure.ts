@@ -4,7 +4,8 @@
  * The track jumps from its beat 60 to its beat 132 (the most self-similar join that leaves its own
  * ending; cut sample-exact into public/music/cool-b-short.wav), so it ends under the night planet.
  * Every cut is on a beat; the troupe's stick clacks are on the beat. The game's own recordings are
- * the point: the music steps well back under every one of them.
+ * the point: the music steps well back under every one of them, and in the sounds-of-home run
+ * (a cut every two beats) each recording starts on its cut.
  */
 import beatsFile from '../edits/beats-cool-b.json'
 import type { Shot, Sound } from './edl'
@@ -23,39 +24,39 @@ export const beat = (i: number): number => {
 /** public/music/cool-b-short.wav (ffmpeg: the track to beat 60 + 20 ms, 40 ms crossfade, from beat 132 − 20 ms) is 40.63 s. */
 export const DURATION = 40.6
 
-export type PureShot = Shot & { rate?: number }
-/** [footage, from beat, to beat, offset into the footage, white flash at the cut in, playback rate]. The first shot starts at 0. */
-const CUTS: [string, number, number, number, boolean?, number?][] = [
-  // cold open: the troupe's sticks at night under the lanterns, fireworks behind (clacks land on the beats)
-  ['open', -1, 4, 0.015],
-  // from space down into granny's yard; the name over the planet
-  ['dive', 4, 12, 0.1],
-  ['granny', 12, 14, 0.6],
-  // the grass-jelly seller comes up the road: one call of his
-  ['caoguo', 14, 18, 0.0],
-  // inside the full-size house (after the doorway's fade)
-  ['home', 18, 20, 2.3],
+export type PureShot = Shot & { rate?: number; punch?: boolean }
+/** [footage, from beat, to beat, offset into the footage, cut style ('flash' | 'punch'), playback rate]. */
+const CUTS: [string, number, number, number, ('flash' | 'punch')?, number?][] = [
+  // the hook: from space straight down into granny's yard, the name over the planet
+  ['dive', 0, 6, 0.0],
+  // the grass-jelly seller comes up the road: his whole 「豆花～草粿～」
+  ['caoguo', 6, 14, 0.0],
+  // sounds of home, a cut every two beats, each sound starting on its cut
+  ['oyster', 14, 16, 0.3, 'punch'],
+  ['dog', 16, 18, 0.1, 'punch'],
+  ['market', 18, 20, 1.0, 'punch'],
+  ['harbor', 20, 22, 1.0, 'punch'],
+  ['temple', 22, 24, 1.0, 'punch'],
+  ['home', 24, 26, 2.3, 'punch'],
   // the globe: 去 and the fall (cut before the camera reaches the ground), the landing at the beef-ball shop
-  ['jump', 20, 23, 0.8],
-  ['jump', 23, 26, 3.2, true],
-  ['market', 26, 28, 0.8],
-  ['harbor', 28, 30, 1.0],
-  ['temple', 30, 32, 1.0],
-  ['teahill', 32, 34, 1.0],
-  ['pagoda', 34, 36, 1.0],
+  ['jump', 26, 29, 0.8],
+  ['jump', 29, 31, 3.3, 'flash'],
+  ['beefball', 31, 33, 0.5, 'punch'],
+  ['teahill', 33, 35, 1.0],
+  ['pagoda', 35, 37, 1.0],
   // the afternoon turns into night, faster than it was filmed
-  ['timelapse', 36, 42, 0.05, false, 1.8],
-  ['bluehour', 42, 44, 1.0],
-  // the dance at the station (offset 0.2: the footage's clacks fall on the beats)
-  ['dance-wide', 44, 48, 0.2],
-  ['dance-face', 48, 50, 1.29],
-  ['dance-top', 50, 54, 0.2],
-  ['fireworks', 54, 58, 0.8],
-  ['end', 58, 999, 0.0],
+  ['timelapse', 37, 43, 0.05, undefined, 1.6],
+  ['bluehour', 43, 45, 1.0],
+  // the troupe at the station at night (offsets put the footage's clacks on the beats)
+  ['open', 45, 49, 0.2],
+  ['dance-face', 49, 51, 1.29, 'punch'],
+  ['dance-top', 51, 55, 0.2],
+  ['fireworks', 55, 59, 0.8],
+  ['end', 59, 999, 0.0],
 ]
 
-export const SHOTS: PureShot[] = CUTS.map(([id, a, b, offset, flash, rate]) => ({
-  id, at: a < 0 ? 0 : +beat(a).toFixed(3), end: b > 900 ? DURATION : +beat(b).toFixed(3), offset, flash, rate,
+export const SHOTS: PureShot[] = CUTS.map(([id, a, b, offset, style, rate]) => ({
+  id, at: +beat(a).toFixed(3) * (a > 0 ? 1 : 0), end: b > 900 ? DURATION : +beat(b).toFixed(3), offset, flash: style === 'flash', punch: style === 'punch', rate,
 }))
 const shot = (id: string, n = 0) => SHOTS.filter((s) => s.id === id)[n]
 /** Film time of a moment `t` seconds into a shot's footage. */
@@ -63,61 +64,54 @@ const inShot = (id: string, t: number, n = 0) => { const s = shot(id, n); return
 
 /** Place names, set small in the corner as each place comes up. */
 export const PLACES: { text: string; at: number; to: number }[] = [
-  ['阿嬷家', 'granny', 'home'], ['骑楼街', 'jump', 'jump', 1, 1], ['菜市场', 'market', 'market'], ['渔港', 'harbor', 'harbor'],
-  ['老爷宫', 'temple', 'temple'], ['茶山', 'teahill', 'teahill'], ['塔', 'pagoda', 'pagoda'],
-].map(([text, a, b, n, m]) => ({ text: text as string, at: shot(a as string, (n as number) ?? 0).at, to: shot(b as string, (m as number) ?? 0).end }))
+  ['阿嬷家', 'caoguo', 'caoguo'], ['菜市场', 'market', 'market'], ['渔港', 'harbor', 'harbor'], ['老爷宫', 'temple', 'temple'],
+  ['骑楼街', 'jump', 'beefball', 1], ['茶山', 'teahill', 'teahill'], ['塔', 'pagoda', 'pagoda'],
+].map(([text, a, b, n]) => ({ text: text as string, at: shot(a as string, (n as number) ?? 0).at, to: shot(b as string).end }))
 
 const clacksIn = (id: string, first: number, count: number) =>
   Array.from({ length: count }, (_, i) => ({ src: 'clack', at: inShot(id, first + i * 0.5457), volume: 1.0, length: 0.45, duck: 0.45 }))
     .filter((x) => x.at >= shot(id).at - 0.01 && x.at < shot(id).end)
 const span = (a: number, b: number) => ({ at: beat(a), length: beat(b) - beat(a) })
 
-/** `duck`: the music's level while the sound plays (1 = untouched). The real sounds sit on top. */
+/** `duck`: the music's level while the sound plays (1 = untouched). The real sounds sit on top;
+ * in the sounds-of-home run each one is trimmed so its first strong onset lands on its cut. */
 export const SOUNDS: (Sound & { duck?: number })[] = [
-  // the cold open
-  ...clacksIn('open', 0.2, 8),
-  { src: 'firework', at: 0.0, volume: 1.0, length: 3.5, duck: 0.45 },
-  { src: 'firework', at: 1.6, volume: 1.0, length: 1.9, duck: 0.45 },
-  // the dive: wind on the way down, a rooster and birds in the yard
-  { src: 'breeze-loop', ...span(6, 12), volume: 1.0, fade: 1.0, duck: 0.4 },
-  { src: 'rooster', at: beat(10.5), volume: 0.7, length: 2.6, duck: 0.3 },
-  { src: 'birds-loop', ...span(10, 14), volume: 0.5, fade: 0.6, duck: 0.4 },
-  // granny: the tea
-  { src: 'tea-a', ...span(12, 14), volume: 1.0, fade: 0.2, duck: 0.3 },
-  // the grass-jelly seller: 团子手's own 「豆花～草粿～」 (Douyin 7267978478341999884), once
-  { src: 'caoguo-one', at: beat(14.5), volume: 1.0, length: 1.6, duck: 0.15 },
-  // the house: a zheng record on the radio
-  { src: 'zheng-loop', ...span(18, 20), volume: 1.0, fade: 0.15, trim: 4, duck: 0.15 },
-  // the globe: 去, then the arcade street and the beef-ball man
+  // the dive: wind on the way down, a rooster as we land
+  { src: 'breeze-loop', ...span(1, 6), volume: 1.0, fade: 1.0, duck: 0.5 },
+  { src: 'rooster', at: beat(4.5), volume: 0.8, length: 2.0, duck: 0.35 },
+  // the grass-jelly seller: 团子手's own 「豆花～草粿～」 (Douyin 7267978478341999884), both halves, once
+  { src: 'birds-loop', ...span(6, 14), volume: 0.45, fade: 0.4, duck: 0.15 },
+  { src: 'caoguo-call', at: beat(6.25), volume: 1.0, length: 4.5, duck: 0.12 },
+  // sounds of home
+  { src: 'wok', ...span(14, 16), volume: 1.0, fade: 0.08, duck: 0.15 },
+  { src: 'dog-a', at: beat(16), volume: 1.0, length: 1.0, duck: 0.15 },
+  { src: 'dog-b', at: beat(17), volume: 1.0, length: 0.8, duck: 0.15 },
+  { src: 'hawker-loop', ...span(18, 20), trim: 8.15, volume: 1.0, fade: 0.08, duck: 0.12 },
+  { src: 'market-loop', ...span(18, 20), volume: 0.5, fade: 0.08, loop: true, duck: 0.12 },
+  { src: 'gull-a', ...span(20, 22), volume: 1.0, fade: 0.08, duck: 0.15 },
+  { src: 'waves-loop', ...span(20, 22), volume: 0.7, fade: 0.08, duck: 0.15 },
+  { src: 'opera-loop', ...span(22, 24), trim: 9.55, volume: 1.0, fade: 0.08, duck: 0.12 },
+  { src: 'zheng-loop', ...span(24, 26), trim: 1.65, volume: 1.0, fade: 0.08, duck: 0.12 },
+  // the globe: 去; the arcade street, the beef-ball man pounding
   { src: 'ui-tap', at: inShot('jump', 1.8), volume: 1.0, duck: 0.6, length: 0.5 },
-  { src: 'street-loop', ...span(23, 26), volume: 0.75, fade: 0.2, loop: true, duck: 0.3 },
-  { src: 'pound', ...span(23.5, 26), volume: 0.8, duck: 0.3 },
-  // the market: the loudspeaker hawker in Teochew
-  { src: 'market-loop', ...span(26, 28), volume: 0.7, fade: 0.15, loop: true, duck: 0.25 },
-  { src: 'hawker-loop', ...span(26.3, 28), volume: 1.0, fade: 0.15, duck: 0.2 },
-  // the harbor: gulls and the junk's horn
-  { src: 'waves-loop', ...span(28, 30), volume: 0.6, fade: 0.15, duck: 0.3 },
-  { src: 'gull-a', at: beat(28.2), volume: 0.8, length: 1.2, duck: 0.3 },
-  { src: 'junk-horn', ...span(28.8, 30), volume: 0.7, fade: 0.2, duck: 0.3 },
-  // the temple: the opera from the stage
-  { src: 'opera-loop', ...span(30, 32), volume: 0.9, fade: 0.15, trim: 6, duck: 0.2 },
-  // the tea hill: bulbuls
-  { src: 'bulbul-loop', ...span(32, 34), volume: 1.0, fade: 0.15, duck: 0.15 },
-  { src: 'birds-loop', ...span(32, 34), volume: 0.8, fade: 0.15, duck: 0.15 },
-  // the pagoda: the temple bell on the hill
-  { src: 'temple-bell', ...span(34, 36), volume: 1.0, fade: 0.3, duck: 0.25 },
-  // dusk: frogs as the light goes; the lanterns lit, firecrackers in the villages, kids laughing
-  { src: 'frogs-loop', ...span(38.5, 42), volume: 1.0, fade: 0.6, duck: 0.3 },
-  { src: 'firecrackers-far', ...span(42, 44), volume: 0.55, fade: 0.2, duck: 0.35 },
-  { src: 'kids-laugh', at: beat(42.3), volume: 0.7, length: 1.7, fade: 0.3, duck: 0.35 },
-  // the dance: the crowd's shout, clacks on every beat, fireworks
-  { src: 'yingge-chant', at: beat(44), volume: 1.0, length: 1.4, fade: 0.2, duck: 0.35 },
-  ...clacksIn('dance-wide', 0.2, 9), ...clacksIn('dance-face', 1.29, 4), ...clacksIn('dance-top', 0.2, 9),
-  { src: 'firework', at: inShot('dance-top', 0.6), volume: 0.8, duck: 0.6 },
+  { src: 'street-loop', ...span(29, 33), volume: 0.8, fade: 0.1, loop: true, duck: 0.3 },
+  { src: 'pound', ...span(31, 33), trim: 0.65, volume: 1.0, fade: 0.08, duck: 0.15 },
+  // the tea hill, the pagoda's bell
+  { src: 'bulbul-loop', ...span(33, 35), volume: 1.0, fade: 0.1, duck: 0.15 },
+  { src: 'temple-bell', ...span(35, 37), volume: 1.0, fade: 0.2, duck: 0.2 },
+  // dusk: frogs as the light goes; the lanterns lit, firecrackers, kids laughing
+  { src: 'frogs-loop', ...span(39.5, 43), volume: 1.0, fade: 0.6, duck: 0.3 },
+  { src: 'firecrackers-far', ...span(43, 45), volume: 0.6, fade: 0.15, duck: 0.3 },
+  { src: 'kids-laugh', at: beat(43.2), volume: 0.75, length: 1.6, fade: 0.3, duck: 0.3 },
+  // the dance: the crowd's 「哈蟹」, clacks on every beat, fireworks
+  { src: 'yingge-chant', at: beat(45), volume: 1.0, length: 1.4, fade: 0.2, duck: 0.35 },
+  ...clacksIn('open', 0.2, 9), ...clacksIn('dance-face', 1.29, 4), ...clacksIn('dance-top', 0.2, 9),
+  { src: 'firework', at: inShot('open', 0.6), volume: 0.9, length: 2.2, duck: 0.5 },
+  { src: 'firework', at: inShot('dance-top', 0.6), volume: 0.9, length: 2.2, duck: 0.5 },
   // fireworks over the river, firecrackers under the title
-  { src: 'firework', at: beat(54), volume: 0.9, duck: 0.5 },
-  { src: 'firework', at: beat(56), volume: 0.85, duck: 0.5 },
-  { src: 'firecracker-burst', at: beat(58), volume: 0.6, length: 3.4, fade: 0.8, duck: 0.6 },
+  { src: 'firework', at: beat(55), volume: 1.0, duck: 0.5 },
+  { src: 'firework', at: beat(57), volume: 0.9, duck: 0.5 },
+  { src: 'firecracker-burst', at: beat(59), volume: 0.6, length: 3.4, fade: 0.8, duck: 0.6 },
 ]
 
 /** Music level at t: up where nothing else is heard, down to each sound's `duck` while it plays. */

@@ -176,6 +176,25 @@ export const SHOTS = [
     actions: [{ at: 0, eval: "__debug.residents.get('beefman').perform('work', 10)" }],
     cam: drone({ target: 'npc:beefman', look: 1.05, dist: [2.1, 1.6], alt: [0.35, 0.3], bearing: [-25, -8], fov: 42 }),
   },
+  // sounds of home: the goose shop chopping, the oyster-omelette wok, the village dog barking
+  {
+    id: 'goose', dur: 3.0, save: 'solo', hide: 'clean',
+    setup: [{ eval: '__debug.day(0.45)', wait: 2000 }, { eval: '__debug.goto("gooseaunt", 3.2)', wait: 2000 }],
+    actions: [{ at: 0, eval: "__debug.residents.get('gooseaunt').perform('work', 10)" }],
+    cam: drone({ target: 'npc:gooseaunt', look: 1.0, dist: [1.5, 1.3], alt: [0.2, 0.15], bearing: [8, -4], fov: 42 }),
+  },
+  {
+    id: 'oyster', dur: 3.0, save: 'solo', hide: 'clean',
+    setup: [{ eval: '__debug.day(0.5)', wait: 2000 }, { eval: '__debug.goto("oyster", 1.7)', wait: 2000 }],
+    actions: [{ at: 0, eval: "__debug.residents.get('oyster').perform('work', 10)" }],
+    cam: drone({ target: 'npc:oyster', look: 1.0, dist: [1.9, 1.6], alt: [0.3, 0.25], bearing: [30, 15], fov: 40 }),
+  },
+  {
+    id: 'dog', dur: 3.0, save: 'solo', hide: 'clean',
+    setup: [{ eval: '__debug.day(0.2)', wait: 2000 }, { eval: '__debug.goto("dog", 3.2)', wait: 2500 }],
+    actions: [{ at: 0.1, eval: "__debug.residents.get('dog').perform('cheer', 0.7)" }, { at: 1.15, eval: "__debug.residents.get('dog').perform('cheer', 0.7)" }],
+    cam: drone({ target: 'npc:dog', look: 0.3, dist: [1.3, 1.1], alt: [0.1, 0.08], bearing: [20, 8], fov: 40 }),
+  },
   // the market between the stalls
   {
     id: 'market', dur: 5.0, save: 'solo', hide: 'clean',

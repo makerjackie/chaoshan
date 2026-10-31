@@ -21,9 +21,10 @@ npx remotion still src/index.ts Cover renders/cover-16x9.jpg && npx remotion sti
 
 只靠配乐和游戏里的真实录音展示星球：没有旁白和字幕，地名用左上角的小红印章，片尾是夜里的星球加题名，网址只在右下角小字（不带 https://）。
 
-- **镜头**：`tools/shots-pure.mjs`（`node film/tools/capture.mjs --set pure --all` → `footage-pure/`）。走动的镜头都用 `solo` 存档，英歌队只在夜里的骑楼站位里出现，按拍子打棍；从太空俯冲到阿嬷家、无人机绕各个地方、下午到入夜的延时星球（1.8 倍速）都是自定义相机。
-- **配乐**：MJ Voice 音乐 v5.0（`voice/music-prompt-cool-b.txt`），110 BPM，节拍表 `edits/beats-cool-b.json`；从第 60 拍直接跳到第 132 拍（最接近的接缝，保留原曲结尾），用 ffmpeg 精确剪成 `public/music/cool-b-short.wav`（40.63 秒）。每个切点都在拍子上，大多两拍一个镜头。
-- **混音**：真实声音是主角，配乐只在太空、地球仪、延时和片尾这些没有现场声的地方抬起来；有录音时压到一到三成。核对方法：`--props='{"mix":"music"}'` 和 `'{"mix":"fx"}'` 各渲一条 wav，逐秒比较。
+- **结构**：从太空俯冲进阿嬷家（开场钩子，题名在星球上）→ 卖草粿阿伯走来，团子手的「豆花～草粿～」整句放完（`sfx/caoguo-call.mp3`，原录音前 4.5 秒）→「老家的声音」：每两拍一个镜头，每个声音都从切点起（炒蚝烙、狗叫、菜市场喇叭、渔港海鸥、潮剧、收音机古筝），切点带一点推近 → 地图上点骑楼街飞过去、捶牛肉丸 → 茶山、塔 → 下午到入夜的延时（1.6 倍速）→ 夜里英歌队按拍打棍 → 烟花 → 片尾。
+- **镜头**：`tools/shots-pure.mjs`（`node film/tools/capture.mjs --set pure --all` → `footage-pure/`）。走动的镜头都用 `solo` 存档，英歌队只在夜里骑楼的站位里出现。阿嬷摇扇子会穿模，不用。
+- **配乐**：MJ Voice 音乐 v5.0（`voice/music-prompt-cool-b.txt`），110 BPM，节拍表 `edits/beats-cool-b.json`；从第 60 拍直接跳到第 132 拍（最接近的接缝，保留原曲结尾），用 ffmpeg 精确剪成 `public/music/cool-b-short.wav`（40.63 秒）。每个切点都在拍子上。
+- **混音**：真实声音是主角，有录音时配乐压到一成多到三成，只在太空、地图、延时和片尾抬起来。核对方法：`--props='{"mix":"music"}'` 和 `'{"mix":"fx"}'` 各渲一条 wav，逐半秒比较。
 - **剪辑**：`src/edl-pure.ts`（以拍为单位的时间线）、`src/Pure.tsx`（横版 4K）、`src/PureVertical.tsx`（竖版）。
 
 ```bash
