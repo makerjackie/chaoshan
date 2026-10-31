@@ -17,13 +17,13 @@ cd film && npm run render && npm run finish   # → renders/chaoshan-promo-4k30.
 npx remotion still src/index.ts Cover renders/cover-16x9.jpg && npx remotion still src/index.ts Cover34 renders/cover-3x4.jpg
 ```
 
-## 纯音乐版（无旁白，约 71 秒）
+## 纯音乐版（无旁白，40.6 秒）
 
 只靠配乐和游戏里的真实录音展示星球：没有旁白和字幕，地名用左上角的小红印章，片尾是夜里的星球加题名，网址只在右下角小字（不带 https://）。
 
-- **镜头**：`tools/shots-pure.mjs`（`node film/tools/capture.mjs --set pure --all` → `footage-pure/`）。走动的镜头都用 `solo` 存档，英歌队只在夜里的骑楼站位里出现，按拍子打棍；从太空俯冲到阿嬷家、无人机绕各个地方、下午到入夜的延时星球都是自定义相机。
-- **配乐**：MJ Voice 音乐 v5.0（`voice/music-prompt-cool-b.txt`），110 BPM，节拍表 `edits/beats-cool-b.json`；去掉第 100–116 拍（最接近的接缝），用 ffmpeg 精确剪成 `public/music/cool-b-cut.wav`（71.17 秒）。每个切点都在拍子上。
-- **混音**：配乐是主角，遇到卖草粿阿伯的「豆花～草粿～」、市场叫卖、潮剧这些关键的真实声音时压到三到四成。
+- **镜头**：`tools/shots-pure.mjs`（`node film/tools/capture.mjs --set pure --all` → `footage-pure/`）。走动的镜头都用 `solo` 存档，英歌队只在夜里的骑楼站位里出现，按拍子打棍；从太空俯冲到阿嬷家、无人机绕各个地方、下午到入夜的延时星球（1.8 倍速）都是自定义相机。
+- **配乐**：MJ Voice 音乐 v5.0（`voice/music-prompt-cool-b.txt`），110 BPM，节拍表 `edits/beats-cool-b.json`；从第 60 拍直接跳到第 132 拍（最接近的接缝，保留原曲结尾），用 ffmpeg 精确剪成 `public/music/cool-b-short.wav`（40.63 秒）。每个切点都在拍子上，大多两拍一个镜头。
+- **混音**：真实声音是主角，配乐只在太空、地球仪、延时和片尾这些没有现场声的地方抬起来；有录音时压到一到三成。核对方法：`--props='{"mix":"music"}'` 和 `'{"mix":"fx"}'` 各渲一条 wav，逐秒比较。
 - **剪辑**：`src/edl-pure.ts`（以拍为单位的时间线）、`src/Pure.tsx`（横版 4K）、`src/PureVertical.tsx`（竖版）。
 
 ```bash

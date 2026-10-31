@@ -57,8 +57,9 @@ export const Corner: React.FC<{ k?: number }> = ({ k = K }) => {
   return <div style={{ position: 'absolute', right: 48 * k, bottom: 40 * k, fontFamily: SANS, fontWeight: 600, fontSize: 24 * k, letterSpacing: 1.5 * k, color: PAPER, opacity: a }}>{HOST}</div>
 }
 
-/** Pictures and sound (the vertical cut draws its own type around `bare`). */
-export const PureFilm: React.FC<{ bare?: boolean }> = ({ bare }) => {
+/** Pictures and sound (the vertical cut draws its own type around `bare`; `mix` renders the music
+ * or the recordings alone, to measure the balance). */
+export const PureFilm: React.FC<{ bare?: boolean; mix?: 'all' | 'music' | 'fx' }> = ({ bare, mix = 'all' }) => {
   const dive = SHOTS.find((s) => s.id === 'dive')!
   const end = SHOTS.find((s) => s.id === 'end')!
   const nameLen = f(beat(9) - dive.at - 0.15)
@@ -66,7 +67,7 @@ export const PureFilm: React.FC<{ bare?: boolean }> = ({ bare }) => {
     <AbsoluteFill style={{ background: '#1a120d' }}>
       {SHOTS.map((shot) => (
         <Sequence key={`${shot.id}-${shot.at}`} from={f(shot.at)} durationInFrames={f(shot.end) - f(shot.at)} name={shot.id}>
-          <OffthreadVideo muted src={staticFile(`footage-pure/${shot.id}.mp4`)} startFrom={f(shot.offset ?? 0)} style={{ width: '100%', height: '100%' }} />
+          <OffthreadVideo muted src={staticFile(`footage-pure/${shot.id}.mp4`)} startFrom={f(shot.offset ?? 0)} playbackRate={shot.rate ?? 1} style={{ width: '100%', height: '100%' }} />
         </Sequence>
       ))}
       {SHOTS.filter((s) => s.flash).map((s) => <Sequence key={`fl${s.at}`} from={f(s.at)} durationInFrames={10} name="flash"><Flash /></Sequence>)}
@@ -78,8 +79,8 @@ export const PureFilm: React.FC<{ bare?: boolean }> = ({ bare }) => {
         <Sequence from={f(end.at + 0.5)} durationInFrames={f(DURATION - end.at - 0.5)} name="end name"><Name len={f(DURATION - end.at - 0.5) + 30} night /></Sequence>
         <Sequence from={f(end.at + 1.4)} name="address"><Corner /></Sequence>
       </>}
-      <Audio src={staticFile('music/cool-b-cut.wav')} volume={(fr) => musicLevel(fr / FPS) * Math.min(1, (DURATION - fr / FPS) / 0.3)} />
-      {SOUNDS.map((x, i) => {
+      {mix === 'fx' ? null : <Audio src={staticFile('music/cool-b-short.wav')} volume={(fr) => musicLevel(fr / FPS) * Math.min(1, (DURATION - fr / FPS) / 0.3)} />}
+      {mix === 'music' ? null : SOUNDS.map((x, i) => {
         const len = x.length ?? 4, fade = x.fade ?? 0.25
         return (
           <Sequence key={`s${i}`} from={f(x.at)} durationInFrames={Math.max(1, f(len))} name={x.src}>
