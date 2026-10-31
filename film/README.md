@@ -16,3 +16,17 @@ node film/tools/capture.mjs --all            # 从仓库根目录；--scale 1 �
 cd film && npm run render && npm run finish   # → renders/chaoshan-promo-4k30.mp4，-14 LUFS
 npx remotion still src/index.ts Cover renders/cover-16x9.jpg && npx remotion still src/index.ts Cover34 renders/cover-3x4.jpg
 ```
+
+## 纯音乐版（无旁白，约 71 秒）
+
+只靠配乐和游戏里的真实录音展示星球：没有旁白和字幕，地名用左上角的小红印章，片尾是夜里的星球加题名，网址只在右下角小字（不带 https://）。
+
+- **镜头**：`tools/shots-pure.mjs`（`node film/tools/capture.mjs --set pure --all` → `footage-pure/`）。走动的镜头都用 `solo` 存档，英歌队只在夜里的骑楼站位里出现，按拍子打棍；从太空俯冲到阿嬷家、无人机绕各个地方、下午到入夜的延时星球都是自定义相机。
+- **配乐**：MJ Voice 音乐 v5.0（`voice/music-prompt-cool-b.txt`），110 BPM，节拍表 `edits/beats-cool-b.json`；去掉第 100–116 拍（最接近的接缝），用 ffmpeg 精确剪成 `public/music/cool-b-cut.wav`（71.17 秒）。每个切点都在拍子上。
+- **混音**：配乐是主角，遇到卖草粿阿伯的「豆花～草粿～」、市场叫卖、潮剧这些关键的真实声音时压到三到四成。
+- **剪辑**：`src/edl-pure.ts`（以拍为单位的时间线）、`src/Pure.tsx`（横版 4K）、`src/PureVertical.tsx`（竖版）。
+
+```bash
+cd film && npx remotion render src/index.ts Pure renders/chaoshan-pure-raw.mp4 --crf=14 --concurrency=4
+bash tools/finish.sh renders/chaoshan-pure-raw.mp4 renders/chaoshan-pure-4k30.mp4
+```

@@ -1,0 +1,20 @@
+{
+  "provider": "volc-ai-music",
+  "action": "GenBGMForTime",
+  "payload": {
+    "Text": "酷炫俏皮的中国风电子游戏宣传片配乐，像在一颗小星球上飞来飞去探险。开场是潮汕大锣鼓的鼓点和钹声齐鸣，紧接着加入有弹性的电子节拍和厚实低音，琵琶快速拨弦与笛子交替演奏明亮的旋律，节奏约105拍每分钟，节拍清晰，适合卡点。整体分三段：前段热闹上扬，中段变成轻快的拨弦和木鱼点缀、音量较小，后段锣鼓与电子鼓全面爆发，结尾一声锣响后干净结束。纯音乐，无人声。",
+    "Version": "v5.0",
+    "Duration": 80,
+    "Segments": [
+      {
+        "Name": "inst",
+        "Duration": 80
+      }
+    ],
+    "EnableInputRewrite": false
+  },
+  "status": 2,
+  "task_id": "202610452162626204467201",
+  "progress": 100,
+  "duration": 79
+}

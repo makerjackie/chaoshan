@@ -111,7 +111,7 @@ export const PROFILES: Record<NpcId, Profile> = {
   // ---------------------------------------------------------------- sellers
   caoguo: {
     talkDistance: 1.9, lookRadius: 3, turnMax: 1.2, turnRadius: 3, greets: true, farewell: true,
-    route: { path: 'caoguo', speed: 0.7 },
+    route: { path: 'caoguo', speed: 0.85 },
     idle: () => ({ gesture: 'none', stance: 'default', mood: 0.5 }),
   },
   douhua: {

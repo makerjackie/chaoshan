@@ -386,7 +386,7 @@ class Brain {
     const path = this.world.anchors.paths[route.path];
     if (!path || path.length < 2 || talking || distance < 1.4 || this.clock < this.restUntil) {
       this.speed = damp(this.speed, 0, 6, dt);
-      return this.speed / 1.4;
+      return this.speed / 2.4;
     }
     if (this.step(path[this.pathIndex], route.speed, dt)) {
       if (this.pathIndex + this.routeDir < 0 || this.pathIndex + this.routeDir >= path.length) {
@@ -395,7 +395,8 @@ class Brain {
       } else if (this.rng.next() < 0.06) this.restUntil = this.clock + this.rng.range(3, 6);
       this.pathIndex += this.routeDir;
     }
-    return this.speed / 1.4;
+    // (the animator's unit is 2.4 m/s, as for every walker: the stride then matches the ground)
+    return this.speed / 2.4;
   }
 
   private animateMarker(ctx: ResidentsContext, dt: number, toPlayerVector: Vector3): void {

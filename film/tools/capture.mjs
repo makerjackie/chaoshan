@@ -4,6 +4,7 @@
  *
  *   node film/tools/capture.mjs --only hook,planet      (from the repo root, a FROZEN dev server on :4175)
  *   node film/tools/capture.mjs --all [--scale 1]        (--scale 1 = 1920×1080 drafts; default 2 = 3840×2160)
+ *   node film/tools/capture.mjs --set pure --only dive   (the music-only cut's shots: shots-pure.mjs → footage-pure/)
  *
  * Time is virtual (after the method of ../../../makerjackie/livelings/film/tools/capture.mjs): the
  * game boots and runs each shot's setup in real time, then Playwright's clock is paused and every
@@ -16,7 +17,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
-import { SHOTS } from './shots.mjs'
+import { SHOTS as PROMO } from './shots.mjs'
+import { SHOTS as PURE } from './shots-pure.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const film = resolve(here, '..')
@@ -28,9 +30,11 @@ const scale = Number(opt('scale', 2))
 const W = 1920, H = 1080
 const base = opt('url', 'http://127.0.0.1:4175/')
 const only = opt('only')
+const pure = opt('set') === 'pure'
+const SHOTS = pure ? PURE : PROMO
 const list = only ? only.split(',').map((id) => SHOTS.find((s) => s.id === id) ?? fail(`unknown shot ${id}`)) : flag('all') ? SHOTS : fail('pass --only a,b or --all')
 function fail(m) { console.error(m); process.exit(1) }
-const outDir = resolve(film, scale === 2 ? 'footage' : 'footage-draft')
+const outDir = resolve(film, (pure ? 'footage-pure' : 'footage') + (scale === 2 ? '' : '-draft'))
 mkdirSync(outDir, { recursive: true })
 
 const browser = await chromium.launch({
