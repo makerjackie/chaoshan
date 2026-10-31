@@ -214,6 +214,30 @@ export const SHOTS = [
     setup: [{ eval: '__debug.day(0.45)', wait: 2000 }, { eval: '__debug.goto("captain", 2.2)', wait: 2500 }],
     cam: drone({ target: 'spot:farewell', look: 1, dist: [11, 8.5], alt: [5, 3.2], bearing: [140, 190], fov: 48 }),
   },
+  // mid shots: two old men brewing tea on the stone bench under the banyan
+  {
+    id: 'banyan-a', dur: 4.0, save: 'solo', hide: 'clean',
+    setup: [{ eval: '__debug.day(0.35)', wait: 2000 }, { eval: '__debug.goto("uncleA", -5)', wait: 2500 }],
+    cam: drone({ target: 'npc:uncleA', look: 0.6, lead: 1.0, dist: [3.8, 3.2], alt: [1.4, 1.1], bearing: [80, 100], fov: 46 }),
+  },
+  // mid shots: two old men brewing tea on the stone bench under the banyan
+  {
+    id: 'banyan-b', dur: 4.0, save: 'solo', hide: 'clean',
+    setup: [{ eval: '__debug.day(0.35)', wait: 2000 }, { eval: '__debug.goto("uncleA", -5)', wait: 2500 }],
+    cam: drone({ target: 'npc:uncleA', look: 0.6, lead: 1.0, dist: [3.8, 3.2], alt: [1.4, 1.1], bearing: [-80, -100], fov: 46 }),
+  },
+  // the red-headed junk at the quay, from the middle distance
+  {
+    id: 'junk-a', dur: 4.0, save: 'solo', hide: 'clean',
+    setup: [{ eval: '__debug.day(0.42)', wait: 2000 }, { eval: '__debug.goto("captain", 2.2)', wait: 2500 }],
+    cam: drone({ target: 'spot:farewell', look: 1.5, dist: [7.5, 6.2], alt: [2.0, 1.6], bearing: [160, 190], fov: 46 }),
+  },
+  // the red-headed junk at the quay, from the middle distance
+  {
+    id: 'junk-b', dur: 4.0, save: 'solo', hide: 'clean',
+    setup: [{ eval: '__debug.day(0.42)', wait: 2000 }, { eval: '__debug.goto("captain", 2.2)', wait: 2500 }],
+    cam: drone({ target: 'spot:farewell', look: 1.5, dist: [7.5, 6.2], alt: [2.0, 1.6], bearing: [-20, 10], fov: 46 }),
+  },
   // the temple square and its opera stage
   {
     id: 'temple', dur: 5.0, save: 'solo', hide: 'clean',
